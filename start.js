@@ -35,8 +35,13 @@ const count1 = id => CREW[how2()]?.[id] ?? (N.swarm ? 2 : 1)
 export const crewed = () => Object.fromEntries(S.agents.filter(usable).map(a => [a.id, count1(a.id)]))
 export const crewList = () => Object.entries(crewed()).flatMap(([id, n]) => Array(n).fill(id))
 export function crew1(id, n) { CREW[how2()] = { ...CREW[how2()], [id]: +n }; localStorage.crew1 = JSON.stringify(CREW) }
-const NUM = ['None', 'One', 'Two', 'Three', 'Four']
-const crewPick = ready => h`<span class="crw">${ready.map(a => { const n = count1(a.id); return h`<label class="sel ${n ? '' : 'none1'}" data-k="c${a.id}">${mark(a.id)}<select data-pick="crew" data-id="${a.id}" aria-label="How many ${a.name} agents">${NUM.map((w, i) => h`<option value="${i}" ${i === n ? 'selected' : ''} data-note="${i ? `${w} ${a.name} ${i === 1 ? 'agent' : 'agents, at the same time'}` : `${a.name} stays out of it`}">${i}</option>`)}</select>${icon('down')}</label>` })}</span>`
+export const C1 = { on: false }
+/** One button for all of them: who takes part and how many in all. It opens the list where you set the numbers. */
+const crewPick = ready => {
+  const l = ready.map(a => [a, count1(a.id)]), n = l.reduce((x, y) => x + y[1], 0)
+  return h`<span class="anchor crw" data-k="crw"><button type="button" class="crb" data-act="crewopen" aria-expanded="${C1.on}" aria-label="Agents taking part: ${n}"><span class="crs" aria-hidden="true">${l.filter(x => x[1]).map(([x]) => h`<i data-k="${x.id}">${mark(x.id)}</i>`)}</span><b class="num">${many(n, 'agent')}</b>${icon('down')}</button>
+    ${C1.on ? h`<div class="crp" role="dialog" aria-label="Who takes part">${l.map(([x, k]) => h`<div class="${k ? '' : 'none1'}" data-k="${x.id}">${mark(x.id)}<b>${x.name}</b><span class="stp" role="group" aria-label="How many ${x.name} agents"><button type="button" data-act="crewn" data-id="${x.id}" data-n="${k - 1}" ${k ? '' : 'disabled'} aria-label="One ${x.name} agent less">${icon('minus')}</button><output class="num">${k}</output><button type="button" data-act="crewn" data-id="${x.id}" data-n="${k + 1}" ${k < 4 ? '' : 'disabled'} aria-label="One more ${x.name} agent">${icon('plus')}</button></span></div>`)}</div>` : ''}</span>`
+}
 /** Going on with an old conversation has a draft of its own; what you had begun in New chat waits. */
 export function aim1(x) {
   if (N.from?.here && N.from.id === x.id) return

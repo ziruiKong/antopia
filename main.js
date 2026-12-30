@@ -21,12 +21,13 @@ import { R, isSeen, tabOf, task, viewKey } from './task.js'
 import { T } from './trace.js'
 import { PAST, first, pastKey, pastq, session } from './past.js'
 import { P, chosen, plan } from './plan.js'
+import { antsign } from './sign.js'
 import { wordmark } from './logo.js'
 import './pulse.js'
 import { keys, sheet } from './keys.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
 import { W1, paintStream, streamAt } from './stream.js'
-import { crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
+import { C1, crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
 import { BEFORE, had, readOn } from './before.js'
 import { G, fitGate, gate, gateAt, lowOnes } from './gate.js'
 import { insert, save, sent } from './compose.js'
@@ -105,7 +106,7 @@ function pane(q, at) {
   const tree = l => { const in_ = new Set(l.map(t => t.id)), sub = t => l.filter(k => k.lead === t.id && k !== t); return l.filter(t => !in_.has(t.lead) || t.lead === t.id).map(t => sub(t).length ? h`<div data-k="t${t.id}">${line(t)}<div class="kids1">${sub(t).map(k => h`<div data-k="k${k.id}">${line(k)}</div>`)}</div></div>` : line(t)) }
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
-  return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}"><span class="sign">${ant('Formica', 15)}</span>${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
+  return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}">${antsign}${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
     <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
     <div class="glide seg wide1" role="group" aria-label="Which tasks">${[['all', 'folder', 'Projects'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}${w}</button>`)}</div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
@@ -499,6 +500,8 @@ const ACT = {
   unteach: (e, d) => run('unteach', { id: d.id }),
   share: e => run('settings', { share: e.target.checked }),
   apopen() { A.on = !A.on; changed() },
+  crewopen() { C1.on = !C1.on; changed() },
+  crewn(e, d) { crew1(d.id, d.n); changed() },
   rpplay() { if (Y.play) Y.play = null; else { Y.play = {}; if (Y.at == null || Y.at >= Y.end * .99) Y.at = 0 } changed() },
   rplive() { Y.at = null; Y.play = null; changed() },
   days() { M.days = !M.days; changed() },
@@ -562,6 +565,7 @@ document.addEventListener('click', e => {
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
   if (pop && !e.target.closest('.pop') && b?.dataset.act !== 'settings') { pop = false; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
+  if (C1.on && !e.target.closest('.crw')) { C1.on = false; changed() }
   if (M.days && !e.target.closest('.dayl')) { M.days = false; changed() }
   if (S.hand && !e.target.closest('.anchor')) { S.hand = null; changed() }
   if (N.mk != null && !e.target.closest('.mkp,.sel,.drop')) { N.mk = null; changed() }
@@ -579,7 +583,6 @@ document.addEventListener('change', async e => {
   if (p === 'model') N.model = v
   else if (p === 'engine') { N.engine = v; N.model = '' }
   else if (p === 'way') way1(v)
-  else if (p === 'crew') crew1(e.target.dataset.id, v)
   else if (p === 'openin') { if (v !== 'folder') localStorage.editor = v; run('openin', { task: e.target.dataset.id, with: v }) }
   else if (p === 'colony' && v === '-') { e.target.value = S.scope; SHARE.rmopen(null, { repo: S.scope }) }
   else if (p === 'colony' && v === '+') { e.target.value = S.scope; const i = await run('pick'); if (i?.ok) go(colonyOf(i.path)); else if (i && i.why !== 'cancelled') toast('Choose a Git repository with at least one commit', true) }
@@ -672,7 +675,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = M.days = false; S.naming = null; pop = false; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; pop = false; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()

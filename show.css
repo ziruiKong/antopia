@@ -486,7 +486,7 @@ body:has(.dock1) #toasts{bottom:168px}
 /* nothing shows through or under the Team box */
 .tmc::after{content:"";position:absolute;left:0;right:10px;bottom:0;height:84px;background:linear-gradient(transparent,var(--sheet) 34px);pointer-events:none;z-index:2}.tmc .say1{z-index:3}
 .tn2>.push{flex:none;white-space:nowrap}.tn2>.cps{min-width:0;overflow:hidden}
-.crw{display:flex;gap:2px}.crw .sel{padding-inline:7px 5px}.crw .none1{opacity:.45}
+.crw{position:relative}.crb{display:flex;align-items:center;gap:9px;height:34px;padding:0 9px;border-radius:10px;color:var(--ink);transition:background-color .15s}.crb:hover,.crb[aria-expanded=true]{background:var(--fill2)}.crb b{font:550 14px/20px var(--sans)}.crb>.i{width:14px;height:14px;color:var(--faint)}.crs{display:flex}.crs i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 0 0 .5px var(--line2),0 0 0 2px var(--card)}.crs i+i{margin-left:-7px}.crs .mk{width:14px;height:14px}.crp{position:absolute;left:0;top:calc(100% + 8px);z-index:12;width:280px;padding:6px;border-radius:15px;background:var(--solid);box-shadow:var(--float);transform-origin:0 0;animation:ap2 .22s cubic-bezier(.2,.9,.25,1)}.crp>div{display:flex;align-items:center;gap:11px;height:46px;padding:0 7px 0 11px;border-radius:10px}.crp .mk{width:18px;height:18px}.crp b{flex:1;font:550 14px/20px var(--sans)}.crp .none1>.mk,.crp .none1>b{opacity:.45}.stp{display:flex;align-items:center;height:32px;border-radius:10px;background:var(--fill)}.stp button{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--ink)}.stp button:hover:not(:disabled){background:var(--fill2)}.stp button:disabled{color:var(--faint);opacity:.5}.stp .i{width:14px;height:14px}.stp output{min-width:18px;text-align:center;font:600 14px/20px var(--sans)}
 /* the head of a task stays where it is while its page moves under it */
 .page.old1{padding-top:0}
 
@@ -594,3 +594,9 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 /* jobs to start with, under the first box */
 .jobs1{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:min(800px,100%);margin:18px 0 0}.jobs1 button{display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:11px;font-size:14px;font-weight:550;color:var(--ink2,var(--mute));transition:background-color .16s,color .16s}.jobs1 button .i{width:16px;height:16px}.jobs1 button:hover{background:var(--fill);color:var(--ink)}
 .held1{display:flex;align-items:flex-start;gap:8px;margin:8px 7px 2px;font-size:13.5px;line-height:19px;color:var(--ink2,var(--mute))}.held1 .i{flex:none;width:15px;height:15px;margin-top:2px}.held1 a{font-weight:600;color:var(--ink)}
+
+/* the sign: an ant on the ground, on its own */
+.sig{display:block;flex:none;width:36px;height:auto;fill:none;stroke-linecap:round;stroke-width:.96}.sig .s1,.sig .s2,.sig .s3{stroke:light-dark(#d11f4f,#f0688b)}.sig .s0{stroke:light-dark(#33363f,#b6bac4)}.sig .s3{stroke-opacity:.6}
+.pane .brand .sig{width:40px;height:auto}
+/* the strip under the input covers the outline of the cards that pass behind it */
+.page>.dock1.compose{margin-inline:-16px;padding-inline:16px;background:linear-gradient(transparent,var(--sheet) 26px)}

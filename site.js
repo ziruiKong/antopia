@@ -1,6 +1,7 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
 import { h } from './core.js'
 import { ant } from './ant.js'
+import { antsign } from './sign.js'
 import { wordmark } from './logo.js'
 import { dune } from './dune.js'
 import { flock, LAST } from './flock.js'
@@ -22,7 +23,7 @@ flock($('flock'), () => {
 const near = new IntersectionObserver(l => { for (const e of l) e.target.classList.toggle('on', e.isIntersecting) }, { rootMargin: '-38% 0px -38%' })
 steps.forEach(s => near.observe(s))
 
-$('logo').innerHTML = $('mark2').innerHTML = String(h`<span class="sign">${ant('Formica')}</span>${wordmark}`)
+$('logo').innerHTML = $('mark2').innerHTML = String(h`${antsign}${wordmark}`)
 const links = all('.nav nav a'), seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) for (const a of links) a.toggleAttribute('data-on', a.hash === '#' + e.target.id) }, { rootMargin: '-45% 0px -50%' })
 for (const s of all('main>section')) seen.observe(s)
 // Packed into one file (pack.py) there is no app to open.
