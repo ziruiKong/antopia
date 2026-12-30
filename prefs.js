@@ -50,7 +50,7 @@ const SECTIONS = {
       r('Where it lies', a1().home || 'In your user folder.', a1().home ? btn('evcopy', S.copied === a1().home ? 'Copied' : 'Copy path', S.copied === a1().home ? 'check' : 'copy', h`data-v="${a1().home}"`) : ''),
       r('Your decisions', 'Every answer you gave an agent, with how long it waited.', h`<a class="btn" href="/api/decisions.csv" download>${icon('file')}Download</a>`)]]]],
   general: ['General', 'folder', 'This program and your projects', () => [['', [
-    r('Start with Windows', 'Runs quietly in the background, so the site can reach your agents.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
+    r('Start with Windows', 'Runs quietly in the background. The site’s Start button can open it too.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
     r('New projects go to', st().home || `A folder named ${NAME} in your user folder. It changes when you choose another one for a new project.`, ''),
     r(`What ${NAME} can do`, 'A tour of the whole site.', h`<a class="btn" href="${document.querySelector('meta[name=program]') ? '/' : '/home'}" target="_blank">Open ${icon('out')}</a>`),
     r('First steps', 'Go through the introduction once more.', btn('welcome', 'Start', ''))]]]],

@@ -48,6 +48,7 @@ function connect() {
 
 /** What the first steps need to reach the program: the browser asks first, then the program itself, each only once. */
 const steps = {
+  asks: () => navigator.permissions.query({ name: 'loopback-network' }).then(p => p.state === 'prompt', () => false),
   there: () => hello().then(() => true, () => false),
   async hello() {
     const h = await hello().catch(async () => {
@@ -66,6 +67,8 @@ const steps = {
   practice() { sessionStorage.look = '1'; location.hash = '#/'; location.reload() },
 }
 
+/** The browser has said yes before, and nothing answers: then the first thing to do is to start the program. */
+const asleep = async () => (await navigator.permissions.query({ name: 'loopback-network' }).catch(() => null))?.state === 'granted' && !await steps.there()
 let on = false
 if (key) {
   const h = await hello().catch(() => null)
@@ -78,7 +81,7 @@ if (on) {
   await import('./main.js')
 } else {
   const first = top1 && box && !sessionStorage.look
-  if (first) (await import('./welcome.js')).welcome({ link: steps, at: key ? 1 : 0, err: key ? 'off' : '', done: () => { location.hash = '#/'; location.reload() } })
+  if (first) (await import('./welcome.js')).welcome({ link: steps, err: key || await asleep() ? 'off' : '', done: () => { location.hash = '#/'; location.reload() } })
   else {
     const store = sessionStorage
     globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'
