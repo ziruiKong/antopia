@@ -1,5 +1,5 @@
 // A new conversation, started from the sidebar: pick who, say what, go.
-import { PICK, picked } from './skills.js'
+import { picked } from './skills.js'
 import { plus } from './compose.js'
 import { FOLD } from './sigil.js'
 import { reach } from './apps.js'
@@ -65,28 +65,6 @@ export function goBox(first = '') {
     <div class="hb3">${plus('newtext')}${autopilot(true)}<span class="push row"><label class="sel">${mark(a.id, !ok)}<select data-pick="engine" aria-label="Agent">${S.agents.filter(x => x.state !== 'missing').sort((x, y) => from ? (y.id === from) - (x.id === from) : usable(y) - usable(x)).map(x => h`<option value="${x.id}" ${x.id === a.id ? 'selected' : ''} data-logo="${x.id}" data-note="${!usable(x) ? 'Needs one step' : !from ? '' : x.id === from ? 'Remembers all of this' : 'Takes over, with the whole record'}">${x.name}</option>`)}</select>${icon('down')}</label>${ok && a.models.length ? h`<label class="sel mdl"><select data-pick="model" aria-label="Model">${models(a, N.model)}</select>${icon('down')}</label>` : ''}<button type="button" class="btn go round" data-act="newgo" aria-label="${busy ? 'Starting' : 'Send'}" ${busy || !ok || !N.text.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('send')}</button></span></div></div>
     <div class="hbt">${first || h`<span class="sel">${FOLD}<span class="cut">${N.from?.name || last(N.repo || '') || 'No folder'}</span></span>`}${mates.length ? h`<label class="sel">${N.mate && N.mate !== 'all' ? mark(N.mate) : icon('swarm')}<select data-pick="mate" aria-label="Who helps"><option value="">On its own</option>${mates.map(x => h`<option value="${x.id}" ${x.id === N.mate ? 'selected' : ''} data-logo="${x.id}" data-note="Takes a part of the work">With ${x.name}</option>`)}${mates.length > 1 ? h`<option value="all" ${N.mate === 'all' ? 'selected' : ''} data-note="Everyone who is ready takes a part">With all of them</option>` : ''}</select>${icon('down')}</label>` : ''}${reach()}</div></form></div>`
 }
-/** Everyday jobs, each with the questions that decide how good the result is. A press writes the brief; you fill the gaps. */
-const JOBS = [
-  ['slides', 'image', 'Slides', '', 'Make slides about [topic] for [who will watch], [10] minutes long.\nThe one thing they should remember: [message].\nStyle: [calm, few words, large type].'],
-  ['report', 'log', 'Report', '', 'Write a report on [question] from [files or sources].\nIt is for [reader], at most [4] pages.\nName the source of every number, and say what is still uncertain.'],
-  ['table', 'board', 'Spreadsheet', '', 'Clean [file] and answer: [question].\nKeep the original untouched, list every row you left out and why, and make one page I can print.'],
-  ['study', 'search', 'Research', 'swarm', 'Find out [question].\nOne of you collects sources, one works out the numbers, one checks every claim against its source. Hand in one report of [3] pages with links.'],
-  ['apply', 'you', 'Application', '', 'Write my application for [programme or job] from [my CV and its page].\nInvent nothing about me. Where something is missing, ask me. Then list what I still have to do, with dates.'],
-  ['game', 'play', 'Game', 'many', 'Make a small game: [idea].\nOne HTML file, keyboard and touch, playable in ten seconds, a best score that stays.'],
-  ['code', 'terminal', 'Code', '', 'Change [what] so that [what is true afterwards].\nLeave [what] alone. Add a test that fails without the change.'],
-]
-export function job(id) {
-  const [, , , w, text] = JOBS.find(j => j[0] === id)
-  way1(w && S.agents.filter(usable).length + (w === 'swarm' ? 1 : 0) > 1 ? w : ''); N.text = text
-}
-/** The next gap in the text, as [from, to]; it goes round. */
-export const gap = (v, at = 0) => { const l = [...v.matchAll(/\[[^\[\]\n]{1,60}\]/g)], m = l.find(x => x.index >= at) || l[0]; return m ? [m.index, m.index + m[0].length] : null }
-const MADE = new Set(JOBS.flatMap(j => j[4].match(/\[[^\]]+\]/g))), given = x => /\d|,/.test(x)
-/** A gap of ours that still has to be filled, as [from, to]. */
-export const open1 = v => { const m = [...v.matchAll(/\[[^\[\]\n]+\]/g)].find(x => MADE.has(x[0]) && !given(x[0])); return m ? [m.index, m.index + m[0].length] : null }
-/** What we proposed and you left as it was, without its brackets. */
-export const settle = v => v.replace(/\[([^\[\]\n]+)\]/g, (x, w) => MADE.has(x) ? w : x)
-const jobs = () => N.text.trim() || PICK.newtext || N.from || P.answer ? '' : h`<div class="jobs1" role="group" aria-label="Start with">${JOBS.map(([id, i, n]) => h`<button type="button" data-act="job" data-v="${id}" data-k="${id}">${icon(i)}${n}</button>`)}</div>`
 /** The one place where work begins: what to do, where, how, and by whom. */
 export function hero() {
   unaim()
@@ -98,7 +76,7 @@ export function hero() {
   return h`<form class="newbox hb1" id="newbox" aria-label="New chat"><div class="hbw">${N.from ? h`<div class="frm2">${icon('undo')}<span class="cut">Goes on from <b>${N.from.title}</b></span>${a?.id === N.from.by && a.id !== 'deepseek' ? '' : h`<span class="mute">with the whole record</span>`}<button type="button" class="tool push" data-act="unfrom" aria-label="Start afresh instead" title="Start afresh instead">${icon('x')}</button></div>` : ''}${picked('newtext')}${tray('newtext')}<textarea id="newtext" ${N.swarm || N.split ? '' : 'data-files'} data-in="newtext" data-repo="${N.repo}" rows="2" placeholder="${N.swarm ? 'What should they get done together?' : N.many ? 'What should each of them try?' : N.split ? 'What should be true when it is done?' : N.from ? 'What should happen next?' : `What should ${a?.name || 'an agent'} do?`}" aria-label="Message">${N.text}</textarea>
     <div class="hb3">${plus('newtext', !(N.swarm || N.split))}${autopilot(true)}<span class="push row">${N.swarm || N.many ? crewPick(ready) : h`<label class="sel">${mark(a.id, !ok)}<select data-pick="engine" aria-label="Agent">${S.agents.filter(x => x.state !== 'missing').sort((x, y) => usable(y) - usable(x)).map(x => h`<option value="${x.id}" ${x.id === a.id ? 'selected' : ''} data-logo="${x.id}" ${usable(x) ? '' : 'data-note="Needs one step"'}>${x.name}</option>`)}</select>${icon('down')}</label>${ok && a.models.length ? h`<label class="sel mdl"><select data-pick="model" aria-label="Model">${models(a, N.model)}</select>${icon('down')}</label>` : ''}`}<button type="button" class="btn go round" data-act="${N.swarm ? 'newswarm' : N.split ? 'newsplit' : timed() ? 'clockadd' : 'newgo'}" aria-label="${busy ? 'Starting' : timed() ? 'Schedule it' : 'Start'}" ${no ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon(timed() ? 'clock' : 'send')}</button></span></div></div>
     <div class="hbt"><span class="anchor"><label class="sel">${FOLD}${where(ps)}${icon('down')}</label>${N.mk == null ? '' : h`<div class="mkp glass" role="dialog" aria-label="New project"><input type="text" id="mkname" data-in="mkname" value="${N.mk}" maxlength="60" placeholder="Name of the project" aria-label="Name of the project" autocomplete="off"><button type="button" class="btn go" data-act="mkgo">Create</button><small class="mute">A folder with Git, in ${S.settings.home || '~/ANTOPIA'}</small></div>`}</span><label class="sel">${way(WAYS.find(w => w[0] === now1())[1])}<select data-pick="way" aria-label="How it is done">${WAYS.map(([v, f, n, d]) => h`<option value="${v}" ${v === now1() ? 'selected' : ''} data-way="${f}" data-note="${d}">${n}</option>`)}</select>${icon('down')}</label>${now1() || N.from ? '' : when()}${timed() ? '' : reach()}</div></form>
-    ${jobs()}${tip ? h`<p class="hb5 mute">${tip}</p>` : ''}${P.answer ? h`<section class="ans2"><h2>${a.name} answers</h2><div class="md">${md(P.answer)}</div></section>` : ''}${planned()}`
+    ${tip ? h`<p class="hb5 mute">${tip}</p>` : ''}${P.answer ? h`<section class="ans2"><h2>${a.name} answers</h2><div class="md">${md(P.answer)}</div></section>` : ''}${planned()}`
 }
 /** A time is set: sending keeps the work for then. */
 export const timed = () => !!T1.every && !now1() && !N.from
