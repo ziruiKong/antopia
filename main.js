@@ -13,6 +13,7 @@ import { VIEW, fitView, viewMoved } from './view.js'
 import { DECK } from './deck.js'
 import { DESIGN, looked } from './design.js'
 import { PVACT } from './preview.js'
+import { T1, whenPick } from './clock.js'
 import { Z1 } from './crew1.js'
 import { ATTACH, U1, held, uploading } from './attach.js'
 import { rolls } from './affect.js'
@@ -460,6 +461,24 @@ const ACT = {
     if (r) { delete U1.newtext; delete PICK.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
     changed()
   },
+  /** Keep it for the time that is set. */
+  async clockadd() {
+    if (unfilled()) return
+    const own = N.text.trim(), text = own && spoken('newtext', own), a = who()
+    if (!text) return $('newtext').focus()
+    if (!N.repo) return toast('Choose a project first', true)
+    if (held('newtext').length) return toast('Attached files are not kept until then. Name files of the project instead', true)
+    if (N.busy || !usable(a)) return
+    N.busy = true; changed()
+    if (!await begun()) { N.busy = false; return changed() }
+    const r = await run('clock', { do: 'add', repo: N.repo, title: (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, engine: a.id, model: N.model, every: T1.every, at: T1.at, day: T1.day - 1 })
+    N.busy = false
+    if (r) { delete PICK.newtext; sent(text); N.text = ''; T1.every = ''; const el = $('newtext'); if (el) el.value = '' }
+    changed()
+  },
+  clockon: (e, d) => run('clock', { id: d.id, on: e.target.checked }),
+  clockdrop: (e, d) => run('clock', { do: 'drop', id: d.id }),
+  async clockrun(e, d) { const r = await run('clock', { do: 'run', id: d.id }); if (r?.task) go(`task/${r.task}/talk`) },
   async newsplit() {
     if (unfilled()) return
     if (!N.text.trim()) return $('newtext').focus()
@@ -625,6 +644,7 @@ document.addEventListener('change', async e => {
   if (p === 'mmto') { MM.to = v; return changed() }
   if (p === 'gaterepo') { G.repo = v; G.cell = ''; G.hit = null; return changed() }
   if (e.target.classList.contains('ownname')) return run('crew', { engine: e.target.dataset.platform, name: v })
+  if (p?.startsWith('when') || 'when' in e.target.dataset) { whenPick(p || 'at', v); return changed() }
   if (p === 'model') N.model = v
   else if (p === 'engine') { N.engine = v; N.model = '' }
   else if (p === 'way') way1(v)
