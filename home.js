@@ -13,6 +13,7 @@ import { together } from './share.js'
 import { graph, sw } from './graph.js'
 import { relay } from './relay.js'
 import { replay } from './replay.js'
+import { scripted } from './skills.js'
 import { stream } from './stream.js'
 import { group } from './swarm.js'
 import { proof, stops, threads, where } from './flow.js'
@@ -137,7 +138,7 @@ export function next(x, more, inside) {
       ${(({ l, no }) => h`${l.length ? h`<ul class="dec2">${l.map(([k, w]) => h`<li class="${k}">${icon(k === 'ok' ? 'check' : 'warn')}${w}</li>`)}</ul>` : ''}${no.length ? h`<p class="dec4">The command alone doesn't show ${names(no, 'or')}.</p>` : ''}`)(facts(r))}
       ${why(r) ? h`<p class="small mute" title="Simple rules worked this out, so read the command too.">${why(r)}</p>` : ''}
       <footer class="dec3"><div class="fld1"><input type="text" id="instead" data-key="${x.key}" data-k="instead${x.key}" placeholder="Or say what it should do instead" aria-label="What it should do instead"><button data-act="deny" data-key="${x.key}" title="Deny">Deny${hint('D')}</button></div>
-        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', project: 'Allow in this project' }[how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts"><option value="" data-note="It asks again next time">Allow once</option><option value="task" data-note="This exact command, until the task ends">Allow in this task</option><option value="project" data-note="This exact command, for every agent here">Allow in this project</option></select>${icon('down')}</label>` : ''}</span></footer>`
+        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', project: 'Allow in this project', skill: 'Allow its scripts' }[how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts"><option value="" data-note="It asks again next time">Allow once</option><option value="task" data-note="This exact command, until the task ends">Allow in this task</option><option value="project" data-note="This exact command, for every agent here">Allow in this project</option>${scripted(p.input.command) ? h`<option value="skill" data-note="Every script of ${scripted(p.input.command).name}, for every agent">Allow its scripts</option>` : ''}</select>${icon('down')}</label>` : ''}</span></footer>`
   } else if (x.kind === 'question') {
     const qs = p.input.questions || []
     const picked = S.picks?.[p.id] || {}

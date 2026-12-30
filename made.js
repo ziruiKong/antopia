@@ -51,7 +51,9 @@ export function linked(t, words) {
 const both = (t, p) => h`${opens(p) ? h`<button class="tool" data-act="openmade" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Open the original of ${base(p)}" title="Open the original">${icon('out')}</button>` : ''}<button class="tool" data-act="reveal" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Show ${base(p)} in its folder" title="Show in its folder">${icon('folder')}</button>`
 // A picture's frame has the shape of the picture. Its shape is known once it has loaded, and kept.
 const SHAPE = new Map(), GONE = new Set()
-document.addEventListener('load', e => { const i = e.target; if (i.dataset?.pic && i.naturalWidth && !SHAPE.has(i.dataset.pic)) { SHAPE.set(i.dataset.pic, [i.naturalWidth, i.naturalHeight]); changed() } }, true)
+/** Pixel art is drawn small on purpose: it is shown several times as large, each dot kept square. */
+const grid = i => { const w = i.naturalWidth, h = i.naturalHeight; return /\.(png|gif)/i.test(i.alt) && Math.min(w, h) <= 96 && Math.max(w, h) <= 640 ? Math.max(1, Math.min(5, Math.floor(Math.min(200 / h, 800 / w)))) : 1 }
+document.addEventListener('load', e => { const i = e.target; if (i.dataset?.pic && i.naturalWidth && !SHAPE.has(i.dataset.pic)) { const k = grid(i); SHAPE.set(i.dataset.pic, [i.naturalWidth * k, i.naturalHeight * k, k]); changed() } }, true)
 document.addEventListener('error', e => { const i = e.target; if (i.dataset?.pic && !GONE.has(i.dataset.pic)) { GONE.add(i.dataset.pic); changed() } }, true)
 /** One picture stands alone, at most its own size. Several stand in rows of one height, each as wide as its shape asks for. */
 function frame1(key, l) {
@@ -63,7 +65,7 @@ function frame1(key, l) {
 /** l: { key, src, name, act, more }. */
 export function gallery(l, k) {
   l = l.filter(x => !GONE.has(x.key))
-  return l.length ? h`<section class="pz0" data-k="pz${k}">${l.map(x => h`<figure data-k="${x.key}" class="${SHAPE.has(x.key) ? '' : 'wt'} ${x.page ? 'pz4' : ''}" style="${frame1(x.key, l)}">${x.act(x.body || h`<img src="${x.src}" data-pic="${x.key}" alt="${x.name}">`)}<figcaption><span class="cut" title="${x.name}">${x.name}</span>${x.more || ''}</figcaption></figure>`)}</section>` : ''
+  return l.length ? h`<section class="pz0" data-k="pz${k}">${l.map(x => h`<figure data-k="${x.key}" class="${SHAPE.has(x.key) ? '' : 'wt'} ${x.page ? 'pz4' : ''}" style="${frame1(x.key, l)}">${x.act(x.body || h`<img src="${x.src}" data-pic="${x.key}" alt="${x.name}" class="${SHAPE.get(x.key)?.[2] > 1 ? 'px1' : ''}">`)}<figcaption><span class="cut" title="${x.name}">${x.name}</span>${x.more || ''}</figcaption></figure>`)}</section>` : ''
 }
 /** Pictures an answer found on the web: those it shows, and for a request about pictures also the pages it names. */
 const EYE = /参考|图片|图集|海报|灵感|配图|照片|壁纸|插画|\b(pictures?|images?|photos?|posters?|inspiration|moodboard|references?|illustrations?|wallpapers?)\b/i

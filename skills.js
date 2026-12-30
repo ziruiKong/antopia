@@ -35,6 +35,12 @@ export function opened(t, l, first, said) {
   if (ids.size) have()
   return [...ids]
 }
+/** The skill whose own scripts a command would run, while those are still asked about. */
+export function scripted(cmd) {
+  const id = /[\\/]skills[\\/]+([a-z0-9-]+)[\\/]/.exec(cmd || '')?.[1]
+  if (id) have()
+  return SK.list?.find(x => x.id === id && x.runs?.length && !x.trust)
+}
 let late = 0
 async function search() {
   const a = ask(); SK.why = ''
@@ -68,7 +74,7 @@ function side() {
     <h3>${x.name}</h3><p class="lg7">${x.text}</p>
     <div class="sk5">${got && !old ? h`${got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
       : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div>
-    <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd>${x.left ? h`<dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd>` : ''}<dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}<span class="mute">You are asked before one runs</span>` : 'None'}</dd>${x.sha ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
+    <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd>${x.left ? h`<dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd>` : ''}<dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}${got && a.id ? h`<label class="sk6 skr">${h`<input type="checkbox" class="switch" data-act="sktrust" data-id="${got.id}" ${got.trust ? 'checked' : ''} aria-label="Run its scripts without asking">`}<span>${got.trust ? 'Run without asking' : 'You are asked first'}</span></label>` : ''}` : 'None'}</dd>${x.sha ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
     ${x.hidden ? h`<p class="lg7">Its text holds characters nobody can see, so it can’t be added.</p>` : ''}
     ${made.length ? h`<h4>Made with it</h4><div class="skm">${made.map(t => shelf(t, t.changed, 4, 'sk' + t.id))}</div>` : ''}
     ${uses.length ? h`<h4>Where it was used</h4><div class="lg5">${uses.slice(-5).reverse().map(t => h`<a data-k="${t.id}" href="#/task/${t.id}">${mark(t.engine)}<span class="lgw"><span>${t.title}</span><small class="cut">${agent(t.engine).name}</small></span>${icon('right')}</a>`)}</div>` : ''}
@@ -109,6 +115,7 @@ export const SKACT = {
     SK.busy = ''; changed()
   },
   async skuse(e, d) { const x = SK.list.find(s => s.id === d.id); x.on = !x.on; changed(); try { await post('useskill', { id: x.id, on: x.on }) } catch (e) { x.on = !x.on; changed(); fail(e) } },
+  async sktrust(e, d) { const x = SK.list.find(s => s.id === d.id); x.trust = !x.trust; changed(); try { await post('trustskill', { id: x.id, on: x.trust }) } catch (e) { x.trust = !x.trust; changed(); fail(e) } },
   async skdrop(e, d) {
     if (SK.sure !== d.id) { SK.sure = d.id; return changed() }
     try { await post('dropskill', { id: d.id }); SK.at = null; SK.list = SK.list.filter(s => s.id !== d.id) } catch (e) { fail(e) }

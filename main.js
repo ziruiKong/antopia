@@ -30,7 +30,7 @@ import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './pre
 import { LOGACT, LOGIN1 } from './log.js'
 import { BASEACT, BASEIN, basePick, base_ } from './base.js'
 import { MEMACT, MEMIN, MM, memory } from './memory.js'
-import { SAYS, SK, SKACT, SKIN, loadSkills, says, skills } from './skills.js'
+import { SAYS, SK, SKACT, SKIN, loadSkills, says, scripted, skills } from './skills.js'
 import { APPACT, APPIN, APPS, apps } from './apps.js'
 import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
@@ -236,7 +236,9 @@ const ACT = {
   async allow(e, d, via) {
     aim(d)
     const { cur } = current(), keep = d.keep || S.keep?.[cur.key]
-    if (await answer(true, via, { remember: keep === 'task' }) && keep === 'project') run('rule', { repo: cur.t.repo, tool: cur.p.tool, cmd: cur.p.input.command }, 'It runs without asking in this project from now on')
+    const sk = keep === 'skill' && scripted(cur.p.input.command), ok = await answer(true, via, { remember: keep === 'task' })
+    if (ok && sk && await run('trustskill', { id: sk.id, on: true }, `${sk.name} runs its scripts without asking from now on`)) sk.trust = true
+    if (ok && keep === 'project') run('rule', { repo: cur.t.repo, tool: cur.p.tool, cmd: cur.p.input.command }, 'It runs without asking in this project from now on')
   },
   always: (e, d, via) => ACT.allow(e, { ...d, keep: 'project' }, via),
   deny: (e, d, via) => aim(d) && answer(false, via, { message: typedAt('instead') }),
