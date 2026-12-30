@@ -6,12 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="token" content="">
 <meta name="product" content="ANTOPIA">
+<meta name="program" content="http://localhost:4680">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:4680; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="affect.css">
 <link rel="stylesheet" href="show.css">
 <style>
-#mine{position:fixed;left:112px;bottom:9px;z-index:30;height:28px;padding:0 11px;border-radius:9px;background:var(--fill2);color:var(--ink);font-size:13px;font-weight:600;line-height:28px;text-decoration:none;transition:background-color .16s}#mine:hover{background:var(--line2)}@media(max-width:860px){#mine{display:none}}
+#mine{position:fixed;left:112px;bottom:9px;z-index:30;height:28px;padding:0 12px;border:0;border-radius:9px;background:var(--ink);color:var(--solid);font:600 13px/28px var(--sans);cursor:pointer;transition:opacity .16s}#mine:hover,#mine:disabled{opacity:.72}@media(max-width:860px){#mine{display:none}}
 </style>
 <link rel="modulepreload" href="tour.js">
 <link rel="modulepreload" href="sample.js">
@@ -84,8 +86,6 @@
 <svg id="lenses" aria-hidden="true"></svg>
 <div id="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script>globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'</script>
-<script type="module" src="tour.js"></script>
 <script type="module" src="hosted.js"></script>
 </body>
 </html>

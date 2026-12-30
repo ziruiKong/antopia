@@ -22,7 +22,7 @@ import { T } from './trace.js'
 import { PAST, first, pastKey, pastq, session } from './past.js'
 import { P, chosen, plan } from './plan.js'
 import { wordmark } from './logo.js'
-import { mood } from './pulse.js'
+import './pulse.js'
 import { keys, sheet } from './keys.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
 import { W1, paintStream, streamAt } from './stream.js'
@@ -105,7 +105,7 @@ function pane(q, at) {
   const tree = l => { const in_ = new Set(l.map(t => t.id)), sub = t => l.filter(k => k.lead === t.id && k !== t); return l.filter(t => !in_.has(t.lead) || t.lead === t.id).map(t => sub(t).length ? h`<div data-k="t${t.id}">${line(t)}<div class="kids1">${sub(t).map(k => h`<div data-k="k${k.id}">${line(k)}</div>`)}</div></div>` : line(t)) }
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
-  return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}"><span class="sign" data-m="${mood()}">${ant('Formica', 15)}</span>${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
+  return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}"><span class="sign">${ant('Formica', 15)}</span>${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
     <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
     <div class="glide seg wide1" role="group" aria-label="Which tasks">${[['all', 'folder', 'Projects'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}${w}</button>`)}</div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
@@ -126,8 +126,9 @@ function settings() {
     <div class="lab">When a task is big enough to share<label class="sel" style="justify-self:start"><select data-pick="helpers" aria-label="Helpers">${[['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']].map(([v, w, n]) => h`<option value="${v}" ${(S.settings.helpers || 'ask') === v ? 'selected' : ''} data-note="${n}">${w}</option>`)}</select>${icon('down')}</label></div>
     <label class="tick"><input type="checkbox" class="switch" data-act="cursors" ${H.on ? 'checked' : ''}>Show a cursor for every agent at work</label>
     <label class="tick"><input type="checkbox" class="switch" data-act="notify" ${localStorage.notify === '1' ? 'checked' : ''}>Tell me when an agent stops and this tab is hidden</label>
+    ${S.sites?.map(o => h`<div class="row small" data-k="${o}"><span>${o.split('://')[1]} uses the agents here</span><button class="btn push" data-act="forgetsite" data-site="${o}">Disconnect</button></div>`)}
     <p class="mute small">Every answer you give an agent is logged on this computer, with how long it waited. <a class="link" href="/api/decisions.csv" download>Download the log</a></p>
-    <a class="link small" href="/site.html" target="_blank">What ${NAME} can do</a></div>`
+    <a class="link small" href="${document.querySelector('meta[name=program]') ? '/' : '/site.html'}" target="_blank">What ${NAME} can do</a></div>`
 }
 
 // ---- go to anything
@@ -510,6 +511,7 @@ const ACT = {
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
   settings: () => { pop = !pop; changed() },
+  async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
   theme(e, d) { localStorage.theme = d.v; theme(); changed() },
   async notify(e) { const on = e.target.checked && await Notification.requestPermission() === 'granted'; localStorage.notify = on ? '1' : '0'; if (e.target.checked && !on) toast('Your browser is blocking notifications for this page', true); changed() },
   async recheck() { await ACT.joinit(null, { id: chosenAgent()?.id }) },

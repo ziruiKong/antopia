@@ -63,10 +63,13 @@ const TXT = /\.txt$/i, MD = /\.(md|markdown)$/i, PAGE = /\.html?$/i
 export const readable = p => TXT.test(p) || MD.test(p) || PAGE.test(p)
 export const asCode = p => K1.src[p] ?? false
 export const isPage = p => PAGE.test(p)
+// On the public page a frame marked shut would pass by bridge.js, which brings the page. There the page's own rules, which
+// always come with it, shut it in just the same.
+const SHUT = document.querySelector('meta[name=program]') ? '' : h`sandbox="allow-scripts"`
 /** A page as it was drawn, all of it at once; it runs shut in, see pages.py. `small` is the picture of it on a card. */
 export function page1(url, key, wide, small) {
   const z = K1.size[key], fixed = wide || z?.fixed && [z.w, z.h], full = !small && K1.full[key]
-  return h`<div class="pg1 ${fixed && !full ? 'fit1' : ''} ${full ? 'full1' : ''} ${z ? '' : 'wait1'}" data-k="pg${key}" style="${fixed ? `--w:${fixed[0]}px;--h:${Math.max(fixed[1], z?.h || 0)}px` : z ? `--h:${z.h}px` : ''}"><iframe sandbox="allow-scripts" src="${url}" data-page="${key}" title="${small ? '' : 'Preview'}" ${small ? 'tabindex="-1" loading="lazy"' : ''}></iframe>${z || small ? '' : loader('Opening')}</div>`
+  return h`<div class="pg1 ${fixed && !full ? 'fit1' : ''} ${full ? 'full1' : ''} ${z ? '' : 'wait1'}" data-k="pg${key}" style="${fixed ? `--w:${fixed[0]}px;--h:${Math.max(fixed[1], z?.h || 0)}px` : z ? `--h:${z.h}px` : ''}"><iframe ${SHUT} src="${url}" data-page="${key}" title="${small ? '' : 'Preview'}" ${small ? 'tabindex="-1" loading="lazy"' : ''}></iframe>${z || small ? '' : loader('Opening')}</div>`
 }
 addEventListener('message', e => {
   const l = e.data?.pageSize
