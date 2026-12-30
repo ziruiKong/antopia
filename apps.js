@@ -3,7 +3,7 @@ import { get, h, icon, many, post, toast } from './core.js'
 import { agent, changed, mark, usable } from './store.js'
 import { brand, known } from './brands.js'
 
-export const APPS = { d: null, busy: false, wait: new Set(), q: '', cat: '', doing: '', mine: false, name: '', url: '', engine: '' }
+export const APPS = { d: null, busy: false, wait: new Set(), q: '', cat: '', doing: '', mine: false, name: '', url: '', engine: '', sure: '', sign: new Set() }
 /** The list is there at once. Each platform then says what it has; that takes it some seconds, so they answer one by one. */
 export function loadApps(again) {
   if (APPS.busy || APPS.d && !again) return
@@ -23,11 +23,15 @@ const cell = (e, k, x) => h`<span class="ig4" data-k="${e + k}">${x}</span>`, tu
 /** One platform's place in a tool's line. `give` is what it takes to put the tool there. */
 function place(t, e, x, give) {
   if (!x && asking(e)) return cell(e, 'w', h`<i class="ig6" aria-label="Asking ${agent(e).name}"></i>`)
-  const key = (t.id || t.key) + e, off = x?.own ? h`<button class="tool" data-act="appdrop" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}" aria-label="Remove from ${agent(e).name}" title="Remove from ${agent(e).name}">${icon('trash')}</button>` : ''
-  if (APPS.doing === key) return cell(e, '', turning(x ? 'Removing' : 'Connecting'))
+  const key = (t.id || t.key) + e
+  if (APPS.doing === key) return cell(e, '', turning('Wait'))
   if (t.page && x?.state !== 'on') return cell(e, '', h`<a class="btn" href="${e === 'claude' ? 'https://claude.ai/customize/connectors' : 'https://chatgpt.com/apps'}" target="_blank" rel="noreferrer" title="Connected in your ${e === 'claude' ? 'Claude' : 'ChatGPT'} account; it then works in ${agent(e).name} too">${x ? 'Sign in' : 'Connect'}${icon('out')}</a>`)
-  if (!x) return cell(e, '', give && usable(agent(e)) ? h`<button class="btn" data-act="appadd" data-id="${t.id || t.key}" data-v="${e}" data-n="${give.name || ''}" data-u="${give.url || ''}" title="Give it to ${agent(e).name} too">${icon('plus')}Share</button>` : '')
-  return cell(e, '', x.state === 'signin' ? h`<button class="btn go" data-act="appsign" data-v="${e}" data-n="${x.name}">Sign in</button>${off}` : h`<span class="on ${x.state === 'on' ? '' : 'mute'}">${lamp(x.state === 'on')}${x.state === 'on' ? 'Connected' : 'No answer'}</span>${off}`)
+  if (!x) return cell(e, '', give && usable(agent(e)) ? h`<button class="btn" data-act="appadd" data-id="${t.id || t.key}" data-v="${e}" data-n="${give.name || ''}" data-u="${give.url || ''}" title="Give it to ${agent(e).name} too">Connect</button>` : '')
+  // One control for one state: what is on is pressed to turn it off, and a sign-in that is under way is pressed to call it off.
+  const drop = (cls, words) => h`<button class="${cls}" data-act="appdrop" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}" title="Disconnect from ${agent(e).name}">${words}</button>`, sure = APPS.sure === key
+  if (x.state === 'signin') return cell(e, '', APPS.sign.has(key) && x.own ? drop('btn', 'Cancel') : h`<button class="btn" data-act="appsign" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}">Sign in</button>`)
+  const is = x.state === 'on' ? 'Connected' : 'No answer', cls = x.state === 'on' ? '' : 'mute'
+  return cell(e, '', x.own ? drop(`on igo ${cls} ${sure ? 'sure' : ''}`, h`${lamp(x.state === 'on')}<span class="igs"><span>${is}</span><span>${sure ? 'Sure?' : 'Disconnect'}</span></span>`) : h`<span class="on ${cls}">${lamp(x.state === 'on')}${is}</span>`)
 }
 /** A tool from the list: one press gives it to every platform here. */
 function places(a) {
@@ -81,16 +85,23 @@ export function apps() {
 }
 async function doing(key, name, b, good) {
   if (APPS.doing) return
-  APPS.doing = key; changed()
-  try { const x = await post(name, b), n = +x?.window || 0; toast(n > 1 ? `Sign in once for each: ${n} windows opened. Then check again` : n ? 'Finish signing in in the window that opened, then check again' : x?.missed?.length ? `${good}. ${x.missed.join(', ')} did not take it` : good) } catch (e) { toast(e.message, true) }
-  APPS.doing = ''; loadApps(true)
+  APPS.doing = key; changed(); let n1 = 0
+  try { const x = await post(name, b), n = +x?.window || 0; n1 = n; toast(n > 1 ? `Sign in once for each: ${n} windows opened` : n ? 'Finish signing in in the window that opened' : x?.missed?.length ? `${good}. ${x.missed.join(', ')} did not take it` : good) } catch (e) { toast(e.message, true) }
+  APPS.doing = ''; loadApps(true); return n1
 }
 export const APPACT = {
   appmine() { APPS.mine = !APPS.mine; changed() }, aphost(e, d) { APPS.engine = d.v; changed() },
   apcat(e, d) { APPS.cat = d.v; changed() }, apagain() { loadApps(true); changed() },
-  appadd: (e, d) => doing(d.id + d.v, 'addapp', d.u ? { engine: d.v, name: d.n, url: d.u } : { engine: d.v, app: d.id }, 'Connected. New tasks can use it'),
+  async appadd(e, d) { const { id, v } = d; if (await doing(id + v, 'addapp', d.u ? { engine: v, name: d.n, url: d.u } : { engine: v, app: id }, 'Connected. New tasks can use it')) { for (const e of v ? [v] : HOSTS) APPS.sign.add(id + e); changed() } },
   appown: () => doing('own', 'addapp', { engine: APPS.engine, name: APPS.name, url: APPS.url }, 'Added. New tasks can use it'),
-  appsign: (e, d) => doing('sign', 'signapp', { engine: d.v, name: d.n }, 'Signed in'),
-  appdrop: (e, d) => doing(d.id + d.v, 'dropapp', { engine: d.v, name: d.n }, 'Removed'),
+  async appsign(e, d) { const { id, v } = d; if (await doing(id + v, 'signapp', { engine: v, name: d.n }, 'Signed in')) { APPS.sign.add(id + v); changed() } },
+  appdrop(e, d) {
+    const k = d.id + d.v, off = APPS.sign.has(k)
+    if (!off && APPS.sure !== k) { APPS.sure = k; return changed() }
+    APPS.sure = ''; APPS.sign.delete(k); return doing(k, 'dropapp', { engine: d.v, name: d.n }, off ? 'Sign-in called off' : 'Disconnected')
+  },
 }
 export const APPIN = { apq: v => { APPS.q = v; changed() }, apname: v => { APPS.name = v.trim(); changed() }, apurl: v => { APPS.url = v.trim(); changed() } }
+
+// Back from the window you signed in at: look again by itself.
+addEventListener('focus', () => { if (APPS.sign.size && APPS.d) loadApps(true) })
