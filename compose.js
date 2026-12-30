@@ -44,7 +44,7 @@ function match(path, q) {
   for (const c of p) if (c === q[i]) i++
   return i === q.length ? 4 + p.length / 100 : -1
 }
-const skilled = async q => (await have()).filter(x => x.on && (!q || (x.name + ' ' + x.name.replace(/-/g, ' ')).toLowerCase().includes(q))).slice(0, 12).map(x => ({ icon: 'skill', name: x.name, more: x.text.slice(0, 110), text: says(x) }))
+const skilled = async q => (await have()).filter(x => x.on && !(x.needs && !x.ready) && (!q || (x.name + ' ' + x.name.replace(/-/g, ' ')).toLowerCase().includes(q))).slice(0, 12).map(x => ({ icon: 'skill', name: x.name, more: x.text.slice(0, 110), text: says(x) }))
 /** With words already written, a skill goes in front of them. */
 async function front(el) {
   field = el; at = 0

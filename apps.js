@@ -33,11 +33,13 @@ function place(t, e, x, give) {
   const is = x.state === 'on' ? 'Connected' : 'No answer', cls = x.state === 'on' ? '' : 'mute'
   return cell(e, '', x.own ? drop(`on igo ${cls} ${sure ? 'sure' : ''}`, h`${lamp(x.state === 'on')}<span class="igs"><span>${is}</span><span>${sure ? 'Sure?' : 'Disconnect'}</span></span>`) : h`<span class="on ${cls}">${lamp(x.state === 'on')}${is}</span>`)
 }
+const takes = a => here().filter(e => !a.hosts || a.hosts.includes(e))
 /** A tool from the list: one press gives it to every platform here. */
 function places(a) {
+  if (a.hosts && !a.ready && !on(a.id).length) return h`<span class="ig4 ig7" data-k="all"><a class="btn" href="${a.get}" target="_blank" rel="noreferrer" title="Install it, then come back here">Get it${icon('out')}</a></span>`
   const by = Object.fromEntries(HOSTS.map(e => [e, on(a.id, e).sort((x, y) => (y.state === 'on') - (x.state === 'on'))[0]]))
-  if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${here().length ? '' : 'disabled'} title="For ${here().map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
-  return HOSTS.map(e => place(a, e, by[e], {}))
+  if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${takes(a).length ? '' : 'disabled'} title="For ${takes(a).map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
+  return HOSTS.map(e => place(a, e, by[e], !a.hosts || a.hosts.includes(e) ? {} : null))
 }
 /** One that was set up elsewhere can go to the other platform too, unless it belongs to an account. */
 function others(t) {
@@ -104,4 +106,7 @@ export const APPACT = {
 export const APPIN = { apq: v => { APPS.q = v; changed() }, apname: v => { APPS.name = v.trim(); changed() }, apurl: v => { APPS.url = v.trim(); changed() } }
 
 // Back from the window you signed in at: look again by itself.
-addEventListener('focus', () => { if (APPS.d?.on.some(x => x.asking)) loadApps(true) })
+addEventListener('focus', () => {
+  if (APPS.d?.on.some(x => x.asking)) loadApps(true)
+  if (APPS.d?.catalog.some(a => a.hosts && !a.ready) && location.hash.startsWith('#/tools')) get('apps').then(d => { APPS.d.catalog = d.catalog; changed() }).catch(() => {})
+})

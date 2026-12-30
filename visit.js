@@ -1,5 +1,5 @@
 // An agent on another platform drops by, looks at the answer and leaves a word.
-import { h, icon } from './core.js'
+import { h, icon, money } from './core.js'
 import { agent, mark } from './store.js'
 
 const TAKE = { agree: ['check', 'Holds up'], doubt: ['ask', 'Has a doubt'], idea: ['star', 'Has an idea'] }
@@ -9,7 +9,7 @@ const PASSED = /^(.+?) dropped by and said: ([\s\S]+?)\n\n[\s\S]*It may be wrong
 export function remark(s, t) {
   const who = agent(s.by).name, [ic, word] = TAKE[s.take] || TAKE.idea, open = s.took == null && s.do && !['running', 'waiting', 'queued'].includes(t.state)
   if (s.took === false) return h`<div class="hnd1 vs0" data-k="${s.id}" title="${s.text}">${mark(s.by)}<span>${who} dropped by. You let it be</span></div>`
-  return h`<section class="vs1 ${s.take}" data-k="${s.id}" aria-label="Remark by ${who}"><i class="vs2">${mark(s.by)}</i><div><header><b>${who}</b><span>dropped by</span><em>${icon(ic)}${word}</em></header>
+  return h`<section class="vs1 ${s.take}" data-k="${s.id}" aria-label="Remark by ${who}"><i class="vs2">${mark(s.by)}</i><div><header><b>${who}</b><span>dropped by${s.paid ? h` <span class="num" title="At list prices. On a subscription it counts toward your limits instead.">· ≈ ${money(s.paid)}</span>` : ''}</span><em>${icon(ic)}${word}</em></header>
     <p>${s.text}</p>${s.do ? h`<p class="vs3">${s.do}</p>` : ''}
     ${s.took ? h`<footer class="vs4">${icon('check')}Passed on to ${t.call}</footer>` : open ? h`<footer><button class="btn quiet" data-act="heed" data-id="${t.id}" data-span="${s.id}" data-yes="1">Pass it on</button><button class="btn quiet mute" data-act="heed" data-id="${t.id}" data-span="${s.id}">Let it be</button></footer>` : ''}</div></section>`
 }

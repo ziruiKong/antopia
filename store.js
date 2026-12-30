@@ -192,7 +192,7 @@ export function facts(r) {
 }
 const WHY = {
   owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
-  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.',
+  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It works in your real desktop, by mouse and keyboard.',
   web: 'It reads the web.', tool: 'This tool is new to ANTOPIA.',
   'check:test': "It runs the project's own tests.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
 }
