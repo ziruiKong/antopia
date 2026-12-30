@@ -177,11 +177,21 @@ document.addEventListener('pointerdown', e => {
   if (e.target.id !== 'grip') return
   e.preventDefault()
   const row = e.target.closest('.work2').getBoundingClientRect()
-  const move = m => { const w = Math.max(24, Math.min(72, (row.right - m.clientX) / row.width * 100)).toFixed(1) + '%'; document.documentElement.style.setProperty('--fw', w); localStorage.fw = w }
+  const move = m => {
+    const left = m.clientX - row.left
+    if (left < 210) return document.body.classList.add('whole1')        // no room for a conversation: the panel takes all of it
+    document.body.classList.remove('whole1')
+    const w = Math.max(24, Math.min(100 - 388 / row.width * 100, (row.right - m.clientX) / row.width * 100)).toFixed(1) + '%'
+    document.documentElement.style.setProperty('--fw', w); localStorage.fw = w
+  }
   document.body.classList.add('sizing')
   addEventListener('pointermove', move)
   addEventListener('pointerup', () => { removeEventListener('pointermove', move); document.body.classList.remove('sizing') }, { once: true })
 })
+
+addEventListener('hashchange', () => document.body.classList.remove('whole1'))
+document.addEventListener('click', e => { if (e.target.closest?.('[data-act=files][data-v=on]')) document.body.classList.remove('whole1') })
+document.addEventListener('dblclick', e => { if (e.target.id === 'grip') document.body.classList.toggle('whole1') })
 
 /** A link in a page leads to another page of the same work: that one opens beside it. */
 addEventListener('pagego', e => {

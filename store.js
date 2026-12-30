@@ -56,7 +56,8 @@ function take(m) {
     }
   } else if (m.type === 'log') { S.log = [...S.log, m.entry].slice(-80); S.moved?.() }
   else if (m.type === 'notes') S.notes = m.notes
-  else if (m.type === 'room') S.room = [...S.room, m.entry].slice(-120)
+  else if (m.type === 'room') { const i = S.room.findIndex(e => e.id === m.entry.id); S.room = i < 0 ? [...S.room, m.entry].slice(-200) : S.room.with(i, m.entry) }
+  else if (m.type === 'typing') S.typing = { ...S.typing, [m.repo]: m.who }
   else if (m.type === 'swarm') { const i = S.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? S.swarms.push(m.swarm) : S.swarms[i] = m.swarm }
   else if (m.type === 'settings') S.settings = m.settings
   else if (m.type === 'agents') S.agents = m.agents
@@ -86,7 +87,7 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, ready: true, lost: false })
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }

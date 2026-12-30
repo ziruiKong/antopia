@@ -31,7 +31,7 @@ export function task(id, tab) {
       facts: [S.tasks[t.lead] && h`<a href="#/task/${t.lead}/talk" title="Takes a part of this task">${icon('up1')}<span class="cut">${S.tasks[t.lead].title}</span></a>`, of(t), t.engine === 'demo' && !/practice/i.test(t.repo_name) && practice(t)],
       time: !closed && t.state !== 'queued' ? dur(spent(t, 'running')) : '',
       tabs: t.state === 'queued' ? '' : [['talk', 'chat', 'Conversation'], ['run', 'tasks', 'Run'], ['files', 'file', 'Files'], ['review', 'eye', 'Review'], ['trace', 'trace', 'Trace']].map(([k, ic, w]) => h`<button aria-pressed="${tab === k}" data-act="tab" data-id="${id}" data-v="${k}">${icon(ic)}${w}${k === 'files' && fileList(t).length ? h`<small class="num">${fileList(t).length}</small>` : ''}</button>`),
-      acts: h`${hand(t, true)}${t.state === 'running' && tab !== 'talk' ? h`<button class="hib" data-act="stop" data-id="${id}" data-tip="Stop" aria-label="Stop">${icon('stop')}</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="hib" data-act="undo" data-id="${id}" data-tip="Undo the merge" aria-label="Undo the merge">${icon('undo')}</button>` : ''}` })}
+      acts: h`${hand(t, true)}${t.state === 'running' && tab !== 'talk' ? h`<button class="hib" data-act="stop" data-id="${id}" data-tip="Stop" aria-label="Stop">${icon('stop')}</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}" data-quiet="1">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="hib" data-act="undo" data-id="${id}" data-tip="Undo the merge" aria-label="Undo the merge">${icon('undo')}</button>` : ''}` })}
     ${t.state === 'waiting' && tab !== 'talk' ? h`<div class="banner">${icon('lock')}<span style="flex:1">${t.call} has been stopped for ${since(t.pending[0]?.t || now())}.</span><a class="btn" href="#/" data-act="focus" data-key="${t.pending[0]?.id}">Answer</a></div>` : ''}
     ${tab === 'talk' ? '' : broke(t)}
     ${tab === 'files' ? '' : gate(t)}
@@ -162,13 +162,14 @@ function attempts(t, tab) {
     return h`<a data-k="${o.id}" href="#/task/${o.id}/${tab}" ${o.id === t.id ? h`aria-current="true"` : ''} class="${o.state}" style="--t:${tint(o)}"><span class="duo1" data-tip="${who}" aria-label="${who}">${mark(o.plays || o.engine)}</span>
       <span class="duo2" data-tip="Changed, ${many(o.changed.length, 'file')}"><b class="num">${o.changed.length ? h`+${f.add}${f.del ? h`<em>−${f.del}</em>` : ''}` : '–'}</b>${pts(f.add + f.del, Math.max(...F1.map(x => x.add + x.del)) || 1)}</span><span class="duo2" data-tip="Time"><b class="num">${f.secs ? dur(f.secs) : '–'}</b>${pts(f.secs, top('secs'))}</span>${paid ? h`<span class="duo2" data-tip="${f.cost && !o.cost ? 'Cost, estimated' : 'Cost'}"><b class="num">${f.cost ? `${o.cost ? '' : '≈ '}${money(f.cost)}` : '–'}</b>${f.cost ? pts(f.cost, top('cost')) : h`<small>Not reported</small>`}</span>` : ''}
       <span class="duo4 ${o.state === 'review' ? vc : ''}">${o.state === 'review' ? vw : o === won ? 'Your pick' : STATE[o.state]}</span></a>`
-  })}</nav>${won && won !== t && t.state !== 'discarded' ? h`<div class="banner">${icon('check')}<span style="flex:1">You merged the attempt by ${won.call} (${agent(won.plays || won.engine).name}). This one is not needed any more.</span><button class="btn" data-act="discard" data-id="${t.id}">Discard it</button></div>` : ''}`
+  })}</nav>${won && won !== t && t.state !== 'discarded' ? h`<div class="banner">${icon('check')}<span style="flex:1">You merged the attempt by ${won.call} (${agent(won.plays || won.engine).name}). This one is not needed any more.</span><button class="btn danger hold" data-act="discard" data-id="${t.id}" data-hold="1">Hold to discard it</button></div>` : ''}`
 }
 
 function decide(t, f, ev, files) {
   const n = f.notes.length
   const read = files.filter(x => isSeen(f, x)).length
   const sure = ['backed', 'docs'].includes(ev.verdict)
+  if (S.clash?.id === t.id) return h`<div class="decide clash" data-k="clash" role="alert"><p><b>${S.clash.files.join(', ')}</b> changed on ${t.base_branch} too. Your project was not touched.</p><button class="btn go" data-act="settle" data-id="${t.id}">Let ${t.call} settle it</button><button class="btn" data-act="noclash">Not now</button></div>`
   const bad = ev.verdict === 'failed'
   if (!files.length) return h`<div class="decide"><button class="btn go" data-act="discard" data-id="${t.id}" data-quiet="1">Close task</button><a class="btn" href="#/task/${t.id}/talk">Reply</a></div>`
   return h`<div class="decide" data-k="decide">
@@ -177,5 +178,5 @@ function decide(t, f, ev, files) {
     ${bad || n ? '' : h`<button class="btn" data-act="back" data-id="${t.id}">Send back</button>`}
     ${t.engine === 'demo' || !thinker('', t.engine) ? '' : h`<button class="btn quiet" data-act="second" data-id="${t.id}" ${R.second === t.id ? 'disabled' : ''}>${R.second === t.id ? 'Reviewing…' : 'Get a second opinion'}</button>`}
     <span class="mute small">${read < files.length ? `${many(files.length - read, 'file')} not marked as read` : 'You have read every file'}</span>
-    <button class="btn quiet danger push" data-act="discard" data-id="${t.id}">Discard</button></div>`
+    <button class="btn quiet danger hold push" data-act="discard" data-id="${t.id}" data-hold="1" title="Hold the button. The work is closed and leaves the project untouched">Hold to discard</button></div>`
 }

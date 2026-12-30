@@ -14,7 +14,7 @@ export function mood() {
   const n = s => all().some(t => t.state === s)
   return n('waiting') || n('failed') ? 'ask' : n('running') ? 'live' : n('review') ? 'done' : ''
 }
-const INK = { ask: ['#e07a12', '#8a4a08'], done: ['#1f9d5c', '#0f5a35'], live: ['#d11f4f', '#3c3f4a'], '': ['#d11f4f', '#3c3f4a'] }
+const INK = { ask: ['#e07a12', '#8a4a08'], done: ['#1f9d5c', '#0f5a35'], live: ['#000', '#000'], '': ['#000', '#000'] }
 /** The ant in a colour for the state. It stands still. */
 function paint(m) {
   dots ||= read()

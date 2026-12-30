@@ -178,7 +178,7 @@ details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s
 /* frame: the bar stands on the ground, the pages are sheets below it */
 .shell{grid-template-columns:248px minmax(0,1fr);padding:0;transition:grid-template-columns .28s var(--ease)}.shell.slim{grid-template-columns:0 minmax(0,1fr)}.pane{min-width:0;overflow:hidden;transition:opacity .2s}.slim>.pane{opacity:0;visibility:hidden;padding-inline:0}
 .frame{display:grid;grid-template-rows:44px minmax(0,1fr);min-width:0;padding:0 8px 8px 0}.slim>.frame{padding-left:8px}
-.work2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;min-height:0}.work2.with{grid-template-columns:minmax(0,1fr) minmax(0,var(--fw))}
+.work2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;min-height:0}.work2.with{grid-template-columns:minmax(380px,1fr) minmax(0,var(--fw))}
 .sheet{min-height:0}.page,.page.slim{padding-top:26px}.beside{top:18px}.files,.shelf nav{top:18px;max-height:calc(100vh - 90px)}.df,.fl .df{scroll-margin-top:14px}
 .strip{position:static;height:44px;display:flex;align-items:center;gap:6px;padding:0 4px 0 2px;border:0;background:none;backdrop-filter:none}
 .tool{display:flex;align-items:center;gap:5px;min-width:28px;height:28px;justify-content:center;padding:0 6px;border-radius:7px;color:var(--mute);font-size:12.5px;font-weight:550;flex:none;transition:background-color .12s,color .12s,box-shadow .12s}.tool:hover{background:var(--fill2);color:var(--ink)}.tool:active{transform:scale(.95)}.tool[aria-pressed=true]{background:var(--fill2);color:var(--ink);box-shadow:var(--lift)}.tool .i{width:15px;height:15px}

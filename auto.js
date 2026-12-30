@@ -1,16 +1,15 @@
 // What runs by itself after an agent finishes, and what it did for one task.
 import { h, icon, many } from './core.js'
 import { S, agent, handed, mine, mark, verdict } from './store.js'
-import { HAND } from './compose.js'
 
 export const A = { on: false }
-const START = { fix: true, cross: false, merge: false, visit: true }
+const START = { fix: true, cross: false, merge: false, visit: true, talk: true }
 export const auto = () => ({ ...START, ...S.settings.auto })
 const ROWS = [
-  ['fix', 'Fix failed tests', 'Runs the tests after each task and sends failures back, twice at most.'],
-  ['visit', 'Drop-by', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account, on a small model.'],
-  ['cross', 'Cross-check', 'An agent on another platform reads each change. Uses that account.'],
-  ['merge', 'Merge what passes', 'Only tested, cross-checked, low-risk changes. You can undo each one.'],
+  ['fix', 'Fix failed tests', 'Failures go back, twice at most', 'Runs the tests after each task and sends failures back, twice at most.'],
+  ['visit', 'Drop-by', 'Another agent leaves a remark', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account, on a small model.'],
+  ['cross', 'Cross-check', 'Another platform reads each change', 'An agent on another platform reads each change. Uses that account.'],
+  ['merge', 'Merge what passes', 'Tested, cross-checked and low risk', 'Only tested, cross-checked, low-risk changes. You can undo each one.'],
 ]
 /** Work that passed everything and only needs your yes. */
 export const passed = () => mine().filter(t => t.state === 'review' && !handed(t) && t.auto?.ok)
@@ -18,8 +17,8 @@ export const passed = () => mine().filter(t => t.state === 'review' && !handed(t
 /** The switches, next to the button for new work. */
 export function autopilot(small) {
   const s = auto(), on = k => s[k] || k === 'cross' && s.merge, n = ROWS.filter(r => on(r[0])).length
-  return h`<span class="anchor ap1" data-k="autop"><button type="button" class="${small ? 'aph' : 'btn'}" data-act="apopen" aria-label="Autopilot" aria-expanded="${A.on}" title="${small ? `Autopilot, ${n} of ${ROWS.length} on` : 'What runs without you'}">${small ? h`${HAND}<span>${s.merge ? 'Merge on its own' : 'Request approval'}</span>` : h`<span class="ap3" aria-hidden="true">${ROWS.map(([k]) => h`<i class="${on(k) ? 'on' : ''}"></i>`)}</span>`}${small ? '' : h`Autopilot<span class="mute num">${n} of ${ROWS.length}</span>`}</button>
-    ${A.on ? h`<div class="ap2 glass" role="dialog" aria-label="Autopilot">${ROWS.map(([k, w, d]) => h`<label data-k="${k}"><span><b>${w}</b><small>${d}</small></span><input type="checkbox" class="switch" data-act="apset" data-v="${k}" ${on(k) ? 'checked' : ''} ${k === 'cross' && s.merge ? 'disabled title="Merging needs it"' : ''}></label>`)}</div>` : ''}</span>`
+  return h`<span class="anchor ap1" data-k="autop"><button type="button" class="${small ? 'aph' : 'btn'}" data-act="apopen" aria-label="Autopilot" aria-expanded="${A.on}" title="${small ? `Autopilot, ${n} of ${ROWS.length} on` : 'What runs without you'}"><span class="ap3" aria-hidden="true">${ROWS.map(([k]) => h`<i class="${on(k) ? 'on' : ''}"></i>`)}</span>${small ? '' : h`Autopilot<span class="mute num">${n} of ${ROWS.length}</span>`}</button>
+    ${A.on ? h`<div class="ap2 glass" role="dialog" aria-label="Autopilot">${ROWS.map(([k, w, d, all]) => h`<label data-k="${k}" title="${all}"><span><b>${w}</b><small>${d}</small></span><input type="checkbox" class="switch" data-act="apset" data-v="${k}" ${on(k) ? 'checked' : ''} ${k === 'cross' && s.merge ? 'disabled title="Merging needs it"' : ''}></label>`)}</div>` : ''}</span>`
 }
 export const mergeAll = () => { const n = passed().length; return n ? h`<button class="btn" data-k="mergeall" data-act="mergechecked" title="Each is tested once more on top of the others">${icon('check')}Merge ${n} checked</button>` : '' }
 

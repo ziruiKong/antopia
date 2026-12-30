@@ -158,7 +158,7 @@ export function next(x, more, inside) {
     say = `${t.call} could not go on`
     body = h`<pre class="cmd">${t.error}</pre>
       ${/log ?in|sign|auth/i.test(t.error) && agent(t.engine).signin ? h`<p>${agent(t.engine).signin}, then try again.</p>` : ''}
-      <div class="acts"><button class="btn go" data-act="retry" data-id="${t.id}">Try again</button><button class="btn danger" data-act="discard" data-id="${t.id}">Discard</button></div>`
+      <div class="acts"><button class="btn go" data-act="retry" data-id="${t.id}">Try again</button><button class="btn danger hold" data-act="discard" data-id="${t.id}" data-hold="1">Hold to discard</button></div>`
   } else {
     const [c, v] = verdict(t.verdict, t.changed.length)
     const add = t.changed.reduce((a, f) => a + f.add, 0), del = t.changed.reduce((a, f) => a + f.del, 0)

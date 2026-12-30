@@ -44,7 +44,7 @@ function take(m, loud) {
   else if (m.type === 'span') { const l = M.spans[m.task] ||= [], i = l.findIndex(s => s.id === m.span.id); i < 0 ? l.push(m.span) : l[i] = m.span }
   else if (m.type === 'log') M.log = [...M.log, m.entry].slice(-80)
   else if (m.type === 'notes') M.notes = m.notes
-  else if (m.type === 'room') M.room.push(m.entry)
+  else if (m.type === 'room') { if (!M.room.some(e => e.id === m.entry.id)) M.room.push(m.entry) }
   else if (m.type === 'swarm') { const i = M.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? M.swarms.push(m.swarm) : M.swarms[i] = m.swarm }
   else if (m.type === 'decision') M.rows.push(m.row)
   if (loud) tell(m)
@@ -121,11 +121,14 @@ const DO = {
     span(b.task, { kind: 'user', text: b.text, label: b.text })
     later(1300, () => span(b.task, { kind: 'model', name: 'model', ok: true, text: 'I read your message. I’m a scripted practice agent, so I can’t act on free-form notes.' }))
   },
+  sign(b) { const e = M.room.find(e => e.id === b.on); if (!e) return; const l = e.signs ||= [], i = l.findIndex(s => s.by === 'You' && s.sign === b.sign); i < 0 ? l.push({ sign: b.sign, by: 'You' }) : l.splice(i, 1); tell({ type: 'room', entry: e }) },
   chat(b) {
     const low = b.text.toLowerCase(), here = Object.values(M.tasks), to = here.filter(t => low.includes('@' + t.call.toLowerCase()) || /@(all|everyone)\b/.test(low))
     const say = o => take({ type: 'room', entry: { id: 'v' + ++made, t: sec(), repo: R.repo, engine: null, to: null, to_id: null, re: null, help: false, from_id: null, ...o } }, true)
     say({ kind: 'you', from: 'You', text: b.text, tos: to.map(t => t.id), att: [] })
-    to.forEach((t, i) => later(1400 + i * 900, () => { const n = t.changed.length, f = `${n} file${n === 1 ? '' : 's'} changed`; say({ kind: 'reply', from: t.call, from_id: t.id, engine: t.plays, to: 'You', title: t.title, text: ['review', 'merged'].includes(t.state) ? `Done with "${t.title}": ${f}${t.state === 'merged' ? ', and it is merged.' : ', and it waits for your review.'}` : `On it. I'm at "${t.title}", ${f} so far.` }) }))
+    const type = (t, on) => tell({ type: 'typing', repo: R.repo, who: on ? { id: t.id, call: t.call, engine: t.plays } : null })
+    const near = here.filter(t => t.repo === R.repo && ['running', 'review'].includes(t.state)), l = to.length ? to : near.slice(0, 3)
+    l.slice(0, 3).forEach((t, i) => { later(500 + i * 2200, () => type(t, true)); later(2100 + i * 2200, () => { type(t, false); const n = t.changed.length, f = `${n} file${n === 1 ? '' : 's'} changed`; say({ kind: 'chat', from: t.call, from_id: t.id, engine: t.plays, title: t.title, text: ['review', 'merged'].includes(t.state) ? `Done with "${t.title}": ${f}${t.state === 'merged' ? ', and it is merged.' : ', and it waits for your review.'}` : `On it. I'm at "${t.title}", ${f} so far.` }) }) })
     return { to: to.length, started: [] }
   },
   settings(b) { Object.assign(M.settings, b); tell({ type: 'settings', settings: M.settings }) },

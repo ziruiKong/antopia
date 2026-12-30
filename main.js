@@ -50,6 +50,7 @@ import { paintCard, watch } from './recap.js'
 import { field } from './field.js'
 import { press as holdOn, release } from './hold.js'
 import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js'
+import { RM } from './room.js'
 import { bar, closeTab, more, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
 import { paintScene, pickTurn } from './scene.js'
@@ -126,7 +127,7 @@ function pane(q, at) {
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}">${antsign}${wordmark}</a></div>
     <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
-    <div class="wd3"><div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'view', 'Current'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}<span>${w}</span></button>`)}</div><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
+    <div class="wd3"><div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}"><span>${w}</span></button>`)}</div><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
       : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${icon('log')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
         ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${icon('folder')}Projects</span><span class="num">${groups.size}</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
@@ -284,7 +285,6 @@ const ACT = {
   heed: (e, d) => run('heed', { task: d.id, span: d.span, yes: !!d.yes, meta: meta('mouse') }),
   force: (e, d) => run('force', { task: d.id }),
   async discard(e, d) {
-    if (!d.quiet && !confirm('Discard this task? Its changes are deleted and cannot be brought back.')) return
     if (await run('discard', { task: d.id, meta: meta('mouse') }, d.quiet ? 'Closed' : 'Discarded')) go(colonyOf(S.tasks[d.id]?.repo))
   },
   async merge(e, d) {
@@ -292,9 +292,13 @@ const ACT = {
     if (!r) return
     if (r.ok) { toast(t.verdict === 'docs' ? `Kept in ${t.repo_name}` : `Merged into ${t.base_branch}`, false, ['Undo', () => ACT.undo(null, { id: d.id })]); return t.verdict === 'docs' ? null : go(colonyOf(t.repo)) }
     if (r.why === 'conflict') {
-      if (confirm(`${r.files.join(', ')} changed on ${t.base_branch} too, so this can't merge as it is. Your project was not touched.\n\nAsk ${t.call} to settle it?`))
-        run('send', { task: d.id, back: true, meta: meta('mouse'), text: `There is a merge conflict with ${t.base_branch} in: ${r.files.join(', ')}. Merge ${t.base_branch} into your branch, settle the conflict so both changes keep working, run the tests, and commit the merge. Do not touch any other branch.` })
+      S.clash = { id: d.id, files: r.files }; go(`task/${d.id}/review`); changed()          // the buttons below the work ask how to go on
     } else toast({ 'branch-moved': `Your project is on another branch now. Switch back to ${t.base_branch} to merge.`, dirty: `Commit or set aside your own changes first: ${r.detail}` }[r.why] || r.detail || 'Git refused the merge', true)
+  },
+  noclash() { S.clash = null; changed() },
+  settle(e, d) {
+    const t = S.tasks[d.id], files = S.clash.files.join(', '); S.clash = null; changed()
+    run('send', { task: d.id, back: true, meta: meta('mouse'), text: `There is a merge conflict with ${t.base_branch} in: ${files}. Merge ${t.base_branch} into your branch, settle the conflict so both changes keep working, run the tests, and commit the merge. Do not touch any other branch.` })
   },
   async undo(e, d) { const r = await run('undo', { task: d.id }); if (r) r.ok ? toast('The merge was undone with a new commit') : toast(r.why === 'branch-moved' ? 'Your project is on another branch now. Switch back first.' : 'Git could not undo it: ' + r.detail, true) },
   back(e, d) {
@@ -523,9 +527,9 @@ const ACT = {
     const text = M.text.trim()
     if (!text && !held('roommsg').length || M.busy || uploading('roommsg')) return $('roommsg')?.focus()
     M.busy = true; changed()
-    const r = await run('chat', { repo: roomRepo(), text, files: held('roommsg') })
+    const r = await run('chat', { repo: roomRepo(), text, files: held('roommsg'), re: RM.re })
     M.busy = false
-    if (r) { delete U1.roommsg; M.text = ''; M.at = null; if ($('roommsg')) $('roommsg').value = '' }
+    if (r) { delete U1.roommsg; M.text = ''; M.at = null; RM.re = null; if ($('roommsg')) $('roommsg').value = '' }
     changed(); $('roommsg')?.focus()
   },
   roomfill(e, d) { const el = $('roommsg'); el.value = d.v; el.focus(); typed(el); M.at = null; changed() },
@@ -533,6 +537,8 @@ const ACT = {
   see1(e, d) { S.only = d.v; S.byPlat = ''; localStorage.see = 'list'; changed() },
   atopen() { const el = $('roommsg'); el.focus(); el.setRangeText((el.selectionStart && !/\s/.test(el.value[el.selectionStart - 1]) ? ' ' : '') + '@', el.selectionStart, el.selectionEnd, 'end'); typed(el); changed() },
   atname(e, d) { name($('roommsg'), d.v); changed() },
+  signit: (e, d) => run('sign', { on: d.id, sign: d.v }), takejob: (e, d) => run('takejob', { on: d.id }),
+  reto(e, d) { RM.re = d.id || null; changed(); $('roommsg')?.focus() },
   ...LINK,
   // frame
   side(e, d) { localStorage.side = d.v; changed(); if (d.v === 'done') again(20) },
@@ -641,7 +647,8 @@ document.addEventListener('click', e => {
 document.addEventListener('change', async e => {
   if (e.target.id === 'remember') { (S.keep ||= {})[e.target.dataset.key] = e.target.value; return changed() }
   const p = e.target.dataset.pick, v = e.target.value
-  if (p === 'room') { M.repo = v; M.text = ''; M.at = null; delete U1.roommsg; const el = $('roommsg'); if (el) el.value = ''; return changed() }
+  if (p === 'roomtalk') return run('settings', { auto: { talk: !!v } })
+  if (p === 'room') { M.repo = v; M.text = ''; M.at = null; RM.re = null; delete U1.roommsg; const el = $('roommsg'); if (el) el.value = ''; return changed() }
   if (p?.startsWith('db')) return basePick(p, v, e.target.dataset)
   if (p === 'mmto') { MM.to = v; return changed() }
   if (p === 'gaterepo') { G.repo = v; G.cell = ''; G.hit = null; return changed() }

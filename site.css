@@ -57,7 +57,7 @@ h2{font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.036em;font
 
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.sig{display:block;flex:none;width:42px;height:auto;fill:none;stroke-linecap:round;stroke-width:.96}.sig .s1,.sig .s2,.sig .s3{stroke:#d11f4f}.sig .s0{stroke:#33363f}.sig .s3{stroke-opacity:.6}
+.sig{display:block;flex:none;width:42px;height:auto;fill:none;stroke-linecap:round;stroke-width:.96}.sig .s0,.sig .s1{stroke:#000}.sig .s2{stroke:#3d3d3d}.sig .s3{stroke:#a6a6a6}
 
 /* careers: a twelve-column sheet, two pictures, no boxes */
 .crs{overflow-x:clip}.crs .in{width:min(1320px,100% - 80px)}.crs .nav{position:absolute;inset:0 0 auto;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}

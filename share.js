@@ -18,7 +18,9 @@ const hue = id => HUE[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)
 const letters = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w.at(-1)[0] : [...n].slice(0, 2).join('')).toUpperCase() }
 /** Here while their page is open, away soon after. */
 const here = p => now() - p.at < (far(p.repo)?.every || 90) * 2 + 20
-export const avatar = (name, id, state = '') => h`<span class="av1" style="--c:${hue(id)}" title="${name}">${letters(name || '?')}${state ? h`<i class="${state}"></i>` : ''}</span>`
+/** Your own face at GitHub, once it has been fetched. */
+export const mePic = id => id && id === (S.settings.me?.id || 'me') ? S.settings.face?.src : ''
+export const avatar = (name, id, state = '') => h`<span class="av1 ${mePic(id) ? 'pic' : ''}" style="--c:${hue(id)}" title="${name}">${mePic(id) ? h`<img src="${mePic(id)}" alt="">` : letters(name || '?')}${state ? h`<i class="${state}"></i>` : ''}</span>`
 const stateOf = p => { const l = p.tasks.filter(t => LIVE.includes(t.state)); return !here(p) ? 'off' : l.some(t => t.state === 'waiting') ? 'ask' : 'on' }
 const line = p => { const l = p.tasks.filter(t => LIVE.includes(t.state)), r = p.tasks.filter(t => t.state === 'review').length
   return !here(p) ? `Last here ${ago(p.at)}` : l.length === 1 ? `${l[0].call} is on ${l[0].title}` : l.length ? `${l.length} agents at work` : r ? `Reviewing ${many(r, 'change')}` : 'No agent at work' }
@@ -50,7 +52,7 @@ function publishing(repo, o) {
   const pic = h`<div class="pb1 ${busy ? 'go' : V.sent ? 'ok' : ''}" aria-hidden="true"><span>${sigil(repo, l.map(([p]) => p), 26)}</span><svg viewBox="0 0 120 24" width="120" height="24"><path d="M2 12H118"/><path class="m" d="M2 12H118"/></svg><span>${icon('github')}</span></div>`
   const body = o.gh === 'offline' && !V.own ? h`<b class="pb2">GitHub can't be reached</b><button class="btn" data-act="shlook" data-repo="${repo}">Try again</button>`
     : o.gh === 'out' && !V.own ? h`<b class="pb2">Sign in to GitHub</b><button class="btn go" data-act="shlogin" data-repo="${repo}">${icon('github')}Sign in</button>`
-    : own ? h`<b class="pb2">Connect a repository</b>${o.gh === 'missing' ? h`<a class="btn" href="https://github.com/new" target="_blank" rel="noopener">${icon('github')}Create one on GitHub${icon('out')}</a>` : ''}<input type="text" id="shurl" data-in="shurl" class="mono" value="${V.url || ''}" placeholder="https://github.com/you/project.git" aria-label="Address of the repository" autocomplete="off" spellcheck="false"><button class="btn go" data-act="attach" data-repo="${repo}" ${busy || sec || !V.url?.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>Sending` : 'Connect and send'}</button>`
+    : own ? h`<b class="pb2">Connect a repository</b>${o.gh === 'missing' ? h`<a class="btn" href="https://github.com/new" target="_blank" rel="noopener">${icon('github')}Create one on GitHub${icon('out')}</a>` : ''}<input type="text" id="shurl" data-in="shurl" class="mono" value="${V.url || ''}" placeholder="https://github.com/you/project.git" aria-label="Address of the repository" autocomplete="off" spellcheck="false"><button class="btn go" data-act="shattach" data-repo="${repo}" ${busy || sec || !V.url?.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>Sending` : 'Connect and send'}</button>`
     : h`<b class="pb2">Publish to GitHub</b><label class="pb4"><span class="mute">${o.login} /</span><input type="text" id="shas" data-in="shas" value="${V.as ?? o.as}" maxlength="100" aria-label="Name of the repository" autocomplete="off" spellcheck="false"></label>
       <div class="glide seg pb5" role="group" aria-label="Who can see it"><button data-act="shpriv" data-v="1" aria-pressed="${!V.open}">${icon('lock')}Private</button><button data-act="shpriv" data-v="" aria-pressed="${!!V.open}">${icon('eye')}Public</button></div>
       <button class="btn go" data-act="publish" data-repo="${repo}" ${busy || sec ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>Publishing` : h`${icon('github')}Publish ${many(o.files, 'file')}`}</button>`
@@ -114,7 +116,7 @@ export const SHARE = {
   shown() { V.own = !V.own; changed() },
   shlogin(e, d) { github(() => look(d.repo)) },
   async publish(e, d) { await sent(d.repo, await ask('publish', { repo: d.repo, as: (V.as ?? V.offer[d.repo].as).trim(), private: !V.open }, 'pub')) },
-  async attach(e, d) { await sent(d.repo, await ask('attach', { repo: d.repo, url: V.url }, 'pub')) },
+  async shattach(e, d) { await sent(d.repo, await ask('attach', { repo: d.repo, url: V.url }, 'pub')) },
   shopen() { V.on = !V.on; V.out = false; changed() },
   shout(e, d) { V.out = true; V.name = V.as = null; V.own = V.open = false; look(d.repo) },
   shback() { V.out = false; changed() },

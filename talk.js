@@ -11,7 +11,7 @@ import { attached } from './attach.js'
 import { shown, writer } from './crew1.js'
 import { art, isMade, linked, shelf, webPics } from './made.js'
 import './shows.js'
-import { ownWords, step, steps, summary } from './run.js'
+import { ownWords, step, steps } from './run.js'
 import { E, around } from './around.js'
 import { earlier, joint, mine1 } from './before.js'
 import { looking, passedOn, remark } from './visit.js'
@@ -62,7 +62,7 @@ function turn(t, f, g, last, live, tail) {
   const own = SAYS.exec(g.said1 || (g.first ? t.prompt : ''))?.[1].toLowerCase(), sk = opened(t, g.l, g.first, g.said1).filter(x => x !== own?.replace(/[^a-z0-9]+/g, '-'))
   return h`${g.top}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
     ${sk.length ? h`<p class="skps" data-k="sk${g.id}">${sk.map(pill)}</p>` : ''}
-    ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : icon('tasks')}<b>${busy ? 'Working' : 'Worked'}</b><span class="mute num">${dur(Math.max(0, el))}</span>${open ? '' : h`<span class="cps">${summary(ss)}</span>`}<span class="push mute num">${many(n, 'step')}</span>${icon('down')}</button>
+    ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : ''}<b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span><span class="num tn5">${many(n, 'step')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<ol>${ss.map(x => step(t, x, inner))}</ol>` : ''}</div></div></section>` : ''}
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
     ${art(t, g.l, g.id)}

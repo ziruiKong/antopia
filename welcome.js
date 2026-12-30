@@ -6,8 +6,8 @@ import { S, mark, usable } from './store.js'
 import { wordmark } from './logo.js'
 import { sheet } from './printout.js'
 
-const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null }
-const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy' }
+const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
+const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
 const order = () => Object.keys(NAMES).slice(W.link ? 0 : 1), place = () => order().indexOf(W.at)      // the program's own page needs no connection
 const HOW = [['ask', 'Ask me', {}], ['help', 'Help each other', { fix: true, visit: true }], ['auto', 'Autopilot', { fix: true, visit: true, cross: true, merge: true }]]
 const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
@@ -33,6 +33,7 @@ function TEXT() {
     account: ['> gh api user/emails', '', `  login      ${W.acc?.login ? 'ok' : '...'}`, `  e-mail     ${W.acc?.emails?.length ? 'verified' : '...'}`, '  scope      user:email, read', ''],
     agents: ['> antopia agents', '', ...(ready.length ? ready : ['  looking']), ''],
     project: ['> git worktree add', '', '  main', '  |-- antopia/atta-task-f9c3', '  |-- antopia/lasius-count-3b4e', "  '-- antopia/myrmica-deck-bbc9", ''],
+    kit: ['> antopia fetch', '', ...KIT.map(([k, w]) => `  ${w.toLowerCase().padEnd(18)}${!W.kit ? '...' : !W.kit[k] ? 'not for this system' : W.kit[k].ready ? 'ready' : W.kit[k].bad ? 'failed' : Math.round((W.kit[k].at || 0) * 100) + '%'}`), '  checked by  sha256', ''],
     autonomy: ['> antopia open', '', ...Object.entries({ fix: 0, visit: 0, cross: 0, merge: 0, ...W.can }).map(([k, v]) => `  ${k.padEnd(11)}${v ? 'on' : 'off'}`), ''],
   }[W.at], CODE].flat()
 }
@@ -80,7 +81,7 @@ function connect() {
 function allow() {
   return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
     ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
-    ${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
+    ${row('Fetch voice and computer control', '198 MB, once', h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
     ${bad(W.err)}
     ${go('Allow access', 'allow', false, W.busy === 'allow')}`
 }
@@ -115,11 +116,23 @@ function autonomy() {
   const same = HOW.find(([, , x]) => CAN.every(([k]) => !!x[k] === !!W.can[k]))
   return h`${head('How much on their own?', 'What leaves the copy always asks you.')}
     ${seg('Autonomy', HOW, same?.[0], 'how')}${CAN.map(([k, w, t]) => row(w, t, sw(k, W.can[k], 'can', w)))}
-    ${go(`Open ${NAME}`, 'end', false, W.busy === 'end')}`
+    ${go('Continue', 'end', false, W.busy === 'end')}`
 }
+const KIT = [['voice', 'Voice', 'Reads answers aloud, on this computer'], ['control', 'Computer control', 'Lets an agent work in your programs when you ask']]
+const settled = x => !x || x.ready || x.bad
+/** The last step waits until everything has arrived. What can't be had is said, and holds nobody up. */
+function kit() {
+  const k = W.kit, all = k && KIT.every(([n]) => settled(k[n])), miss = k && KIT.filter(([n]) => k[n]?.bad)
+  return h`${head(miss?.length && all ? miss.length > 1 ? 'Ready to begin' : 'Ready, with one thing missing' : all ? 'Everything is here' : 'Getting the last things', miss?.length && all ? 'What is missing can be fetched later in Settings.' : all ? 'You can take them off again in Settings.' : 'Downloaded once, for this computer only.')}
+    ${KIT.map(([n, w, t]) => { const x = k?.[n], at = x?.ready ? 1 : x?.at || 0; return h`<div class="wlk" data-k="${n}"><div><b>${w}</b><span>${!k ? '' : !x ? 'Not for this system yet' : x.ready ? h`<i class="wlok">${icon('check')}</i>` : x.bad ? '' : `${x.say || 'Waiting'} ${Math.round(at * 100)}%`}</span></div><small>${x?.bad || t}</small><i class="wlp" role="progressbar" aria-label="${w}" aria-valuenow="${Math.round(at * 100)}"><em style="width:${(at * 100).toFixed(1)}%"></em></i></div>` })}
+    ${go(all ? `Open ${NAME}` : 'One moment', 'open1', !all, W.busy === 'end')}${miss?.length && all ? h`<button class="wlback" data-w="refetch">Try again</button>` : ''}`
+}
+const fetchKit = async () => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
+let watch = 0
+const follow = async () => { clearTimeout(watch); if (!W.on || W.at !== 'kit') return; W.kit = await get('kit').catch(() => W.kit); draw(); if (!KIT.every(([n]) => settled(W.kit?.[n])) || !W.kit) watch = setTimeout(follow, 500) }
 function draw() {
   if (!W.on) return
-  const body = { connect, signin, account, allow, agents: agents_, project, autonomy }[W.at]
+  const body = { connect, signin, account, allow, agents: agents_, project, autonomy, kit }[W.at]
   const back = place() > (W.link ? 1 : 0)      // a connection that stands is not made again
   patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
     <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}${W.at === 'connect' && !W.state && !W.busy ? h`<button class="wlback" data-w="practice">Look around with practice agents</button>` : ''}</section></div>`)
@@ -134,7 +147,7 @@ async function look() {
   W.busy = ''; draw()
   get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
 }
-const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); root.querySelector('.wl1')?.scrollTo(0, 0) }
+const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
 
 let ask = 0
 /** Looks who is signed in. When nobody is, GitHub is asked for a code at once. */
@@ -183,6 +196,7 @@ async function permit() {
     await post('settings', { past: W.past }).catch(() => {})
     await post('startup', { on: W.start }).catch(() => {})
     if (W.note) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
+    fetchKit()          // it arrives while the next questions are answered
     W.busy = ''; to('agents')
   } catch (e) { W.busy = ''; W.err = e.message; draw() }
 }
@@ -216,7 +230,7 @@ const DO = {
   async project() {
     if (from() === 'new') { W.busy = 'mk'; draw(); try { W.repo = (await post('newproject', { name: W.mk.trim() })).path; W.busy = ''; to('autonomy') } catch (e) { W.busy = ''; W.err = e.message; draw() } } else to('autonomy')
   },
-  end: () => finish(W.can),
+  end: () => to('kit'), open1: () => finish(W.can), refetch: () => fetchKit().then(() => setTimeout(follow, 300)),
 }
 root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); if (b.getAttribute('aria-disabled') === 'true') return e.preventDefault(); DO[b.dataset.w]?.(b) })
 root.addEventListener('input', e => { if (e.target.id === 'wmk') { W.mk = e.target.value; draw() } })

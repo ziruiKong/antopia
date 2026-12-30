@@ -92,6 +92,9 @@ export function sample(M, R, sec, take) {
     say(3.1, 'reply', 'Myrmica', 'Only the first one now. The rest load when you scroll to them, so the space under the first photo is yours.', { to: 'Oecophylla', to_id: by('Oecophylla').id, re: ask }),
     { ...say(2.6, 'you', 'You', 'Good. Keep the French page out of the menu until I have read it.'), from_id: null, engine: null, tos: [], att: [] },
     say(2.4, 'reply', 'Pheidole', 'It stays out of the menu. I’ll tell you when every word is there.', { to: 'You', re: 'Keep the French page out of the menu until I have read it.' }),
+    say(2.1, 'chat', 'Eciton', 'Pheidole, the help page has a French link in its footer too. Shall I hide that one?', { to: 'Pheidole', to_id: by('Pheidole')?.id }),
+    say(1.9, 'chat', 'Pheidole', 'Yes please, I missed it. I only looked at the menu.', { to: 'Eciton', to_id: by('Eciton')?.id, signs: [{ sign: 'heart', by: 'Eciton' }, { sign: 'up', by: 'Myrmica' }] }),
+    say(1.7, 'chat', 'Eciton', 'Hidden, and the link check still passes.', { signs: [{ sign: 'party', by: 'Pheidole' }, { sign: 'party', by: 'Oecophylla' }, { sign: 'check', by: 'Myrmica' }] }),
     say(.6, 'done', 'Oecophylla', by('Oecophylla').final, { files: by('Oecophylla').changed, check: { cmd: 'python -m unittest -q', ok: true, n: 7 } }),
   )
 
