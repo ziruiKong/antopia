@@ -1,7 +1,7 @@
 // What fills an agent's context: the part of the conversation it reads again at every step.
 // The size at each step is what the platform reported. What lies between two steps is shared out
 // between the things that were added there, by their length.
-import { h, icon, many, now } from './core.js'
+import { h, icon, many, now, unfold } from './core.js'
 import { S, plat } from './store.js'
 
 const WORD = { base: 'Instructions and task', you: 'Messages', model: 'Its own words', read: 'Read and searched', edit: 'Edits', run: 'Commands', sum: 'Summary' }
@@ -45,6 +45,6 @@ export function context(t, f) {
     <div class="foldy" ${open ? 'data-open' : ''}><div>${!open ? '' : h`<div class="cx3">${full ? h`<p class="cx4"><b class="num">${size(sum)}</b><span class="mute num">of ${size(full)}</span><span class="push mute num">${size(Math.max(0, full - sum))} left</span></p>` : ''}
       ${fresh ? h`<p class="mute small">Room was made. The new size shows with its next message.</p>` : ''}
       <ul>${kinds.map(([k, n]) => h`<li data-k="${k}"><i class="cx-${k}"></i><span>${WORD[k]}</span><b class="num">${size(n)}</b></li>`)}</ul>
-      ${big.length > 1 ? h`<p class="cx5 mute">What takes the most</p><ul>${big.slice(0, all ? 40 : 4).map(x => h`<li data-k="${x.id + x.k}"><i class="cx-${x.k}"></i><a class="cut" href="#/task/${t.id}/trace" title="${x.label}">${x.label}</a><b class="num">${size(x.n)}</b></li>`)}</ul>${big.length > 4 ? h`<button class="link small mute" data-act="wide" data-id="${key}a" data-was="">${all ? 'Show fewer' : `Show all ${big.length}`}</button>` : ''}` : ''}
+      ${big.length > 1 ? h`<p class="cx5 mute">What takes the most</p><ul>${big.slice(0, all ? 40 : 4).map(x => h`<li data-k="${x.id + x.k}"><i class="cx-${x.k}"></i><a class="cut" href="#/task/${t.id}/trace" title="${x.label}">${x.label}</a><b class="num">${size(x.n)}</b></li>`)}</ul>${big.length > 4 ? h`${unfold(key + 'a', all, big.length - 4)}` : ''}` : ''}
       ${can ? h`<button class="btn sm cx6" data-act="compact" data-id="${t.id}" ${t.compacting || !idle || fresh || l.length < 3 ? 'disabled' : ''} title="${idle ? 'The agent sums up the earlier part and goes on with the summary. Uses some tokens' : 'Possible once it has finished its turn'}">${t.compacting ? h`<i class="spin"></i>Compacting` : 'Compact now'}</button>` : ''}</div>`}</div></div></div>`
 }

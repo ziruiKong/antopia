@@ -1,10 +1,12 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, loader, many, md, now, tickd, ticks } from './core.js'
+import { clock, dur, grew, h, icon, loader, many, md, now, tickd, ticks, unfold } from './core.js'
+import { noted } from './design.js'
 import { S, all, mark, plat, queue, verdict } from './store.js'
 import { doing, next } from './home.js'
 import { edited, lines } from './floor.js'
 import { R, broke } from './task.js'
 import { F } from './files.js'
+import { isPage } from './deck.js'
 import { attached } from './attach.js'
 import { shown, writer } from './crew1.js'
 import { art, isMade, linked, shelf, webPics } from './made.js'
@@ -28,7 +30,7 @@ function tool(s, live) {
   const cut = l => long && !all ? k === 'x' ? l.slice(-cap) : l.slice(0, cap) : l
   return h`<div class="tc" data-k="${s.id}" ${open ? 'data-open' : ''}><button data-act="wide" data-id="${s.id}" data-was="${open ? 1 : ''}" aria-expanded="${open}">${icon(k === 'r' ? 'search' : k === 'e' ? 'file' : 'terminal')}<span class="nm">${k === 'r' ? 'Read' : k === 'e' ? 'Edit' : 'Run'}</span><span class="sm mono cut">${k === 'x' ? s.label : file(s.label)}</span>
     <span class="st2">${k === 'e' && !bad ? grew(add, del) : ''}${busy ? 'Running' : h`<span class="row" style="gap:6px" data-k="d">${tickd(!bad)}${dur(s.t1 - s.t0)}</span>`}</span><span class="chev">${icon('down')}</span></button>
-    <div class="fd"><div><div class="in2">${k === 'e' && !bad ? h`<div class="pn ${long && !all ? 'capd' : ''}">${lines(cut(rows))}</div>` : h`<pre class="pn ${bad ? 'err' : ''} ${long && !all && k !== 'x' ? 'capd' : ''}">${out.length ? cut(out).join('\n') : busy ? 'Waiting for output' : 'No output'}</pre>`}${long ? h`<button class="more mute" data-act="wide" data-id="${s.id}+" data-was="${all ? 1 : ''}">${all ? 'Show less' : `Show all ${n} lines`}</button>` : ''}</div></div></div></div>`
+    <div class="fd"><div><div class="in2">${k === 'e' && !bad ? h`<div class="pn ${long && !all ? 'capd' : ''}">${lines(cut(rows))}</div>` : h`<pre class="pn ${bad ? 'err' : ''} ${long && !all && k !== 'x' ? 'capd' : ''}">${out.length ? cut(out).join('\n') : busy ? 'Waiting for output' : 'No output'}</pre>`}${long ? unfold(s.id + '+', all, `${n} lines`, h`data-was="${all ? 1 : ''}"`) : ''}</div></div></div></div>`
 }
 /** What you can do with one message. A checkpoint is kept each time you write, so its files can come back. */
 const acts = (s, t) => h`<div class="mact"><button data-act="copy" data-id="${s.id}" aria-label="Copy" title="Copy">${icon(S.copied === s.id ? 'check' : 'copy')}</button>${t ? h`<button data-act="keepmsg" data-id="${s.id}" aria-label="Keep as a ready-made request" title="Keep as a ready-made request">${icon('star')}</button><button data-act="again" data-id="${s.id}" aria-label="Write this again" title="Edit and send again">${icon('pen')}</button>${s.cp && ['review', 'stopped', 'failed'].includes(t.state) ? h`<button data-act="rewind" data-id="${s.id}" title="Put the files back to how they were before this message">${icon('undo')}<span>Go back to here</span></button>` : ''}` : ''}</div>`
@@ -64,8 +66,8 @@ function turn(t, f, g, last, live, tail) {
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
     ${art(t, g.l, g.id)}
     ${g.q ? h`<p class="ask1" data-k="q${g.q.id}">${g.q.label}</p>` : ''}
-    ${last && !live ? shelf(t) : ''}
-    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
+    ${last && !live ? shelf(t, F.auto ? t.changed.filter(x => !isPage(x.path)) : t.changed) : ''}
+    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path) || F.auto && isPage(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
       : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}
     ${g.v.map(s => remark(s, t))}${last ? looking(t) : ''}`
 }
@@ -88,6 +90,8 @@ export function talk(t, f) {
       const [say, ...rest] = body.slice(back[0].length).split(/\n\n+/), more = rest.join('\n\n').trim(), key = 'bk' + id, open = S.wide[key], cmd = /^This check fails: (.+)$/.exec(say)
       return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" data-act="wide" data-id="${key}" aria-expanded="${!!open}" ${more ? '' : 'disabled'}>${icon('back')}<b>${cmd ? 'Sent back, a check fails' : 'Sent back'}</b>${cmd ? h`<span class="cps"><code>${cmd[1]}</code></span>` : h`<span class="mute cut">${say}</span>`}<span class="push"></span>${more ? icon('down') : ''}</button><div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<pre class="bk2">${more}</pre>` : ''}</div></div></section>`
     }
+    const dn = noted(body)
+    if (dn) return h`<div class="mine" data-k="m${id}">${dn}${s ? acts(s, t) : ''}</div>`
     const pk = SAYS.exec(body)
     return h`<div class="mine" data-k="m${id}"><div class="me">${pk ? cell(pk[1]) : ''}${mine1('ml' + id, String(body).replace(SAYS, ''), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`
   }
@@ -112,7 +116,7 @@ export function talk(t, f) {
   const tail = turns.findLastIndex(g => g.l.length)
   const fresh = from && turns.findIndex(g => g.l.some(s => s.t0 > from)), n = fresh > 0 ? turns.slice(fresh).flatMap(g => g.l).filter(s => s.t0 > from && s.kind === 'tool').length : 0
   const x = queue().find(x => x.t.id === t.id && x.p), open = t.state !== 'queued', at = t.asks.map(a => a.to), step = t.verifying ? 'Running the tests' : at.length ? `Waiting for ${at.slice(0, 3).join(', ')}` : !t.doing ? 'Starting' : t.doing.kind === 'model' ? t.auto?.step ? 'Checking its work' : 'Thinking' : doing(t.doing).split('\n')[0].slice(0, 90)
-  return h`<div class="bench ${E.on && !F.on ? '' : 'one1'}"><div class="chat">${t.goes_on ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => h`${i === fresh && i ? h`<div class="news1" data-k="new" title="Since you last looked, at ${clock(from)}"><span><i></i>${n ? `${n} new` : 'New'}<small>since ${clock(from)}</small></span></div>` : ''}${turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note))}`)}
+  return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => h`${i === fresh && i ? h`<div class="news1" data-k="new" title="Since you last looked, at ${clock(from)}"><span><i></i>${n ? `${n} new` : 'New'}<small>since ${clock(from)}</small></span></div>` : ''}${turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note))}`)}
     ${x ? h`<div class="solo" data-k="ask" style="--hue:var(--focus)">${next(x, 0, true)}</div>` : ''}
     ${t.state === 'running' && !NONE(f.spans).length ? loader(step) : ''}${broke(t)}</div>
     ${around(t, f)}</div>

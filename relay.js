@@ -1,6 +1,6 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { h, icon, many, plainly, ticks } from './core.js'
+import { h, icon, many, plainly, ticks, unfold } from './core.js'
 import { S, all, mine, bill, face, mark, plat } from './store.js'
 import { proofs, source } from './team.js'
 import { sw } from './graph.js'
@@ -44,7 +44,7 @@ function col(p) {
   const key = 'rel' + p.k, all_ = S.wide[key], l = all_ ? p.items : p.items.slice(0, 3)
   return h`<section class="rcol" data-k="${p.k}" data-a="${p.a}" data-b="${p.b}"><h3>${who(p.a)}${icon('to')}${who(p.b)}<span class="push num">${p.items.length}</span></h3>
     ${l.map(x => h`<div class="ri" data-k="${x.k}">${x.head ? h`<b>${x.head}</b>` : ''}${x.says.filter(([, w]) => w).map(([k, w], n) => h`<p class="${n ? 'rans' : ''}">${x.says.length > 1 ? h`<b>${S.tasks[k]?.call}</b> ` : ''}${ticks(all_ ? S.old ? bald(w) : w : cut(S.old ? bald(w) : w, 260))}</p>`)}${x.src && x.e ? source(x.e, 4) : x.e && !x.src ? proofs(x.e) : ''}${x.st ? h`<span class="small mute row">${ICON[x.st[0]]}${x.st[1]}</span>` : ''}</div>`)}
-    ${p.items.length > 3 ? h`<button class="link small" data-act="wide" data-id="${key}">${all_ ? 'Show less' : `${p.items.length - 3} more`}</button>` : ''}</section>`
+    ${p.items.length > 3 ? h`${unfold(key, all_, p.items.length - 3, '')}` : ''}</section>`
 }
 
 let sig = '', born = {}

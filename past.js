@@ -2,7 +2,7 @@
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
 import { fileList, filesPage } from './shown.js'
 import { oldOne } from './files.js'
-import { ago, count, day, dur, h, icon, many, md, money, now } from './core.js'
+import { ago, count, day, dur, h, icon, many, md, money, now, unfold } from './core.js'
 import { S, changed, mark, usable } from './store.js'
 import { called, seek, waterfall } from './trace.js'
 import { head } from './head.js'
@@ -107,9 +107,9 @@ function one(id, s, n) {
   const said = spans?.findLast(x => x.kind === 'model' && x.lane === 'main' && x.text)?.text || t.said
   const whole = spans?.find(x => x.kind === 'user')?.text, words = (whole ? bare(whole) : text) || '', key = 'ask' + n, long = words.length > 360 || words.split('\n').length > 9, all = S.wide[key]
   return h`<div data-k="n${n}" class="rise"><div class="row pso"><span class="mute small num">Turn ${i + 1} of ${s.turns.length}, ${day(t.t0)}</span><span class="push row" style="gap:2px">${near.map(([k, ic, w]) => s.turns[i + k] ? h`<a class="tool" href="${to(id, s.turns[i + k].n)}" aria-label="${w}" title="${w}">${icon(ic)}</a>` : h`<span class="tool" aria-disabled="true">${icon(ic)}</span>`)}</span></div>
-    <div class="psa"><div class="md ${long && !all ? 'clip2' : ''}">${words ? md(words) : h`<p>A picture</p>`}</div>${long ? h`<button class="link small" data-act="wide" data-id="${key}" data-was="">${all ? 'Show less' : 'Show all of it'}</button>` : ''}</div>${pics ? h`<p class="mute small row pic2">${icon('image')}With ${many(pics, 'picture')}</p>` : ''}
+    <div class="psa"><div class="md ${long && !all ? 'clip2' : ''}">${words ? md(words) : h`<p>A picture</p>`}</div>${long ? h`${unfold(key, all)}` : ''}</div>${pics ? h`<p class="mute small row pic2">${icon('image')}With ${many(pics, 'picture')}</p>` : ''}
     <p class="chips1 num"><span>${money(t.cost)}</span><span>${dur(t.secs)}</span><span>${many(t.tools, 'step')}</span>${t.errors ? h`<span class="bad">${t.errors} failed</span>` : ''}${t.files ? h`<span>${many(t.files, 'file')} changed</span>` : ''}${t.subs ? h`<span>${many(t.subs, 'helper')}</span>` : ''}</p>
-    ${said ? h`<h3>What came of it</h3><div class="md psm ${said.length > 700 && !S.wide['say' + n] ? 'clip1' : ''}">${md(said)}</div>${said.length > 700 ? h`<button class="link small" data-act="wide" data-id="say${n}" data-was="">${S.wide['say' + n] ? 'Show less' : 'Show all of it'}</button>` : ''}` : ''}
+    ${said ? h`<h3>What came of it</h3><div class="md psm ${said.length > 700 && !S.wide['say' + n] ? 'clip1' : ''}">${md(said)}</div>${said.length > 700 ? h`${unfold('say' + n, S.wide['say' + n])}` : ''}` : ''}
     <h3>Where the time went</h3>${spans ? waterfall(spans, false) : h`<div class="hush"><i></i><i></i><i></i></div>`}</div>`
 }
 

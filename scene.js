@@ -1,6 +1,6 @@
 // An old conversation through the same eyes as a colony: its agent and the helpers it sent out,
 // drawn by the very views a project has. While one is drawn, it stands in for the project's own tasks.
-import { day, dur, get, h, icon, many, plainly, raw } from './core.js'
+import { day, dur, get, h, icon, many, plainly, raw, unfold } from './core.js'
 import { S, agent, changed, mark, usable } from './store.js'
 import { desks1 } from './floor.js'
 import { graph, paintGraph, send } from './graph.js'
@@ -61,7 +61,7 @@ function duet(id, t, turns) {
     <div class="due2"><b>You</b><span></span><b>${mark(t.engine)}${name}</b></div>
     <div class="due3 nxd1" data-k="next"><p class="mute">Your next message</p>${beads(0)}<div class="row"><button class="btn" data-act="passon" data-id="${id}" data-to="${t.engine}">${mark(t.engine)}${name}</button>${others.map(a => h`<button class="btn" data-k="${a.id}" data-act="passon" data-id="${id}" data-to="${a.id}" title="${a.name} takes over, with the whole record">${mark(a.id)}${a.name}</button>`)}</div></div>
     ${(all ? l : l.slice(0, 12)).map(x => h`<a class="due3" data-k="t${x.n}" href="#/traces/${to}/${x.n}"><p>${line(x, 400)}</p>${beads(x.tools, x.errors, dur(x.secs))}<div><p>${said1(x.said).slice(0, 400) || h`<span class="mute">No words came back</span>`}</p><small class="mute num">${day(x.t0)}${x.files ? h`, ${many(x.files, 'file')} changed` : ''}</small></div></a>`)}
-    ${l.length > 12 ? h`<button class="link" data-act="wide" data-id="duet${id}">${all ? 'Show less' : `Show ${l.length - 12} earlier`}</button>` : ''}</div>`
+    ${l.length > 12 ? h`${unfold('duet' + id, all, `${l.length - 12} earlier`, '')}` : ''}</div>`
 }
 /** Its steps as beads on the way from you to it: one bead a step, red where one failed. */
 const beads = (n, bad = 0, t = '') => h`<span class="bds"><span aria-hidden="true">${Array.from({ length: Math.min(n, 16) }, (_, i) => h`<i class="${i < bad ? 'bad' : ''}"></i>`)}</span>${t ? h`<small class="mute num">${n ? `${many(n, 'step')}, ` : ''}${t}</small>` : ''}</span>`

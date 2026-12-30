@@ -11,6 +11,8 @@ import { Q1 } from './score.js'
 import { V1 } from './made.js'
 import { VIEW, fitView, viewMoved } from './view.js'
 import { DECK } from './deck.js'
+import { DESIGN, looked } from './design.js'
+import { PVACT } from './preview.js'
 import { Z1 } from './crew1.js'
 import { ATTACH, U1, held, uploading } from './attach.js'
 import { rolls } from './affect.js'
@@ -42,7 +44,7 @@ import { P2, insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
 import { field } from './field.js'
 import { press as holdOn, release } from './hold.js'
-import { F, closeFile, files, oldOne, openFile, owner, paintFile, picked, toggle } from './files.js'
+import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js'
 import { bar, closeTab, more, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
 import { paintScene, pickTurn } from './scene.js'
@@ -76,7 +78,7 @@ function draw() {
   if (asks?.length && !asks.some(p => p.id === S.focus)) { S.focus = S.chosen = asks[0].id; S.shownAt = now() }
   const old = at === 'traces' && route[1] && !route[2], chat = old || at === 'task' && tabOf(S.tasks[route[1]], route[2]) === 'talk', m = document.getElementById('main')
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
-  const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
+  const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], _ = (F.talk = chat && !!mine, F.auto = chat && beside1(mine)), onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
   const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
@@ -129,7 +131,7 @@ function pane(q, at) {
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
     <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${solid('gear')}<span>Settings</span></a></div></aside>`
 }
-onChange(draw)
+onChange(() => { draw(); looked() })
 S.told = told
 S.again = () => again()
 
@@ -320,7 +322,7 @@ const ACT = {
   partskip(e, d) { const l = Z1.skip[d.id] ||= [], i = +d.i; Z1.skip[d.id] = l.includes(i) ? l.filter(x => x !== i) : [...l, i]; changed() },
   async copycode(e) { const b = e.target.closest('.mdc'); try { await navigator.clipboard.writeText(b.querySelector('pre').textContent) } catch { return toast('Your browser did not allow copying', true) } toast('Copied') },
   keepmsg(e, d) { save(S.full[route[1]].spans.find(s => s.id === d.id).text) },
-  ...DECK,
+  ...DECK, ...DESIGN, ...PVACT,
   insert: (e, d) => insert(d.toField, d.v),
   async copy(e, d) {
     const s = S.full[route[1]]?.spans.find(s => s.id === d.id)
@@ -335,7 +337,7 @@ const ACT = {
   shuttab(e, d) { const to = closeTab(+d.i, route); if (to) location.hash = to; changed() },
   reload() { location.reload() }, openmade: (e, d) => run('openmade', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), reveal: (e, d) => run('reveal', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), sheet: (e, d) => { V1.sheet[d.path] = +d.i; changed() }, agview: (e, d) => { G1.view = d.v; changed() }, scof: (e, d) => { Q1.of = d.id; changed() }, scdrill: (e, d) => { Q1.drill = d.v === '1'; changed() },
   nextup() { const { cur } = current(); if (cur) go(`task/${cur.t.id}/${cur.kind === 'review' ? 'review' : 'talk'}`) },
-  files: (e, d) => toggle(d.v),
+  files: (e, d) => d.v === 'on' ? panel1(S.tasks[route[1]]) : toggle(d.v),
   file: (e, d) => openFile(owner(d.id), d.path, +d.line || 0),
   async openlink(e, d) {
     const el = e.target.closest('[data-desk]'), id = el ? el.dataset.desk : route[0] === 'task' ? route[1] : route[0] === 'traces' && route[1] ? 'old:' + route[1] : ''
@@ -435,7 +437,7 @@ const ACT = {
   },
   sktry(e, d) { const x = SK.list.find(s => s.id === d.id); unaim(); N.from = null; PICK.newtext = x.name; go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60) },
   unfrom() { N.from = null; changed(); $('newtext')?.focus() },
-  env() { E.on = F.on || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.on) toggle('on'); E.at = 0; changed() },
+  env() { E.on = F.out || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.out) panel1(S.tasks[route[1]]); E.at = 0; changed() },
   openin: (e, d) => run('openin', { task: d.id, with: d.v }),
   evcopy(e, d) { navigator.clipboard.writeText(d.v); S.copied = d.v; changed(); setTimeout(() => { S.copied = null; changed() }, 1400) },
   way(e, d) { way1(d.v); changed(); $('newtext')?.focus() },
@@ -689,7 +691,7 @@ document.addEventListener('keyup', release)
 
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (route[0] === 'settings' && !pal) return $('pfq')?.focus(); return pal ? (pal = null, changed()) : ACT.palette() }
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && 'bj'.includes(e.key.toLowerCase()) && !e.target.matches('[contenteditable]')) { e.preventDefault(); return e.key.toLowerCase() === 'b' ? ACT.slim() : route[0] === 'task' ? toggle('on') : null }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && 'bj'.includes(e.key.toLowerCase()) && !e.target.matches('[contenteditable]')) { e.preventDefault(); return e.key.toLowerCase() === 'b' ? ACT.slim() : route[0] === 'task' ? panel1(S.tasks[route[1]]) : null }
   if (pal) {
     if (e.key === 'Escape') pal = null
     else if (/^Arrow/.test(e.key)) {
@@ -747,6 +749,9 @@ document.addEventListener('keydown', e => {
 })
 
 const tip = $('tip')
+// Once pressed it has said what it had to say, and a page in a frame does not tell when the pointer moved onto it.
+document.addEventListener('pointerdown', () => { tip.hidden = true }, true)
+document.addEventListener('pointerout', e => { if (e.relatedTarget?.localName === 'iframe' || !e.relatedTarget) tip.hidden = true })
 document.addEventListener('pointerover', e => {
   const t = e.target.closest?.('[data-tip],[title]')
   // The browser's own tooltip is slow and unstyled, so ours takes its text while the pointer is there.

@@ -3,7 +3,7 @@ import { fileList, filesPage } from './shown.js'
 import { hint } from './keys.js'
 import { head } from './head.js'
 import { run } from './run.js'
-import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks } from './core.js'
+import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold } from './core.js'
 import { S, STATE, agent, all, face, flags, sign, spent, thinker, verdict, practice, plat } from './store.js'
 import { gate } from './auto.js'
 import { code, hand } from './floor.js'
@@ -134,7 +134,7 @@ function file(t, f, x, i, shut, canCheck) {
   return h`<section class="df ${shut ? 'shut' : ''} ${canCheck && isSeen(f, x) ? 'seen' : ''}" id="f${i}" data-k="f${x.path}"><header><button data-act="fold" data-id="${t.id}" data-path="${x.path}" data-shut="${shut ? 1 : ''}" aria-expanded="${!shut}">${icon('right')}<span class="cut"><b>${name}</b> <span class="mute">${(dir || '').replace(/\/$/, '')}</span></span>${x.status === 'added' ? badge('', 'New') : x.status === 'deleted' ? badge('err', 'Deleted') : ''}${flags(x)}${mine.length ? badge('info', many(mine.length, 'note')) : ''}${ai.length ? badge('warn', many(ai.length, 'point')) : ''}<span class="push">${x.binary ? '' : grew(x.add, x.del)}</span></button>
     ${x.status === 'deleted' ? '' : h`<button class="tool" data-act="file" data-id="${t.id}" data-path="${x.path}" aria-label="Open the whole file" title="Open the whole file">${icon('panel')}</button>`}${canCheck ? h`<label class="tick small"><input type="checkbox" data-act="viewed" data-id="${t.id}" data-i="${i}" ${isSeen(f, x) ? 'checked' : ''} aria-label="Read ${x.path}">Read</label>` : ''}</header>
     ${shut ? '' : h`<div class="body">${loose.map(n => h`<div class="nt ai"><p>Line ${n.line}: ${n.what}</p></div>`)}${x.binary ? drawn1(t, x) : rows}
-    ${all ? '' : h`<button class="more link small" data-act="wide" data-id="${wide}">Show all ${total} lines</button>`}${x.cut ? h`<p class="mute" style="padding:12px">This file is long, so only the first part is shown.</p>` : ''}</div>`}</section>`
+    ${all ? '' : h`${unfold(wide, false, `${total} lines`, '')}`}${x.cut ? h`<p class="mute" style="padding:12px">This file is long, so only the first part is shown.</p>` : ''}</div>`}</section>`
 }
 
 /** A file that is not text, as it looks. */

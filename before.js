@@ -1,6 +1,6 @@
 // A conversation held earlier, drawn like any other: your words, what it did, its answer. The same turns
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
-import { clock, dur, get, h, icon, many, md, now } from './core.js'
+import { clock, dur, get, h, icon, many, md, now, unfold } from './core.js'
 import { S, changed, mark, midnight, plat } from './store.js'
 import { ownWords, step, steps } from './run.js'
 import { inner } from './talk.js'
@@ -30,7 +30,7 @@ export async function readOn(id) { const b = B1[key1(id)]; if (!b || b.error || 
 /** What you wrote. Something long that you pasted is folded, with a way to see all of it. */
 export function mine1(key, text, draw = x => x) {
   const long = text.length > 1400 || text.split('\n').length > 16, all = S.wide[key]
-  return h`<div class="prose ${long && !all ? 'lng1' : ''}">${draw(text)}</div>${long ? h`<button class="link small" data-act="wide" data-id="${key}" data-was="">${all ? 'Show less' : 'Show all of it'}</button>` : ''}`
+  return h`<div class="prose ${long && !all ? 'lng1' : ''}">${draw(text)}</div>${long ? h`${unfold(key, all)}` : ''}`
 }
 const files1 = (id, g) => { const t = oldOne(id), l = linked(t, g.said), a = (g.art || []).map(p => ({ path: 'earlier:/' + p.replace(/\\/g, '/') })), all = [...a, ...l.filter(x => !a.some(y => y.path.toLowerCase() === x.path.toLowerCase()))]; return all.length ? shelf(t, all, 24, 'b' + g.n) : '' }
 const only = g => g.art?.length ? ownWords(g.said).split('\n').filter(x => !g.art.includes(x.trim())).join('\n') : ownWords(g.said)

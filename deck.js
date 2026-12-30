@@ -2,6 +2,7 @@
 // width, so a thumbnail and a full screen are the same drawing. Close to the original, not the same.
 import { h, icon, loader, many } from './core.js'
 import { md } from './mdown.js'
+import { page2 } from './preview.js'
 import { changed } from './store.js'
 
 export const K1 = { at: {}, src: {}, size: {}, full: {} }
@@ -69,24 +70,25 @@ const SHUT = document.querySelector('meta[name=program]') ? '' : h`sandbox="allo
 /** A page as it was drawn, all of it at once; it runs shut in, see pages.py. `small` is the picture of it on a card. */
 export function page1(url, key, wide, small) {
   const z = K1.size[key], fixed = wide || z?.fixed && [z.w, z.h], full = !small && K1.full[key]
-  return h`<div class="pg1 ${fixed && !full ? 'fit1' : ''} ${full ? 'full1' : ''} ${z ? '' : 'wait1'}" data-k="pg${key}" style="${fixed ? `--w:${fixed[0]}px;--h:${Math.max(fixed[1], z?.h || 0)}px` : z ? `--h:${z.h}px` : ''}"><iframe ${SHUT} src="${url}" data-page="${key}" title="${small ? '' : 'Preview'}" ${small ? 'tabindex="-1" loading="lazy"' : ''}></iframe>${z || small ? '' : loader('Opening')}</div>`
+  return h`<div class="pg1 ${fixed && !full ? 'fit1' : ''} ${full ? 'full1' : ''} ${z ? '' : 'wait1'}" data-k="pg${key}" style="${fixed ? `--w:${fixed[0]}px;--h:${small ? fixed[1] : Math.max(fixed[1], z?.h || 0)}px` : z ? `--h:${z.h}px` : ''}"><iframe ${SHUT} src="${url}" data-page="${key}" title="${small ? '' : 'Preview'}" ${small ? 'tabindex="-1" loading="lazy"' : ''}></iframe>${z || small ? '' : loader('Opening')}</div>`
 }
 addEventListener('message', e => {
   const l = e.data?.pageSize
   if (!Array.isArray(l) || !l.every(n => Number.isFinite(n) && n >= 0)) return
   const f = [...document.querySelectorAll('iframe[data-page]')].find(f => f.contentWindow === e.source)
   if (!f) return
+  if (f.closest('.pv0:not(.auto,.fixed)') || f.classList.contains('next')) return
   const key = f.dataset.page, w = Math.min(6000, Math.round(l[0])), h = Math.min(20000, Math.max(200, Math.round(l[1]))), was = K1.size[key]
   K1.size[key] = { w: Math.max(w, was?.w || 0), h, fixed: was?.fixed || w > f.clientWidth + 24 }
   if (JSON.stringify(was) !== JSON.stringify(K1.size[key])) changed()
 })
-export function show1(c, key, path, src, url) {
+export function show1(c, key, path, src, url, t) {
   if (c.made === 'slides') return deck(c, key)
   if (c.made === 'paper') return paper(c)
   if (c.made === 'pdf') return h`<div class="pdf0">${loader('Opening')}<iframe class="pdf1" src="${src}#toolbar=0&navpanes=0&view=FitH" title="${path}"></iframe></div>`
   if (c.text != null && TXT.test(path)) return h`<div class="pap1 txt1">${c.text}</div>`
   if (c.text != null && MD.test(path)) return h`<div class="pap1 md">${md(c.text)}</div>`
-  if (c.text != null && PAGE.test(path) && url) return page1(url, key, c.wide)
+  if (c.text != null && PAGE.test(path) && url) return page2(url, key, c.wide, SHUT, t)
   if (c.text != null && PAGE.test(path)) return h`<iframe class="pdf1" sandbox srcdoc="${c.text}" title="${path}"></iframe>`
   return ''
 }
@@ -94,7 +96,7 @@ export const DECK = {
   slideto(e, d) { K1.at[d.id] = Math.max(0, +d.i); changed(); requestAnimationFrame(() => document.querySelector(`.dk1[data-deck="${CSS.escape(d.id)}"] .dkt [aria-current]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })) },
   slidefull(e) { const b = (e.target.closest('.dk1') || document.querySelector('.dk1')); document.fullscreenElement ? document.exitFullscreen() : b?.requestFullscreen(); b?.focus() },
   zoom1(e, d) { K1.full[d.id] = !K1.full[d.id]; changed() },
-  large1() { document.fullscreenElement ? document.exitFullscreen() : document.querySelector('.fcode :is(.pg1,.mv1,.film1)')?.requestFullscreen() },
+  large1() { document.fullscreenElement ? document.exitFullscreen() : document.querySelector('.fcode :is(.pv0,.pg1,.mv1,.film1)')?.requestFullscreen().catch(() => {}) },
   srcview(e, d) { K1.src[d.path] = !asCode(d.path); changed() },
 }
 document.addEventListener('keydown', e => {

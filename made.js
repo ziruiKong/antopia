@@ -110,7 +110,7 @@ function cards1(t, l, key) {
 const letter = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26)
 /** The whole thing, in the file panel. */
 export function look(t, p, c) {
-  if (reads(c) || c?.text != null && readable(p) && !asCode(p)) return h`<div class="mv4" data-k="v${p}">${show1(c, t.id + p, p, src(t, p, c), isPage(p) && ask1('page', t, p) + '&v=' + encodeURIComponent(c.v || ''))}</div>`
+  if (reads(c) || c?.text != null && readable(p) && !asCode(p)) return h`<div class="mv4" data-k="v${p}">${show1(c, t.id + p, p, src(t, p, c), isPage(p) && ask1('page', t, p) + '&v=' + encodeURIComponent(c.mark || c.v || ''), t)}</div>`
   if (c?.made === 'film') return h`<div class="mv1 film1" data-k="v${p}">${FILM.test(p) ? h`<video controls src="${ask1('play', t, p)}"></video>` : h`<audio controls src="${ask1('play', t, p)}"></audio>`}</div>`
   if (!c?.made) return ''
   if (c.made === 'picture') return h`<div class="mv1" data-k="v${p}"><img src="${src(t, p, c)}" alt="${base(p)}"></div>`
