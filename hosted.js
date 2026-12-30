@@ -1,5 +1,6 @@
 // The interface on a public page. Once you have said yes on your computer, it works with the agents there: the page
 // talks to the ANTOPIA running on that computer, in the background. Until then practice agents show how it goes.
+if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.slice(0, -5) + location.search + location.hash)      // the address is /app
 const home = document.querySelector('meta[name=program]').content
 const top1 = window.top === window              // never from inside someone else's page
 const box = await caches.open('antopia').catch(() => null)
