@@ -2,7 +2,7 @@
 // The steps are read from the record, not from a promise: neighbouring actions of one kind are one step.
 import { dur, h, icon, money, now, plainly } from './core.js'
 import { F } from './files.js'
-import { S, plat, spent, verdict } from './store.js'
+import { S, desk, onPage, plat, spent, verdict } from './store.js'
 import { E, around } from './around.js'
 
 const base = p => String(p).split(/[\\/]/).at(-1)
@@ -12,13 +12,14 @@ export const ownWords = s => String(s || '').replace(TEAMLINE, '').trim()
 const first = s => { const p = plainly(ownWords(s)).replace(/[`*]/g, '').split(/(?<=[.!?:])\s+|\n+/).filter(Boolean); return (/:$/.test(p[0] || '') && p[1] ? p[1].replace(/^[-•]\s*/, '') : p[0] || '').slice(0, 110) }
 const KIND = { Read: 'look', Grep: 'look', Glob: 'look', Agent: 'help', Task: 'help', Edit: 'edit', MultiEdit: 'edit', Write: 'edit', Check: 'test', Bash: 'run', PowerShell: 'run', Picture: 'draw' }
 const NOTE = { brief: 'brief', ask: 'team', reply: 'team', none: 'team', help: 'team', part: 'team', answer: '', show: '' }
-const kindOf = s => s.kind === 'note' ? NOTE[s.name] ?? 'note' : s.kind === 'wait' || s.name === 'AskUserQuestion' ? 'you' : s.kind !== 'tool' ? '' : KIND[s.name] === 'run' && /\b(test|pytest|unittest|jest|vitest)\b/.test(s.label) ? 'test' : KIND[s.name] || 'other'
+const kindOf = s => s.kind === 'note' ? NOTE[s.name] ?? 'note' : s.kind === 'wait' || s.name === 'AskUserQuestion' ? 'you' : s.kind !== 'tool' ? '' : KIND[s.name] === 'run' && s.label.startsWith('desk ') ? 'desk' : KIND[s.name] === 'run' && /^page (see|go|act)\b/.test(s.label) ? 'page' : KIND[s.name] === 'run' && /^web (see|go|act)\b/.test(s.label) ? 'web' : KIND[s.name] === 'run' && /\b(test|pytest|unittest|jest|vitest)\b/.test(s.label) ? 'test' : KIND[s.name] || 'other'
 const uniq = l => [...new Set(l)]
 function title(g) {
   const f = uniq(g.l.map(s => base(s.label))), last = g.l.at(-1)
-  return { look: f.length > 2 ? `Read ${f.length} files` : `Read ${f.join(' and ')}`, edit: f.length > 2 ? `Change ${f.length} files` : `Change ${f.join(' and ')}`, test: 'Run the tests', run: g.l.length > 1 ? `Run ${g.l.length} commands` : 'Run a command', help: last.label, brief: 'Read what the team knows', note: last.name === 'hand' ? `Handed to ${plat({ engine: last.label }).name}` : first(last.label), say: first(last.text),
+  const dk = g.k === 'desk' && desk(last.label), live = last.t1 == null
+  return { page: live ? 'Using ANTOPIA' : 'Use ANTOPIA', web: live ? 'Using the web' : 'Use the web', desk: !dk?.app ? 'Look which programs are open' : dk.verb === 'see' ? `${live ? 'Looking' : 'Look'} at ${dk.app}` : dk.verb === 'open' ? `Open ${dk.app}` : `${live ? 'Working' : 'Work'} in ${dk.app}`, look: f.length > 2 ? `Read ${f.length} files` : `Read ${f.join(' and ')}`, edit: f.length > 2 ? `Change ${f.length} files` : `Change ${f.join(' and ')}`, test: 'Run the tests', run: g.l.length > 1 ? `Run ${g.l.length} commands` : 'Run a command', help: last.label, brief: 'Read what the team knows', note: last.name === 'hand' ? `Handed to ${plat({ engine: last.label }).name}` : first(last.label), say: first(last.text),
     team: last.name === 'help' ? last.label : last.name === 'part' ? `${last.by} handed in its part` : last.name === 'reply' ? `Ask ${last.by || 'a colleague'}` : last.name === 'ask' ? `Answer ${last.by}` : 'Ask a colleague',
-    you: last.name === 'show' ? 'Show you a sample' : last.name === 'parts' ? last.ok === false ? 'Do it alone' : 'Offer to share the work' : last.name === 'question' || last.name === 'AskUserQuestion' ? 'Ask you' : last.t1 == null ? 'Ask for your permission' : last.ok === false ? 'You said no' : 'You allowed it', other: last.name === 'Skill' ? `Used the ${base(last.label)} skill` : last.name === 'TodoWrite' ? 'Keep its list of steps' : last.name === 'WebSearch' ? 'Search the web' : last.name === 'WebFetch' ? 'Read a web page' : last.name }[g.k]
+    you: last.name === 'show' ? 'Show you a sample' : last.name === 'parts' ? last.ok === false ? 'Do it alone' : 'Offer to share the work' : last.name === 'question' || last.name === 'AskUserQuestion' ? 'Ask you' : last.t1 == null ? 'Ask for your permission' : last.ok === false ? 'You said no' : 'You allowed it', other: last.name === 'js' ? last.label || 'Use a program' : last.name === 'Skill' ? `Used the ${base(last.label)} skill` : last.name === 'TodoWrite' ? 'Keep its list of steps' : last.name === 'WebSearch' ? 'Search the web' : last.name === 'WebFetch' ? 'Read a web page' : last.name }[g.k]
 }
 /** Neighbouring actions of one kind are one step. `whole` is the full record, for what helpers did. */
 export function steps(t, spans, whole = spans, live = ['running', 'waiting'].includes(t.state)) {
@@ -41,13 +42,15 @@ export function steps(t, spans, whole = spans, live = ['running', 'waiting'].inc
   for (const g of out) {
     g.t0 = Math.min(...g.l.map(s => s.t0)); const e = g.l.map(s => s.t1); g.t1 = e.includes(null) || e.includes(undefined) ? g.k === 'say' || g.l[0].kind === 'note' ? g.t0 : null : Math.max(...e)
     g.bad = g.l.at(-1).ok === false && g.k !== 'you' && g.k !== 'note'; g.title = title(g)
+    if (g.k === 'desk') { const d = [...g.l].reverse().map(s => desk(s.label)).find(d => d?.steps.length || d?.task); if (d) { g.title = `${g.t1 == null ? 'Working' : 'Work'} in ${d.app}`; g.said = d.task || d.steps.map(s => s.v === 'type' ? `${s.on}: ${s.text}` : s.on.replace(/(.)Button$/, '$1')).join(' · ') } }
+    if (g.k === 'page' || g.k === 'web') g.said = g.l.map(s => onPage(s.label)).flatMap(d => !d ? [] : d.verb === 'go' ? [d.to] : d.steps.map(s => s.text ? `${s.on}: ${s.text}` : s.on)).join(' · ') || 'Read the page'
     if (g.k === 'you' || g.k === 'team') g.said = first(g.l[0].label)
   }
   if (live && out.length) out.at(-1).on = true
   return out
 }
-const CODE = { look: 'read', edit: 'edit', test: 'test', run: 'shell', help: 'helper', team: 'team', you: 'you', other: 'tool', brief: 'notes', note: 'rule', hand: 'hand over' }
-const SIGN = { look: 'search', edit: 'file', test: 'check', run: 'terminal' }
+const CODE = { look: 'read', edit: 'edit', test: 'test', run: 'shell', desk: 'window', page: 'antopia', web: 'browser', help: 'helper', team: 'team', you: 'you', other: 'tool', brief: 'notes', note: 'rule', hand: 'hand over' }
+const SIGN = { look: 'search', edit: 'file', test: 'check', run: 'terminal', desk: 'eye', page: 'eye', web: 'globe' }
 /** What a step did, short enough for a capsule. */
 const caps = g => { const n = g.k === 'you' ? 1 : (g.in || g.l).length; return CODE[g.k] ? h`<code>${CODE[g.k]}${n > 1 ? ` ×${n}` : ''}</code>` : '' }
 /** One step: how it stands, what it is, why, and behind a fold what it used. `inner` draws one use. */

@@ -28,6 +28,8 @@ function build(name) {
   const r = () => { x = Math.imul(x ^ x >>> 13, 1540483477) >>> 0; return x % 1000 / 1000 }, v = (a, b) => a + (b - a) * r(), of = l => l[Math.floor(r() * l.length)]
   return { head: [v(4, 9), v(4.2, 7.6), of(['round', 'square', 'heart', 'tri'])], mid: [v(1.6, 4.4), v(3.4, 6.8)], back: [v(3.8, 7.4), v(4.4, 8.4), of(['solid', 'ring', 'bands', 'sting'])], legs: [v(8, 15.5), of(['even', 'wide', 'tall', 'bent'])], jaw: v(0, 6), feel: of(['elbow', 'short', 'long']), spines: Math.floor(v(0, 3)), nodes: r() > .7 ? 2 : 1, hue: of(HUES) }
 }
+/** A number that follows from a name, the same every time. */
+export const build1 = name => { let x = 2166136261; for (const c of name.toLowerCase()) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return (x ^ x >>> 11) >>> 0 }
 /** The colour that stands for an agent wherever it shows up. */
 export const tint = name => build(name).hue[0]
 

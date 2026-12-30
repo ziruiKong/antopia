@@ -4,6 +4,7 @@ import { day, dur, get, h, icon, many, plainly, raw } from './core.js'
 import { S, agent, changed, mark, usable } from './store.js'
 import { desks1 } from './floor.js'
 import { graph, paintGraph, send } from './graph.js'
+import { paintTree } from './tree.js'
 import { relay, paintRelay } from './relay.js'
 import { replay, paintReplay, Y } from './replay.js'
 
@@ -72,7 +73,7 @@ export const pickTurn = (id, n) => { PICK[id] = +n; Y.at = null; Y.play = null; 
 /** After each redraw: the lines, measured where things stand. */
 export function paintScene() {
   const r = document.querySelector('.scn1') && held()
-  const go = () => { paintGraph(); paintRelay(); paintReplay(changed) }
+  const go = () => { paintGraph(); paintTree(); paintRelay(); paintReplay(changed) }
   r ? within(r, go) : go()
 }
 // A conversation that is going on elsewhere, in a terminal or an app, keeps moving here.

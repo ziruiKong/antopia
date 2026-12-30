@@ -2,7 +2,7 @@
 // out, what it writes appears letter by letter. For a finished file the same can be played again.
 import { h, icon } from './core.js'
 import { S, all, changed, plat } from './store.js'
-import { arrow } from './herd.js'
+import { arrow, spent } from './herd.js'
 import { tint } from './ant.js'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
@@ -35,9 +35,9 @@ export function strike(el, list) {
     e.box = box
   }
 }
-const label = (t, say) => arrow(t.call, plat(t).mark, tint(t.call), say)
+const label = (t, say) => arrow(t.call, tint(t.call), say, spent(t))
 const DOES = { Read: 'Reading', Edit: 'Editing', MultiEdit: 'Editing', Write: 'Writing' }
-const say = t => DOES[t.doing?.name] || (t.thinking ? 'Thinking' : 'Working')
+const say = (t, line) => DOES[t.doing?.name] ? DOES[t.doing.name] + (line ? ` line ${line}` : '') : t.thinking ? 'Thinking' : 'Working'
 /** Everyone who has this file in hand: the owner of the panel, and others in the same project. */
 function who(t, path) {
   const near = all().filter(x => x !== t && x.repo === t.repo && x.state === 'running' && (x.doing?.label === path || x.changed.some(c => c.path === path)))
@@ -46,7 +46,7 @@ function who(t, path) {
 function put(cur, el, row, end) {
   const r = row.lastElementChild.getBoundingClientRect(), o = el.getBoundingClientRect(), g = document.createRange()
   g.selectNodeContents(row.lastElementChild)
-  const q = [...g.getClientRects()].at(-1) || r, x = Math.min((end ? q.right : r.left + 60) - o.left + 3, el.parentElement.clientWidth + el.parentElement.scrollLeft - 150), y = (end ? q.top : r.top) - o.top + 9
+  const q = [...g.getClientRects()].at(-1) || r, x = Math.min((end ? q.right : r.left + 60) - o.left + 3, el.parentElement.clientWidth + el.parentElement.scrollLeft - 210), y = (end ? q.top : r.top) - o.top + 9
   cur.style.translate = `${Math.max(46, x).toFixed(1)}px ${y.toFixed(1)}px`
 }
 /** Called after each drawing of the panel. `t` owns it; `el` holds the lines. */
@@ -58,7 +58,7 @@ export function cursors(t, el, path) {
   for (const c of [...layer.children]) if (!have.has(c.dataset.id)) c.remove()
   list.forEach((x, i) => {
     let c = [...layer.children].find(c => c.dataset.id === x.id)
-    const word = say(x), key = word + x.state
+    const last = x === t ? edits(t.id, path).at(-1) : null, word = say(x, last?.add.at(-1)), key = word + x.state
     if (!c) { layer.insertAdjacentHTML('beforeend', label(x, word)); c = layer.lastElementChild; c.dataset.id = x.id; c.key = key }
     if (c.key !== key) { c.key = key; c.querySelector('small').textContent = word }
     c.classList.add('busy1')

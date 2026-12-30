@@ -185,28 +185,47 @@ export const verdict = (v, changedAny = true) => !changedAny ? ['mute', 'No file
 /** What a request would do, as short capsules. What the rules can't tell is said once, not three times. */
 export function facts(r) {
   const l = [], no = []
-  r.scope === 'inside' ? l.push(['ok', 'In its own copy']) : r.scope === 'outside' ? l.push(['odd', h`Outside its copy: <span class="mono" title="${r.paths.join('\n')}">${r.paths.slice(0, 2).map(p => p.split(/[\\/]/).filter(Boolean).slice(-2).join('/')).join(', ')}${r.paths.length > 2 ? ` and ${r.paths.length - 2} more` : ''}</span>`]) : no.push('where it acts')
+  r.scope === 'inside' ? l.push(['ok', 'In its own copy']) : r.scope === 'outside' ? l.push(['odd', !r.paths.length ? 'Outside its copy' : h`Outside its copy: <span class="mono" title="${r.paths.join('\n')}">${r.paths.slice(0, 2).map(p => p.split(/[\\/]/).filter(Boolean).slice(-2).join('/')).join(', ')}${r.paths.length > 2 ? ` and ${r.paths.length - 2} more` : ''}</span>`]) : no.push('where it acts')
   r.undo === 'yes' ? l.push(['ok', 'Can be undone']) : r.undo === 'no' ? l.push(['odd', "Can't be undone"]) : no.push('whether it can be undone')
   r.reach === 'local' ? l.push(['ok', 'Reaches no one else']) : r.reach === 'network' ? l.push(['odd', 'Uses the internet']) : r.reach === 'public' ? l.push(['odd', 'Others may see the result']) : no.push('who else it reaches')
   return { l, no }
 }
 const WHY = {
   owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
-  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It works in your real desktop, by mouse and keyboard.',
+  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It presses and types in a program on your computer.', window: 'It looks at a program that is open on your computer.', surf: 'It has a browser window of its own, signed in nowhere. One yes lasts for this task, and you see every step. Passwords and payments stay with you.', page: 'One yes lasts for this task. You see every step on the page and can stop it. Steps that start or change something still ask.', allof: 'One yes covers everything it does there in this task.',
   web: 'It reads the web.', tool: 'This tool is new to ANTOPIA.',
   'check:test': "It runs the project's own tests.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
 }
 export const why = r => r.why.map(w => WHY[w]).filter(Boolean).join(' ')
 
+/** What a command does in the window of a program: `desk act Calculator "press:Seven"`. Nothing when there is more to the command than that. */
+export function desk(cmd) {
+  const m = /^\s*(?:&\s*)?(?:desk|"[^"$`]*"\s+"[^"$`]*desk\.py")\s+(see|act|open|apps|do|stage)\b((?:\s+(?:"[^"$`\\]*"|[\w.:#=@+-]+))*)\s*$/.exec(cmd || '')
+  if (!m) return null
+  const [app = '', ...rest] = [...m[2].matchAll(/"([^"]*)"|(\S+)/g)].map(x => x[1] ?? x[2])
+  return { verb: m[1], app, steps: m[1] === 'act' ? rest.map(x => { const [, v, a] = /^(press|type|choose|key|scroll):(.*)$/s.exec(x) || [, '', x], i = v === 'type' || v === 'choose' ? a.indexOf('=') : -1; return { v, on: (i < 0 ? a : a.slice(0, i)).replace(/^#/, ''), text: i < 0 ? '' : a.slice(i + 1) } }) : [], task: m[1] === 'do' ? rest.join(' ') : '' }
+}
+/** The same for ANTOPIA's own page. */
+export function onPage(cmd) {
+  const m = /(?:page|surf|web)(?:\.py")?\s+(see|go|act)\b(.*)$/s.exec(cmd || ''), d = m && desk(`desk act x ${m[1] === 'act' ? m[2] : ''}`)
+  return m ? { verb: m[1], to: m[1] === 'go' ? m[2].trim().replace(/^"(.*)"$/s, '$1') : '', steps: d?.steps || [] } : null
+}
+/** Its steps in that window, one after the other. */
+export const presses = d => d?.steps.length ? h`<ol class="dk1">${d.steps.map(s => h`<li>${s.v !== 'press' && s.text ? h`<span>${s.on}</span><b>${s.text}</b>` : h`<b>${s.on.replace(/(.)Button$/, '$1')}</b>`}</li>`)}</ol>` : d?.task ? h`<p class="dk2">${d.task}</p>` : ''
+
 export function wants(tool, r) {
   if (tool === 'Bash' || tool === 'PowerShell') {
+    if (r.why.includes('page')) return 'wants to use ANTOPIA'
+    if (r.why.includes('surf')) return 'wants to use the web'
+    if (r.why.includes('desktop')) return 'wants to work in a program on your computer'
+    if (r.why.includes('window')) return 'wants to look at a program on your computer'
     if (r.why.includes('publish')) return 'wants to publish something'
     if (r.why.includes('check:test')) return 'wants to run the tests'
     if (r.why.includes('destroy')) return 'wants to run a command that deletes or rewrites'
     if (r.why.includes('network')) return 'wants to use the internet'
     return 'wants to run a command'
   }
-  return { Edit: 'wants to edit a file', Write: 'wants to write a file', Read: 'wants to read a file', WebFetch: 'wants to open a web page', WebSearch: 'wants to search the web', ExitPlanMode: 'wants you to approve its plan' }[tool] || `wants to use ${tool}`
+  return { Permission: 'asks for your permission', Edit: 'wants to edit a file', Write: 'wants to write a file', Read: 'wants to read a file', WebFetch: 'wants to open a web page', WebSearch: 'wants to search the web', ExitPlanMode: 'wants you to approve its plan' }[tool] || `wants to use ${tool}`
 }
 export const FLAG = {
   unplanned: ['Not in the plan', ''], sensitive: ['Sensitive', ''], deleted: ['Deleted', 'bad'], 'tests-cut': ['Tests removed', 'bad'],

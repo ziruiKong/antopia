@@ -33,13 +33,20 @@ function place(t, e, x, give) {
   const is = x.state === 'on' ? 'Connected' : 'No answer', cls = x.state === 'on' ? '' : 'mute'
   return cell(e, '', x.own ? drop(`on igo ${cls} ${sure ? 'sure' : ''}`, h`${lamp(x.state === 'on')}<span class="igs"><span>${is}</span><span>${sure ? 'Sure?' : 'Disconnect'}</span></span>`) : h`<span class="on ${cls}">${lamp(x.state === 'on')}${is}</span>`)
 }
-const takes = a => here().filter(e => !a.hosts || a.hosts.includes(e))
+/** How far a download is, asked until it is over. */
+const follow = async () => {
+  const d = await get('apps').catch(() => null); if (!d || !APPS.d) return
+  APPS.d.catalog = d.catalog; changed()
+  if (d.catalog.some(a => a.doing && !a.doing.bad)) setTimeout(follow, 700)
+}
+/** A program that ANTOPIA fetches itself: every agent reaches it, so it has one state, not one for each platform. */
+const local = a => h`<span class="ig4 ig7" data-k="all">${a.ready ? h`<button class="on igo ${APPS.sure === a.id ? 'sure' : ''}" data-act="progdrop" data-id="${a.id}" title="Remove it from this computer">${lamp(true)}<span class="igs"><span>Ready</span><span>${APPS.sure === a.id ? 'Sure?' : 'Remove'}</span></span></button>` : a.doing && !a.doing.bad ? turning(a.doing.say === 'Downloading' ? `${Math.round(a.doing.at / .9 * 100)}%` : a.doing.say) : h`<button class="btn" data-act="progadd" data-id="${a.id}" title="${a.doing?.bad || 'Downloads 33 MB and sets it up. Nothing is installed into Windows'}">${a.doing?.bad ? 'Try again' : 'Set up'}</button>`}</span>`
 /** A tool from the list: one press gives it to every platform here. */
 function places(a) {
-  if (a.hosts && !a.ready && !on(a.id).length) return h`<span class="ig4 ig7" data-k="all"><a class="btn" href="${a.get}" target="_blank" rel="noreferrer" title="Install it, then come back here">Get it${icon('out')}</a></span>`
+  if (a.program) return local(a)
   const by = Object.fromEntries(HOSTS.map(e => [e, on(a.id, e).sort((x, y) => (y.state === 'on') - (x.state === 'on'))[0]]))
-  if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${takes(a).length ? '' : 'disabled'} title="For ${takes(a).map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
-  return HOSTS.map(e => place(a, e, by[e], !a.hosts || a.hosts.includes(e) ? {} : null))
+  if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${here().length ? '' : 'disabled'} title="For ${here().map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
+  return HOSTS.map(e => place(a, e, by[e], {}))
 }
 /** One that was set up elsewhere can go to the other platform too, unless it belongs to an account. */
 function others(t) {
@@ -94,6 +101,8 @@ async function doing(key, name, b, good) {
 export const APPACT = {
   appmine() { APPS.mine = !APPS.mine; changed() }, aphost(e, d) { APPS.engine = d.v; changed() },
   apcat(e, d) { APPS.cat = d.v; changed() }, apagain() { loadApps(true); changed() },
+  async progadd(e, d) { await post('addprogram', { id: d.id }).catch(x => toast(x.message)); follow() },
+  async progdrop(e, d) { if (APPS.sure !== d.id) { APPS.sure = d.id; return changed() } APPS.sure = ''; await post('dropprogram', { id: d.id }).catch(x => toast(x.message)); follow() },
   async appadd(e, d) { const { id, v } = d; if (await doing(id + v, 'addapp', d.u ? { engine: v, name: d.n, url: d.u } : { engine: v, app: id }, 'Connected. New tasks can use it')) { for (const e of v ? [v] : HOSTS) APPS.sign.add(id + e); changed() } },
   appown: () => doing('own', 'addapp', { engine: APPS.engine, name: APPS.name, url: APPS.url }, 'Added. New tasks can use it'),
   async appsign(e, d) { const { id, v } = d; if (await doing(id + v, 'signapp', { engine: v, name: d.n }, 'Signed in')) { APPS.sign.add(id + v); changed() } },
@@ -108,5 +117,7 @@ export const APPIN = { apq: v => { APPS.q = v; changed() }, apname: v => { APPS.
 // Back from the window you signed in at: look again by itself.
 addEventListener('focus', () => {
   if (APPS.d?.on.some(x => x.asking)) loadApps(true)
-  if (APPS.d?.catalog.some(a => a.hosts && !a.ready) && location.hash.startsWith('#/tools')) get('apps').then(d => { APPS.d.catalog = d.catalog; changed() }).catch(() => {})
 })
+
+/** The way to the tools from under the message box, with the marks of those already there. */
+export const reach = () => { const l = [...new Set((APPS.d?.on || []).filter(x => x.state === 'on').map(x => x.app).filter(known))], show = (l.length ? l : ['gmail', 'slack', 'notion']).slice(0, 4); return h`<a class="hba" href="#/tools"><span>${l.length ? 'Apps' : 'Connect apps'}</span><i>${show.map(id => h`<span data-k="${id}">${brand(id, id)}</span>`)}</i></a>` }

@@ -2,7 +2,6 @@
 import { ago, get, h, icon, many, md, post, toast } from './core.js'
 import { S, agent, changed, mark } from './store.js'
 import { isMade, shelf } from './made.js'
-import { APPS } from './apps.js'
 
 export const SK = { tab: '', q: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path, short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n)
@@ -68,13 +67,13 @@ const flow = t => t.split(/(^```[\s\S]*?^```.*$)/m).map((x, i) => i % 2 ? x : x.
 const wait = n => Array.from({ length: n }, (_, i) => h`<div class="lgr sk1 sk0" data-k="w${i}"><i style="--w:${[34, 26, 30, 22][i % 4]}%"></i><i style="--w:${[52, 44, 58, 40][i % 4]}%"></i></div>`)
 const row = (x, end) => h`<div class="lgr sk1 ${SK.at && (SK.at.id ? SK.at.id === x.id : key(SK.at) === key(x)) ? 'on' : ''}" data-k="${x.id || key(x)}"><button data-act="skat" data-id="${x.id || ''}" data-repo="${x.repo}" data-path="${x.path}"><b class="cut">${x.name}</b><span class="cut mute">${x.text}</span></button>${end}</div>`
 const sw = x => h`<input type="checkbox" class="switch" data-act="skuse" data-id="${x.id}" ${x.on ? 'checked' : ''} aria-label="Offer ${x.name} to the agents" title="${x.on ? 'Offered to every agent' : 'Not offered'}">`
-const ours = x => x.repo && !x.repo.includes('/'), lacks = x => x?.needs && !x.ready, need = x => x.needs[0].toUpperCase() + x.needs.slice(1)
+const ours = x => x.repo && !x.repo.includes('/')
 const fold = (repo, on, ends, body) => h`<div data-k="${repo}"><button class="lg3" data-act="skfold" data-v="${repo}" aria-expanded="${on}">${icon(repo.includes('/') ? 'github' : 'skill')}<b class="cut">${repo}</b>${ends}${icon('down')}</button>${on ? body() : ''}</div>`
 function side() {
   const a = SK.at, k = a.id || key(a), x = { ...a, ...SK.full[k] }, got = mine(x), old = got && !a.id && got.sha !== x.sha && x.sha, uses = (a.id && got?.used || []).map(id => S.tasks[id]).filter(Boolean), busy = SK.busy === key(x), made = uses.filter(t => t.changed?.some(f => f.status !== 'deleted' && isMade(f.path))).slice(-3).reverse()
   return h`<aside class="lg4 sk4" data-k="side${k}"><div class="lg8"><header><span class="lg9">${ours(x) ? h`${icon('skill')}<span class="cut">Comes with ${x.repo}</span>` : h`${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a>`}</span><button class="tool" data-act="skshut" aria-label="Close" title="Close">${icon('x')}</button></header>
     <h3>${x.name}</h3><p class="lg7">${x.text}</p>
-    <div class="sk5">${got && !old ? h`${lacks(got) ? h`<a class="btn go" href="#/tools" data-act="skneed" data-v="${got.needs}">Get ${need(got)}</a>` : got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${lacks(got) ? `Works once ${need(got)} is here` : got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
+    <div class="sk5">${got && !old ? h`${got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
       : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div>
     <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd>${x.left ? h`<dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd>` : ''}<dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}${got && a.id ? h`<label class="sk6 skr">${h`<input type="checkbox" class="switch" data-act="sktrust" data-id="${got.id}" ${got.trust ? 'checked' : ''} aria-label="Run its scripts without asking">`}<span>${got.trust ? 'Run without asking' : 'You are asked first'}</span></label>` : ''}` : 'None'}</dd>${x.sha && !ours(x) ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
     ${x.hidden ? h`<p class="lg7">Its text holds characters nobody can see, so it can’t be added.</p>` : ''}
@@ -87,7 +86,7 @@ function library() {
   const q = SK.q.trim().toLowerCase(), l = SK.list.filter(x => !q || (x.name + ' ' + x.text).toLowerCase().includes(q)), by = new Map(l.filter(ours).map(x => [x.repo, []]))        // what comes with the program stands first
   for (const x of l) by.set(x.repo, [...by.get(x.repo) || [], x])
   if (!l.length) return h`<div class="none1 sk8"><p>${q ? 'No skill by that name.' : 'No skills yet.'}</p><button class="btn" data-act="sktab" data-v="top">Find some on GitHub</button></div>`
-  return [...by].map(([repo, x]) => fold(repo, !SK.shut.has(repo), h`<span class="num">${x.length}</span>`, () => x.map(s => row(s, h`${lacks(s) ? h`<span class="mm3">Needs ${need(s)}</span>` : ''}${SK.news?.includes(s.id) ? h`<span class="mm3 decision">New version</span>` : ''}<span class="sk2 num mute">${s.used?.length ? many(s.used.length, 'use') : ''}</span>${sw(s)}`))))
+  return [...by].map(([repo, x]) => fold(repo, !SK.shut.has(repo), h`<span class="num">${x.length}</span>`, () => x.map(s => row(s, h`${SK.news?.includes(s.id) ? h`<span class="mm3 decision">New version</span>` : ''}<span class="sk2 num mute">${s.used?.length ? many(s.used.length, 'use') : ''}</span>${sw(s)}`))))
 }
 function discover() {
   const l = SK.found[ask()]
@@ -110,7 +109,6 @@ export const SKACT = {
   skfold(e, d) { if (SK.tab === 'mine') { SK.shut.has(d.v) ? SK.shut.delete(d.v) : SK.shut.add(d.v); return changed() } if (SK.open.has(d.v)) { SK.open.delete(d.v); changed() } else unfold(d.v) },
   skat(e, d) { const x = d.id ? SK.list.find(s => s.id === d.id) : SK.repos[d.repo]?.skills?.find(s => s.path === d.path); if (x) show(x) },
   async skopen(e, d) { location.hash = '#/skills'; await loadSkills(); const x = SK.list.find(s => s.id === d.id); if (x) { SK.tab = 'mine'; SK.q = ''; show(x) } },
-  skneed(e, d) { APPS.q = d.v; APPS.cat = '' },
   sknew(e, d) { const x = SK.list.find(s => s.id === d.id); if (x) show({ repo: x.repo, path: x.path, name: x.name, text: x.text, files: x.files, size: x.size, runs: x.runs }) },
   async skadd() {
     const x = { ...SK.at, ...SK.full[key(SK.at)] }; SK.busy = key(x); changed()

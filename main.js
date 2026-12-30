@@ -38,9 +38,10 @@ import { W1, paintStream, streamAt } from './stream.js'
 import { C1, crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
 import { BEFORE, had, readOn } from './before.js'
 import { G, fitGate, gate, gateAt, lowOnes } from './gate.js'
-import { insert, save, sent } from './compose.js'
+import { P2, insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
-import { crawl } from './crawl.js'
+import { field } from './field.js'
+import { press as holdOn, release } from './hold.js'
 import { F, closeFile, files, oldOne, openFile, owner, paintFile, picked, toggle } from './files.js'
 import { bar, closeTab, more, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
@@ -49,6 +50,7 @@ import { M, name, picks, roomRepo, team, typed } from './team.js'
 import { LINK, connect as link } from './connect.js'
 import { H, herd, origin } from './herd.js'
 import { play } from './write.js'
+import './hand.js'
 import { FINDER, finderKey, sessions } from './finder.js'
 import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js'
 import { FLAME, L, paintFlame } from './flame.js'
@@ -81,7 +83,7 @@ function draw() {
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
     <main class="main" id="main">${S.lost ? h`<div class="lost1" role="status" data-k="lost"><svg viewBox="0 0 74 16" width="74" height="16" aria-hidden="true"><path d="M12 8h50"/><circle class="b" cx="37" cy="8" r="2.500"/><circle cx="7" cy="8" r="4"/><circle class="o" cx="67" cy="8" r="4"/></svg><b>Reconnecting</b><span>Closed it? Start ${NAME} again.</span></div>` : ''}${view}</main></div>${shown}</div></div></div>`)
   paintFile(mine || past)
-  crawl()
+  field()
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
   patch(over, h`${removing()}${githubSheet()}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
   liquid()
@@ -510,6 +512,8 @@ const ACT = {
   async handto(e, d) { S.hand = null; changed(); if (await run('handover', { task: d.id, engine: d.to })) openTask(d.id) },
   unteach: (e, d) => run('unteach', { id: d.id }),
   share: e => run('settings', { share: e.target.checked }),
+  teamsee(e, d) { localStorage.teamsee = d.v; changed() },
+  plusopen(e, d) { P2.on = P2.on === d.v ? '' : d.v; changed() },
   apopen() { A.on = !A.on; changed() },
   crewopen() { C1.on = !C1.on; changed() },
   crewn(e, d) { crew1(d.id, d.n); changed() },
@@ -582,6 +586,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]')
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
   if (more.on && !e.target.closest('.ful2')) { more.on = false; changed() }
+  if (P2.on && !e.target.closest('.pl2')) { P2.on = ''; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
   if (F.tree && !e.target.closest('.fdrop')) { F.tree = false; changed() }
   if (APPS.sure && !e.target.closest('.igo')) { APPS.sure = ''; changed() }
@@ -637,28 +642,7 @@ document.addEventListener('submit', e => e.preventDefault())
 document.addEventListener('input', e => { const f = e.target.dataset.in; if (f) IN[f](e.target.value, e.target.dataset) })
 
 // Hard-to-undo choices are held, not clicked, so they can't be skimmed past.
-let hold = null
-function press(b, via) {
-  if (!b || hold?.b === b && hold.done) return
-  if (hold) release()
-  const fill = b.animate([{ transform: 'translateX(-101%)' }, { transform: 'none' }], { duration: 800, fill: 'both', pseudoElement: '::after', easing: 'cubic-bezier(.35,.1,.65,.9)' })
-  const sink = b.animate([{ transform: 'none' }, { transform: 'scale(.965)' }], { duration: 160, fill: 'both', easing: 'ease-out' })
-  const me = hold = { b, fill, sink, done: false }
-  fill.onfinish = () => {
-    if (hold !== me) return
-    me.done = true; sink.cancel()
-    b.animate([{ transform: 'scale(.965)' }, { transform: 'scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })
-    b.animate([{ boxShadow: '0 0 0 0 #e0672a99' }, { boxShadow: '0 0 0 9px #e0672a00' }], { duration: 420, easing: 'ease-out' })
-    setTimeout(() => { if (hold === me) hold = null; fill.cancel(); ACT[b.dataset.act](null, b.dataset, via) }, 260)
-  }
-}
-/** Let go early and the fill runs back from where it was. */
-function release() {
-  if (!hold || hold.done) return
-  const { fill, sink } = hold; hold = null
-  fill.onfinish = () => fill.cancel(); sink.onfinish = () => sink.cancel()
-  fill.updatePlaybackRate(-3); fill.play(); sink.reverse()
-}
+const press = (b, via) => b && holdOn(b, () => ACT[b.dataset.act](null, { ...b.dataset }, via))
 document.addEventListener('pointerdown', e => {
   const c = e.target.closest('#rpc')
   if (!c || e.button) return
@@ -698,7 +682,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; P2.on = ''; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()

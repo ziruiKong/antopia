@@ -1,4 +1,5 @@
 // The colony: what needs you now, what everyone has been doing, all the work.
+import { tree } from './tree.js'
 import { activity } from './view.js'
 import { parting, showing } from './crew1.js'
 import { projects } from './start.js'
@@ -18,7 +19,7 @@ import { stream } from './stream.js'
 import { group } from './swarm.js'
 import { proof, stops, threads, where } from './flow.js'
 import { hint } from './keys.js'
-import { S, STATE, agent, all, mine, queue, practice, current, face, facts, mark, midnight, nm, plat, spent, thinker, usable, verdict, wants, why } from './store.js'
+import { S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js'
 
 export function home() {
   const page = pages()
@@ -34,7 +35,7 @@ function pages() {
     <div class="glide under" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}">${icon(ic)}${name}</button>`)}</div>${inTasks ? h`<div class="glide seg kinds" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}">${icon(ic)}${name}</button>`)}</div>${figures(tasks)}${sieve(tasks)}` : ''}`, show = inTasks ? kept(tasks) : tasks
   if (view === 'live') return h`<div class="page wide">${head}${recap()}<div class="rise" data-k="v-live">${floor()}</div></div>`
   if (view === 'activity') return h`<div class="page wide">${head}<div class="rise" data-k="v-activity">${activity()}</div></div>`
-  if (view === 'graph') { const g = group('g'); return h`<div class="page wide">${head}<div class="rise gwrap ${g ? 'two2' : ''}" data-k="v-graph">${graph()}${g}</div></div>` }
+  if (view === 'graph') { return h`<div class="page wide">${head}<div class="rise" data-k="v-graph">${tree(S.scope || mine().at(-1)?.repo) || graph()}</div></div>` }
   if (view === 'relay') return h`<div class="page wide">${head}<div class="rise" data-k="v-relay">${relay()}</div></div>`
   if (view === 'replay') return h`<div class="page wide">${head}<div class="rise" data-k="v-replay">${replay()}</div></div>`
   if (view === 'plan') return h`<div class="page">${head}${recap()}<div class="rise" data-k="v-plan"><div class="cols"><div>${work(show, cur, rest.length)}</div><aside>${who()}${loose(tasks)}${log(cur)}</aside></div></div></div>`
@@ -130,15 +131,19 @@ export function next(x, more, inside) {
   let body
   if (x.kind === 'permission') {
     const r = p.risk, hard = r.level === 'high'
-    const show = p.input.command ?? p.input.file_path ?? p.input.url ?? p.input.plan ?? p.input.query ?? JSON.stringify(p.input, null, 1)
+    const show = p.tool === 'Permission' ? p.input.description : p.input.command ?? p.input.file_path ?? p.input.url ?? p.input.plan ?? p.input.query ?? JSON.stringify(p.input, null, 1)
     say = `${t.call} ${wants(p.tool, r)}`
-    sub = p.input.description || last
+    sub = p.tool !== 'Permission' && p.input.description || last
     const how = S.keep?.[x.key] || ''
-    body = h`<pre class="cmd ${p.input.command ? 'sh1' : ''}">${show}${p.input.content ? '\n\n' + p.input.content.slice(0, 1500) : ''}</pre>
-      ${(({ l, no }) => h`${l.length ? h`<ul class="dec2">${l.map(([k, w]) => h`<li class="${k}">${icon(k === 'ok' ? 'check' : 'warn')}${w}</li>`)}</ul>` : ''}${no.length ? h`<p class="dec4">The command alone doesn't show ${names(no, 'or')}.</p>` : ''}`)(facts(r))}
+    const own = r.why.includes('page') || r.why.includes('surf'), dk = own ? onPage(p.input.command) : desk(p.input.command)
+    if (dk?.app) say = `${t.call} wants to ${{ see: 'look at', open: 'open' }[dk.verb] || 'work in'} ${dk.app}`
+    if (dk && r.why.includes('surf')) say = `${t.call} wants to ${dk.to ? `open ${dk.to.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}` : 'use its browser'}`
+    const pre = h`<pre class="cmd ${p.input.command ? 'sh1' : ''}">${show}${p.input.content ? '\n\n' + p.input.content.slice(0, 1500) : ''}</pre>`
+    body = h`${dk ? h`${presses(dk)}<details class="dk3"><summary>The whole command${icon('down')}</summary>${pre}</details>` : pre}
+      ${(({ l, no }) => h`${l.length ? h`<ul class="dec2">${l.map(([k, w]) => h`<li class="${k}">${icon(k === 'ok' ? 'check' : 'warn')}${w}</li>`)}</ul>` : ''}${no.length && !dk && p.tool !== 'Permission' ? h`<p class="dec4">The command alone doesn't show ${names(no, 'or')}.</p>` : ''}`)(facts(r))}
       ${why(r) ? h`<p class="small mute" title="Simple rules worked this out, so read the command too.">${why(r)}</p>` : ''}
       <footer class="dec3"><div class="fld1"><input type="text" id="instead" data-key="${x.key}" data-k="instead${x.key}" placeholder="Or say what it should do instead" aria-label="What it should do instead"><button data-act="deny" data-key="${x.key}" title="Deny">Deny${hint('D')}</button></div>
-        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', project: 'Allow in this project', skill: 'Allow its scripts' }[how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts"><option value="" data-note="It asks again next time">Allow once</option><option value="task" data-note="This exact command, until the task ends">Allow in this task</option><option value="project" data-note="This exact command, for every agent here">Allow in this project</option>${scripted(p.input.command) ? h`<option value="skill" data-note="Every script of ${scripted(p.input.command).name}, for every agent">Allow its scripts</option>` : ''}</select>${icon('down')}</label>` : ''}</span></footer>`
+        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', page: 'Allow in this task', project: 'Allow in this project', skill: 'Allow its scripts' }[own ? 'page' : how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard && !own ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts"><option value="" data-note="It asks again next time">Allow once</option><option value="task" data-note="This exact command, until the task ends">Allow in this task</option><option value="project" data-note="This exact command, for every agent here">Allow in this project</option>${scripted(p.input.command) ? h`<option value="skill" data-note="Every script of ${scripted(p.input.command).name}, for every agent">Allow its scripts</option>` : ''}</select>${icon('down')}</label>` : ''}</span></footer>`
   } else if (x.kind === 'question') {
     const qs = p.input.questions || []
     const picked = S.picks?.[p.id] || {}

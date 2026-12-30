@@ -1,5 +1,5 @@
 // Writing to an agent: @ finds a file, / a skill or a ready-made request, arrow up what you sent before.
-import { get, h, icon, toast } from './core.js'
+import { get, h, icon, toast, raw } from './core.js'
 import { SAYS, have, says } from './skills.js'
 
 const READY = [
@@ -44,7 +44,7 @@ function match(path, q) {
   for (const c of p) if (c === q[i]) i++
   return i === q.length ? 4 + p.length / 100 : -1
 }
-const skilled = async q => (await have()).filter(x => x.on && !(x.needs && !x.ready) && (!q || (x.name + ' ' + x.name.replace(/-/g, ' ')).toLowerCase().includes(q))).slice(0, 12).map(x => ({ icon: 'skill', name: x.name, more: x.text.slice(0, 110), text: says(x) }))
+const skilled = async q => (await have()).filter(x => x.on && (!q || (x.name + ' ' + x.name.replace(/-/g, ' ')).toLowerCase().includes(q))).slice(0, 12).map(x => ({ icon: 'skill', name: x.name, more: x.text.slice(0, 110), text: says(x) }))
 /** With words already written, a skill goes in front of them. */
 async function front(el) {
   field = el; at = 0
@@ -124,3 +124,10 @@ export function save(text) {
   keep('prompts', [[name, text], ...load('prompts').filter(p => p[0] !== name)].slice(0, 30))
   toast('Kept. Type / in an empty message to use it again')
 }
+
+/** Everything that goes into a message besides words, behind one plus. */
+export const P2 = { on: '' }
+const ink = d => raw(`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`)
+export const HAND = ink('<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.500V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/>')
+export const plus = (field, file = true) => h`<span class="anchor pl1" data-k="plus"><button type="button" class="pl2" data-act="plusopen" data-v="${field}" aria-expanded="${P2.on === field}" aria-label="Add" title="Files, mentions and skills">${ink('<path d="M12 5v14M5 12h14"/>')}</button>
+  ${P2.on === field ? h`<div class="pl3" role="menu">${file ? h`<button type="button" role="menuitem" data-act="attach" data-v="${field === 'msg' ? file : field}" data-to-field="${field}">${icon('clip')}Attach files</button>` : ''}<button type="button" role="menuitem" data-act="insert" data-to-field="${field}" data-v="@">${icon('at')}Mention a file<kbd>@</kbd></button><button type="button" role="menuitem" data-act="insert" data-to-field="${field}" data-v="/">${icon('skill')}Use a skill<kbd>/</kbd></button></div>` : ''}</span>`

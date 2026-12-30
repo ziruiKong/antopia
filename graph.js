@@ -4,7 +4,7 @@ import { h, icon, money, now, roll } from './core.js'
 import { S, STATE, mine, mark, taps } from './store.js'
 import { say } from './herd.js'
 
-const TOOLS = {
+export const TOOLS = {
   files: ['Files', 'file'], terminal: ['Terminal', 'terminal'], search: ['Search', 'search'], web: ['Web', 'globe'], tools: ['Other tools', 'gear'],
   helpers: ['Helpers', 'sub'], team: ['Shared notes', 'study'], project: ['Your project', 'repo'],
 }
@@ -24,6 +24,7 @@ function cast(s) {
   const open = these.filter(t => t.state !== 'merged'), over = these.filter(t => t.state === 'merged')
   return [...open, ...over.reverse()].slice(0, S.old ? 8 : s ? 7 : 6).sort((a, b) => a.created - b.created).map(t => ({ key: t.call, id: t.id, call: t.call, engine: t.engine, plays: t.plays, state: t.state, word: STATE[t.state], uses: t.uses || [], t }))
 }
+export const seated = s => cast(s)
 function scene() {
   const s = sw(), all = cast(s).slice(0, 8), lead = s?.lead && all.find(a => a.call === s.lead), who = lead ? [lead, ...all.filter(a => a !== lead)] : all
   const N = { you: { kind: 'you' } }

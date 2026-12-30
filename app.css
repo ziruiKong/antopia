@@ -83,7 +83,7 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .btn.go{background:var(--act);color:var(--onact);box-shadow:none}.btn.go:hover{opacity:.87}
 .btn.quiet{background:none;box-shadow:none;color:var(--mute);padding:0 11px}.btn.quiet:hover{color:var(--ink);background:var(--fill)}
 .btn.danger{color:var(--bad)}
-.btn.hold{touch-action:none;user-select:none}.btn.hold::after{content:"";position:absolute;inset:0;z-index:-1;transform:translateX(-101%);background:linear-gradient(90deg,transparent calc(100% - 14px),rgb(255 255 255/.28)),light-dark(#f0b48d,#8a4a22)}.btn.go.hold::after{background:linear-gradient(90deg,transparent calc(100% - 14px),rgb(255 255 255/.32)),#d95f22}
+.btn.hold{touch-action:none;user-select:none}.btn.hold,.btn.go.hold{background:#fdeee3;color:#a8480c;box-shadow:none}.btn.go.hold:hover{opacity:1;background:#fbe3d2}.hld{position:fixed;z-index:9001;pointer-events:none}
 kbd{font:11px/1 var(--sans);opacity:.6;border-radius:5px;padding:3px 5px;box-shadow:inset 0 0 0 1px currentColor}
 .link{color:var(--rev);font-weight:600}.link:hover{text-decoration:underline}
 input[type=text],input[type=number],textarea{background:var(--fill);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:8px 13px;width:100%}
