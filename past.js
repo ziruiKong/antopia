@@ -3,23 +3,32 @@
 import { fileList, filesPage } from './shown.js'
 import { oldOne } from './files.js'
 import { ago, count, day, dur, h, icon, many, md, money, now } from './core.js'
-import { S, changed, mark } from './store.js'
+import { S, changed, mark, usable } from './store.js'
 import { called, seek, waterfall } from './trace.js'
 import { head } from './head.js'
 import { earlier } from './before.js'
-import { aim1, goBox, unaim } from './start.js'
+import { handTo } from './floor.js'
+import { N, aim1, goBox, unaim } from './start.js'
 import { OLDV, scene1 } from './scene.js'
 
 const homeOf = id => (S.sessions || []).find(f => f.chats.some(c => c.id === id) || [...f.jobs, ...f.chats.flatMap(c => c.jobs)].some(j => j.people.some(p => p.runs.some(r => r.id === id))))
 /** The same views as a project has, one row of them under the name. */
-const seg1 = (id, at, n) => [...OLDV, [String(n ?? 0), 'dots', 'Usage']].map(([x, , w]) => h`<a href="#/traces/${encodeURIComponent(id)}${x && '/' + x}" data-k="${w}" ${w.toLowerCase() === at.toLowerCase() ? h`aria-current="true"` : ''}>${w}${w === 'Files' && fileList(oldOne(id)).length ? h`<small class="num">${fileList(oldOne(id)).length}</small>` : ''}</a>`)
+const seg1 = (id, at, n) => [...OLDV, [String(n ?? 0), 'dots', 'Usage']].map(([x, ic, w]) => h`<a href="#/traces/${encodeURIComponent(id)}${x && '/' + x}" data-k="${w}" ${w.toLowerCase() === at.toLowerCase() ? h`aria-current="true"` : ''}>${icon(ic)}${w}${w === 'Files' && fileList(oldOne(id)).length ? h`<small class="num">${fileList(oldOne(id)).length}</small>` : ''}</a>`)
 /** Its top: the session it was started from comes first, then its project. */
 function top1(id, info, name, at, n, more) {
   const f = homeOf(id), up = info?.up && seek(info.up)
   return head({ k: id, title: name, who: info ? mark(info.by) : '', back: h`<a class="tool" href="#/traces" aria-label="All sessions" title="All sessions">${icon('back')}</a>`,
     state: info && now() - info.t < 90 ? h`<span class="sta1 live1"><i class="dot running"></i>Open now</span>` : '',
-    facts: [up && h`<a href="#/traces/${encodeURIComponent(up.id)}" title="Started from this session">${icon('up1')}<span class="cut">${up.title}</span></a>`, f && !f.titled && h`<span class="cut">${f.name}</span>`, more || info && h`<span class="num">${ago(info.t)}</span>`],
-    tabs: seg1(id, at, n) })
+    facts: [up && h`<a href="#/traces/${encodeURIComponent(up.id)}" title="Started from this session">${icon('up1')}<span class="cut">${up.title}</span></a>`, f && !f.titled && h`<span class="cut">${f.name}</span>`, more],
+    time: info && !more ? ago(info.t) : '',
+    tabs: seg1(id, at, n),
+    acts: info && f ? handTo({ id, act: 'handchat', list: S.agents.filter(a => a.id !== info.by && usable(a)), busy: N.busy, say: 'It reads this whole conversation and goes on from here.' }) : '' })
+}
+/** Points the box at this conversation, so that what is sent next goes on from it. */
+export function aimAt(id) {
+  const info = seek(id), f = homeOf(id)
+  if (info && f) aim1({ id, title: called(info)[0], by: info.by, path: f.path, place: f.place })
+  return !!(info && f)
 }
 const V = { by: 'cost', only: 'all', q: '', max: 200, end: false }
 const size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'
@@ -49,7 +58,7 @@ function rows(s) {
 function reading(id, v) {
   const made = v === 'files'
   const info = seek(id), [name] = called(info), f = homeOf(id), s = S.sess[id], ok = f && info
-  if (ok) aim1({ id, title: name, by: info.by, path: f.path, place: f.place }); else unaim()
+  if (!aimAt(id)) unaim()
   return h`<div class="page old1" data-k="o${id}">${top1(id, info, name, v || 'Conversation', s?.turns && first(s))}
     ${made ? filesPage(oldOne(id)) : v ? scene1(id, v) : h`<div class="bench one1"><div class="chat">${earlier(id)}</div></div>
     ${ok ? goBox() : ''}`}</div>`

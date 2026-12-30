@@ -1,7 +1,7 @@
 // A conversation held earlier, drawn like any other: your words, what it did, its answer. The same turns
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
 import { clock, dur, get, h, icon, many, md, now } from './core.js'
-import { S, changed, midnight, plat } from './store.js'
+import { S, changed, mark, midnight, plat } from './store.js'
 import { ownWords, step, steps } from './run.js'
 import { inner } from './talk.js'
 import { oldOne } from './files.js'
@@ -56,7 +56,7 @@ export function earlier(id, until) {
   })}`
 }
 /** Where the old part ends and the new one begins. */
-export const joint = (t, by = t.goes_on.id.startsWith('codex/') ? 'codex' : 'claude') => h`<div class="hnd1 jn1" data-k="bj"><span>${icon('undo')}Continued ${clock(t.created)}${by !== t.engine ? ` by ${plat(t).name}` : ''}${t.moved ? h` in a new project, <b>${t.repo_name}</b>` : ''}</span></div>`
+export const joint = (t, by = t.goes_on.id.startsWith('codex/') ? 'codex' : 'claude') => h`<div class="hnd1 jn1" data-k="bj">${by === t.engine ? h`<span>${icon('undo')}Continued ${clock(t.created)}</span>` : h`<span>Handed over ${clock(t.created)}</span>${[by, t.engine].map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}`}${t.moved ? h`<span>in a new project, <b>${t.repo_name}</b></span>` : ''}</div>`
 
 export const BEFORE = {
   async earlier1(e, d) {

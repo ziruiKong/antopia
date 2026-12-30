@@ -19,13 +19,15 @@ import { A } from './auto.js'
 import { liquid } from './liquid.js'
 import { R, isSeen, tabOf, task, viewKey } from './task.js'
 import { T } from './trace.js'
-import { PAST, first, pastKey, pastq, session } from './past.js'
+import { PAST, aimAt, first, pastKey, pastq, session } from './past.js'
 import { P, chosen, plan } from './plan.js'
 import { antsign } from './sign.js'
 import { wordmark } from './logo.js'
 import './pulse.js'
 import { keys, sheet } from './keys.js'
 import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js'
+import { LOGACT, LOGIN1 } from './log.js'
+import { MEMACT, MEMIN, MM, memory } from './memory.js'
 import { APPACT, APPIN, apps } from './apps.js'
 import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
@@ -37,7 +39,7 @@ import { insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
 import { crawl } from './crawl.js'
 import { F, closeFile, files, oldOne, openFile, owner, paintFile, picked, toggle } from './files.js'
-import { bar, closeTab, swap, visit } from './tabs.js'
+import { bar, closeTab, full, makeRoom, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
 import { paintScene, pickTurn } from './scene.js'
 import { M, name, picks, roomRepo, team, typed } from './team.js'
@@ -56,7 +58,7 @@ let route = [], pal = null
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['tools', 'link', 'Integrations']]
+const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['tools', 'link', 'Integrations']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
   // Each project has a colony of its own; without a name it is the one you were in last.
@@ -70,7 +72,7 @@ function draw() {
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
   const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
-  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
@@ -111,13 +113,13 @@ function pane(q, at) {
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}">${antsign}${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
     <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
-    <div class="glide seg wide1" role="group" aria-label="Which tasks">${[['all', 'folder', 'Projects'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}${w}</button>`)}</div>
+    <div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'view', 'Current'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}${w}</button>`)}</div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
-      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span>Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
-        <div data-k="p" class="sgrp projs">${[...groups].map(([repo, { name, all: every, l }]) => {
+      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${icon('log')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
+        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${icon('folder')}Projects</span><span class="num">${groups.size}</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
     return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()])}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
-  })}</div>${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
+  })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
     <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${solid('gear')}<span>Settings</span></a></div></aside>`
 }
 onChange(draw)
@@ -138,17 +140,23 @@ function palette() {
 
 // ---- routes
 const go = p => { location.hash = '#/' + p }
-let leaving = null
+let leaving = null, stood = '#/'
 async function arrive() {
   route = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   if (route[0] === 'overview') return go('in')
+  if (!visit(route, location.hash)) {       // no room for another tab: you stay where you are and choose
+    if (location.hash === stood) stood = '#/'
+    history.replaceState(null, '', stood)
+    route = stood.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+    return changed()
+  }
+  stood = location.hash || '#/'
   pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
   if (!document.querySelector('.pst1')) document.getElementById('main')?.scrollTo(0, 0)
   document.getElementById('pastone')?.scrollTo(0, 0)
   const [at, id, sub] = route
   if (at === 'settings') { if (PF.at !== 'settings') about(true) } else PF.from = location.hash || '#/'
   PF.at = at
-  visit(route, location.hash)
   if (leaving && leaving !== id) post('seen', { task: leaving }).catch(() => {})
   if (at === 'task') {
     if (leaving !== id) { (R.from ||= {})[id] = S.tasks[id]?.seen; S.shownAt = now() }
@@ -306,6 +314,8 @@ const ACT = {
   rewind: (e, d) => run('rewind', { task: route[1], span: d.id }, 'The files are back. The conversation stays as it is'),
   // the top bar and the files
   slim() { localStorage.slim = localStorage.slim === '1' ? '' : '1'; changed() },
+  fullgo(e, d) { const to = makeRoom(+d.i); if (to) location.hash = to; else changed() },
+  fullno() { full.want = null; changed() },
   shuttab(e, d) { const to = closeTab(+d.i, route); if (to) location.hash = to; changed() },
   reload() { location.reload() }, openmade: (e, d) => run('openmade', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), reveal: (e, d) => run('reveal', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), sheet: (e, d) => { V1.sheet[d.path] = +d.i; changed() }, agview: (e, d) => { G1.view = d.v; changed() }, scof: (e, d) => { Q1.of = d.id; changed() }, scdrill: (e, d) => { Q1.drill = d.v === '1'; changed() },
   nextup() { const { cur } = current(); if (cur) go(`task/${cur.t.id}/${cur.kind === 'review' ? 'review' : 'talk'}`) },
@@ -491,6 +501,13 @@ const ACT = {
   seefile(e, d) { F.at[d.id] = d.path; F.pick = null; document.querySelector('.fpv .fcode')?.scrollTo(0, 0); changed() },
   passon(e, d) { N.engine = d.to; N.model = ''; go('traces/' + encodeURIComponent(d.id)); setTimeout(() => document.getElementById('newtext')?.focus(), 300) },
   toend() { const m = feed1(); m?.scrollTo({ top: m.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
+  /** A conversation held on one platform goes on with another. What you typed is what it is asked; without that it takes stock. */
+  async handchat(e, d) {
+    S.hand = null
+    if (N.busy || !aimAt(d.id)) return changed()
+    Object.assign(N, { engine: d.to, model: '', mate: '', text: N.text.trim() || 'Take over from here. Say in a few lines where this stands. If something I asked for is not done yet, finish it. Answer in the language of the conversation.' })
+    changed(); await ACT.newgo()
+  },
   async handto(e, d) { S.hand = null; changed(); if (await run('handover', { task: d.id, engine: d.to })) openTask(d.id) },
   unteach: (e, d) => run('unteach', { id: d.id }),
   share: e => run('settings', { share: e.target.checked }),
@@ -508,7 +525,7 @@ const ACT = {
   palette() { pal = { q: '', i: 0 }; draw(); $('palq').focus() },
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
-  ...PREF, ...APPACT,
+  ...PREF, ...APPACT, ...LOGACT, ...MEMACT,
   settings: () => go('settings/profile'),
   welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
@@ -557,7 +574,7 @@ const IN = {
   find: v => { S.find = v; changed() }, palq: v => { pal.q = v; pal.i = 0; changed() },
   title: (v, d) => { P.plan.tasks[d.i].title = v }, prompt: (v, d) => { P.plan.tasks[d.i].prompt = v }, check: (v, d) => { P.plan.tasks[d.i].check = v },
   files: (v, d) => { P.plan.tasks[d.i].files = v.split(',').map(x => x.trim()).filter(Boolean); changed() },
-  ...PREFIN, ...APPIN,
+  ...PREFIN, ...APPIN, ...LOGIN1, ...MEMIN,
 }
 const theme = () => { document.documentElement.dataset.theme = localStorage.theme || 'light' }
 theme()
@@ -565,6 +582,7 @@ theme()
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]')
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
+  if (full.want && !e.target.closest('.ful0')) { full.want = null; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
   if (C1.on && !e.target.closest('.crw')) { C1.on = false; changed() }
   if (M.days && !e.target.closest('.dayl')) { M.days = false; changed() }
@@ -579,6 +597,7 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'remember') { (S.keep ||= {})[e.target.dataset.key] = e.target.value; return changed() }
   const p = e.target.dataset.pick, v = e.target.value
   if (p === 'room') { M.repo = v; M.text = ''; M.at = null; delete U1.roommsg; const el = $('roommsg'); if (el) el.value = ''; return changed() }
+  if (p === 'mmto') { MM.to = v; return changed() }
   if (p === 'gaterepo') { G.repo = v; G.cell = ''; G.hit = null; return changed() }
   if (e.target.classList.contains('ownname')) return run('crew', { engine: e.target.dataset.platform, name: v })
   if (p === 'model') N.model = v
@@ -677,7 +696,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; full.want = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()

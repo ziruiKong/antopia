@@ -73,13 +73,15 @@ function segs(t) {
 }
 const steps = t => h`<div class="trail" data-k="trail">${(t.trail || []).filter(x => x[5] != null).slice(-3).reverse().map(([id, k, name, label, a, b, ok]) => h`<div class="step1" data-k="${id}"><span class="lg s">${icon(PIC[k])}</span><span class="cut">${did(name)} ${base(label, k)}</span>${ok === false ? h`<span class="bad small">Failed</span>` : ''}<span class="num small mute">${dur(b - a)}</span></div>`)}</div>`
 
+/** The button that passes work on, and the agents that can take it. */
+export const handTo = ({ id, act, list, say, cls = 'btn', busy }) => h`<span class="anchor" data-k="hand"><button class="${cls}" data-act="hand" data-id="${id}" aria-haspopup="dialog" aria-expanded="${S.hand === id}" ${busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('flow')}<span>Hand over</span></button>${S.hand === id ? h`<div class="handm" role="dialog" aria-label="Hand over to">
+    ${list.length ? list.map(a => h`<button class="mi" data-act="${act}" data-id="${id}" data-to="${a.id}">${mark(a.id)}<span>${a.name}</span></button>`) : h`<p class="small">No other agent is ready. <a class="link" href="#/agents">See what each one needs</a></p>`}<p class="mute small">${say}</p></div>` : ''}</span>`
 /** Pass the task to another platform. */
-export function hand(t) {
+export function hand(t, top) {
   const me = t.plays || t.engine, demo = t.engine === 'demo'
-  if (['merged', 'discarded'].includes(t.state)) return ''
-  const list = demo ? S.agents.filter(a => ['claude', 'codex', 'deepseek', 'antigravity'].includes(a.id) && a.id !== me) : S.agents.filter(a => a.id !== me && usable(a))
-  return h`<span class="anchor" data-k="hand"><button class="btn quiet small" data-act="hand" data-id="${t.id}" aria-expanded="${S.hand === t.id}" title="Hand over to another platform">${icon('flow')}<span>Hand over</span></button>${S.hand === t.id ? h`<div class="handm glass" role="dialog" aria-label="Hand over to"><p class="mute small">${demo ? 'Practice: a script plays the other platform.' : `Another platform finishes this. It gets the files, your decisions and the team's notes, and uses your account there.`}</p>
-    ${list.length ? list.map(a => h`<button class="mi" data-act="handto" data-id="${t.id}" data-to="${a.id}">${plat({ engine: a.id }).mark}<span>${a.name}</span></button>`) : h`<p class="small">No other agent is ready. <a class="link" href="#/agents">See what each one needs</a></p>`}</div>` : ''}</span>`
+  if (t.state === 'queued' || !top && ['merged', 'discarded'].includes(t.state)) return ''
+  return handTo({ id: t.id, act: 'handto', cls: top ? 'btn' : 'btn quiet small', list: demo ? S.agents.filter(a => ['claude', 'codex', 'deepseek', 'antigravity'].includes(a.id) && a.id !== me) : S.agents.filter(a => a.id !== me && usable(a)),
+    say: demo ? 'Practice: a script plays the other agent.' : 'It gets the files, your decisions and the notes.' })
 }
 
 /** What a stopped agent asks, answered at its desk. */
@@ -118,11 +120,16 @@ function desk(t) {
   </article>`
 }
 
-const SAYS = { you: ['you', 'write'], say: ['check', 'answers you'], ask: ['ask', 'asks'], reply: ['check', 'answers'], note: ['log', 'tells everyone'], hand: ['flow', 'was handed over:'] }
+const SAYS = { you: ['you', 'write'], say: ['check', 'answers you'], ask: ['ask', 'asks'], reply: ['check', 'answers'], note: ['log', 'tells everyone'], hand: ['flow', ''] }
+/** Work that changed hands: from whom, to whom, and which. */
+function passed(e) {
+  const [a, b] = e.text.split(' to '), of = n => S.agents.find(x => x.name === n)?.id || 'demo', t = S.tasks[e.from_id], name = n => n.replace(/^a /, '').replace(/^./, c => c.toUpperCase())
+  return h`<a class="fe pas1" data-k="${e.id}" href="#/task/${e.from_id}/talk"><span class="pas2">${mark(of(a))}<b>${name(a)}</b><i aria-label="to"></i>${mark(of(b))}<b>${name(b)}</b></span><time class="num">${clock(e.t)}</time>${t ? h`<span class="cut mute">${t.title}</span>` : ''}</a>`
+}
 export function room(repo) {
   const l = S.room.filter(e => e.repo === repo && SAYS[e.kind]).slice(-30)
   return h`<section class="box room" data-k="room"><h2>${tile('chat', '--trev')}Between them<span><a class="link small" href="#/team">Open the room</a></span></h2>
-    ${l.length ? h`<div class="feed" id="feed">${l.map(e => h`<div class="fe ${e.kind}" data-k="${e.id}">${e.kind === 'you' ? h`<span class="face">${icon('you')}</span>` : face({ call: e.from, engine: e.engine })}<div><span class="small"><b>${e.kind === 'you' ? 'You' : agent(e.engine).name}</b> <span class="mute">${e.kind === 'you' ? '' : e.from} ${SAYS[e.kind][1]}${e.to ? ` ${e.to}` : ''}</span></span><p>${ticks(e.text)}</p></div><span class="mute small num">${clock(e.t)}</span></div>`)}</div>`
+    ${l.length ? h`<div class="feed" id="feed">${l.map(e => e.kind === 'hand' ? passed(e) : h`<div class="fe ${e.kind}" data-k="${e.id}">${e.kind === 'you' ? h`<span class="face">${icon('you')}</span>` : face({ call: e.from, engine: e.engine })}<div><span class="small"><b>${e.kind === 'you' ? 'You' : agent(e.engine).name}</b> <span class="mute">${e.kind === 'you' ? '' : e.from} ${SAYS[e.kind][1]}${e.to ? ` ${e.to}` : ''}</span></span><p>${ticks(e.text)}</p></div><span class="mute small num">${clock(e.t)}</span></div>`)}</div>`
       : h`<p class="mute small">Agents on different platforms can ask each other questions and pass on what they find. It shows up here, word for word.</p>`}</section>`
 }
 export function known(repo) {
@@ -154,6 +161,12 @@ function rest(ts, repo) {
         <span class="rst3"><i class="lnk" style="left:${X(t.phases[0][0])}%;right:${(100 - X(end(t))).toFixed(2)}%"></i>${bars(t)}</span></a>`)}
       <div class="rst4" data-k="main">${sigil(repo, projects().map(([p]) => p), 22)}<b>${ts.at(-1).base_branch}</b><span class="rst3"><i class="rail"></i>${ends.map((t, i) => h`<i class="dot" data-k="d${i}" style="left:${X(t)}%"></i>`)}${shown.map(t => h`<time class="num" data-k="t${t}" style="left:${X(t)}%">${clock(t)}</time>`)}</span></div></div></section>`
 }
+/** What is in the project already, while others work: its main line, with a point for each task that went in. */
+function line1(ts, repo) {
+  const end = t => t.phases.at(-1)[0], l = ts.slice().sort((a, b) => end(a) - end(b)), more = l.length - 4, plus = (t, k) => t.changed.reduce((a, f) => a + f[k], 0)
+  return h`<section class="mln" data-k="main"><header>${sigil(repo, projects().map(([p]) => p), 18)}<b>${l.at(-1).base_branch}</b><span class="mute">${many(l.length, 'task')} merged</span>${more > 0 ? h`<button class="link" data-act="view" data-v="list">See all</button>` : ''}</header>
+    <div class="mln1">${l.slice(-4).map(t => h`<a data-k="${t.id}" href="#/task/${t.id}/review"><time class="num">${clock(end(t))}</time><i></i><b title="${t.title}">${t.title}</b><small>${face(t)}${grew(plus(t, 'add'), plus(t, 'del'))}</small></a>`)}</div></section>`
+}
 /** Nobody at work and nothing done yet: who is free, and something to begin with. */
 const FIRST = [['study', 'Get to know this project', 'Read this project and tell me what it does, how it is built and how to run it. Change nothing.'], ['check', 'Run the tests and fix what fails', 'Run the tests of this project. If something fails, find the cause and fix it.'], ['search', 'Look for bugs', 'Look for bugs that a user of this project would notice. List them with file and line, the worst first. Change nothing yet.']]
 const CREW = { claude: 'Pheidole', codex: 'Lasius', deepseek: 'Atta', antigravity: 'Camponotus' }
@@ -165,12 +178,12 @@ function ready1(repo) {
 }
 export function floor() {
   const ts = mine(), here = ts.filter(t => ['running', 'waiting', 'review', 'failed', 'stopped'].includes(t.state)), wait = ts.filter(t => t.state === 'queued')
-  const sit = seats(), repo = (here.at(-1) || ts.at(-1))?.repo || S.scope || S.swarms.at(-1)?.repo, over = ts.filter(t => t.state === 'merged' && t.repo === repo)
+  const sit = seats(), repo = (here.at(-1) || ts.at(-1))?.repo || S.scope || S.swarms.at(-1)?.repo, over = ts.filter(t => t.state === 'merged' && !t.undone && t.repo === repo)
   const calm = !sit && !here.length && !wait.length
   // One agent alone has nobody to talk to; the pane beside it comes when there is something in it.
   const beside = sit || here.length + wait.length > 1 || S.room.some(e => e.repo === repo && SAYS[e.kind]) || S.notes.some(n => n.repo === repo)
   return h`<div class="hall ${beside ? '' : 'solo1'}"><div class="floor" data-k="floor">${calm && over.length ? rest(over, repo) : calm ? ready1(repo) : h`<div class="desks">${sit}${here.map(desk)}${wait.map(t => h`<a class="desk free" data-k="${t.id}" data-desk="${t.id}" href="#/task/${t.id}">${face(t, true)}<b>${plat(t).name.replace(' (practice)', '')} <span class="mute small">${t.call}</span></b><span>${t.title}</span><span class="mute small">${holdText(t)}</span></a>`)}</div>
-      ${over.length ? h`<div class="next-up">${over.map(t => h`<a class="chip done" data-k="${t.id}" href="#/task/${t.id}/review">${face(t)}<span class="cut">${t.title}</span><span class="work small">Merged</span></a>`)}</div>` : ''}`}
+      ${over.length ? line1(over, repo) : ''}`}
       ${elsewhere(repo)}<svg id="wires" data-own aria-hidden="true"></svg></div>
     ${beside ? h`<aside>${aside(repo)}</aside>` : ''}</div>`
 }

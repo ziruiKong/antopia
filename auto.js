@@ -26,6 +26,7 @@ export const mergeAll = () => { const n = passed().length; return n ? h`<button 
 export function gate(t) {
   const a = t.auto, r = t.review
   if (!a || !['running', 'review', 'merged'].includes(t.state)) return ''
+  if (t.state === 'merged' && !a.merged && !a.fixes && !r) return ''        // the sign beside the title says it already
   const now = t.verifying ? 'test' : a.step, tested = ['backed', 'docs'].includes(t.verdict)
   const stage = (k, st, w, ic) => h`<li class="${st}" data-k="${k}">${st === 'at' ? h`<i class="spin"></i>` : ic || icon(st === 'ok' ? 'check' : st === 'no' ? 'x' : 'ask')}<span>${w}</span></li>`
   const l = [stage('test', now === 'test' ? 'at' : tested ? 'ok' : t.verdict === 'failed' ? 'no' : 'off', now === 'test' ? 'Testing' : t.verdict === 'docs' ? 'Only documents' : tested ? 'Tests pass' : t.verdict === 'failed' ? 'Tests fail' : 'Not tested')]

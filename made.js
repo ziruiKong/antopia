@@ -16,13 +16,15 @@ const size = n => n == null ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${Math.r
 const ask1 = (what, t, p) => `/api/${what}?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(p)}`
 const src = (t, p, c) => `/api/picture?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(p)}&v=${encodeURIComponent(c?.v || '')}`
 const num = v => /^-?[\d.,]+%?$/.test(v) && /\d/.test(v)
-export const what = (p, c) => /\.zip$/i.test(p) && c?.sheets ? many(c.sheets[0].total - 1, 'file') : c?.made === 'table' && c.sheets?.[0] ? `${many(c.sheets[0].total, 'row')}${c.sheets.length > 1 ? `, ${c.sheets.length} sheets` : ''}` : c?.made === 'slides' ? many(c.slides.length + c.more, 'slide') : c?.made === 'notebook' ? many(c.cells.length + c.more, 'cell') : size(c?.size)
+export const what = (p, c) => /\.zip$/i.test(p) && c?.sheets ? many(c.sheets[0].total - 1, c.pics?.length === c.sheets[0].total - 1 ? 'picture' : 'file') : c?.made === 'table' && c.sheets?.[0] ? `${many(c.sheets[0].total, 'row')}${c.sheets.length > 1 ? `, ${c.sheets.length} sheets` : ''}` : c?.made === 'slides' ? many(c.slides.length + c.more, 'slide') : c?.made === 'notebook' ? many(c.cells.length + c.more, 'cell') : size(c?.size)
 
 /** Only pictures are worth showing as small as a line of a list. */
 export const thumbs = (t, p, c) => PIC.test(p) && c?.made ? h`<img src="${src(t, p, c)}" alt="" loading="lazy">` : ''
 /** A small picture of the thing itself. */
 function thumb(t, p, c) {
   if (PIC.test(p)) return c?.made ? h`<img src="${src(t, p, c)}" alt="" loading="lazy">` : ''
+  if (c?.pics?.length) return h`<span class="zp2">${c.pics.slice(0, 12).map(n => { const k = 'in' + keyOf(t, p, c) + n, s = SHAPE.get(k), r = s ? s[0] / s[1] : 1; return h`<span data-k="${n}" class="${s ? '' : 'wt'}" style="--r:${r.toFixed(4)};flex:${r.toFixed(3)} 1 ${Math.round(120 * r)}px"><img src="${src(t, p, c)}&in=${encodeURIComponent(n)}" data-pic="${k}" alt="${n}"></span>` })}${c.pics.length > 12 ? h`<b class="num">+${c.pics.length - 12}</b>` : ''}</span>`
+  if (/\.zip$/i.test(p) && c?.sheets) { const l = c.sheets[0].rows.slice(1); return h`<span class="zp3">${l.slice(0, 6).map(r => h`<span>${sort(r[0])}<span class="cut">${r[0]}</span><small class="num">${r[1]}</small></span>`)}</span>` }
   if (c?.made === 'table') return h`<span class="md2">${(c.sheets[0]?.rows || []).slice(0, 7).map(r => h`<span>${[0, 1, 2, 3].map(i => h`<i class="${num(r[i] || '') ? 'num' : ''}">${r[i] || ''}</i>`)}</span>`)}</span>`
   if (c?.made === 'notebook') { const pic = c.cells.flatMap(x => x.out).find(o => o.pic); return pic ? h`<img src="${pic.pic}" alt="">` : h`<span class="md3 ls">${c.cells.filter(x => x.kind === 'code').flatMap(x => x.text.split('\n')).slice(0, 8).join('\n')}</span>` }
   if (c?.made === 'slides' && c.slides[0]) return h`<span class="md5">${slide(c.slides[0], c.ratio)}</span>`
@@ -61,7 +63,7 @@ function frame1(key, l) {
 /** l: { key, src, name, act, more }. */
 export function gallery(l, k) {
   l = l.filter(x => !GONE.has(x.key))
-  return l.length ? h`<section class="pz0" data-k="pz${k}">${l.map(x => h`<figure data-k="${x.key}" class="${SHAPE.has(x.key) ? '' : 'wt'}" style="${frame1(x.key, l)}">${x.act(h`<img src="${x.src}" data-pic="${x.key}" alt="${x.name}">`)}<figcaption><span class="cut" title="${x.name}">${x.name}</span>${x.more || ''}</figcaption></figure>`)}</section>` : ''
+  return l.length ? h`<section class="pz0" data-k="pz${k}">${l.map(x => h`<figure data-k="${x.key}" class="${SHAPE.has(x.key) ? '' : 'wt'} ${x.page ? 'pz4' : ''}" style="${frame1(x.key, l)}">${x.act(x.body || h`<img src="${x.src}" data-pic="${x.key}" alt="${x.name}">`)}<figcaption><span class="cut" title="${x.name}">${x.name}</span>${x.more || ''}</figcaption></figure>`)}</section>` : ''
 }
 /** Pictures an answer found on the web: those it shows, and for a request about pictures also the pages it names. */
 const EYE = /参考|图片|图集|海报|灵感|配图|照片|壁纸|插画|\b(pictures?|images?|photos?|posters?|inspiration|moodboard|references?|illustrations?|wallpapers?)\b/i
@@ -79,15 +81,27 @@ export function art(t, l, key) {
   const now_ = l.filter(s => s.name === 'Picture' && s.t1 == null && t.state === 'running')
   return h`${now_.map(s => h`<div class="pz2" data-k="mk${s.id}" role="status" aria-label="Making a picture">${[...Array(256)].map((_, i) => h`<i style="--d:${Math.hypot(i % 16 - 7.5, Math.floor(i / 16) - 7.5).toFixed(1)}"></i>`)}</div>`)}${pics(t, l.flatMap(s => s.art || []).map(p => 'earlier:/' + p.replace(/\\/g, '/')), 'a' + key)}`
 }
-const pics = (t, l, key) => gallery(l.map(p => ({ key: t.id + p + (text(t, p)?.v || ''), name: base(p), src: src(t, p, text(t, p)), act: img => h`<button data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${img}</button>`, more: both(t, p) })), key)
+// Files with pages of a fixed size are shown like pictures: their first page, in a frame of that page's shape.
+const PAGED = /\.(pdf|pptx|docx|html?)$/i, keyOf = (t, p, c) => t.id + p + (c?.v || '')
+/** The first page drawn here, with its size, for the files the browser has no picture of. */
+function first1(t, p, c) {
+  if (c?.made === 'slides' && c.slides[0]) return [[Math.round(c.ratio * 960), 960], slide(c.slides[0], c.ratio)]
+  if (c?.made === 'paper' && c.blocks.length) return [[c.page[0] / 15, c.page[1] / 15], h`<span class="pz5"><span>${c.blocks.slice(0, 60).map(b => b.k === 'table' ? h`<span class="tb">${b.rows.slice(0, 14).map(r => h`<span>${r.slice(0, 8).map(x => h`<i>${x.join(' ').slice(0, 60)}</i>`)}</span>`)}</span>` : b.k === 'pic' ? h`<img src="${b.src}" alt="">` : h`<span class="${b.k} ${b.k === 'h' && b.n < 2 ? 'h1' : ''}" ${b.al ? h`style="text-align:${b.al}"` : ''}>${b.runs.map(r => r.b ? h`<b>${r.t.slice(0, 700)}</b>` : r.t.slice(0, 700))}</span>`)}</span></span>`]
+  if (isPage(p) && c?.text != null) { const w = c.wide || [1280, 900]; return [w, h`<span class="pz6">${page1(ask1('page', t, p) + '&s=1', 's' + t.id + p, w, true)}</span>`] }
+  return null
+}
+const paged = (t, p, c) => PAGED.test(p) && !GONE.has(keyOf(t, p, c)) && (!c || c.made === 'pdf' || !!first1(t, p, c))
+const pics = (t, l, key) => gallery(l.map(p => { const c = text(t, p), one = PIC.test(p) ? null : first1(t, p, c), k = keyOf(t, p, c)
+  if (one) SHAPE.set(k, one[0])
+  return { key: k, name: base(p), body: one ? one[1] : PIC.test(p) || c ? null : h`<span></span>`, page: !PIC.test(p), src: src(t, p, c) + (/\.pdf$/i.test(p) ? '&as=cover' : ''), act: img => h`<button data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${img}</button>`, more: both(t, p) } }), key)
 export function shelf(t, of = t.changed, most = 12, key = '') {
-  const every = of.filter(f => f.status !== 'deleted' && isMade(f.path)).slice(0, most), l = every.filter(f => !PIC.test(f.path)), p = every.filter(f => PIC.test(f.path)).map(f => f.path)
+  const every = of.filter(f => f.status !== 'deleted' && isMade(f.path)).slice(0, most), like = f => PIC.test(f.path) || paged(t, f.path, text(t, f.path)), l = every.filter(f => !like(f)), p = every.filter(like).map(f => f.path)
   if (!every.length) return ''
   return h`${p.length ? pics(t, p, 's' + key) : ''}${l.length ? cards1(t, l, key) : ''}`
 }
 function cards1(t, l, key) {
   return h`<section class="md0 ${key ? 'md9' : ''}" data-k="made${key}">${l.map(f => { const p = f.path, c = DRAWN.test(p) ? text(t, p) : null
-    return h`<article data-k="${p}"><button class="md1" data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${thumb(t, p, c)}</button>
+    return h`<article data-k="${p}" class="${c?.pics?.length ? 'zip1' : /\.zip$/i.test(p) ? 'zip2' : ''}"><button class="md1" data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${thumb(t, p, c)}</button>
       <footer>${sort(p)}<span><b class="cut" title="${p}">${base(p)}</b><small>${WORD[ext(p)] || 'Picture'}${c ? h` <span class="num">${what(p, c)}</span>` : ''}</small></span>${both(t, p)}</footer></article>` })}</section>`
 }
 

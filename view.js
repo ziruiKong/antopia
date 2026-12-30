@@ -4,6 +4,7 @@ import { clock, get, h, icon, many, money, now } from './core.js'
 import { S, changed, mark, median, midnight, mine } from './store.js'
 import { dots, round } from './dots.js'
 import { id } from './score.js'
+import { actions } from './log.js'
 
 export const O1 = { span: 'all', from: 0, to: 0, pick: 'steps', by: 'line', data: null, at: 0, w: 900, hit: null, open: false, a: 0, b: 0, month: 0 }
 const SPANS = [['all', 'Since the start', 0], ['hour', 'Last hour', 3600], ['day', 'Last 24 hours', 86400], ['week', 'Last 7 days', 7 * 86400], ['month', 'Last 30 days', 30 * 86400]]
@@ -20,7 +21,7 @@ const label = () => O1.span === 'own' ? O1.from === O1.to ? date(O1.from) : `${d
 
 async function load() {
   O1.at = now()
-  try { O1.data = await get('activity') } catch { O1.data ||= [] }
+  try { [O1.data, S.decisions] = await Promise.all([get('activity'), S.decisions || get('decisions').catch(() => [])]) } catch { O1.data ||= [] }
   changed()
 }
 export const viewMoved = () => { if (now() - O1.at > 4) load() }
@@ -97,7 +98,7 @@ export function activity() {
   return h`<section class="act1" data-k="activity"><header><div class="act2" role="group" aria-label="What the dots count">${picks.map(([k, w, v]) => h`<button data-k="${k}" data-act="ovpick" data-v="${k}" aria-pressed="${O1.pick === k}"><b class="num">${v}</b><span>${w}</span></button>`)}</div>
       <span class="push row"><span class="glide seg" role="group" aria-label="Arrange by">${[['line', 'log', 'Over time'], ['clock', 'clock', 'By hour of the day']].map(([k, ic, w]) => h`<button data-act="ovby" data-v="${k}" aria-pressed="${O1.by === k}" aria-label="${w}" title="${w}">${icon(ic)}</button>`)}</span>
       <span class="ovq"><button class="sel" data-act="ovopen" aria-expanded="${O1.open}"><span>${label()}</span>${icon('down')}</button>${O1.open ? range() : ''}</span></span></header>
-    ${O1.data ? plot(ts, rows) : h`<div class="ovp" id="ovplot" style="height:290px"></div>`}</section>`
+    ${O1.data ? plot(ts, rows) : h`<div class="ovp" id="ovplot" style="height:290px"></div>`}</section>${actions()}`
 }
 export const VIEW = {
   ovpick(e, d) { O1.pick = d.v; changed() }, ovby(e, d) { O1.by = d.v; O1.hit = null; changed() },
