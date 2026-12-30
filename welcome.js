@@ -81,7 +81,7 @@ function connect() {
 function allow() {
   return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
     ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
-    ${row('Fetch voice and computer control', '198 MB, once', h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
+    ${row('Fetch voice, listening and computer control', '334 MB, once', h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
     ${bad(W.err)}
     ${go('Allow access', 'allow', false, W.busy === 'allow')}`
 }
@@ -118,7 +118,7 @@ function autonomy() {
     ${seg('Autonomy', HOW, same?.[0], 'how')}${CAN.map(([k, w, t]) => row(w, t, sw(k, W.can[k], 'can', w)))}
     ${go('Continue', 'end', false, W.busy === 'end')}`
 }
-const KIT = [['voice', 'Voice', 'Reads answers aloud, on this computer'], ['control', 'Computer control', 'Lets an agent work in your programs when you ask']]
+const KIT = [['voice', 'Voice', 'Reads answers aloud, on this computer'], ['ear', 'Listening', 'Writes down what you say, on this computer'], ['control', 'Computer control', 'Lets an agent work in your programs when you ask']]
 const settled = x => !x || x.ready || x.bad
 /** The last step waits until everything has arrived. What can't be had is said, and holds nobody up. */
 function kit() {
@@ -127,7 +127,7 @@ function kit() {
     ${KIT.map(([n, w, t]) => { const x = k?.[n], at = x?.ready ? 1 : x?.at || 0; return h`<div class="wlk" data-k="${n}"><div><b>${w}</b><span>${!k ? '' : !x ? 'Not for this system yet' : x.ready ? h`<i class="wlok">${icon('check')}</i>` : x.bad ? '' : `${x.say || 'Waiting'} ${Math.round(at * 100)}%`}</span></div><small>${x?.bad || t}</small><i class="wlp" role="progressbar" aria-label="${w}" aria-valuenow="${Math.round(at * 100)}"><em style="width:${(at * 100).toFixed(1)}%"></em></i></div>` })}
     ${go(all ? `Open ${NAME}` : 'One moment', 'open1', !all, W.busy === 'end')}${miss?.length && all ? h`<button class="wlback" data-w="refetch">Try again</button>` : ''}`
 }
-const fetchKit = async () => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
+const fetchKit = async () => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['ear', () => post('ear', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
 let watch = 0
 const follow = async () => { clearTimeout(watch); if (!W.on || W.at !== 'kit') return; W.kit = await get('kit').catch(() => W.kit); draw(); if (!KIT.every(([n]) => settled(W.kit?.[n])) || !W.kit) watch = setTimeout(follow, 500) }
 function draw() {

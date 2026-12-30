@@ -1,8 +1,8 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, loader, many, md, now, tickd, ticks, unfold } from './core.js'
+import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js'
 import { noted } from './design.js'
 import { S, all, mark, plat, queue, verdict } from './store.js'
-import { doing, next } from './home.js'
+import { next } from './home.js'
 import { edited, lines } from './floor.js'
 import { R, broke } from './task.js'
 import { F } from './files.js'
@@ -17,7 +17,9 @@ import { earlier, joint, mine1 } from './before.js'
 import { looking, passedOn, remark } from './visit.js'
 import { SAYS, cell, opened, pill } from './skills.js'
 import { listen } from './voice.js'
+import { live as working, using, waits } from './now.js'
 
+const NAME = { WebFetch: ['globe', 'Open page'], WebSearch: ['search', 'Search web'], Bash: ['terminal', 'Run'], PowerShell: ['terminal', 'Run'] }
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
 const file = p => p.split(/[\\/]/).at(-1)
 const isOpen = (k, first) => S.wide[k] ?? first
@@ -29,13 +31,12 @@ function tool(s, live) {
   const open = isOpen(s.id, k === 'e' || bad || busy && k === 'x'), n = k === 'e' && !bad ? rows.length : out.length, cap = 10, all = S.wide[s.id + '+']
   const add = rows.filter(r => r[0] === 'a').length, del = rows.filter(r => r[0] === 'd').length, long = n > cap + 2
   const cut = l => long && !all ? k === 'x' ? l.slice(-cap) : l.slice(0, cap) : l
-  return h`<div class="tc" data-k="${s.id}" ${open ? 'data-open' : ''}><button data-act="wide" data-id="${s.id}" data-was="${open ? 1 : ''}" aria-expanded="${open}">${icon(k === 'r' ? 'search' : k === 'e' ? 'file' : 'terminal')}<span class="nm">${k === 'r' ? 'Read' : k === 'e' ? 'Edit' : 'Run'}</span><span class="sm mono cut">${k === 'x' ? s.label : file(s.label)}</span>
+  return h`<div class="tc" data-k="${s.id}" ${open ? 'data-open' : ''}><button data-act="wide" data-id="${s.id}" data-was="${open ? 1 : ''}" aria-expanded="${open}">${icon(k === 'r' ? 'search' : k === 'e' ? 'file' : NAME[s.name]?.[0] || 'terminal')}<span class="nm">${k === 'r' ? 'Read' : k === 'e' ? 'Edit' : NAME[s.name]?.[1] || 'Use'}</span><span class="sm ${NAME[s.name]?.[0] === 'terminal' ? 'mono' : ''} cut">${k !== 'x' ? file(s.label) : s.name === 'WebFetch' ? using(s.name, s.label)[1] : NAME[s.name] ? s.label : `${using(s.name, '')[0].replace(/^Using /, '')} ${s.label}`}</span>
     <span class="st2">${k === 'e' && !bad ? grew(add, del) : ''}${busy ? 'Running' : h`<span class="row" style="gap:6px" data-k="d">${tickd(!bad)}${dur(s.t1 - s.t0)}</span>`}</span><span class="chev">${icon('down')}</span></button>
     <div class="fd"><div><div class="in2">${k === 'e' && !bad ? h`<div class="pn ${long && !all ? 'capd' : ''}">${lines(cut(rows))}</div>` : h`<pre class="pn ${bad ? 'err' : ''} ${long && !all && k !== 'x' ? 'capd' : ''}">${out.length ? cut(out).join('\n') : busy ? 'Waiting for output' : 'No output'}</pre>`}${long ? unfold(s.id + '+', all, `${n} lines`, h`data-was="${all ? 1 : ''}"`) : ''}</div></div></div></div>`
 }
 /** What you can do with one message. A checkpoint is kept each time you write, so its files can come back. */
 const acts = (s, t) => h`<div class="mact ${t || !S.voice ? '' : 'keep1'}">${t ? '' : listen(s.id)}<button data-act="copy" data-id="${s.id}" aria-label="Copy" title="Copy">${icon(S.copied === s.id ? 'check' : 'copy')}</button>${t ? h`<button data-act="keepmsg" data-id="${s.id}" aria-label="Keep as a ready-made request" title="Keep as a ready-made request">${icon('star')}</button><button data-act="again" data-id="${s.id}" aria-label="Write this again" title="Edit and send again">${icon('pen')}</button>${s.cp && ['review', 'stopped', 'failed'].includes(t.state) ? h`<button data-act="rewind" data-id="${s.id}" title="Put the files back to how they were before this message">${icon('undo')}<span>Go back to here</span></button>` : ''}` : ''}</div>`
-const NONE = l => l.filter(x => x.kind === 'tool' && x.t1 == null)
 /** What one step used: the edits and commands themselves, or the words that were exchanged. */
 export const inner = (g, all) => h`<div class="tgl">${all.map(s => s.kind === 'tool' && s.name !== 'AskUserQuestion' ? tool(s) : h`<div class="pn2 ${s.kind === 'wait' ? 'mono' : ''}" data-k="${s.id}">${s.kind === 'model' ? md(ownWords(s.text)) : s.name === 'brief' ? h`<pre>${s.text}</pre>` : ticks(s.label)}</div>`)}</div>`
 
@@ -54,13 +55,13 @@ function held(t) {
 const refs = (t, s, end) => { const l = linked(t, ownWords(s.text)).filter(f => !end || !t.changed.some(c => c.path === f.path)); return l.length ? shelf(t, l, 8, s.id) : '' }
 /** An answer that is only the address of a picture shown below it says nothing more. */
 export const wordsOnly = (w, l) => { const shown = new Set(l.flatMap(s => s.art || [])); return shown.size ? w.split('\n').filter(x => !shown.has(x.trim().replace(/^`|`$/g, ''))).join('\n') : w }
-function turn(t, f, g, last, live, tail) {
+function turn(t, f, g, last, live, tail, news) {
   const busy = last && live, end = g.l.findLast(s => s.kind === 'model' && ownWords(s.text)), after = end && g.l.slice(g.l.indexOf(end) + 1).some(s => s.kind === 'tool' && s.name !== 'Check' || s.kind === 'wait')
   const final = end && !after ? end : null, ss = steps(t, g.l.filter(s => s !== final), f.spans, busy && !final), n = ss.filter(x => x.k !== 'say').length
   const key = 'tn' + g.id, open = S.wide[key] ?? busy, wait = ss.filter(x => x.k === 'you').reduce((a, x) => a + (x.t1 ?? now()) - x.t0, 0), el = ss.length ? (ss.at(-1).t1 ?? now()) - ss[0].t0 - wait : 0
   const files = last && !live ? t.changed : [], [vc, vw] = verdict(t.verdict, t.changed.length), sum = k => files.reduce((a, x) => a + x[k], 0), small = (last || tail) && !live ? [] : touched(g.l)
   const own = SAYS.exec(g.said1 || (g.first ? t.prompt : ''))?.[1].toLowerCase(), sk = opened(t, g.l, g.first, g.said1).filter(x => x !== own?.replace(/[^a-z0-9]+/g, '-'))
-  return h`${g.top}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
+  return h`${g.top}${news ? h`<div class="news1" data-k="new" title="Came while you were away, since ${clock(news)}"><span><i></i>New<small>since ${clock(news)}</small></span></div>` : ''}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
     ${sk.length ? h`<p class="skps" data-k="sk${g.id}">${sk.map(pill)}</p>` : ''}
     ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : ''}<b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span><span class="num tn5">${many(n, 'step')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<ol>${ss.map(x => step(t, x, inner))}</ol>` : ''}</div></div></section>` : ''}
@@ -77,6 +78,7 @@ function turn(t, f, g, last, live, tail) {
 export function talk(t, f) {
   const from = R.from?.[t.id], turns = [], live = ['running', 'waiting'].includes(t.state)
   let cur = null
+  const later = []
   const start = (id, top) => { cur = { id, top, l: [], v: [], q: null, said1: '', first: !turns.length }; turns.push(cur) }
   const mine = (id, body, s) => {
     const fix = /^There is a merge conflict with (\S+) in: (.+?)\. Merge/.exec(body)
@@ -98,6 +100,7 @@ export function talk(t, f) {
   }
   if (!f.spans.some(s => s.kind === 'user')) start('first', mine('first', t.prompt))
   for (const s of f.spans.filter(s => s.lane === 'main').sort((a, b) => a.t0 - b.t0)) {
+    if (s.kind === 'user' && t.unread?.includes(s.id)) { later.push(mine(s.id, s.text, s)); continue }
     if (s.kind === 'user') { start(s.id, mine(s.id, s.text, s)); cur.said1 = s.text; continue }
     if (s.kind === 'tool' && s.name === 'AskUserQuestion' || s.kind === 'wait' && s.t1 == null || s.kind === 'tool' && s.t1 == null && t.pending.some(p => p.span === s.id)) continue
     if (!cur) start('open', '')
@@ -115,11 +118,13 @@ export function talk(t, f) {
   }
   // Room made after the last answer is no new turn: the files are shown once, under it.
   const tail = turns.findLastIndex(g => g.l.length)
-  const fresh = from && turns.findIndex(g => g.l.some(s => s.t0 > from)), n = fresh > 0 ? turns.slice(fresh).flatMap(g => g.l).filter(s => s.t0 > from && s.kind === 'tool').length : 0
-  const x = queue().find(x => x.t.id === t.id && x.p), open = t.state !== 'queued', at = t.asks.map(a => a.to), step = t.verifying ? 'Running the tests' : at.length ? `Waiting for ${at.slice(0, 3).join(', ')}` : !t.doing ? 'Starting' : t.doing.kind === 'model' ? t.auto?.step ? 'Checking its work' : 'Thinking' : doing(t.doing).split('\n')[0].slice(0, 90)
-  return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => h`${i === fresh && i ? h`<div class="news1" data-k="new" title="Since you last looked, at ${clock(from)}"><span><i></i>${n ? `${n} new` : 'New'}<small>since ${clock(from)}</small></span></div>` : ''}${turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note))}`)}
+  // New is only what came while you were away: an answer after your own last words and before you came back.
+  const spoke = Math.max(from || 0, ...f.spans.filter(s => s.kind === 'user' && s.t0 < S.shownAt).map(s => s.t0))
+  const news = from ? turns.find(g => g.l.some(s => s.kind === 'model' && s.t0 > spoke && s.t1 < S.shownAt && ownWords(s.text))) : null
+  const x = queue().find(x => x.t.id === t.id && x.p), open = t.state !== 'queued'
+  return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note), g === news && i ? from : 0))}
     ${x ? h`<div class="solo" data-k="ask" style="--hue:var(--focus)">${next(x, 0, true)}</div>` : ''}
-    ${t.state === 'running' && !NONE(f.spans).length ? loader(step) : ''}${broke(t)}</div>
+    ${t.state === 'running' ? working(t) : ''}${later.length ? h`${later}${waits(t)}` : ''}${broke(t)}</div>
     ${around(t, f)}</div>
     ${open ? writer(t) : ''}`
 }

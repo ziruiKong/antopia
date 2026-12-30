@@ -88,7 +88,7 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, typing: d.typing || {}, ready: true, lost: false })
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }
@@ -204,7 +204,7 @@ export function facts(r) {
 const WHY = {
   owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
   opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It presses and types in a program on your computer.', window: 'It looks at a program that is open on your computer.', surf: 'It has a browser window of its own, signed in nowhere. One yes lasts for this task, and you see every step. Passwords and payments stay with you.', page: 'One yes lasts for this task. You see every step on the page and can stop it. Steps that start or change something still ask.', allof: 'One yes covers everything it does there in this task.',
-  web: 'It reads the web.', tool: 'This tool is new to ANTOPIA.',
+  web: 'It reads the web.', fetch: 'Its script reads web pages. One yes lasts for this task. Sending anything out still asks.', tool: 'This tool is new to ANTOPIA.',
   'check:test': "It runs the project's own tests.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
 }
 export const why = r => r.why.map(w => WHY[w]).filter(Boolean).join(' ')
@@ -228,6 +228,7 @@ export function wants(tool, r) {
   if (tool === 'Bash' || tool === 'PowerShell') {
     if (r.why.includes('page')) return 'wants to use ANTOPIA'
     if (r.why.includes('surf')) return 'wants to use the web'
+    if (r.why.includes('fetch')) return 'wants to read the web'
     if (r.why.includes('desktop')) return 'wants to work in a program on your computer'
     if (r.why.includes('window')) return 'wants to look at a program on your computer'
     if (r.why.includes('publish')) return 'wants to publish something'

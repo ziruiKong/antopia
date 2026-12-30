@@ -4,6 +4,7 @@
 import { S, all } from './store.js'
 import { tint } from './ant.js'
 import { money } from './core.js'
+import { brief } from './now.js'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 export const H = { on: localStorage.cursors !== '0' }
@@ -22,8 +23,7 @@ addEventListener('pointermove', e => { mouse = [e.clientX, e.clientY] }, { passi
 /** Where new work was given: the next cursors come out of there. */
 export function origin(el) { const r = el?.getBoundingClientRect?.(); from = r && r.width ? [r.left + r.width / 2, r.top + r.height / 2, performance.now()] : null }
 
-const file = t => (t.doing?.label || '').split(/[\\/]/).at(-1).slice(0, 26)
-export const say = t => t.doing?.name ? ({ Read: `Reading ${file(t)}`, Edit: `Editing ${file(t)}`, MultiEdit: `Editing ${file(t)}`, Write: `Writing ${file(t)}`, Bash: 'Running a command', Grep: 'Searching', Glob: 'Searching' }[t.doing.name] || 'Working') : t.verifying ? 'Checking' : 'Thinking'
+export const say = brief
 
 /** The point on the page that stands for what this agent does right now, or null when it is not in sight. */
 function spot(t, main) {

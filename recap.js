@@ -2,6 +2,7 @@
 import { badge, dur, grew, h, icon, many, now, patch } from './core.js'
 import { S, STATE, face, plat, queue, spent, mine } from './store.js'
 import { doing, next as ask } from './home.js'
+import { brief } from './now.js'
 
 const GONE = 600
 const NOW = { review: ['ok', 'Finished'], waiting: ['warn', 'Needs you'], failed: ['err', 'Failed'], merged: ['ok', 'Merged'], running: ['info', 'Working'], stopped: ['', 'Stopped'], discarded: ['', 'Discarded'], queued: ['', 'Queued'] }
@@ -87,7 +88,7 @@ export function paintCard() {
   card.toggleAttribute('data-ask', !!x)
   if (x) { drawn = ''; if (!card.querySelector('.next')) card.innerHTML = ''; const n = queue().length; patch(card, ask(x, on.dataset.ant === '*' ? n - 1 : 0)); return isOpen() ? place() : null }
   const n = k => t.changed.reduce((a, f) => a + f[k], 0), told = S.notes.filter(x => x.task === t.id && x.kind === 'learned').length, read = S.notes.filter(x => x.read.includes(t.id)).length, busy = ['running', 'waiting'].includes(t.state)
-  const s = String(h`<div class="row">${face(t, true)}<div style="flex:1;min-width:0"><b class="cut block">${t.call}</b><span class="mute small cut block">${plat(t).name}${t.model ? `, ${t.model}` : ''}</span></div><span class="push">${badge(...(NOW[t.state] || ['', t.state]))}</span></div><p>${t.title}</p>${t.doing && busy ? h`<p class="mute small cut">${doing(t.doing)}</p>` : ''}
+  const s = String(h`<div class="row">${face(t, true)}<div style="flex:1;min-width:0"><b class="cut block">${t.call}</b><span class="mute small cut block">${plat(t).name}${t.model ? `, ${t.model}` : ''}</span></div><span class="push">${badge(...(NOW[t.state] || ['', t.state]))}</span></div><p>${t.title}</p>${t.doing && busy ? h`<p class="mute small cut">${brief(t)}</p>` : ''}
     <dl><div><dt>At work</dt><dd>${dur(spent(t, 'running'))}</dd></div><div><dt>Changed</dt><dd>${t.changed.length ? grew(n('add'), n('del')) : 'Nothing'}</dd></div><div><dt>Told the team</dt><dd>${told}</dd></div><div><dt>Learned</dt><dd>${read}</dd></div></dl>
     <div class="go2"><a class="btn small" href="#/task/${t.id}/talk">Open chat</a>${t.changed.length ? h`<a class="btn small" href="#/task/${t.id}/review">See the changes</a>` : h`<a class="btn small" href="#/task/${t.id}/trace">See the steps</a>`}</div>`)
   if (s !== drawn && !(getSelection().toString() && card.contains(getSelection().anchorNode))) { card.innerHTML = s; drawn = s }

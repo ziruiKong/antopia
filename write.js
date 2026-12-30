@@ -4,6 +4,7 @@ import { h, icon } from './core.js'
 import { S, all, changed, plat } from './store.js'
 import { arrow, spent } from './herd.js'
 import { tint } from './ant.js'
+import { brief } from './now.js'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 export const P1 = { on: '', stop: null }
@@ -37,7 +38,7 @@ export function strike(el, list) {
 }
 const label = (t, say) => arrow(t.call, tint(t.call), say, spent(t))
 const DOES = { Read: 'Reading', Edit: 'Editing', MultiEdit: 'Editing', Write: 'Writing' }
-const say = (t, line) => DOES[t.doing?.name] ? DOES[t.doing.name] + (line ? ` line ${line}` : '') : t.thinking ? 'Thinking' : 'Working'
+const say = (t, line) => DOES[t.doing?.name] ? DOES[t.doing.name] + (line ? ` line ${line}` : '') : brief(t)
 /** Everyone who has this file in hand: the owner of the panel, and others in the same project. */
 function who(t, path) {
   const near = all().filter(x => x !== t && x.repo === t.repo && x.state === 'running' && (x.doing?.label === path || x.changed.some(c => c.path === path)))

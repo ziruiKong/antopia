@@ -9,6 +9,9 @@ import { sigil } from './sigil.js'
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.tap = '' }, true)
 document.addEventListener('keydown', () => { delete document.documentElement.dataset.tap }, true)
 
+// A tick made of points, like everything else that is drawn here.
+const TICK = `<svg class="tick9" viewBox="0 0 18 14" aria-hidden="true">${[[2, 7], [5, 10], [8, 7], [11, 4], [14, 1.6]].map(([x, y]) => `<circle cx="${x + 1}" cy="${y + .6}" r="1.55"/>`).join('')}</svg>`
+
 let box = null, sel = null, at = -1, typed = '', since = 0
 const opts = () => [...sel.options].filter(o => !o.hidden)
 const lit = i => {
@@ -27,7 +30,7 @@ function open(el) {
   box = document.createElement('div')
   const ids = projects().map(([p]) => p)
   box.className = 'drop'; box.setAttribute('aria-hidden', 'true')
-  box.innerHTML = `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.selected && !o.dataset.sig ? icon('check') : ''}</div>`).join('')}</div>`
+  box.innerHTML = `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.selected ? TICK : ''}</div>`).join('')}</div>`
   document.body.append(box)
   box.popover = 'manual'; box.showPopover()             // above a card that lies over the page
   const r = (el.closest('.sel') || el).getBoundingClientRect()

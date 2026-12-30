@@ -81,7 +81,7 @@ export function webPics(id, span, words, ask) {
 /** Pictures made with a platform's own picture tool, and one that is still being made. */
 export function art(t, l, key) {
   const now_ = l.filter(s => s.name === 'Picture' && s.t1 == null && t.state === 'running')
-  return h`${now_.map(s => h`<div class="pz2" data-k="mk${s.id}" role="status" aria-label="Making a picture">${[...Array(256)].map((_, i) => h`<i style="--d:${Math.hypot(i % 16 - 7.5, Math.floor(i / 16) - 7.5).toFixed(1)}"></i>`)}</div>`)}${pics(t, l.flatMap(s => s.art || []).map(p => 'earlier:/' + p.replace(/\\/g, '/')), 'a' + key)}`
+  return h`${now_.map((s, i) => h`<div class="pz2 ${now_.length > 1 ? 'many' : ''}" data-k="mk${s.id}" role="img" aria-label="Making a picture"><canvas class="scene9" data-own data-n="${i * 3 + (parseInt(s.id.slice(-2), 36) || 0)}"></canvas></div>`)}${pics(t, l.flatMap(s => s.art || []).map(p => 'earlier:/' + p.replace(/\\/g, '/')), 'a' + key)}`
 }
 // Files with pages of a fixed size are shown like pictures: their first page, in a frame of that page's shape.
 const PAGED = /\.(pdf|pptx|docx|html?)$/i, keyOf = (t, p, c) => t.id + p + (c?.v || '')

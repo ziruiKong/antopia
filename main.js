@@ -1,3 +1,4 @@
+import { scenes } from './scenes.js'
 import { antcard } from './name.js'
 // Routes, the frame around every page, and everything a click or key does.
 import { empty } from './void.js'
@@ -19,6 +20,7 @@ import { T1, whenPick } from './clock.js'
 import './edge.js'
 import { LOSTACT, lost } from './lost.js'
 import { VOICE, met, pace } from './voice.js'
+import { MIC9 } from './mic.js'
 import { Z1 } from './crew1.js'
 import { ATTACH, U1, held, uploading } from './attach.js'
 import { rolls } from './affect.js'
@@ -48,7 +50,6 @@ import { BEFORE, had, readOn } from './before.js'
 import { G, fitGate, gate, lowOnes, pointGate } from './gate.js'
 import { P2, insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
-import { field } from './field.js'
 import { press as holdOn, release } from './hold.js'
 import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js'
 import { RM } from './room.js'
@@ -92,7 +93,6 @@ function draw() {
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}${lost()}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
     <main class="main" id="main">${view}</main></div>${shown}</div></div></div>`)
   paintFile(mine || past)
-  field()
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
   patch(over, h`${removing()}${githubSheet()}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
   liquid()
@@ -117,7 +117,7 @@ function draw() {
 }
 /** The mark above what is new fades once you have had it on screen for a moment. */
 const eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { eye.unobserve(x.target); setTimeout(() => { x.target.dataset.liveSeen = '1' }, 5000) } }, { threshold: 1 })
-function unread() { const n = document.querySelector('.news1'); if (n && !n.watched) { n.watched = true; eye.observe(n) } }
+function unread() { scenes(); const n = document.querySelector('.news1'); if (n && !n.watched) { n.watched = true; eye.observe(n) } }
 /** On every page: where you can go, who is at work, and every project with its tasks. */
 function pane(q, at) {
   const ts = all(), done = localStorage.side === 'done', shut = t => ['merged', 'discarded'].includes(t.state), recent = l => l.sort((a, b) => b.phases.at(-1)[0] - a.phases.at(-1)[0])
@@ -305,6 +305,7 @@ const ACT = {
     if (!parts.length) { go(`task/${d.id}/talk`); return setTimeout(() => $('msg')?.focus(), 60) }
     run('send', { task: d.id, back: true, meta: meta('mouse'), text: 'Your work was reviewed. Please fix the following, then run the tests again after your last edit.\n\n' + parts.join('\n\n') }, 'Sent back').then(r => { if (r) f.notes = []; go('') })
   },
+  cutin: (e, d) => run('cut', { task: d.id }),
   async send(e, d) {
     const k = 'msg' + d.id, own = val('msg') || (PICK[k] && held(k).length ? 'See the attached files.' : ''), text = own && spoken(k, own), files = held(k), t = S.tasks[d.id], to = Z1.to[d.id], w = Z1.with[d.id]
     if (uploading(k) || !text && !files.length) return
@@ -550,7 +551,7 @@ const ACT = {
   share: e => run('settings', { share: e.target.checked }),
   teamsee(e, d) { localStorage.teamsee = d.v; changed() },
   plusopen(e, d) { P2.on = P2.on === d.v ? '' : d.v; changed() },
-  apopen() { A.on = !A.on; changed() },
+  apopen() { A.on = !A.on; A.ask = null; changed() },
   crewopen() { C1.on = !C1.on; changed() },
   crewn(e, d) { crew1(d.id, d.n); changed() },
   rpplay() { if (Y.play) Y.play = null; else { Y.play = {}; if (Y.at == null || Y.at >= Y.end * .99) Y.at = 0 } changed() },
@@ -558,13 +559,15 @@ const ACT = {
   days() { M.days = !M.days; changed() },
   dayto(e, d) { M.days = false; changed(); const b = $('msgs'), n = document.getElementById(d.v); if (n) b.scrollTo({ top: n.offsetTop - 4, behavior: 'smooth' }) },
   apset: (e, d) => run('settings', { auto: { [d.v]: e.target.checked } }),
+  async apmode(e, d) { A.ask = !!d.v; changed(); if (!d.v && S.settings.auto?.alone) await run('settings', { auto: { alone: false } }) },
+  async aloneon() { await run('settings', { auto: { alone: true } }); A.ask = null; changed() },
   mergechecked: () => run('mergechecked'),
   wide: (e, d) => { S.wide[d.id] = !(S.wide[d.id] ?? !!d.was); changed() },
   shortcuts() { pal = null; sheet1 = !sheet1; changed() },
   palette() { pal = { q: '', i: 0 }; draw(); $('palq').focus() },
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
-  ...VOICE, ...LOSTACT, ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...SKACT, ...BASEACT,
+  ...VOICE, ...MIC9, ...LOSTACT, ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...SKACT, ...BASEACT,
   settings: () => go('settings/profile'),
   welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
