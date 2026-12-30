@@ -675,7 +675,7 @@ document.addEventListener('keydown', e => {
   changed()
 })
 document.addEventListener('keydown', e => {
-  if (route[0] !== 'agents' || G1.view === 'score' || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) || !(e.target.id === 'agq' || e.target.closest('.ag2') || e.target === document.body)) return
+  if (route[0] !== 'agents' || G1.view !== 'join' || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) || !(e.target.id === 'agq' || e.target.closest('.ag2') || e.target === document.body)) return
   if (e.key === 'Enter') { if (e.target.id !== 'agq' && e.target !== document.body) return; const a = chosenAgent(); if (a) usable(a) ? ACT.useagent(null, { id: a.id }) : ACT.joinit(null, { id: a.id }); return e.preventDefault() }
   e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); changed(); setTimeout(() => document.querySelector('.ag2 [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }), 40)
 })
