@@ -36,18 +36,19 @@ export const glyph = k => h`<svg class="gly ${k}" viewBox="0 0 44 44" aria-hidde
 
 /** Large figures set in points, thinning out towards the foot; units stay in type. */
 const DIGITS = ['01110 10001 10001 10001 10001 10001 01110', '00100 01100 00100 00100 00100 00100 01110', '01110 10001 00001 00110 01000 10000 11111', '11110 00001 00001 01110 00001 00001 11110', '00010 00110 01010 10010 11111 00010 00010', '11111 10000 11110 00001 00001 10001 01110', '01110 10000 10000 11110 10001 10001 01110', '11111 00001 00010 00100 00100 01000 01000', '01110 10001 10001 01110 10001 10001 01110', '01110 10001 10001 01111 00001 00001 01110'].map(d => d.split(' '))
-const PT = 5.6
+const PT = 5.6, pt = (x, y) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`
 export const figure = text => h`<span class="fg0" role="img" aria-label="${text}">${[...String(text).matchAll(/([\d,.]+)|([^\d\s,.]+)/g)].map(([, n, u]) => u ? h`<small aria-hidden="true">${u}</small>` : (() => {
-  let x = 0; const out = []
+  let x = 0; const row = Array(7).fill('')
   for (const c of n) {
-    if (!/\d/.test(c)) { out.push(h`<circle cx="${x + PT / 2}" cy="${6.5 * PT}" r="2.2"/>`); x += PT * 1.7; continue }
-    DIGITS[c].forEach((l, j) => [...l].forEach((o, i) => { if (o === '1') out.push(h`<circle cx="${(x + (i + .5) * PT).toFixed(1)}" cy="${((j + .5) * PT).toFixed(1)}" r="${(2.62 - j * .14).toFixed(2)}" style="--d:${j * 26 + i * 12}ms"/>`) }))
+    if (!/\d/.test(c)) { row[6] += pt(x + PT / 2, 6.5 * PT); x += PT * 1.7; continue }
+    DIGITS[c].forEach((l, j) => [...l].forEach((o, i) => { if (o === '1') row[j] += pt(x + (i + .5) * PT, (j + .5) * PT) }))
     x += PT * 6.3
   }
   const w = x - PT * 1.3
-  return h`<svg viewBox="0 0 ${w.toFixed(1)} ${PT * 7}" width="${w.toFixed(1)}" height="${PT * 7}" aria-hidden="true">${out}</svg>`
+  return h`<svg viewBox="0 0 ${w.toFixed(1)} ${PT * 7}" width="${w.toFixed(1)}" height="${PT * 7}" aria-hidden="true">${row.map((d, j) => h`<path d="${d}" stroke-width="${(5.24 - j * .28).toFixed(2)}" style="--d:${j * 34}ms"/>`)}</svg>`
 })())}</span>`
+const inks = (l, w, tall) => { const by = {}; for (const [t, x, y] of l) by[t] = (by[t] || '') + pt(x, y); return h`<svg class="mn0" viewBox="0 0 ${w} ${tall}" width="${w}" height="${tall}" aria-hidden="true">${Object.entries(by).map(([t, d]) => h`<path data-k="${t}" class="${t}" d="${d}"/>`)}</svg>` }
 /** A small picture in points under a figure: columns of `n` points out of five; `tone` marks the ones the figure is about. */
-export const mini = cols => h`<svg class="mn0" viewBox="0 0 ${cols.length * 7} 34" width="${cols.length * 7}" height="34" aria-hidden="true">${cols.flatMap(({ n, tone = '' }, i) => Array.from({ length: Math.max(1, n) }, (_, j) => h`<circle class="${n ? tone : 'none'}" cx="${i * 7 + 3.5}" cy="${30.5 - j * 6.6}" r="${n ? 2.1 : 1.1}"/>`))}</svg>`
+export const mini = cols => inks(cols.flatMap(({ n, tone = 'ink' }, i) => Array.from({ length: Math.max(1, n) }, (_, j) => [n ? tone : 'none', i * 7 + 3.5, 30.5 - j * 6.6])), cols.length * 7, 34)
 /** An amount as a field of points, five across and three up, filled from the foot. */
-export const field = (n, tone = 'rev') => h`<svg class="mn0" viewBox="0 0 35 20" width="35" height="20" aria-hidden="true">${Array.from({ length: 15 }, (_, i) => h`<circle class="${i < n ? tone : 'rest'}" cx="${i % 5 * 7 + 3.5}" cy="${16.7 - Math.floor(i / 5) * 6.7}" r="2.1"/>`)}</svg>`
+export const field = (n, tone = 'rev') => inks(Array.from({ length: 15 }, (_, i) => [i < n ? tone : 'rest', i % 5 * 7 + 3.5, 16.7 - Math.floor(i / 5) * 6.7]), 35, 20)

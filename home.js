@@ -48,7 +48,7 @@ function where1() {
   const ps = projects(), ids = ps.map(([p]) => p), now1 = S.scope || mine().at(-1)?.repo || ''
   if (!now1) return ''
   const shown = ps.filter(([p]) => p === now1 || S.settings.repos.includes(p) || all().some(t => t.repo === p))
-  return h`<div class="where1"><label class="sel">${sigil(now1, ids, 18)}<select data-pick="colony" aria-label="Project">${shown.map(([p, n]) => h`<option value="${p}" ${p === now1 ? 'selected' : ''}>${n}</option>`)}<option value="+" data-cut data-ic="plus">Open a folder…</option><option value="-" data-ic="trash">Remove this project…</option></select>${icon('down')}</label>${practice(mine().find(t => t.engine === 'demo'))}</div>`
+  return h`<div class="where1"><label class="sel">${sigil(now1, ids, 18)}<select data-pick="colony" aria-label="Project">${shown.map(([p, n]) => h`<option value="${p}" data-sig="${p}" ${p === now1 ? 'selected' : ''}>${n}</option>`)}<option value="+" data-cut data-ic="plus">Open a folder…</option><option value="-" data-ic="trash">Remove this project…</option></select>${icon('down')}</label>${practice(mine().find(t => t.engine === 'demo'))}</div>`
 }
 const VIEWS = [['live', 'log', 'Live'], ['graph', 'graph', 'Graph'], ['relay', 'relay', 'Handoffs'], ['replay', 'play', 'Replay'], ['plan', 'tasks', 'Tasks'], ['activity', 'dots', 'Activity'], ['flow', 'flow', 'Flow']]
 const TASKS = [['plan', 'plan', 'Plan'], ['list', 'list', 'List'], ['board', 'board', 'Board'], ['time', 'trace', 'Roadmap']]

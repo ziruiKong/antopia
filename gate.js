@@ -30,30 +30,43 @@ function scope(cell = true) {
   return (S.decisions || []).filter(r => r.t >= from && (!G.repo || r.repo === G.repo) && (!cell || !G.cell || runs(r) + '|' + riskOf(r) === G.cell))
 }
 
+let now1 = { l: [] }
 /** One column of dots per answer, in the order they came. Its height is how long the agent waited, on a log scale. */
 const H = 236, PAD = [46, 14, 16, 26], TICKS = [[1, '1s'], [10, '10s'], [60, '1m'], [600, '10m'], [3600, '1h'], [36000, '10h']]
 function chart(rows) {
   const l = rows.slice(-160), W = G.w, top = Math.max(60, ...l.map(r => r.waited_s || 0)) * 1.35, lg = v => Math.log10(Math.max(1, v)) / Math.log10(top)
   const x = i => PAD[0] + (i + .5) * (W - PAD[0] - PAD[1]) / Math.max(l.length, 12), y = v => H - PAD[3] - lg(v) * (H - PAD[2] - PAD[3]), step = (W - PAD[0] - PAD[1]) / Math.max(l.length, 12)
-  const asked = l.filter(r => r.via !== 'rule').map(r => r.waited_s), m = median(asked), hit = l.findIndex(r => r.t === (G.hit ?? G.pin))
+  const asked = l.filter(r => r.via !== 'rule').map(r => r.waited_s), m = median(asked), hit = l.findIndex(r => r.t === G.pin)
   const marks = []
   l.forEach((r, i) => { const k = day(r.t), p = l[i - 1]; if (!p || day(p.t) !== k || (i - (marks.at(-1)?.i ?? -99)) * step > 120) marks.push({ i, w: p && day(p.t) === k || r.t >= midnight() ? clock(r.t) : k }) })
-  const ok = marks.filter((a, i) => !i || (a.i - marks[i - 1].i) * step > 46), at = l[hit]
+  const ok = marks.filter((a, i) => !i || (a.i - marks[i - 1].i) * step > 46)
+  // One answer as its columns of points.
+  const stack = (r, i, dim) => { const rule = r.via === 'rule', v = rule ? 1 : r.waited_s || 1, k = Math.max(1, Math.min(3, Math.floor(step / 7.6))), p = 7.4, n = rule ? 1 : Math.max(1, Math.round((H - PAD[3] - y(v)) / p)); return Array.from({ length: rule ? 1 : k }, (_, c) => ({ x: x(i) + (rule ? 0 : c - (k - 1) / 2) * p, n, tone: (rule ? 'usual' : riskOf(r) === 'high' || r.choice === 'deny' ? 'bad' : 'rev') + (dim ? ' dim' : '') })) }
+  now1 = { l, x, stack }
   return h`<div class="ga4" id="gplot"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="How long agents waited for each of ${l.length} answers">
       ${TICKS.filter(([v]) => v < top).map(([v, w]) => h`<line class="gl" x1="${PAD[0]}" x2="${W - PAD[1]}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${PAD[0] - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${w}</text>`)}
       ${ok.map(a => h`<text x="${x(a.i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${a.w}</text>`)}
       ${hit >= 0 ? h`<line class="gc" x1="${x(hit).toFixed(1)}" x2="${x(hit).toFixed(1)}" y1="${PAD[2] - 8}" y2="${H - PAD[3]}"/>` : ''}
       ${asked.length > 2 ? h`<line class="gm" x1="${PAD[0]}" x2="${W - PAD[1]}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}"/>` : ''}
-      ${dots(l.flatMap((r, i) => { const rule = r.via === 'rule', v = rule ? 1 : r.waited_s || 1, k = Math.max(1, Math.min(3, Math.floor(step / 7.6))), p = 7.4, n = rule ? 1 : Math.max(1, Math.round((H - PAD[3] - y(v)) / p)); return Array.from({ length: rule ? 1 : k }, (_, c) => ({ x: x(i) + (rule ? 0 : c - (k - 1) / 2) * p, n, tone: (rule ? 'usual' : riskOf(r) === 'high' || r.choice === 'deny' ? 'bad' : 'rev') + (hit >= 0 && hit !== i ? ' dim' : '') })) }), H - PAD[3], 7.4)}
+      ${dots(l.flatMap((r, i) => stack(r, i, hit >= 0 && hit !== i)), H - PAD[3], 7.4)}
     </svg>
-    ${at && G.hit ? h`<div class="gtip glass" style="left:${Math.min(W - 150, Math.max(150, x(hit))).toFixed(0)}px"><b class="cut">${at.what || task(at)?.title}</b><span>${mark(runs(at))}${at.agent}<i>${word(at)[1]}</i><i class="num">${at.via === 'rule' ? 'No wait' : dur(at.waited_s)}</i></span></div>` : ''}</div>`
+    <div id="ghit" class="ga4o" data-own></div></div>`
 }
-/** Which answer the pointer is nearest to. */
-export function gateAt(e) {
-  const b = document.getElementById('gplot')?.getBoundingClientRect(), l = scope().slice(-160)
-  if (!b || !l.length) return null
-  const i = Math.floor((e.clientX - b.left - PAD[0]) / ((G.w - PAD[0] - PAD[1]) / Math.max(l.length, 12)))
-  return l[i]?.t ?? null
+/** What follows the pointer: only the answer under it is drawn again, on top of the chart. */
+export function pointGate(e) {
+  const box = e?.target.closest?.('#gplot'), o = document.getElementById('ghit')
+  if (!box) { if (G.hit != null) { G.hit = null; o?.classList.remove('on'); o?.previousElementSibling.classList.remove('far') } return }
+  const { l, x, stack } = now1, b = box.getBoundingClientRect(), i = Math.floor((e.clientX - b.left - PAD[0]) / ((G.w - PAD[0] - PAD[1]) / Math.max(l.length, 12))), r = l[i]
+  if (!r || !o) return pointGate(null)
+  if (r.t === G.hit && o.classList.contains('on')) return
+  G.hit = r.t
+  if (!o.firstChild) o.innerHTML = '<i></i><svg></svg><div class="gtip"></div>'
+  const [line, svg, tip] = o.children, by = String(dots(stack(r, i), H - PAD[3], 7.4))
+  line.style.transform = `translateX(${x(i).toFixed(1)}px)`
+  svg.setAttribute('width', G.w); svg.setAttribute('height', H); svg.innerHTML = by
+  tip.innerHTML = String(h`<b class="cut">${r.what || task(r)?.title}</b><span>${mark(runs(r))}${r.agent}<i>${word(r)[1]}</i><i class="num">${r.via === 'rule' ? 'No wait' : dur(r.waited_s)}</i></span>`)
+  tip.style.transform = `translate(${Math.min(G.w - 290, Math.max(0, x(i) - 145)).toFixed(0)}px,-100%)`
+  o.classList.add('on'); o.previousElementSibling.classList.add('far')
 }
 export function fitGate(changed) {
   const el = document.getElementById('gplot'); if (!el) return
@@ -87,7 +100,7 @@ export function gate() {
   const t0 = rows.length ? Math.min(...rows.map(r => r.t)) : 0, t1 = rows.length ? Math.max(...rows.map(r => r.t)) : 1, into = Array(N).fill(0); rows.forEach(r => into[Math.min(N - 1, Math.floor((r.t - t0) / (t1 - t0 || 1) * N))]++)
   const lg = v => Math.min(N - 1, Math.floor(Math.log10(Math.max(1, v)) / Math.log10(Math.max(60, top) * 1.01) * N)), wide = Array(N).fill(0); waits.forEach(v => wide[lg(v)]++)
   const most = m => Math.log10(1 + Math.max(1, ...m)), up = m => m.map(v => five(Math.log10(1 + v), most(m))), mid = lg(median(waits) || 1), long = waits.slice().sort((a, b) => b - a).slice(0, N)
-  return h`<div class="page wide"><header class="bar1"><h1 class="sr">Approvals</h1><label class="sel">${icon('folder')}<select data-pick="gaterepo" aria-label="Project"><option value="">All projects</option>${ps.map(([p, n]) => h`<option value="${p}" ${G.repo === p ? 'selected' : ''}>${n}</option>`)}</select>${icon('down')}</label>
+  return h`<div class="page wide"><header class="bar1"><h1 class="sr">Approvals</h1><label class="sel tms1">${G.repo ? sigil(G.repo, projects().map(([p]) => p), 20) : icon('folder')}<select data-pick="gaterepo" aria-label="Project"><option value="" data-ic="folder">All projects</option>${ps.map(([p, n]) => h`<option value="${p}" data-sig="${p}" ${G.repo === p ? 'selected' : ''}>${n}</option>`)}</select>${icon('down')}</label>
       <div class="glide seg" role="group" aria-label="Period">${[['day', 'Today'], ['week', '7 days'], ['all', 'All']].map(([k, w]) => h`<button data-act="gatespan" data-v="${k}" aria-pressed="${G.span === k}">${w}</button>`)}</div>
       ${G.cell ? h`<button class="gch add" data-act="gatecell" data-v="${G.cell}">${mark(G.cell.split('|')[0])}${RISK.find(r => r[0] === G.cell.split('|')[1])[1]}${icon('x')}</button>` : ''}
       <span class="push row">${low.length > 1 ? h`<button class="btn go" data-act="allowlow">Allow ${low.length} low-risk</button>` : ''}</span></header>

@@ -44,7 +44,7 @@ import { G1, agents, move, chosenAgent } from './agents.js'
 import { W1, paintStream, streamAt } from './stream.js'
 import { C1, crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
 import { BEFORE, had, readOn } from './before.js'
-import { G, fitGate, gate, gateAt, lowOnes } from './gate.js'
+import { G, fitGate, gate, lowOnes, pointGate } from './gate.js'
 import { P2, insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
 import { field } from './field.js'
@@ -704,7 +704,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); changed(); setTimeout(() => document.querySelector('.ag2 [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }), 40)
 })
 document.addEventListener('pointermove', e => { const on = e.target.closest?.('#st4'); if (!on && !W1.hit) return; const h1 = on ? streamAt(e) : null; if (h1?.t.id !== W1.hit?.t.id || h1) { W1.hit = h1; changed() } })
-document.addEventListener('pointermove', e => { const on = e.target.closest?.('#gplot'); if (!on && G.hit == null) return; const t = on ? gateAt(e) : null; if (t !== G.hit) { G.hit = t; changed() } })
+document.addEventListener('pointermove', pointGate, { passive: true })
 document.addEventListener('click', e => { if (G.hit == null || !e.target.closest('#gplot')) return; G.pin = G.hit; G.only = 'all'; G.max = Math.max(G.max, 200); changed(); setTimeout(() => document.getElementById('g' + G.pin)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 40) })
 document.addEventListener('click', e => { if (W1.hit && e.target.closest('#st4')) go('task/' + W1.hit.t.id) })
 addEventListener('resize', () => { if (['rp', 'st4', 'gplot', 'road', 'ovplot'].some(id => document.getElementById(id))) changed() })
