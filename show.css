@@ -997,3 +997,8 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 /* The project menu: as wide as its name, no frame, one quiet line under each name */
 .tms1:not(.x) select{field-sizing:content;max-width:260px}.bar1 .tms1 select{font:600 15px/22px var(--head)}.tms1>.i:last-child{margin-left:-1px}
 .drop{border-radius:14px;padding:6px;scrollbar-width:none}.drop::-webkit-scrollbar{display:none}.dr{border-radius:9px}.dr:has(>.sigil){gap:13px;min-height:42px;padding:7px 12px}.dr:has(>.sigil) small{white-space:nowrap}.dr>.sigil{flex:none}.drop:has(.sigil){min-width:248px!important;max-width:min(360px,92vw)}.drop:has(.sigil) .dr>.i:first-child{width:18px;margin:0 2px}
+
+/* The room: the box to write in has a place of its own, so nothing lies behind it, however tall it grows */
+.tmc::after{content:none}.tmc .say1{position:relative;left:auto;right:auto;bottom:auto;box-sizing:border-box;width:calc(100% - 48px);margin:4px auto 18px}.tmc .msgs>div{padding-bottom:26px}.tmc>.tmtree{flex:1;min-height:0;scrollbar-width:none}.tmc>.tmtree::-webkit-scrollbar{display:none}.tmc>.tmtree,.tmc>.msgs{mask:linear-gradient(#000 calc(100% - 26px),transparent)}
+.tmtree .tr1{display:none}
+.mem1 .avs .av1.more{padding:0 0 0 7px}
