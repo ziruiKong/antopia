@@ -45,5 +45,5 @@ function edit() {
       <label>Check to run when it finishes<input type="text" class="mono" data-in="check" data-i="${i}" value="${t.check}" placeholder="None"></label></div>
       ${i ? h`<div class="row wrap small" style="gap:14px"><span class="mute">Starts after merging</span>${ts.slice(0, i).map((o, j) => h`<label class="tick"><input type="checkbox" data-act="after" data-i="${i}" data-j="${j}" ${t.after.includes(j) ? 'checked' : ''}>${o.title}</label>`)}</div>` : ''}</div>`)}
     <div class="decide glass" data-lens="decide"><button class="btn go" data-act="launch" ${P.busy ? 'disabled' : ''}>${P.busy ? 'Starting…' : ts.length === 1 ? 'Send the agent' : `Send ${ts.length} agents`}</button>${P.demo ? '' : h`<button class="btn" data-act="addtask">${icon('plus')}Add a task</button>`}<button class="btn quiet" data-act="replan">Start over</button>
-    <span class="mute small push" style="padding-right:8px">Up to ${S.settings.limit} of one platform at once</span></div>`
+    <span class="mute small push" style="padding-right:8px">${S.settings.limit ? `Up to ${S.settings.limit} of one platform at once` : 'All that can start at once do'}</span></div>`
 }

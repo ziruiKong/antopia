@@ -13,7 +13,7 @@ import { ownWords, step, steps, summary } from './run.js'
 import { E, around } from './around.js'
 import { earlier, joint, mine1 } from './before.js'
 import { looking, passedOn, remark } from './visit.js'
-import { SAYS, opened, pill } from './skills.js'
+import { SAYS, cell, opened, pill } from './skills.js'
 
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
 const file = p => p.split(/[\\/]/).at(-1)
@@ -89,7 +89,7 @@ export function talk(t, f) {
       return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" data-act="wide" data-id="${key}" aria-expanded="${!!open}" ${more ? '' : 'disabled'}>${icon('back')}<b>${cmd ? 'Sent back, a check fails' : 'Sent back'}</b>${cmd ? h`<span class="cps"><code>${cmd[1]}</code></span>` : h`<span class="mute cut">${say}</span>`}<span class="push"></span>${more ? icon('down') : ''}</button><div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<pre class="bk2">${more}</pre>` : ''}</div></div></section>`
     }
     const pk = SAYS.exec(body)
-    return h`<div class="mine" data-k="m${id}"><div class="me">${pk ? h`<span class="skp in1">${icon('skill')}<span>${pk[1]}</span></span>` : ''}${mine1('ml' + id, String(body).replace(SAYS, ''), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`
+    return h`<div class="mine" data-k="m${id}"><div class="me">${pk ? cell(pk[1]) : ''}${mine1('ml' + id, String(body).replace(SAYS, ''), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`
   }
   if (!f.spans.some(s => s.kind === 'user')) start('first', mine('first', t.prompt))
   for (const s of f.spans.filter(s => s.lane === 'main').sort((a, b) => a.t0 - b.t0)) {

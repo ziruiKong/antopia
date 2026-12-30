@@ -39,7 +39,7 @@ const faces = (repo, l, ps, n = 4) => { const all_ = [...ps.map(p => avatar(p.na
 export function together(repo) {
   if (!repo) return ''
   const f = far(repo), on = S.settings.shared?.includes(repo), ps = others(repo).map(p => ({ ...p, repo })), l = mineAt(repo)
-  return h`<span class="anchor sh1" data-k="share"><button class="btn mem1" data-act="shopen" data-repo="${repo}" aria-expanded="${V.on}" title="Who works on this">${faces(repo, l, ps, 3)}${on ? '' : 'Share'}${f?.err ? h`<i class="dot failed"></i>` : ''}</button>
+  return h`<span class="anchor sh1" data-k="share"><button class="mem1" aria-label="Who works on this" data-act="shopen" data-repo="${repo}" aria-expanded="${V.on}" title="Who works on this">${faces(repo, l, ps, 4)}${f?.err ? h`<i class="dot failed"></i>` : ''}</button>
     ${V.on ? h`<div class="shr glass" role="dialog" aria-label="Who works on this">${V.out && !on ? outside(repo) : members(repo, on, l, ps, f)}</div>` : ''}</span>`
 }
 const top = (repo, right) => { const l = projects(); return h`<header><button class="tool" data-act="shback" aria-label="Back" title="Back">${icon('back')}</button>${sigil(repo, l.map(([p]) => p), 20)}<b class="cut">${l.find(([p]) => p === repo)?.[1]}</b><span class="push">${right}</span></header>` }

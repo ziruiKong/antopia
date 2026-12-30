@@ -32,7 +32,7 @@ const SECTIONS = {
     ['What agents know about you', [{ wide: true, name: 'Custom instructions', text: 'Goes along with every new task, on every platform.', ctl: h`<textarea id="pfwords" data-in="pfwords" rows="5" maxlength="4000" placeholder="Answer in Chinese. Keep changes small. Never touch the database.">${st().words || ''}</textarea><footer class="row"><small class="mute" id="pfsaved">${PF.saved ? 'Saved' : ''}</small></footer>` }]]]],
   preferences: ['Preferences', 'gear', 'How the site looks and how work is shared out', () => [['Work', [
     r('When a task is big enough to share', 'Other platforms can take parts of it, each in a copy of its own.', sel('helpers', st().helpers || 'ask', [['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']])),
-    r('Agents of one platform at once', 'Platforms never wait for each other.', h`<span class="pf6"><button data-act="pflimit" data-n="-1" aria-label="Fewer" ${st().limit <= 1 ? 'disabled' : ''}>${icon('minus')}</button><b class="num">${st().limit}</b><button data-act="pflimit" data-n="1" aria-label="More" ${st().limit >= 12 ? 'disabled' : ''}>${icon('plus')}</button></span>`),
+    r('Agents of one platform at once', 'Platforms never wait for each other.', h`<span class="pf6"><button data-act="pflimit" data-n="-1" aria-label="Fewer" ${st().limit === 1 ? 'disabled' : ''}>${icon('minus')}</button><b class="num ${st().limit ? '' : 'pf0'}">${st().limit || 'No limit'}</b><button data-act="pflimit" data-n="1" aria-label="More" ${st().limit ? '' : 'disabled'}>${icon('plus')}</button></span>`),
     ...[['fix', 'Fix failed tests', 'Runs the tests after each task and sends failures back, twice at most.'], ['visit', 'Drop-by', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account.'], ['cross', 'Cross-check', 'An agent on another platform reads each change. Uses that account.'], ['merge', 'Merge what passes', 'Only tested, cross-checked, low-risk changes. You can undo each one.']].map(([k, w, t]) => r(w, t, sw('apset', st().auto?.[k] || k === 'cross' && st().auto?.merge, k, k === 'cross' && st().auto?.merge)))]],
     ['Look', [
       r('Appearance', 'Applies to this browser.', sel('look1', localStorage.theme || 'light', LOOKS)),
@@ -93,7 +93,7 @@ let later
 const save = b => { clearTimeout(later); later = setTimeout(() => post('settings', b).then(() => { PF.saved = 'words' in b; changed(); setTimeout(() => { PF.saved = false; changed() }, 1600) }).catch(e => toast(e.message, true)), 600) }
 export const PREF = {
   pfset: (e, d) => post('settings', { [d.v]: e.target.checked }).then(() => { if (d.v === 'past') S.again?.() }).catch(x => toast(x.message, true)),
-  pflimit: (e, d) => post('settings', { limit: Math.min(12, Math.max(1, st().limit + +d.n)) }).catch(x => toast(x.message, true)),
+  pflimit: (e, d) => post('settings', { limit: (l => l > 12 ? 0 : l)(Math.max(1, (st().limit || 13) + +d.n)) }).catch(x => toast(x.message, true)),
   pfeasy: (e, d) => post('easy', { repo: d.v, on: e.target.checked }).catch(x => toast(x.message, true)),
   pfclear() { PF.q = '' },
   async pfagent(e, d) { const a = await post('useagent', { engine: d.v, on: e.target.checked }).catch(x => toast(x.message, true)); if (a) S.agents = a; changed() },

@@ -10,7 +10,7 @@ import { spent } from './herd.js'
 
 const words = s => new Set(s.split(' '))
 const LOOK = words('teamsee wide diff files sift newchat view slideto shut shuttab sktab skat skfold undo1 ovmonth ovspan ovpick ovday ovby ovopen gatespan gatesee gatecell gatemore flowspan flameto flamein flameby fhome fhmore fback ffwd fdir fopen fsel fview fsplit pastonly pastmore pastby apcat agview agsel days dayto moretabs toend openmade slide slidefull crewopen showeach earlier1 hmore lgat lgonly srcview scof tab more side fold foldall palette seefile see1 look dbat dbby dbrow dbmore mmonly mmfold openlink linkshow shpriv zoom1 play playfile serial slim beside rmshut dbadd2 skview')
-const NEVER = words('allow lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appmine appown apopen progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
+const NEVER = words('allow lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appflip appown progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
 const TYPE = words('agq apq dbq ffind find flameq lgq mmq palq pastq pfq skq prompt newtext title roommsg dbask dbname dbcols mkname mmtext')
 const FREE = words('engine model repo gaterepo goto1 dbwho dbonly mmto towho tomodel room mate replay way')
 const page = Math.random().toString(36).slice(2), quiet = matchMedia('(prefers-reduced-motion: reduce)')
@@ -67,7 +67,7 @@ let tag, hue = '#2f6fed', box, bar, pair, ant, ring, trail, at = [innerWidth / 2
 function stage() {
   if (box) return
   box = Object.assign(document.createElement('div'), { className: 'hnd1' })
-  box.innerHTML = `<i class="hnd0"></i><canvas></canvas><i class="hnd2"></i><span class="hnd3">${svg}</span><span class="hndl"><span class="ctag"><span><b></b><i></i></span><small></small></span></span><div class="hnd4" role="status">${svg}<b></b><span></span><button type="button" class="no" aria-label="Stop" title="Stop"><i></i></button></div><div class="hnd5" role="group" hidden><button type="button" class="yes">Allow</button><button type="button" class="no">Stop</button></div>`
+  box.innerHTML = `<i class="hnd0"></i><canvas></canvas><i class="hnd2"></i><span class="hnd3">${svg}</span><span class="hndl"><span class="ctag"><span><b></b><i></i></span><small></small></span></span><div class="hnd4" role="status">${svg}<b></b><span></span><button type="button" class="no" aria-label="Stop"><i></i>Stop</button></div><div class="hnd5" role="group" hidden><button type="button" class="yes">Allow</button><button type="button" class="no">Stop</button></div>`
   document.body.append(box); trail = box.querySelector('canvas'); ring = box.querySelector('.hnd2'); ant = box.querySelector('.hnd3'); tag = box.querySelector('.hndl'); bar = box.querySelector('.hnd4'); pair = box.querySelector('.hnd5')
   // Only a real press counts, never one made by a script.
   box.addEventListener('click', e => { e.stopPropagation(); if (!e.isTrusted) return; if (e.target.closest('.yes')) answer?.(true); else if (e.target.closest('.no')) { stopped = true; answer?.(false); if (!busy) halted.add(task); say('stopped'); if (!busy) away = setTimeout(() => box.classList.remove('on'), 1400) } })
@@ -75,7 +75,7 @@ function stage() {
 let who = ''
 /** Who is at work and on what, in the strip at the top; `ask` is the control it wants to press, and the answer is given right there. */
 function say(text, ask) {
-  bar.querySelector('b').textContent = who; bar.querySelector('span').textContent = text
+  bar.querySelector('b').textContent = who; bar.querySelector('span').textContent = text; bar.classList.toggle('tells', !!ask || text === 'stopped')
   const t = all().find(t => t.id === task), l = tag.querySelector('.ctag'); box.style.setProperty('--ha', hue = tint(who || 'Atta'))
   l.querySelector('b').textContent = who; l.querySelector('i').textContent = t ? spent(t) : ''; l.querySelector('small').textContent = text[0].toUpperCase() + text.slice(1)
   const p = document.querySelector('#app .up1,#app .nds')?.getBoundingClientRect()

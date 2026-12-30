@@ -4,7 +4,7 @@ import { ant } from './ant.js'
 export { now }
 
 export const S = {
-  ready: false, lost: false, tasks: {}, settings: { limit: 3, repos: [] }, agents: [], swarms: [], log: [], notes: [], room: [], saw: {}, told: {}, hand: null, wide: {},
+  ready: false, lost: false, tasks: {}, settings: { limit: 0, repos: [] }, agents: [], swarms: [], log: [], notes: [], room: [], saw: {}, told: {}, hand: null, wide: {},
   full: {}, diff: {}, decisions: null, sessions: null, sess: {},
   skip: [], focus: null, shownAt: 0,
 }

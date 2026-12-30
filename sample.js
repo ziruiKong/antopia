@@ -70,7 +70,7 @@ export function sample(M, R, sec, take) {
     if (script) live.push({ t, script, i: Math.floor(rnd() * script.length), at: 0, now: null })
   }
   for (const [repo, call, plays, title, ago, files, final, state = 'merged'] of PAST) task(repo, call, plays, title, state, ago, files, final, 180 + rnd() * 900)
-  M.settings.repos = [home, WORK + 'bakery-site', WORK + 'recipe-notes']; M.settings.limit = 6
+  M.settings.repos = [home, WORK + 'bakery-site', WORK + 'recipe-notes']; M.settings.limit = 0
   for (const a of R.agents) if (a.id === 'antigravity') a.state = 'ready'
 
   // every answer of the last three weeks

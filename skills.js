@@ -1,9 +1,11 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
-import { ago, get, h, icon, many, md, post, toast } from './core.js'
+import { apps } from './apps.js'
+import { ago, get, h, icon, many, md, post, raw, toast } from './core.js'
 import { S, agent, changed, mark } from './store.js'
 import { isMade, shelf } from './made.js'
+import { KIND, emblem, emblems, kindOf } from './emblem.js'
 
-export const SK = { tab: '', q: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
+export const SK = { tab: '', q: '', kind: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path, short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n)
 const mine = x => SK.list?.find(s => key(s) === key(x)), fail = e => toast(e.message, true)
 const ask = () => 'skillfind?' + (SK.tab === 'new' ? 'new=1&' : '') + 'q=' + encodeURIComponent(SK.q.trim())
@@ -26,8 +28,19 @@ export async function have() {
 /** How a skill you picked stands at the start of a message. */
 export const SAYS = /^Use the ([\w .-]{1,64}?) skill(?::\s*|\.\s*|$)/
 export const says = x => `Use the ${x.name} skill: `
+/** The skill you picked for the message you are writing, one for each box. It goes out in front of your words. */
+export const PICK = {}
+export const lift = (k, v) => { const m = /^Use the ([\w .-]{1,64}?) skill:\s*/.exec(v || ''); if (!m) return v; PICK[k] = m[1]; have(); return v.slice(m[0].length) }
+export const spoken = (k, v) => PICK[k] ? says({ name: PICK[k] }) + v : v
+/** A skill as a small thing of its own: its picture, its name, its kind. */
+export const cell = (name, end = '', id = '') => {
+  emblems()
+  const x = SK.list?.find(s => id ? s.id === id : s.name.toLowerCase() === name.toLowerCase()) || { name, text: '' }, k = kindOf(x), in_ = h`${emblem(k)}<span><b class="cut">${x.name}</b><small>${KIND[k][0]}</small></span>`
+  return h`<span class="skx" data-k="sx${name}" style="--kc:${KIND[k][1]}">${x.id ? h`<a href="#/skills/${x.id}" title="Open this skill">${in_}</a>` : h`<span>${in_}</span>`}${end}</span>`
+}
+export const picked = k => PICK[k] ? h`<div class="skx0" data-k="pick">${cell(PICK[k], h`<button type="button" data-act="unpick" data-v="${k}" aria-label="Write without ${PICK[k]}" title="Write without it">${icon('x')}</button>`)}</div>` : ''
 const called = id => SK.list?.find(x => x.id === id)?.name || id
-export const pill = id => h`<button class="skp" data-act="skopen" data-id="${id}" data-k="p${id}" title="Open this skill">${icon('skill')}<span class="cut">${called(id)}</span></button>`
+export const pill = id => cell(called(id), '', id)
 /** The skills opened in these steps, and those a small model was given whole. */
 export function opened(t, l, first, said) {
   const ids = new Set(first || SAYS.test(said || '') ? t.given || [] : [])
@@ -64,52 +77,84 @@ async function show(x) {
 }
 /** Texts on GitHub are often broken at 80 letters; here a paragraph runs on. */
 const flow = t => t.split(/(^```[\s\S]*?^```.*$)/m).map((x, i) => i % 2 ? x : x.replace(/([^\n])\n(?!\s*\n|\s*(?:[-*+#>|]|\d+[.)]\s|<|```))[ \t]*(?=\S)/g, (m, a, at, all) => /^\s*(#|\|)/.test(all.slice(all.lastIndexOf('\n', at) + 1, at + 1)) ? m : a + ' ')).join('')
-const wait = n => Array.from({ length: n }, (_, i) => h`<div class="lgr sk1 sk0" data-k="w${i}"><i style="--w:${[34, 26, 30, 22][i % 4]}%"></i><i style="--w:${[52, 44, 58, 40][i % 4]}%"></i></div>`)
-const row = (x, end) => h`<div class="lgr sk1 ${SK.at && (SK.at.id ? SK.at.id === x.id : key(SK.at) === key(x)) ? 'on' : ''}" data-k="${x.id || key(x)}"><button data-act="skat" data-id="${x.id || ''}" data-repo="${x.repo}" data-path="${x.path}"><b class="cut">${x.name}</b><span class="cut mute">${x.text}</span></button>${end}</div>`
+const wait = n => Array.from({ length: n }, (_, i) => h`<div class="skc sk0" data-k="w${i}" style="--at:${i * -.17}s">${emblem('wait')}<i style="--w:${[46, 34, 58, 40][i % 4]}%"></i><i style="--w:${[94, 88, 97, 91][i % 4]}%"></i><i style="--w:${[62, 74, 48, 66][i % 4]}%"></i></div>`)
+/** Every skill has a page and an address of its own: by its name here, or by where it lies on GitHub. */
+const link = x => '#/skills/' + (x.id || [x.repo, ...x.path ? [x.path] : []].map(encodeURIComponent).join('/'))
+const keepPlace = () => { SK.y = document.getElementById('main')?.scrollTop || 0 }
+/** One skill: its moving picture, its name, what it is for, who has used it. */
+const card = (x, end, from) => { const k = kindOf(x), used = (x.used || []).map(i => S.tasks[i]).filter(Boolean), who = [...new Set(used.map(t => t.plays || t.engine))]; return h`<article class="skc ${x.id && !x.on ? 'off' : ''}" style="--kc:${KIND[k][1]}" data-k="${x.id || key(x)}"><a href="${link(x)}">${emblem(k, '', x.id && !x.on)}<b class="cut">${x.name}</b><span class="skt">${x.text}</span></a>
+  ${from ? h`<footer>${who.length ? h`<span class="skw1">${who.slice(0, 4).map(e => mark(e))}</span><span class="num">${many(x.used.length, 'use')}</span>` : h`<span class="skw1">${icon(ours(x) ? 'skill' : 'github')}</span><span class="cut">${ours(x) ? 'Comes with ' + x.repo : x.repo}</span>`}<span class="push">${end}</span></footer>` : end ? h`<span class="skz">${end}</span>` : ''}</article>` }
+const kinds = (l, on) => h`<div class="skk ${on ? 'one' : ''}" role="group" aria-label="Kinds">${l.map(([k, n]) => h`<button data-act="skkind" data-v="${k}" data-k="${k}" aria-pressed="${on === k}" title="${KIND[k][0]}" style="--kc:${KIND[k][1]}">${emblem(k, 'em2')}<span><b>${SHORT[k]}</b>${n ? h`<small class="num">${n}</small>` : ''}</span></button>`)}</div>`
+const SHORT = { computer: 'Computer', space: '3D', art: 'Design', media: 'Media', papers: 'Docs', data: 'Data', safety: 'Safety', research: 'Research', writing: 'Writing', plan: 'Business', links: 'Apps', code: 'Code', other: 'Other' }
+// A tick, printed in the same fine points.
+const TICK = (() => {
+  const near = (x, y, ax, ay, bx, by) => { const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) }
+  let o = ''
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 11; x++) { const d = Math.min(near(x, y, 1.4, 4.6, 4, 7.2), near(x, y, 4, 7.2, 9.4, 1.2)), r = d < .72 ? .41 : d < 1.25 ? .24 : 0; if (r) o += `<circle cx="${x + .5}" cy="${y + .5}" r="${r}"/>` }
+  return raw(`<svg viewBox="0 0 11 9" aria-hidden="true">${o}</svg>`)
+})()
 const sw = x => h`<input type="checkbox" class="switch" data-act="skuse" data-id="${x.id}" ${x.on ? 'checked' : ''} aria-label="Offer ${x.name} to the agents" title="${x.on ? 'Offered to every agent' : 'Not offered'}">`
 const ours = x => x.repo && !x.repo.includes('/')
-const fold = (repo, on, ends, body) => h`<div data-k="${repo}"><button class="lg3" data-act="skfold" data-v="${repo}" aria-expanded="${on}">${icon(repo.includes('/') ? 'github' : 'skill')}<b class="cut">${repo}</b>${ends}${icon('down')}</button>${on ? body() : ''}</div>`
-function side() {
+const fold = (repo, on, ends, body) => h`<section class="skr1" data-k="${repo}"><button data-act="skfold" data-v="${repo}" aria-expanded="${on}">${icon('github')}<b class="cut">${repo}</b>${ends}${icon('down')}</button>${on ? body() : ''}</section>`
+function one() {
   const a = SK.at, k = a.id || key(a), x = { ...a, ...SK.full[k] }, got = mine(x), old = got && !a.id && got.sha !== x.sha && x.sha, uses = (a.id && got?.used || []).map(id => S.tasks[id]).filter(Boolean), busy = SK.busy === key(x), made = uses.filter(t => t.changed?.some(f => f.status !== 'deleted' && isMade(f.path))).slice(-3).reverse()
-  return h`<aside class="lg4 sk4" data-k="side${k}"><div class="lg8"><header><span class="lg9">${ours(x) ? h`${icon('skill')}<span class="cut">Comes with ${x.repo}</span>` : h`${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a>`}</span><button class="tool" data-act="skshut" aria-label="Close" title="Close">${icon('x')}</button></header>
-    <h3>${x.name}</h3><p class="lg7">${x.text}</p>
+  return h`<div class="page wide mm0"><header class="bar1 skn1"><a class="tool" href="#/skills" aria-label="Back to skills" title="Back">${icon('back')}</a><a class="skn2" href="#/skills">Skills</a><span class="lg9">${ours(x) ? h`${icon('skill')}<span class="cut">Comes with ${x.repo}</span>` : h`${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a>`}</span></header>
+  <article class="sk4" data-k="one${k}"><div class="skh"><div class="skb" data-k="b${k}">${emblem(x.name ? kindOf(x) : 'wait', '', got && !got.on)}</div><div><h1>${x.name || x.path?.split('/').pop() || x.repo}</h1><p>${x.text || ''}</p>
     <div class="sk5">${got && !old ? h`${got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
-      : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div>
-    <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd>${x.left ? h`<dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd>` : ''}<dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}${got && a.id ? h`<label class="sk6 skr">${h`<input type="checkbox" class="switch" data-act="sktrust" data-id="${got.id}" ${got.trust ? 'checked' : ''} aria-label="Run its scripts without asking">`}<span>${got.trust ? 'Run without asking' : 'You are asked first'}</span></label>` : ''}` : 'None'}</dd>${x.sha && !ours(x) ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
+      : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div></div></div>
     ${x.hidden ? h`<p class="lg7">Its text holds characters nobody can see, so it can’t be added.</p>` : ''}
-    ${made.length ? h`<h4>Made with it</h4><div class="skm">${made.map(t => shelf(t, t.changed, 4, 'sk' + t.id))}</div>` : ''}
+    <div class="skq"><div>${made.length ? h`<h4>Made with it</h4><div class="skm">${made.map(t => shelf(t, t.changed, 4, 'sk' + t.id))}</div>` : ''}
+    <h4>What the agents read</h4>${x.why ? h`<p class="lg7">${x.why}</p>` : x.body == null ? h`<div class="sk0 sk7">${[90, 74, 82, 60, 78].map(w => h`<i style="--w:${w}%"></i>`)}</div>` : h`<div class="md sk3">${md(flow(ours(x) ? x.body.replace(/"[^"\n]*python[^"\n]*" "[^"\n]*[\\/](\w+\.py)"/g, '$1') : x.body))}</div>`}</div><aside><dl class="skd"><div><dt>Kind</dt><dd>${x.name ? KIND[kindOf(x)][0] : ''}</dd></div><div><dt>Files</dt><dd>${x.files || ''}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd></div>${x.left ? h`<div><dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd></div>` : ''}<div><dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}${got && a.id ? h`<label class="sk6 skr">${h`<input type="checkbox" class="switch" data-act="sktrust" data-id="${got.id}" ${got.trust ? 'checked' : ''} aria-label="Run its scripts without asking">`}<span>${got.trust ? 'Run without asking' : 'You are asked first'}</span></label>` : ''}` : 'None'}</dd></div>${x.sha && !ours(x) ? h`<div><dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd></div>` : ''}</dl>
     ${uses.length ? h`<h4>Where it was used</h4><div class="lg5">${uses.slice(-5).reverse().map(t => h`<a data-k="${t.id}" href="#/task/${t.id}">${mark(t.engine)}<span class="lgw"><span>${t.title}</span><small class="cut">${agent(t.engine).name}</small></span>${icon('right')}</a>`)}</div>` : ''}
-    <h4>What the agents read</h4>${x.why ? h`<p class="lg7">${x.why}</p>` : x.body == null ? h`<div class="sk0 sk7">${[90, 74, 82, 60, 78].map(w => h`<i style="--w:${w}%"></i>`)}</div>` : h`<div class="md sk3">${md(flow(x.body))}</div>`}
-    ${got && a.id && !ours(x) ? h`<footer><button class="lgx ${SK.sure === got.id ? 'bad' : ''}" data-act="skdrop" data-id="${got.id}">${icon('trash')}${SK.sure === got.id ? 'Remove it?' : 'Remove'}</button></footer>` : ''}</div></aside>`
+    ${got && a.id && !ours(x) ? h`<footer><button class="lgx ${SK.sure === got.id ? 'bad' : ''}" data-act="skdrop" data-id="${got.id}">${icon('trash')}${SK.sure === got.id ? 'Remove it?' : 'Remove'}</button></footer>` : ''}</aside></div></article></div>`
 }
 function library() {
-  const q = SK.q.trim().toLowerCase(), l = SK.list.filter(x => !q || (x.name + ' ' + x.text).toLowerCase().includes(q)), by = new Map(l.filter(ours).map(x => [x.repo, []]))        // what comes with the program stands first
-  for (const x of l) by.set(x.repo, [...by.get(x.repo) || [], x])
+  const q = SK.q.trim().toLowerCase(), l = SK.list.filter(x => !q || (x.name + ' ' + x.text + ' ' + KIND[kindOf(x)][0]).toLowerCase().includes(q))
   if (!l.length) return h`<div class="none1 sk8"><p>${q ? 'No skill by that name.' : 'No skills yet.'}</p><button class="btn" data-act="sktab" data-v="top">Find some on GitHub</button></div>`
-  return [...by].map(([repo, x]) => fold(repo, !SK.shut.has(repo), h`<span class="num">${x.length}</span>`, () => x.map(s => row(s, h`${SK.news?.includes(s.id) ? h`<span class="mm3 decision">New version</span>` : ''}<span class="sk2 num mute">${s.used?.length ? many(s.used.length, 'use') : ''}</span>${sw(s)}`))))
+  const order = Object.keys(KIND), n = {}; for (const x of l) n[kindOf(x)] = (n[kindOf(x)] || 0) + 1
+  const here = order.filter(k => n[k]).map(k => [k, n[k]]), pick = n[SK.kind] ? SK.kind : ''
+  const show = l.filter(x => !pick || kindOf(x) === pick).sort((a, b) => b.on - a.on || (b.used?.length || 0) - (a.used?.length || 0))
+  return h`${here.length > 1 ? kinds(here, pick) : ''}<div class="skg">${show.map(s => card(s, h`${SK.news?.includes(s.id) ? h`<span class="mm3 decision">New version</span>` : ''}${sw(s)}`, 1))}</div>`
 }
+const ALL = Object.keys(KIND).filter(k => k !== 'other').map(k => [k])
 function discover() {
   const l = SK.found[ask()]
   if (SK.why) return h`<div class="none1 sk8"><p>${SK.why}</p><button class="btn" data-act="skretry">Try again</button></div>`
-  if (!l) return wait(7)
+  if (!l) return h`${kinds(ALL, SK.kind)}<div class="skg">${wait(6)}</div>`
   if (!l.length) return h`<div class="none1 sk8"><p>Nothing on GitHub by that name.</p></div>`
-  return l.map(r => { const d = SK.repos[r.repo], in_ = SK.list.filter(x => x.repo === r.repo).length; return fold(r.repo, SK.open.has(r.repo), h`<span class="cut mute sk9">${r.text}</span>${in_ ? h`<span class="mm3 merged">${in_} added</span>` : ''}<span class="num">★ ${short(r.stars)}</span>`,
-    () => d?.why ? h`<p class="mute sk8">${d.why}</p>` : !d?.skills ? wait(3) : d.skills.length ? d.skills.map(x => row(x, mine(x) ? h`<span class="mm3 merged">Added</span>` : '')) : h`<p class="mute sk8">No skills in it.</p>`) })
+  return h`${kinds(ALL, SK.kind)}${l.map(r => { const d = SK.repos[r.repo], in_ = SK.list.filter(x => x.repo === r.repo).length; return fold(r.repo, SK.open.has(r.repo), h`<span class="cut mute sk9">${r.text}</span>${in_ ? h`<span class="sky" title="${many(in_, 'skill')} in your library">${TICK}${in_ > 1 ? in_ : ''}</span>` : ''}<span class="num">★ ${short(r.stars)}</span>`,
+    () => d?.why ? h`<p class="mute sk8">${d.why}</p>` : !d?.skills ? h`<div class="skg">${wait(3)}</div>` : d.skills.length ? h`<div class="skg">${d.skills.map(x => card(x, mine(x) ? h`<span class="sky" title="In your library" role="img" aria-label="In your library">${TICK}</span>` : ''))}</div>` : h`<p class="mute sk8">No skills in it.</p>`) })}`
 }
-export function skills() {
-  loadSkills()
-  const tab = SK.tab || 'mine', on = tab === 'mine'
-  return h`<div class="page wide mm0"><header class="bar1"><h1>Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['mine', 'Library', SK.list?.length], ['top', 'Popular'], ['new', 'New this month']].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
-      <span class="push row"><label class="bq">${icon('search')}<input type="text" id="skq" data-in="skq" value="${SK.q}" placeholder="${on ? 'Search your skills' : 'Search GitHub'}" aria-label="${on ? 'Search your skills' : 'Search GitHub'}" autocomplete="off"></label></span></header>
-    <div class="lg1 ${SK.at ? 'two skw' : ''}"><div class="lg2">${!SK.list ? wait(6) : on ? library() : discover()}</div>${SK.at ? side() : ''}</div></div>`
+/** `route` holds what stands after #/skills in the address: nothing, a name, or a place on GitHub. */
+export function skills(route = []) {
+  loadSkills(); emblems()
+  if (route[1] && SK.list) {
+    const [, a, b = ''] = route, x = a.includes('/') ? { repo: a, path: b, ...SK.repos[a]?.skills?.find(s => s.path === b) } : SK.list.find(s => s.id === a), is = SK.at && (SK.at.id || key(SK.at))
+    if (!x) return h`<div class="page"><div class="none1 sk8"><p>That skill is not in your library.</p><a class="btn" href="#/skills">See your skills</a></div></div>`
+    if (is !== (x.id || key(x))) { SK.at = x; SK.sure = ''; queueMicrotask(() => show(x)) }
+    return one()
+  }
+  SK.at = null
+  if (SK.y) { const y = SK.y; SK.y = 0; requestAnimationFrame(() => document.getElementById('main')?.scrollTo(0, y)) }
+  const tab = route[0] === 'tools' ? 'tools' : SK.tab || 'mine', on = tab === 'mine', find = on ? 'Search your skills' : tab === 'tools' ? 'Search tools' : 'Search GitHub'
+  return h`<div class="page wide ${route[0] === 'tools' ? '' : 'mm0'}"><header class="bar1"><h1 class="sr">Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['mine', 'Library', SK.list?.length], ['top', 'Popular'], ['new', 'New this month'], ['tools', 'Tools']].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
+      <span class="push row"><label class="bq">${icon('search')}<input type="text" id="skq" data-in="skq" value="${SK.q}" placeholder="${find}" aria-label="${find}" autocomplete="off"></label></span></header>
+    ${tab === 'tools' ? apps(route, SK.q) : h`<div class="lg1"><div class="lg2">${!SK.list ? h`<div class="skg">${wait(6)}</div>` : on ? library() : discover()}</div></div>`}</div>`
 }
+const ASK = { computer: 'browser', space: '3d', art: 'design', media: 'video', papers: 'pdf', data: 'data', safety: 'security', research: 'research', writing: 'writing', plan: 'marketing', links: 'mcp', code: 'code' }
 export const SKACT = {
-  sktab(e, d) { if (SK.tab === d.v) return; SK.tab = d.v; SK.at = null; SK.q = ''; const i = document.getElementById('skq'); if (i) i.value = ''; changed(); if (d.v !== 'mine') search() },
-  skretry: () => search(), skshut() { SK.at = null; changed() },
+  unpick(e, d) { delete PICK[d.v]; changed(); setTimeout(() => document.getElementById(d.v.startsWith('msg') ? 'msg' : d.v)?.focus()) },
+  /** In your library a kind narrows what you see; elsewhere it is what GitHub is asked for. */
+  skkind(e, d) {
+    SK.kind = SK.kind === d.v ? '' : d.v; if (SK.tab === 'mine') return changed()
+    SK.q = SK.kind ? ASK[SK.kind] : ''; const i = document.getElementById('skq'); if (i) i.value = SK.q
+    changed(); search()
+  },
+  sktab(e, d) { const at = location.hash.startsWith('#/tools'); if (d.v === 'tools' ? at : !at && SK.tab === d.v) return; if (d.v === 'tools') { location.hash = '#/tools' } else { if (at) location.hash = '#/skills'; SK.tab = d.v } SK.kind = ''; SK.q = ''; const i = document.getElementById('skq'); if (i) i.value = ''; changed(); if (d.v !== 'mine' && d.v !== 'tools') search() },
+  skretry: () => search(),
   skfold(e, d) { if (SK.tab === 'mine') { SK.shut.has(d.v) ? SK.shut.delete(d.v) : SK.shut.add(d.v); return changed() } if (SK.open.has(d.v)) { SK.open.delete(d.v); changed() } else unfold(d.v) },
-  skat(e, d) { const x = d.id ? SK.list.find(s => s.id === d.id) : SK.repos[d.repo]?.skills?.find(s => s.path === d.path); if (x) show(x) },
-  async skopen(e, d) { location.hash = '#/skills'; await loadSkills(); const x = SK.list.find(s => s.id === d.id); if (x) { SK.tab = 'mine'; SK.q = ''; show(x) } },
-  sknew(e, d) { const x = SK.list.find(s => s.id === d.id); if (x) show({ repo: x.repo, path: x.path, name: x.name, text: x.text, files: x.files, size: x.size, runs: x.runs }) },
+  skopen(e, d) { location.hash = '#/skills/' + d.id },
+  sknew(e, d) { const x = SK.list.find(s => s.id === d.id); if (x) location.hash = link({ repo: x.repo, path: x.path }) },
   async skadd() {
     const x = { ...SK.at, ...SK.full[key(SK.at)] }; SK.busy = key(x); changed()
     try { const r = await post('addskill', { repo: x.repo, path: x.path, sha: x.sha }); delete SK.full[r.id]; SK.news = SK.news?.filter(i => i !== r.id) || null; await loadSkills(true); toast(`Every agent can use ${r.name} now`) } catch (e) { fail(e) }
@@ -119,8 +164,10 @@ export const SKACT = {
   async sktrust(e, d) { const x = SK.list.find(s => s.id === d.id); x.trust = !x.trust; changed(); try { await post('trustskill', { id: x.id, on: x.trust }) } catch (e) { x.trust = !x.trust; changed(); fail(e) } },
   async skdrop(e, d) {
     if (SK.sure !== d.id) { SK.sure = d.id; return changed() }
-    try { await post('dropskill', { id: d.id }); SK.at = null; SK.list = SK.list.filter(s => s.id !== d.id) } catch (e) { fail(e) }
+    try { await post('dropskill', { id: d.id }); SK.list = SK.list.filter(s => s.id !== d.id); location.hash = '#/skills' } catch (e) { fail(e) }
     SK.sure = ''; changed()
   },
 }
-export const SKIN = { skq: v => { SK.q = v; changed(); clearTimeout(late); if (SK.tab !== 'mine') late = setTimeout(search, 600) } }
+export const SKIN = { skq: v => { SK.q = v; if (location.hash.startsWith('#/tools')) return changed(); if (SK.tab !== 'mine') SK.kind = ''; changed(); clearTimeout(late); if (SK.tab !== 'mine') late = setTimeout(search, 600) } }
+// Back from a skill you stand where you were in the list.
+document.addEventListener('click', e => { if (e.target.closest?.('.skc>a')) keepPlace() }, true)

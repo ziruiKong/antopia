@@ -1,6 +1,6 @@
 // Routes, the frame around every page, and everything a click or key does.
 import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js'
-import { S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js'
+import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js'
 import { home } from './home.js'
 import { E, look } from './around.js'
 import { dash } from './dash.js'
@@ -30,7 +30,7 @@ import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './pre
 import { LOGACT, LOGIN1 } from './log.js'
 import { BASEACT, BASEIN, basePick, base_ } from './base.js'
 import { MEMACT, MEMIN, MM, memory } from './memory.js'
-import { SAYS, SK, SKACT, SKIN, loadSkills, says, scripted, skills } from './skills.js'
+import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js'
 import { APPACT, APPIN, APPS, apps } from './apps.js'
 import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
@@ -63,7 +63,8 @@ let route = [], pal = null
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database'], ['tools', 'link', 'Integrations']]
+const NAV = [['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database']]
+const GO = [...NAV, ['tools', 'link', 'Tools'], ['settings', 'gear', 'Settings']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
   // Each project has a colony of its own; without a name it is the one you were in last.
@@ -77,7 +78,7 @@ function draw() {
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
   const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
-  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills() : at === 'data' ? base_() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
@@ -89,6 +90,7 @@ function draw() {
   liquid()
   unread()
   requestAnimationFrame(away1)
+  besides()
   wires()
   paintScene()
   paintFlame()
@@ -117,7 +119,7 @@ function pane(q, at) {
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}">${antsign}${wordmark}</a></div>
-    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
+    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
     <div class="wd3"><div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'view', 'Current'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}<span>${w}</span></button>`)}</div><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
       : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${icon('log')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
@@ -134,21 +136,35 @@ S.again = () => again()
 // ---- go to anything
 function choices() {
   const q = pal.q.toLowerCase()
-  const list = [...all().map(t => [`${t.call}: ${t.title}`, STATE[t.state], () => go('task/' + t.id)]), ...NAV.map(n => [n[2], '', () => go(n[0])]), ['Past sessions', '', () => go('traces')], ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).map(c => [c.title, agent(c.by).name + ', ' + day(c.t), () => go('traces/' + encodeURIComponent(c.id))]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/home')], ['Practise with scripted agents', '', () => ACT.practice()]]
-  return list.filter(x => !q || q.split(/\s+/).every(w => (x[0] + ' ' + (typeof x[1] === 'string' ? x[1] : '')).toLowerCase().includes(w))).slice(0, 12)
+  const list = [...GO.map(n => [n[2], '', () => go(n[0]), solid(n[1]), 'page']), ...all().reverse().map(t => [t.title, STATE[t.state], () => go('task/' + t.id), face(t), `${t.call} · ${t.repo_name || t.repo.split(/[\\/]/).pop()}`]), ['Past sessions', '', () => go('traces')], ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).map(c => [c.title, day(c.t), () => go('traces/' + encodeURIComponent(c.id)), mark(c.by), agent(c.by).name]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/home')], ['Practise with scripted agents', '', () => ACT.practice()]]
+  return list.filter(x => !q || q.split(/\s+/).every(w => (x[0] + ' ' + (typeof x[1] === 'string' ? x[1] : '') + ' ' + (x[4] || '')).toLowerCase().includes(w))).slice(0, 24)
 }
 function palette() {
   const list = choices()
   pal.i = Math.max(0, Math.min(pal.i, list.length - 1))
-  return h`<div class="scrim" data-act="shut"><div class="pal glass" role="dialog" aria-label="Go to"><input type="text" id="palq" data-in="palq" placeholder="Agent, task or page" aria-label="Go to"><ul>${list.map((x, i) => h`<li><button data-act="choose" data-i="${i}" aria-selected="${i === pal.i}"><span class="cut">${x[0]}</span><span class="mute small push">${x[1]}</span></button></li>`)}${list.length ? '' : h`<li class="mute" style="padding:10px 12px">No match</li>`}</ul></div></div>`
+  const b = (x, i, cls) => h`<button class="${cls}" data-act="choose" data-i="${i}" data-k="${x[4] || ''}${x[0]}${i}" aria-selected="${i === pal.i}"><span class="pa2">${x[3] || icon('right')}</span><span class="pa3"><b class="cut">${x[0]}</b>${x[4] && x[4] !== 'page' ? h`<small class="cut">${x[4]}</small>` : ''}</span>${x[1] ? h`<span class="pa4">${x[1]}</span>` : ''}</button>`
+  const n = pal.q ? 0 : GO.length
+  return h`<div class="scrim" data-act="shut"><div class="pal glass" role="dialog" aria-label="Go to"><label class="pa0">${icon('search')}<input type="text" id="palq" data-in="palq" placeholder="Search" aria-label="Go to" autocomplete="off"></label><div class="pa9">${n ? h`<div class="pa1">${list.slice(0, n).map((x, i) => b(x, i, 'pa5'))}</div>` : ''}<div class="pa6">${list.slice(n).map((x, i) => b(x, i + n, 'pa7'))}</div>${list.length ? '' : h`<p class="mute pa8">Nothing by that name</p>`}</div></div></div>`
 }
 
+/** The panel of a row opens where you look: at its top, and in sight when it stands above the list. */
+let beside = ''
+function besides() {
+  const a = document.querySelector('#main .lg4'), k = a?.dataset.k || ''
+  if (k === beside) return
+  beside = k
+  if (!a) return
+  a.querySelector('.lg8').scrollTop = 0
+  const m = document.getElementById('main'), top = a.getBoundingClientRect().top - m.getBoundingClientRect().top
+  if (getComputedStyle(a.querySelector('.lg8')).position === 'static' && top < 0) m.scrollBy({ top: top - 64 })
+}
 // ---- routes
 const go = p => { location.hash = '#/' + p }
-let leaving = null
+let leaving = null, FIRST1 = true
 async function arrive() {
   route = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
-  if (route[0] === 'overview') return go('in')
+  if (route[0] === 'overview' || route[0] === 'in' && (!route[1] || FIRST1 && performance.getEntriesByType('navigation')[0]?.type === 'navigate')) { FIRST1 = false; return go('') }      // who comes in begins with the message box
+  FIRST1 = false
   visit(route, location.hash)
   pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
   if (!document.querySelector('.pst1')) document.getElementById('main')?.scrollTo(0, 0)
@@ -283,7 +299,7 @@ const ACT = {
     run('send', { task: d.id, back: true, meta: meta('mouse'), text: 'Your work was reviewed. Please fix the following, then run the tests again after your last edit.\n\n' + parts.join('\n\n') }, 'Sent back').then(r => { if (r) f.notes = []; go('') })
   },
   async send(e, d) {
-    const text = val('msg'), k = 'msg' + d.id, files = held(k), t = S.tasks[d.id], to = Z1.to[d.id], w = Z1.with[d.id]
+    const k = 'msg' + d.id, own = val('msg') || (PICK[k] && held(k).length ? 'See the attached files.' : ''), text = own && spoken(k, own), files = held(k), t = S.tasks[d.id], to = Z1.to[d.id], w = Z1.with[d.id]
     if (uploading(k) || !text && !files.length) return
     const real = t.engine !== 'demo', mod = Z1.model[d.id]
     if (real && to && to !== t.engine) { if (!await run('handover', { task: d.id, engine: to, model: mod || '', text, files })) return }
@@ -294,7 +310,7 @@ const ACT = {
     for (const o of ['to', 'with', 'model']) delete Z1[o][d.id]
     if (text) sent(text)
     if ($('msg')) $('msg').value = ''
-    delete U1[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
+    delete U1[k]; delete PICK[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
   },
   // a sample, and the offer to share the work out
   showeach: (e, d, via) => aim(d) && answer(true, via, { answers: { each: true } }),
@@ -417,7 +433,7 @@ const ACT = {
     N.from = null; way1('')
     go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60)
   },
-  sktry(e, d) { const x = SK.list.find(s => s.id === d.id); unaim(); N.from = null; N.text = says(x); go(''); changed(); setTimeout(() => { const b = $('newtext'); if (b) { b.value = N.text; b.dispatchEvent(new Event('input', { bubbles: true })); b.focus(); b.setSelectionRange(b.value.length, b.value.length) } }, 60) },
+  sktry(e, d) { const x = SK.list.find(s => s.id === d.id); unaim(); N.from = null; PICK.newtext = x.name; go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60) },
   unfrom() { N.from = null; changed(); $('newtext')?.focus() },
   env() { E.on = F.on || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.on) toggle('on'); E.at = 0; changed() },
   openin: (e, d) => run('openin', { task: d.id, with: d.v }),
@@ -431,7 +447,7 @@ const ACT = {
   async newgo() {
     if (unfilled()) return
     origin($('newbox'))
-    const text = N.text.trim() || (held('newtext').length ? 'See the attached files.' : ''), a = who()
+    const own = N.text.trim() || (held('newtext').length ? 'See the attached files.' : ''), text = own && spoken('newtext', own), a = who()
     if (!text) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (N.busy || uploading('newtext') || (N.many ? crewList().length < 2 : !usable(a))) return
@@ -439,7 +455,7 @@ const ACT = {
     if (!await begun()) { N.busy = false; return changed() }
     const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: held('newtext'), goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
     N.busy = false
-    if (r) { delete U1.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
+    if (r) { delete U1.newtext; delete PICK.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
     changed()
   },
   async newsplit() {
@@ -447,7 +463,7 @@ const ACT = {
     if (!N.text.trim()) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (!await begun()) return
-    Object.assign(P, { goal: N.text, plan: null, engine: who().id, model: N.model })
+    Object.assign(P, { goal: spoken('newtext', N.text), plan: null, engine: who().id, model: N.model })
     await ACT.repo(null, { path: N.repo }); go('plan'); changed()
     if (P.info?.ok) ACT.plan()
   },
@@ -457,7 +473,7 @@ const ACT = {
     if (!N.text.trim()) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (!await begun()) return
-    Object.assign(P, { goal: N.text, engine: who().id, model: N.model })
+    Object.assign(P, { goal: spoken('newtext', N.text), engine: who().id, model: N.model })
     await ACT.repo(null, { path: N.repo }); ACT.solo()
   },
   async newswarm() {
@@ -467,9 +483,9 @@ const ACT = {
     if (!N.repo) return toast('Choose a project first', true)
     N.busy = true; changed()
     if (!await begun()) { N.busy = false; return changed() }
-    const r = await run('swarm', { repo: N.repo, goal: N.text.trim(), crew: crewed() })
+    const r = await run('swarm', { repo: N.repo, goal: spoken('newtext', N.text.trim()), crew: crewed() })
     N.busy = false
-    if (r) { sent(N.text); Object.assign(N, { text: '' }); localStorage.see = 'live'; go(colonyOf(r?.repo || N.repo)) }
+    if (r) { sent(spoken('newtext', N.text)); delete PICK.newtext; Object.assign(N, { text: '' }); localStorage.see = 'live'; go(colonyOf(r?.repo || N.repo)) }
     changed()
   },
   async swarmdemo() { origin($('newbox')); const r = await run('swarm', { demo: true }); if (r) { localStorage.see = 'live'; go(colonyOf(r.repo)); changed() } },
@@ -676,8 +692,12 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && 'bj'.includes(e.key.toLowerCase()) && !e.target.matches('[contenteditable]')) { e.preventDefault(); return e.key.toLowerCase() === 'b' ? ACT.slim() : route[0] === 'task' ? toggle('on') : null }
   if (pal) {
     if (e.key === 'Escape') pal = null
-    else if (e.key === 'ArrowDown') pal.i++, e.preventDefault()
-    else if (e.key === 'ArrowUp') pal.i--, e.preventDefault()
+    else if (/^Arrow/.test(e.key)) {
+      const n = pal.q ? 0 : GO.length, w = innerWidth > 640 ? 4 : 2, at = pal.i, side = e.key === 'ArrowLeft' || e.key === 'ArrowRight', on = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1
+      if (side && at >= n) return
+      pal.i = side ? Math.max(0, Math.min(n - 1, at + on)) : at < n ? (on > 0 ? (at + w < n ? at + w : n) : Math.max(at - w, at % w)) : at + on < n ? n - w : at + on
+      e.preventDefault(); draw(); document.querySelector('.pal [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); return
+    }
     else if (e.key === 'Enter') return e.preventDefault(), ACT.choose(e, { i: pal.i })
     else return
     return changed()

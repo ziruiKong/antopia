@@ -4,7 +4,7 @@ import { activity } from './view.js'
 import { parting, showing } from './crew1.js'
 import { projects } from './start.js'
 import { sigil } from './sigil.js'
-import { autopilot, mergeAll } from './auto.js'
+import { mergeAll } from './auto.js'
 import { onto } from './onto.js'
 import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js'
 import { floor, headline } from './floor.js'
@@ -31,7 +31,7 @@ function pages() {
   if (!tasks.length && !sw() && !S.settings.repos.includes(S.scope)) return empty()
   const now_ = current(), away = S.scope && now_.cur && now_.cur.t.repo !== S.scope, cur = away ? null : now_.cur, rest = away ? [] : now_.rest
   const see = localStorage.see, view = !tasks.length && see !== 'graph' ? 'live' : [...VIEWS, ...TASKS].some(v => v[0] === see) ? see : 'live', inTasks = TASKS.some(v => v[0] === view), w = view === 'flow' && where()
-  const head = h`<header class="bar1">${where1()}${headline(false)}<span class="push row">${mergeAll()}${together(S.scope)}${autopilot()}</span></header>
+  const head = h`<header class="bar1">${where1()}${headline(false)}<span class="push row">${mergeAll()}${together(S.scope)}</span></header>
     <div class="glide under" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}">${icon(ic)}${name}</button>`)}</div>${inTasks ? h`<div class="glide seg kinds" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}">${icon(ic)}${name}</button>`)}</div>${figures(tasks)}${sieve(tasks)}` : ''}`, show = inTasks ? kept(tasks) : tasks
   if (view === 'live') return h`<div class="page wide">${head}${recap()}<div class="rise" data-k="v-live">${floor()}</div></div>`
   if (view === 'activity') return h`<div class="page wide">${head}<div class="rise" data-k="v-activity">${activity()}</div></div>`
@@ -217,6 +217,7 @@ export function holdText(t) {
   if (w.why === 'after') return `Starts when ${who} ${w.ids.length === 1 ? 'is' : 'are'} merged`
   if (w.why === 'paused') return 'Paused, the queue has not been started'
   if (w.why === 'gone') return `It builds on ${who}, which was discarded`
+  if (w.why === 'memory') return 'Starts when this computer has memory free'
   return `Starts when a ${agent(w.on).name} agent is free (${w.limit} at once)`
 }
 

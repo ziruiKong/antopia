@@ -20,7 +20,7 @@ export const tabOf = (t, tab) => tab || (['running', 'waiting', 'queued'].includ
 
 export function task(id, tab) {
   const t = S.tasks[id]
-  if (!t) return h`<div class="page"><div class="calm"><b>This task is gone</b><a class="link" href="#/in">Back to the colony</a></div></div>`
+  if (!t) return h`<div class="page"><div class="calm"><b>This task is gone</b><a class="link" href="#/">Start something new</a></div></div>`
   const f = S.full[id], d = S.diff[id]
   tab = tabOf(t, tab)
   const closed = ['merged', 'discarded'].includes(t.state)
@@ -55,7 +55,7 @@ const of = t => h`<span class="proj1" title="Project">${sigil(t.repo, projects()
 function inLine(t) {
   const w = t.hold
   const on = !w ? [] : w.why === 'after' ? w.ids.map(i => S.tasks[i]).filter(Boolean) : w.why === 'limit' ? w.ids.map(i => S.tasks[i]).filter(Boolean) : []
-  const says = !w ? 'It starts in a moment' : w.why === 'after' ? 'It builds on work that is not merged yet' : w.why === 'gone' ? 'It builds on work you discarded' : w.why === 'paused' ? 'The queue is paused' : `${agent(w.on).name} already has ${w.limit} ${w.limit === 1 ? 'agent' : 'agents'} at work`
+  const says = !w ? 'It starts in a moment' : w.why === 'after' ? 'It builds on work that is not merged yet' : w.why === 'gone' ? 'It builds on work you discarded' : w.why === 'paused' ? 'The queue is paused' : w.why === 'memory' ? 'This computer has little memory free' : `${agent(w.on).name} already has ${w.limit} ${w.limit === 1 ? 'agent' : 'agents'} at work`
   const act = { review: ['Review', 'review'], waiting: ['Answer', 'talk'], failed: ['See why', 'talk'], stopped: ['Go on', 'talk'] }
   return h`<div class="inl1"><section><h2>What it will do</h2><div class="prose inl2">${ticks(t.prompt)}</div>${t.because || t.check || t.files?.length ? h`<dl>${[['Given to it because', t.because], ['Files it should touch', t.files?.join(', ')], ['Checked with', t.check && h`<code>${t.check}</code>`]].filter(x => x[1]).map(([k, v]) => h`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : ''}</section>
     <section><h2>${says}</h2>${!w ? h`<div class="hush"><i></i><i></i></div>` : w.why === 'paused' ? h`<p class="mute">ANTOPIA was started again, and does not begin work by itself after that.</p><button class="btn" data-act="goon">${icon('play')}Start the queue</button>`

@@ -57,7 +57,7 @@ const form = () => h`<form class="db9" data-k="add"><input type="text" id="dbnam
 const flat = t => h`<div class="db0"><svg viewBox="0 0 96 48" width="96" height="48" aria-hidden="true">${[0, 1, 2, 3].flatMap(y => [0, 1, 2, 3, 4, 5, 6, 7].map(x => h`<circle cx="${6 + x * 12}" cy="${6 + y * 12}" r="${y ? (x * 7 + y * 5) % 4 * .9 + 1.2 : 3.6}"/>`))}</svg><b>${t}</b></div>`
 export function base_() {
   loadBase()
-  if (!DB.list) return h`<div class="page wide mm0"><header class="bar1"><h1>Database</h1></header></div>`
+  if (!DB.list) return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Database</h1></header></div>`
   const l = lists(), x = whole(here()), busy = working(x), k = x.rows ? sorts(x) : [], q = DB.q.trim().toLowerCase(), i0 = x.cols?.indexOf(DB.by) ?? -1
   const [fc, fv] = DB.only ? JSON.parse(DB.only) : [], fi = x.cols?.indexOf(fc) ?? -1
   const rows = (x.rows || []).filter(r => (!q || r.v.some(v => v.toLowerCase().includes(q))) && (fi < 0 || r.v[fi] === fv))
@@ -68,7 +68,7 @@ export function base_() {
   const at = rows.find(r => String(r.id) === DB.row), tags = k.flatMap((s, i) => s === 'tag' ? [i] : []), most = rows.slice(0, 500)
   const head = (c, key, cls) => h`<th class="${cls}" aria-sort="${DB.by === key ? DB.up ? 'ascending' : 'descending' : 'none'}"><button data-act="dbby" data-v="${key}">${c}${DB.by === key ? icon('down') : ''}</button></th>`
   const last = x.jobs?.at(-1)
-  return h`<div class="page wide mm0"><header class="bar1"><h1>Database</h1><div class="glide seg db1" role="group" aria-label="Table">${l.map(y => h`<button data-act="dbat" data-v="${y.id}" aria-pressed="${x.id === y.id}">${y.name}<span class="num">${y.count}</span></button>`)}</div>
+  return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Database</h1><div class="glide seg db1" role="group" aria-label="Table">${l.map(y => h`<button data-act="dbat" data-v="${y.id}" aria-pressed="${x.id === y.id}">${y.name}<span class="num">${y.count}</span></button>`)}</div>
       <span class="push row"><label class="bq">${icon('search')}<input type="text" id="dbq" data-in="dbq" value="${DB.q}" placeholder="Search ${x.name}" aria-label="Search this table" autocomplete="off"></label><button class="btn" data-act="dbadd" aria-expanded="${DB.add}">${icon('plus')}New table</button></span></header>
     ${DB.add ? form() : ''}
     <div class="lg1 ${at ? 'two' : ''}"><div class="lg2 db2">

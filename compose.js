@@ -1,6 +1,7 @@
 // Writing to an agent: @ finds a file, / a skill or a ready-made request, arrow up what you sent before.
 import { get, h, icon, toast, raw } from './core.js'
-import { SAYS, have, says } from './skills.js'
+import { PICK, have, lift, says, spoken } from './skills.js'
+import { changed } from './store.js'
 
 const READY = [
   ['Run the tests', 'Run the whole test suite after your last edit, and tell me exactly what passed and what failed.'],
@@ -77,11 +78,19 @@ async function look(el) {
 function take(i) {
   const x = items[i], el = field
   if (!x) return
-  if (x.front) { const old = SAYS.exec(el.value)?.[0].length || 0; el.setRangeText(x.text, 0, old); el.setSelectionRange(el.value.length, el.value.length) }
+  if (x.front) { el.setRangeText(x.text, 0, 0); el.setSelectionRange(el.value.length, el.value.length) }
   else el.setRangeText(x.text, from, el.selectionStart, 'end')
   shut(); el.focus()
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
+const boxOf = el => el.dataset.task ? 'msg' + el.dataset.task : el.id
+// A skill picked with /, or in an old message, leaves the words and stands in front of them.
+document.addEventListener('input', e => {
+  const el = e.target
+  if (!ours(el)) return
+  const v = lift(boxOf(el), el.value)
+  if (v !== el.value) { el.value = v; el.setSelectionRange(v.length, v.length); setTimeout(changed) }
+}, true)
 const ours = el => el?.matches?.('textarea[data-repo]')
 document.addEventListener('input', e => { if (ours(e.target)) { back = -1; look(e.target) } })
 document.addEventListener('focusout', e => { if (e.target === field) setTimeout(() => { if (document.activeElement !== field) shut() }, 120) })
@@ -100,12 +109,14 @@ document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === 'Tab') && items.length) { stop(); return take(at) }
     if (e.key === 'Escape') { stop(); return shut() }
   }
+  if (e.key === 'Backspace' && PICK[boxOf(el)] && !el.selectionStart && !el.selectionEnd) { stop(); delete PICK[boxOf(el)]; return changed() }
   const old = load('sent')
-  if ((e.key === 'ArrowUp' && (!el.value || back >= 0 && old[back] === el.value) || e.key === 'ArrowDown' && back >= 0) && old.length) {
+  if ((e.key === 'ArrowUp' && (!el.value || back >= 0 && old[back] === spoken(boxOf(el), el.value)) || e.key === 'ArrowDown' && back >= 0) && old.length) {
     const n = back + (e.key === 'ArrowUp' ? 1 : -1)
     if (n >= old.length) return
     stop()
-    el.value = n < 0 ? '' : old[n]
+    delete PICK[boxOf(el)]; el.value = n < 0 ? '' : old[n]
+    changed()
     el.dispatchEvent(new Event('input', { bubbles: true }))
     back = n; shut()
   }

@@ -121,5 +121,6 @@ export const md = (text, of) => {
   of1 = of ? { ...of, n: 0 } : null
   // Small models put their whole answer into one fence; it is read as the text it is.
   text = String(text ?? '').replace(/^\s*```(?:markdown|md)\b[^\n]*\n(?:\s*<!--[^\n]*-->\s*\n)?([\s\S]*)$/, (all, x) => { const b = x.replace(/\n```\s*$/, ''); return /^```(.*)$/m.exec(b)?.[1].trim() === '' ? all : b })
-  try { return blocks(String(text ?? '').replace(/\r\n?/g, '\n').split('\n')) } finally { of1 = null }
+  // Notes for machines are not part of the text; inside a fence they stay.
+  try { return blocks(String(text ?? '').replace(/\r\n?/g, '\n').replace(/(^|\n)([ \t]*(```|~~~)[\s\S]*?\n[ \t]*\3)|^[ \t]*<!--[\s\S]*?-->[ \t]*(\n|$)/gm, (all, a, fence) => fence ? all : '').split('\n')) } finally { of1 = null }
 }
