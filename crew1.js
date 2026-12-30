@@ -26,13 +26,13 @@ export function sample(id, page, path, small) {
   return c.text != null ? h`<pre class="cmd smp1">${c.text.slice(0, small ? 700 : 6000)}</pre>` : h`<div class="smp1 wait mute">${base(path)}</div>`
 }
 
-/** A sample that waits for you: like it, change it, or let it run to the end. */
+/** The first sample waits for you: like it or change it. After a yes the rest is shown while the work goes on. */
 export function showing(x, head) {
   const { t, p } = x, i = p.input
   return h`<section class="next stop shw1" data-k="next">${head(i.text, h`${base(i.path)}${i.page ? h`, <span class="num">page ${i.page}</span>` : ''}`)}
     <div class="body in" data-k="b${x.key}">${sample(i.file.id, i.page, i.path)}
       <footer class="dec3"><div class="fld1"><input type="text" id="instead" data-key="${x.key}" data-k="instead${x.key}" placeholder="Say what to change" aria-label="What to change"><button data-act="deny" data-key="${x.key}">Change it</button></div>
-        <button class="btn" data-act="showrest" data-key="${x.key}" title="It finishes without showing each piece">Finish the rest</button><button class="btn go" data-act="allow" data-key="${x.key}">Good, go on${hintKey('A')}</button></footer></div></section>`
+        <button class="btn quiet" data-act="showeach" data-key="${x.key}" title="It waits for your answer at every piece">Ask me at each</button><button class="btn go" data-act="allow" data-key="${x.key}" title="It goes on by itself, and you still see every piece">Good, go on${hintKey('A')}</button></footer></div></section>`
 }
 export const helpers = t => t.engine === 'demo' ? ['codex', 'deepseek', 'claude'] : S.agents.filter(usable).map(a => a.id)
 /** The offer to share the work out: who takes which part, all of it changeable. */

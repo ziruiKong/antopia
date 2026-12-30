@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANTOPIA app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="">
+<meta name="product" content="ANTOPIA">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="affect.css">
+<link rel="stylesheet" href="show.css">
+<style>
+#ways{width:min(440px,calc(100vw - 32px));padding:30px;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 0 0 .5px var(--line2),0 40px 110px -34px rgb(0 0 0/.4)}#ways::backdrop{background:light-dark(rgb(243 243 244/.72),rgb(14 14 15/.72))}
+#ways h1{margin:0 0 20px;font-size:23px;line-height:1.25;letter-spacing:-.02em}.way0{display:grid;gap:4px;width:100%;margin-top:10px;padding:16px 18px;border-radius:14px;background:var(--fill);text-align:left;font-size:15px;transition:background-color .16s}.way0:hover{background:var(--fill2)}.way0 b{font-size:16.5px}.way0 span{opacity:.7}.way0.go{background:light-dark(#18181b,#f4f4f5);color:light-dark(#fff,#18181b)}
+#ways p{margin:18px 0 0;font-size:14px;line-height:1.55}#ways p a{text-decoration:underline}#ways p code{padding:2px 6px;border-radius:6px;background:var(--fill2)}
+#prac{position:fixed;left:142px;bottom:9px;z-index:30;height:28px;padding:0 11px;border-radius:9px;background:var(--fill2);font-size:13px;font-weight:600}@media(max-width:760px){#prac{display:none}}
+</style>
+<link rel="modulepreload" href="tour.js">
+<link rel="modulepreload" href="sample.js">
+<link rel="modulepreload" href="main.js">
+<link rel="modulepreload" href="core.js">
+<link rel="modulepreload" href="store.js">
+<link rel="modulepreload" href="home.js">
+<link rel="modulepreload" href="around.js">
+<link rel="modulepreload" href="dash.js">
+<link rel="modulepreload" href="road.js">
+<link rel="modulepreload" href="share.js">
+<link rel="modulepreload" href="score.js">
+<link rel="modulepreload" href="made.js">
+<link rel="modulepreload" href="view.js">
+<link rel="modulepreload" href="deck.js">
+<link rel="modulepreload" href="crew1.js">
+<link rel="modulepreload" href="attach.js">
+<link rel="modulepreload" href="affect.js">
+<link rel="modulepreload" href="drop.js">
+<link rel="modulepreload" href="floor.js">
+<link rel="modulepreload" href="auto.js">
+<link rel="modulepreload" href="liquid.js">
+<link rel="modulepreload" href="task.js">
+<link rel="modulepreload" href="trace.js">
+<link rel="modulepreload" href="past.js">
+<link rel="modulepreload" href="plan.js">
+<link rel="modulepreload" href="logo.js">
+<link rel="modulepreload" href="pulse.js">
+<link rel="modulepreload" href="keys.js">
+<link rel="modulepreload" href="agents.js">
+<link rel="modulepreload" href="stream.js">
+<link rel="modulepreload" href="start.js">
+<link rel="modulepreload" href="before.js">
+<link rel="modulepreload" href="gate.js">
+<link rel="modulepreload" href="compose.js">
+<link rel="modulepreload" href="recap.js">
+<link rel="modulepreload" href="crawl.js">
+<link rel="modulepreload" href="files.js">
+<link rel="modulepreload" href="tabs.js">
+<link rel="modulepreload" href="onto.js">
+<link rel="modulepreload" href="scene.js">
+<link rel="modulepreload" href="team.js">
+<link rel="modulepreload" href="connect.js">
+<link rel="modulepreload" href="herd.js">
+<link rel="modulepreload" href="write.js">
+<link rel="modulepreload" href="finder.js">
+<link rel="modulepreload" href="hist.js">
+<link rel="modulepreload" href="flame.js">
+<link rel="modulepreload" href="replay.js">
+<link rel="modulepreload" href="sigil.js">
+<link rel="modulepreload" href="ant.js">
+<link rel="modulepreload" href="mdown.js">
+<link rel="modulepreload" href="graph.js">
+<link rel="modulepreload" href="relay.js">
+<link rel="modulepreload" href="swarm.js">
+<link rel="modulepreload" href="flow.js">
+<link rel="modulepreload" href="ctx.js">
+<link rel="modulepreload" href="dots.js">
+<link rel="modulepreload" href="name.js">
+<link rel="modulepreload" href="run.js">
+<link rel="modulepreload" href="shown.js">
+<link rel="modulepreload" href="head.js">
+<link rel="modulepreload" href="talk.js">
+<link rel="modulepreload" href="loom.js">
+<link rel="preload" href="tour.json" as="fetch" crossorigin>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<svg id="lenses" aria-hidden="true"></svg>
+<div id="tip" hidden></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'</script>
+<script type="module" src="tour.js"></script>
+<script type="module" src="hosted.js"></script>
+</body>
+</html>

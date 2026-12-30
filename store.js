@@ -184,9 +184,9 @@ export function facts(r) {
 }
 const WHY = {
   owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
-  opaque: 'Part of it is built while it runs, so the full command is not visible here.', outside: 'It names a path outside the task.',
-  web: 'It reads the web.', tool: 'It uses a tool these rules do not know.',
-  'check:test': "It runs the project's own tests. These rules can't see what the tests do.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
+  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.',
+  web: 'It reads the web.', tool: 'This tool is new to ANTOPIA.',
+  'check:test': "It runs the project's own tests.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
 }
 export const why = r => r.why.map(w => WHY[w]).filter(Boolean).join(' ')
 

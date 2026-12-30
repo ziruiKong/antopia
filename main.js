@@ -26,7 +26,7 @@ import { mood } from './pulse.js'
 import { keys, sheet } from './keys.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
 import { W1, paintStream, streamAt } from './stream.js'
-import { crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js'
+import { crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
 import { BEFORE, had, readOn } from './before.js'
 import { G, fitGate, gate, gateAt, lowOnes } from './gate.js'
 import { insert, save, sent } from './compose.js'
@@ -177,6 +177,10 @@ addEventListener('hashchange', arrive)
 
 // ---- doing things
 const $ = id => document.getElementById(id)
+/** A brief with an empty gap isn't sent: the gap is selected instead. */
+const unfilled = () => { const g = open1(N.text), e = $('newtext'); if (!g) { N.text = settle(N.text); return false } e?.focus(); e?.setSelectionRange(...g); toast(`Fill in ${N.text.slice(g[0] + 1, g[1] - 1)} first`, true); return true }
+/** Selects the next thing to fill in, once the box shows its new text. */
+const toGap = at => requestAnimationFrame(() => { const e = $('newtext'), g = e && gap(e.value, at); e?.focus(); if (g) e.setSelectionRange(...g) })
 const val = id => $(id)?.value.trim() || ''
 /** What you typed next to a request. The same request can stand on the page and in the card over it. */
 const typedAt = id => [...document.querySelectorAll('#' + id)].filter(n => n.dataset.key === current().cur?.key).map(n => n.value.trim()).find(Boolean) || ''
@@ -258,7 +262,7 @@ const ACT = {
   async merge(e, d) {
     const t = S.tasks[d.id], r = await run('merge', { task: d.id, meta: meta('mouse') })
     if (!r) return
-    if (r.ok) { toast(`Merged into ${t.base_branch}`, false, ['Undo', () => ACT.undo(null, { id: d.id })]); return go(colonyOf(t.repo)) }
+    if (r.ok) { toast(t.verdict === 'docs' ? `Kept in ${t.repo_name}` : `Merged into ${t.base_branch}`, false, ['Undo', () => ACT.undo(null, { id: d.id })]); return t.verdict === 'docs' ? null : go(colonyOf(t.repo)) }
     if (r.why === 'conflict') {
       if (confirm(`${r.files.join(', ')} changed on ${t.base_branch} too, so this can't merge as it is. Your project was not touched.\n\nAsk ${t.call} to settle it?`))
         run('send', { task: d.id, back: true, meta: meta('mouse'), text: `There is a merge conflict with ${t.base_branch} in: ${r.files.join(', ')}. Merge ${t.base_branch} into your branch, settle the conflict so both changes keep working, run the tests, and commit the merge. Do not touch any other branch.` })
@@ -287,7 +291,7 @@ const ACT = {
     delete U1[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
   },
   // a sample, and the offer to share the work out
-  showrest: (e, d, via) => aim(d) && answer(true, via, { answers: { rest: true } }),
+  showeach: (e, d, via) => aim(d) && answer(true, via, { answers: { each: true } }),
   partsno: (e, d, via) => aim(d) && answer(false, via),
   partsgo(e, d, via, always) { aim(d); const p = current().cur.p; return answer(true, via, { answers: { always: !!always, who: Z1.who[p.id] || {}, skip: Z1.skip[p.id] || [] } }) },
   partsall: (e, d, via) => ACT.partsgo(e, d, via, true),
@@ -411,11 +415,13 @@ const ACT = {
   openin: (e, d) => run('openin', { task: d.id, with: d.v }),
   evcopy(e, d) { navigator.clipboard.writeText(d.v); S.copied = d.v; changed(); setTimeout(() => { S.copied = null; changed() }, 1400) },
   way(e, d) { way1(d.v); changed(); $('newtext')?.focus() },
+  job(e, d) { job(d.v); changed(); requestAnimationFrame(() => { const b = $('newtext'); if (b) { b.value = N.text; b.dispatchEvent(new Event('input', { bubbles: true })) } toGap(0) }) },
   how(e, d) { S.how = S.how === d.id ? '' : d.id; changed() },
   newwho(e, d) {
     N.engine = d.id; N.model = ''; changed(); $('newtext')?.focus()
   },
   async newgo() {
+    if (unfilled()) return
     origin($('newbox'))
     const text = N.text.trim() || (held('newtext').length ? 'See the attached files.' : ''), a = who()
     if (!text) return $('newtext').focus()
@@ -429,6 +435,7 @@ const ACT = {
     changed()
   },
   async newsplit() {
+    if (unfilled()) return
     if (!N.text.trim()) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (!await begun()) return
@@ -438,6 +445,7 @@ const ACT = {
   },
   /** Write the parts yourself, without an agent that proposes them. */
   async newown() {
+    if (unfilled()) return
     if (!N.text.trim()) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (!await begun()) return
@@ -445,6 +453,7 @@ const ACT = {
     await ACT.repo(null, { path: N.repo }); ACT.solo()
   },
   async newswarm() {
+    if (unfilled()) return
     origin($('newbox'))
     if (!N.text.trim()) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
@@ -668,6 +677,7 @@ document.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); M.i = (M.i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length; return changed() }
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); name(e.target, l[M.i % l.length].name); return changed() }
     }
+    if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'newtext' && gap(e.target.value)) { e.preventDefault(); return toGap(e.target.selectionEnd) }
     if (e.key !== 'Enter' || e.isComposing) return
     if (e.target.id === 'roommsg') { if (!e.shiftKey) { e.preventDefault(); ACT.roomsend() } return }
     const say = e.target.value.trim()

@@ -590,3 +590,5 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 /* sessions started from another one */
 .kids1{position:relative;margin-left:16px;padding-left:9px}.kids1>div{position:relative}.kids1>div::before{content:"";position:absolute;left:-9px;top:-3px;width:8px;height:18px;border:solid var(--line2);border-width:0 0 1px 1px;border-bottom-left-radius:6px}.kids1>div:not(:last-child)::after{content:"";position:absolute;left:-9px;top:0;bottom:-3px;border-left:1px solid var(--line2)}.kids1>[data-deep]{margin-left:12px}.projs .kids1 .it{padding-right:8px}
 @media(max-width:860px){.hd0{margin-inline:-14px;border-radius:0}.hd1{padding-inline:14px}}
+/* jobs to start with, under the first box */
+.jobs1{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:min(800px,100%);margin:18px 0 0}.jobs1 button{display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:11px;font-size:14px;font-weight:550;color:var(--ink2,var(--mute));transition:background-color .16s,color .16s}.jobs1 button .i{width:16px;height:16px}.jobs1 button:hover{background:var(--fill);color:var(--ink)}
