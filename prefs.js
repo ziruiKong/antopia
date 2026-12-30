@@ -28,7 +28,7 @@ const near = a => a.state !== 'missing' || (st().off || []).includes(a.id)
 const SECTIONS = {
   profile: ['Profile', 'you', 'Your name, and the account your work is published under', () => [['', [
     r('Your name', 'Agents and people you share a project with see it.', h`<input type="text" id="pfname" data-in="pfname" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${a1().github || 'Your name'}" aria-label="Your name" value="${st().me?.name || ''}">`),
-    r('GitHub', a1().github ? 'Used to publish projects and to share them.' : a1().github === '' ? 'Sign in to publish and share projects. It opens in a terminal of its own.' : 'GitHub CLI is not installed on this computer.', a1().github ? h`<span class="pf7">${icon('github')}${a1().github}</span>` : a1().github === '' ? btn('ghlogin', 'Sign in', 'github') : h`<a class="btn" href="https://cli.github.com" target="_blank" rel="noreferrer">Get it</a>`)]],
+    r('GitHub', a1().github ? 'Used to publish projects and to share them.' : a1().github === '' ? 'Sign in to publish and share projects. GitHub shows you what it allows.' : 'GitHub CLI is not installed on this computer.', a1().github ? h`<span class="pf7">${icon('github')}${a1().github}</span>` : a1().github === '' ? btn('pflogin', 'Sign in', 'github') : h`<a class="btn" href="https://cli.github.com" target="_blank" rel="noreferrer">Get it</a>`)]],
     ['What agents know about you', [{ wide: true, name: 'Custom instructions', text: 'Goes along with every new task, on every platform.', ctl: h`<textarea id="pfwords" data-in="pfwords" rows="5" maxlength="4000" placeholder="Answer in Chinese. Keep changes small. Never touch the database.">${st().words || ''}</textarea><footer class="row"><small class="mute" id="pfsaved">${PF.saved ? 'Saved' : ''}</small></footer>` }]]]],
   preferences: ['Preferences', 'gear', 'How the site looks and how work is shared out', () => [['Work', [
     r('When a task is big enough to share', 'Other platforms can take parts of it, each in a copy of its own.', sel('helpers', st().helpers || 'ask', [['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']])),
@@ -49,7 +49,7 @@ const SECTIONS = {
     ['Your data', [
       r('Where it lies', a1().home || 'In your user folder.', a1().home ? btn('evcopy', S.copied === a1().home ? 'Copied' : 'Copy path', S.copied === a1().home ? 'check' : 'copy', h`data-v="${a1().home}"`) : ''),
       r('Your decisions', 'Every answer you gave an agent, with how long it waited.', h`<a class="btn" href="/api/decisions.csv" download>${icon('file')}Download</a>`)]]]],
-  general: ['General', 'home', 'This program and your projects', () => [['', [
+  general: ['General', 'folder', 'This program and your projects', () => [['', [
     r('Start with Windows', 'Runs quietly in the background, so the site can reach your agents.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
     r('New projects go to', st().home || `A folder named ${NAME} in your user folder. It changes when you choose another one for a new project.`, ''),
     r(`What ${NAME} can do`, 'A tour of the whole site.', h`<a class="btn" href="${document.querySelector('meta[name=program]') ? '/' : '/home'}" target="_blank">Open ${icon('out')}</a>`),

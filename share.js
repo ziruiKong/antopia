@@ -1,6 +1,7 @@
 // Working on one project with other people: who is here, what their agents are on, and what goes out.
 // What comes from others is shown as text; nothing here runs because of it.
 import { ago, h, icon, many, now, plainly, post, toast } from './core.js'
+import { github } from './github.js'
 import { S, all, changed, face, mark, plat } from './store.js'
 
 import { doing } from './home.js'
@@ -48,7 +49,7 @@ function publishing(repo, o) {
   const l = projects(), busy = V.busy === 'pub', own = V.own || o.gh === 'missing', sec = o.secret?.[0]
   const pic = h`<div class="pb1 ${busy ? 'go' : V.sent ? 'ok' : ''}" aria-hidden="true"><span>${sigil(repo, l.map(([p]) => p), 26)}</span><svg viewBox="0 0 120 24" width="120" height="24"><path d="M2 12H118"/><path class="m" d="M2 12H118"/></svg><span>${icon('github')}</span></div>`
   const body = o.gh === 'offline' && !V.own ? h`<b class="pb2">GitHub can't be reached</b><button class="btn" data-act="shlook" data-repo="${repo}">Try again</button>`
-    : o.gh === 'out' && !V.own ? h`<b class="pb2">Sign in to GitHub</b><button class="btn go" data-act="ghlogin" data-repo="${repo}">${icon('github')}Sign in</button>${V.wait ? h`<p class="mute pb3"><i class="spin"></i>Finish in the window that opened</p>` : ''}`
+    : o.gh === 'out' && !V.own ? h`<b class="pb2">Sign in to GitHub</b><button class="btn go" data-act="shlogin" data-repo="${repo}">${icon('github')}Sign in</button>`
     : own ? h`<b class="pb2">Connect a repository</b>${o.gh === 'missing' ? h`<a class="btn" href="https://github.com/new" target="_blank" rel="noopener">${icon('github')}Create one on GitHub${icon('out')}</a>` : ''}<input type="text" id="shurl" data-in="shurl" class="mono" value="${V.url || ''}" placeholder="https://github.com/you/project.git" aria-label="Address of the repository" autocomplete="off" spellcheck="false"><button class="btn go" data-act="attach" data-repo="${repo}" ${busy || sec || !V.url?.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>Sending` : 'Connect and send'}</button>`
     : h`<b class="pb2">Publish to GitHub</b><label class="pb4"><span class="mute">${o.login} /</span><input type="text" id="shas" data-in="shas" value="${V.as ?? o.as}" maxlength="100" aria-label="Name of the repository" autocomplete="off" spellcheck="false"></label>
       <div class="glide seg pb5" role="group" aria-label="Who can see it"><button data-act="shpriv" data-v="1" aria-pressed="${!V.open}">${icon('lock')}Private</button><button data-act="shpriv" data-v="" aria-pressed="${!!V.open}">${icon('eye')}Public</button></div>
@@ -103,16 +104,6 @@ export function removing() {
 
 const ask = async (what, body, busy) => { V.busy = busy; changed(); try { return await post(what, body) } catch (e) { toast(e.message, true); return null } finally { V.busy = ''; changed() } }
 const look = async repo => { V.offer[repo] = null; changed(); V.offer[repo] = await ask('offer', { repo }, '') || { remote: '', name: '' }; changed() }
-let tick = 0
-/** While you sign in elsewhere, look now and then, and go on by itself. */
-function watch(repo) {
-  clearInterval(tick); V.wait = true; changed()
-  tick = setInterval(async () => {
-    if (!V.on || !V.wait) { clearInterval(tick); V.wait = false; return }
-    const o = await post('offer', { repo }).catch(() => null)
-    if (o && o.gh !== 'out') { clearInterval(tick); V.wait = false; V.offer[repo] = o; changed() }
-  }, 4000)
-}
 async function sent(repo, r) {
   if (!r) return
   V.sent = true; V.as = V.url = null; V.own = false; changed(); await new Promise(f => setTimeout(f, 900)); V.sent = false
@@ -121,12 +112,12 @@ async function sent(repo, r) {
 export const SHARE = {
   shpriv(e, d) { V.open = !d.v; changed() },
   shown() { V.own = !V.own; changed() },
-  async ghlogin(e, d) { if (await ask('ghlogin', {}, '') !== null) watch(d.repo) },
+  shlogin(e, d) { github(() => look(d.repo)) },
   async publish(e, d) { await sent(d.repo, await ask('publish', { repo: d.repo, as: (V.as ?? V.offer[d.repo].as).trim(), private: !V.open }, 'pub')) },
   async attach(e, d) { await sent(d.repo, await ask('attach', { repo: d.repo, url: V.url }, 'pub')) },
   shopen() { V.on = !V.on; V.out = false; changed() },
-  shout(e, d) { V.out = true; V.name = V.as = null; V.own = V.open = V.wait = false; look(d.repo) },
-  shback() { V.out = V.wait = false; changed() },
+  shout(e, d) { V.out = true; V.name = V.as = null; V.own = V.open = false; look(d.repo) },
+  shback() { V.out = false; changed() },
   shlook: (e, d) => look(d.repo),
   shon: (e, d) => ask('together', { repo: d.repo, on: true, name: V.name ?? V.offer[d.repo].name }, 'on'),
   async shoff(e, d) { if (await ask('together', { repo: d.repo, on: false }, 'off')) { V.on = false; toast('No longer shared') } },

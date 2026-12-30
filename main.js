@@ -6,6 +6,7 @@ import { E, look } from './around.js'
 import { dash } from './dash.js'
 import { fitRoad } from './road.js'
 import { SHARE, V, removing } from './share.js'
+import { GHACT, github, githubSheet } from './github.js'
 import { Q1 } from './score.js'
 import { V1 } from './made.js'
 import { VIEW, fitView, viewMoved } from './view.js'
@@ -81,7 +82,7 @@ function draw() {
   paintFile(mine || past)
   crawl()
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
-  patch(over, h`${removing()}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
+  patch(over, h`${removing()}${githubSheet()}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
   liquid()
   unread()
   requestAnimationFrame(away1)
@@ -468,7 +469,7 @@ const ACT = {
   async swarmdemo() { origin($('newbox')); const r = await run('swarm', { demo: true }); if (r) { localStorage.see = 'live'; go(colonyOf(r.repo)); changed() } },
   playfile: (e, d) => { play(S.tasks[d.id], d.path) },
   sift: (e, d) => { if (d.p) S.byPlat = S.byPlat === d.p ? '' : d.p; else { S.only = S.only === d.v ? '' : d.v; if (!d.v) S.byPlat = '' } changed() },
-  ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
+  ...GHACT, pflogin: () => github(() => about(true)), ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
   cursors(e) { H.on = e.target.checked; localStorage.cursors = H.on ? '1' : '0'; changed() },
   swarmstop: (e, d) => run('swarmstop', { id: d.id }),
   async swarmshut(e, d) { if (await run('swarmshut', { id: d.id })) { S.swarms = S.swarms.filter(s => s.id !== d.id); changed() } },

@@ -1,5 +1,6 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // On the public page it also makes the connection to the program on your computer; the program asks you there itself.
+import { copyCode, letters } from './github.js'
 import { NAME, get, h, icon, patch, post } from './core.js'
 import { S, mark, usable } from './store.js'
 import { wordmark } from './logo.js'
@@ -81,8 +82,8 @@ function account() {
   const a = W.acc
   if (!a) return h`${head('Verify your e-mail', 'Asking GitHub.')}<div class="wlwait"><i class="spin"></i></div>${bad(W.err)}`
   if (!a.tool) return h`${head('GitHub’s tool is missing', 'The sign-in needs it.')}<a class="wlgo" href="https://cli.github.com" target="_blank" rel="noreferrer">Get GitHub CLI${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
-  if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : 'Sign in at GitHub', W.busy === 'gh' ? 'Press Enter in the small window, then paste the code.' : 'GitHub asks you in your browser.')}
-    ${a.login ? box('GitHub', a.login, true) : ''}${a.login ? box('E-mail', W.busy === 'gh' ? 'Waiting for GitHub' : 'Not verified yet') : ''}${bad(W.err)}${go(W.busy === 'gh' ? 'Waiting for GitHub' : a.login ? 'Verify with GitHub' : 'Continue with GitHub', 'gh', false, W.busy === 'gh')}${W.busy === 'gh' ? h`<button class="wlback" data-w="gh">Open it again</button>` : ''}`
+  if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : 'Sign in at GitHub', W.err ? 'GitHub gives you a code for this.' : 'Enter this code on GitHub’s page.')}
+    ${a.login ? box('GitHub', a.login, true) : ''}${bad(W.err)}${W.err ? go('Get a new code', 'gh') : h`${letters(W.code)}<a class="wlgo" href="${W.url || '#'}" target="_blank" rel="noreferrer" data-w="open" ${W.code ? '' : 'aria-disabled="true"'}>${W.sent ? h`<i class="spin"></i>Waiting for GitHub` : h`Copy code and open GitHub${icon('out')}`}</a>`}`
   if (!a.emails.length) return h`${head('Verify your e-mail', 'GitHub has no verified address of yours yet.')}${box('GitHub', a.login, true)}<a class="wlgo" href="https://github.com/settings/emails" target="_blank" rel="noreferrer">Open GitHub settings${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
   return h`${head('Is this you?', 'Verified by GitHub.')}${box('GitHub', a.login, true)}
     ${a.emails.length === 1 ? box('E-mail', a.emails[0], true) : h`<div class="wl3" data-k="mails"><span>E-mail</span><div class="wlpick" role="radiogroup" aria-label="E-mail">${a.emails.slice(0, 5).map(e => h`<button role="radio" aria-checked="${W.mail === e}" data-w="mail" data-v="${e}" data-k="${e}"><span class="cut">${e}</span><i></i></button>`)}</div></div>`}
@@ -112,7 +113,7 @@ function autonomy() {
 function draw() {
   if (!W.on) return
   const body = [signin, allow, account, agents_, project, autonomy][W.at]
-  const back = W.at && !W.state && W.busy !== 'gh'
+  const back = W.at && !W.state
   patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${STEPS[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
     <section class="wl1" data-k="s${W.at}${W.state}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}${W.link && W.at === 1 && W.err === 'off' ? h`<button class="wlback" data-w="practice">Look around with practice agents</button>` : ''}</section></div>`)
   show ||= sheet(art)
@@ -126,17 +127,24 @@ async function look() {
   W.busy = ''; draw()
   get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
 }
-const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (n === 2) { W.acc = null; W.busy = ''; draw(); who() } if (n === 3) look(); root.querySelector('.wl1')?.scrollTo(0, 0) }
+const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 2) { W.acc = null; W.busy = ''; draw(); who() } if (n === 3) look(); root.querySelector('.wl1')?.scrollTo(0, 0) }
 
 let ask = 0
-/** Looks who is signed in; while GitHub's page is open, again and again, for ten minutes at most. */
-async function who(till = 0) {
+/** Looks who is signed in. When nobody is, GitHub is asked for a code at once. */
+async function who() {
   const a = await get('account').catch(e => { W.err = e.message; return null })
   if (!W.on || W.at !== 2) return
   if (a) { W.acc = a; W.mail = a.emails?.includes(W.mail) ? W.mail : a.emails?.[0] || '' }
-  if (a?.login && a.emails) { W.busy = ''; W.err = '' } else if (till > Date.now()) ask = setTimeout(() => who(till), 2500)
-  else if (till) { W.busy = ''; W.err = 'GitHub has not answered. Try once more.' }
+  if (a?.login && a.emails) { W.busy = ''; W.err = '' } else if (a?.tool && !W.err) return DO.gh()
   draw()
+}
+/** While GitHub's page is open. */
+async function wait() {
+  const s = await get('ghstate').catch(() => null)
+  if (!W.on || W.at !== 2 || !W.code) return
+  if (s?.state === 'ok') { W.code = ''; W.acc = null; W.busy = ''; draw(); return who() }
+  if (s?.state === 'bad') { W.code = W.busy = ''; W.err = s.why; return draw() }
+  ask = setTimeout(wait, 2000)
 }
 /** Everything on the list at once. On the public page the browser and then Windows are asked first. */
 async function permit() {
@@ -179,7 +187,8 @@ function close() { W.on = false; clearInterval(tick); clearTimeout(poll); show?.
 
 const DO = {
   github() { to(1) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
-  async gh() { clearTimeout(ask); W.err = ''; W.busy = 'gh'; draw(); try { await post('ghlogin'); ask = setTimeout(() => who(Date.now() + 6e5), 4000) } catch (e) { W.busy = ''; W.err = e.message; draw() } },
+  async gh() { clearTimeout(ask); W.err = W.code = ''; W.sent = false; W.busy = 'gh'; draw(); try { const r = await post('ghlogin'); if (!W.on || W.at !== 2) return; W.code = r.code; W.url = r.url; draw(); wait() } catch (e) { W.busy = ''; W.err = e.message; draw() } },
+  open() { if (W.code) { copyCode(W.code); W.sent = true; setTimeout(draw, 50) } },
   async keep() { W.busy = 'keep'; draw(); try { await post('account', { email: W.mail }); W.busy = ''; to(3) } catch (e) { W.busy = ''; W.err = e.message; draw() } }, back() { to(W.at - 1) }, next() { to(W.at + 1) },
   allow: permit, cancel() { clearInterval(tick); W.state = ''; W.busy = ''; draw() }, look,
   practice() { close(); W.link.practice() }, shut: () => close(),
@@ -196,7 +205,7 @@ const DO = {
   },
   end: () => finish(W.can),
 }
-root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); DO[b.dataset.w]?.(b) })
+root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); if (b.getAttribute('aria-disabled') === 'true') return e.preventDefault(); DO[b.dataset.w]?.(b) })
 root.addEventListener('input', e => { if (e.target.id === 'wmk') { W.mk = e.target.value; draw() } })
 root.addEventListener('change', async e => {
   const { w, v } = e.target.dataset

@@ -1,11 +1,14 @@
 // When an agent can't get somewhere, a card says what is missing and does as much of it as it may:
 // a sign-in, a key, an MCP server, Git. The line between the two joins once it works.
 import { h, icon, post, resetTime, toast } from './core.js'
+import { github } from './github.js'
 import { S, all, changed, mark, plat, taps, usable } from './store.js'
 import { tickd } from './core.js'
 
 const later = new Set(JSON.parse(localStorage.later || '[]')), key = x => (x.t?.repo || '') + '|' + x.need.kind + '|' + x.need.engine
 export const C = { off: new Set(), own: null, state: '', why: '' }
+/** Done here or in the browser, so there is no command to show. */
+const quiet = n => n.kind === 'git-login' || n.kind === 'signin' && ['claude', 'codex'].includes(n.engine)
 const ICON = { signin: 'lock', key: 'key', install: 'plug', mcp: 'plug', limit: 'clock', net: 'log' }
 const asks = () => all().filter(t => t.need && !t.resume_at && !later.has(key({ t, need: t.need })))
 /** The one on show: what you opened yourself, else the latest an agent ran into. */
@@ -30,11 +33,11 @@ export function connect() {
     <button class="btn quiet small x1" data-act="linkoff" aria-label="Later" title="Later">${icon('x')}</button>
     <div class="join" aria-hidden="true"><span class="end1">${t ? plat(t).mark : icon('colony')}</span><svg viewBox="0 0 120 26"><g class="pl"><path d="M-40 13H42"/><circle class="sp" r="2.2" cy="13"/><path class="pin" d="M51 9h6M51 17h6"/><path class="bd" d="M51 6h-4a7 7 0 0 0 0 14h4z"/></g><g class="so"><path d="M78 13H160"/><path class="bd" d="M69 6h4a7 7 0 0 1 0 14h-4z"/></g></svg><span class="end1">${ok ? tickd(true) : n.kind === 'signin' || n.kind === 'key' || n.kind === 'install' || n.kind === 'limit' || n.kind === 'net' ? mark(n.engine) : icon(git ? 'git' : ICON[n.kind] || 'plug')}</span></div>
     <h2>${ok ? 'Connected' : n.title}</h2>
-    <p class="${C.why && !ok ? 'you shake' : 'mute'}" data-k="say${ok ? 'ok' : C.why ? C.n : ''}">${ok ? t ? `${t.call} goes on.` : 'Ready to work.' : C.why ? `${C.why}. ${n.step && n.kind !== 'key' ? 'Run the command, then check again.' : 'Finish it, then check again.'}` : n.why}</p>
-    ${ok ? '' : t && n.kind === 'limit' ? limitButtons(t, n, busy) : h`${n.step ? h`<div class="cmd1"><pre>${n.step}</pre><button class="tool" data-act="linkcopy" aria-label="Copy" title="Copy">${icon(C.copied ? 'check' : 'copy')}</button></div>` : ''}
+    <p class="${C.why && !ok ? 'you shake' : 'mute'}" data-k="say${ok ? 'ok' : C.why ? C.n : ''}">${ok ? t ? `${t.call} goes on.` : 'Ready to work.' : C.why ? `${C.why}. ${n.step && n.kind !== 'key' && !quiet(n) ? 'Run the command, then check again.' : 'Finish it, then check again.'}` : n.why}</p>
+    ${ok ? '' : t && n.kind === 'limit' ? limitButtons(t, n, busy) : h`${n.kind === 'git-name' ? h`<div class="gn1"><input type="text" id="gnname" maxlength="80" placeholder="Your name" aria-label="Your name" autocomplete="name"><input type="email" id="gnmail" maxlength="250" placeholder="you@example.com" aria-label="E-mail" autocomplete="email"></div>` : n.step && !quiet(n) ? h`<div class="cmd1"><pre>${n.step}</pre><button class="tool" data-act="linkcopy" aria-label="Copy" title="Copy">${icon(C.copied ? 'check' : 'copy')}</button></div>` : ''}
     <div class="two1"><button class="btn quiet" data-act="linkskip" title="${t ? `${t.call} goes on without it, and this stays closed` : 'Close'}">Not now</button>
       <button class="btn ${n.open || n.url ? '' : 'go'}" data-act="linkcheck" title="ANTOPIA only checks. It never sees your password or key." ${busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>Checking` : 'Check again'}</button>
-      ${n.open ? h`<button class="btn go" data-act="linkopen">${n.open === 'keys' ? 'Open settings' : n.kind === 'signin' ? 'Sign in' : 'Open terminal'}</button>` : n.url ? h`<a class="btn go" href="${n.url}" target="_blank" rel="noreferrer">${n.kind === 'install' ? 'How to install' : 'Open its page'}</a>` : ''}</div>`}</section>`
+      ${n.open ? h`<button class="btn go" data-act="linkopen">${n.open === 'keys' ? 'Open settings' : n.kind === 'git-name' ? 'Save' : 'Sign in'}</button>` : n.url ? h`<a class="btn go" href="${n.url}" target="_blank" rel="noreferrer">${n.kind === 'install' ? 'How to install' : 'Open its page'}</a>` : ''}</div>`}</section>`
 }
 export const LINK = {
   linkwhen(e, d) { return limitAction('whenback', { task: d.id, on: true }) },
@@ -43,7 +46,15 @@ export const LINK = {
   linkshow() { C.off.clear(); C.state = C.why = ''; changed() },
   linkoff() { const x = now1(); if (C.own) C.own = null; else if (x) C.off.add(x.need.id); C.done = null; C.state = C.why = ''; changed() },
   async linkcopy() { try { await navigator.clipboard.writeText(now1().need.step) } catch { return toast('Your browser did not allow copying', true) } C.copied = true; changed(); setTimeout(() => { C.copied = false; changed() }, 1400) },
-  async linkopen() { const { t, need } = now1(); try { await post('openstep', t ? { task: t.id } : { engine: need.engine }) } catch (x) { toast(x.message, true) } },
+  async linkopen() {
+    const { t, need: n } = now1()
+    if (n.kind === 'git-login') return github(LINK.linkcheck)
+    try {
+      if (n.kind === 'git-name') { await post('gitname', { name: document.getElementById('gnname').value, email: document.getElementById('gnmail').value }); return LINK.linkcheck() }
+      const r = await post('openstep', t ? { task: t.id } : { engine: n.engine })
+      if (r?.at === 'browser') toast('Sign in on the page your browser opened')
+    } catch (x) { toast(x.message, true) }
+  },
 async linkskip() {
     const x = now1(); if (!x || C.own) return LINK.linkoff()
     later.add(key(x)); localStorage.later = JSON.stringify([...later].slice(-60)); C.state = C.why = ''; changed()

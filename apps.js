@@ -29,7 +29,7 @@ function place(t, e, x, give) {
   if (!x) return cell(e, '', give && usable(agent(e)) ? h`<button class="btn" data-act="appadd" data-id="${t.id || t.key}" data-v="${e}" data-n="${give.name || ''}" data-u="${give.url || ''}" title="Give it to ${agent(e).name} too">Connect</button>` : '')
   // One control for one state: what is on is pressed to turn it off, and a sign-in that is under way is pressed to call it off.
   const drop = (cls, words) => h`<button class="${cls}" data-act="appdrop" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}" title="Disconnect from ${agent(e).name}">${words}</button>`, sure = APPS.sure === key
-  if (x.state === 'signin') return cell(e, '', APPS.sign.has(key) && x.own ? drop('btn', 'Cancel') : h`<button class="btn" data-act="appsign" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}">Sign in</button>`)
+  if (x.state === 'signin') return cell(e, '', x.asking && x.own ? drop('btn', 'Cancel') : h`<button class="btn" data-act="appsign" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}">Sign in</button>`)
   const is = x.state === 'on' ? 'Connected' : 'No answer', cls = x.state === 'on' ? '' : 'mute'
   return cell(e, '', x.own ? drop(`on igo ${cls} ${sure ? 'sure' : ''}`, h`${lamp(x.state === 'on')}<span class="igs"><span>${is}</span><span>${sure ? 'Sure?' : 'Disconnect'}</span></span>`) : h`<span class="on ${cls}">${lamp(x.state === 'on')}${is}</span>`)
 }
@@ -86,7 +86,7 @@ export function apps() {
 async function doing(key, name, b, good) {
   if (APPS.doing) return
   APPS.doing = key; changed(); let n1 = 0
-  try { const x = await post(name, b), n = +x?.window || 0; n1 = n; toast(n > 1 ? `Sign in once for each: ${n} windows opened` : n ? 'Finish signing in in the window that opened' : x?.missed?.length ? `${good}. ${x.missed.join(', ')} did not take it` : good) } catch (e) { toast(e.message, true) }
+  try { const x = await post(name, b), n = +x?.window || 0; n1 = n; toast(n > 1 ? `Your browser opened ${n} pages. Allow each` : n ? 'Allow it on the page your browser opened' : x?.missed?.length ? `${good}. ${x.missed.join(', ')} did not take it` : good) } catch (e) { toast(e.message, true) }
   APPS.doing = ''; loadApps(true); return n1
 }
 export const APPACT = {
@@ -96,7 +96,7 @@ export const APPACT = {
   appown: () => doing('own', 'addapp', { engine: APPS.engine, name: APPS.name, url: APPS.url }, 'Added. New tasks can use it'),
   async appsign(e, d) { const { id, v } = d; if (await doing(id + v, 'signapp', { engine: v, name: d.n }, 'Signed in')) { APPS.sign.add(id + v); changed() } },
   appdrop(e, d) {
-    const k = d.id + d.v, off = APPS.sign.has(k)
+    const k = d.id + d.v, off = APPS.d.on.some(x => x.engine === d.v && x.name === d.n && x.asking)
     if (!off && APPS.sure !== k) { APPS.sure = k; return changed() }
     APPS.sure = ''; APPS.sign.delete(k); return doing(k, 'dropapp', { engine: d.v, name: d.n }, off ? 'Sign-in called off' : 'Disconnected')
   },
@@ -104,4 +104,4 @@ export const APPACT = {
 export const APPIN = { apq: v => { APPS.q = v; changed() }, apname: v => { APPS.name = v.trim(); changed() }, apurl: v => { APPS.url = v.trim(); changed() } }
 
 // Back from the window you signed in at: look again by itself.
-addEventListener('focus', () => { if (APPS.sign.size && APPS.d) loadApps(true) })
+addEventListener('focus', () => { if (APPS.d?.on.some(x => x.asking)) loadApps(true) })
