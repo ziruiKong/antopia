@@ -40,7 +40,7 @@ import { insert, save, sent } from './compose.js'
 import { paintCard, watch } from './recap.js'
 import { crawl } from './crawl.js'
 import { F, closeFile, files, oldOne, openFile, owner, paintFile, picked, toggle } from './files.js'
-import { bar, closeTab, full, makeRoom, swap, visit } from './tabs.js'
+import { bar, closeTab, more, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
 import { paintScene, pickTurn } from './scene.js'
 import { M, name, picks, roomRepo, team, typed } from './team.js'
@@ -141,17 +141,11 @@ function palette() {
 
 // ---- routes
 const go = p => { location.hash = '#/' + p }
-let leaving = null, stood = '#/'
+let leaving = null
 async function arrive() {
   route = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   if (route[0] === 'overview') return go('in')
-  if (!visit(route, location.hash)) {       // no room for another tab: you stay where you are and choose
-    if (location.hash === stood) stood = '#/'
-    history.replaceState(null, '', stood)
-    route = stood.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
-    return changed()
-  }
-  stood = location.hash || '#/'
+  visit(route, location.hash)
   pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
   if (!document.querySelector('.pst1')) document.getElementById('main')?.scrollTo(0, 0)
   document.getElementById('pastone')?.scrollTo(0, 0)
@@ -315,8 +309,7 @@ const ACT = {
   rewind: (e, d) => run('rewind', { task: route[1], span: d.id }, 'The files are back. The conversation stays as it is'),
   // the top bar and the files
   slim() { localStorage.slim = localStorage.slim === '1' ? '' : '1'; changed() },
-  fullgo(e, d) { const to = makeRoom(+d.i); if (to) location.hash = to; else changed() },
-  fullno() { full.want = null; changed() },
+  moretabs() { more.on = !more.on; changed() },
   shuttab(e, d) { const to = closeTab(+d.i, route); if (to) location.hash = to; changed() },
   reload() { location.reload() }, openmade: (e, d) => run('openmade', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), reveal: (e, d) => run('reveal', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), sheet: (e, d) => { V1.sheet[d.path] = +d.i; changed() }, agview: (e, d) => { G1.view = d.v; changed() }, scof: (e, d) => { Q1.of = d.id; changed() }, scdrill: (e, d) => { Q1.drill = d.v === '1'; changed() },
   nextup() { const { cur } = current(); if (cur) go(`task/${cur.t.id}/${cur.kind === 'review' ? 'review' : 'talk'}`) },
@@ -583,7 +576,7 @@ theme()
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]')
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
-  if (full.want && !e.target.closest('.ful0')) { full.want = null; changed() }
+  if (more.on && !e.target.closest('.ful2')) { more.on = false; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
   if (APPS.sure && !e.target.closest('.igo')) { APPS.sure = ''; changed() }
   if (C1.on && !e.target.closest('.crw')) { C1.on = false; changed() }
@@ -699,7 +692,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; full.want = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()
