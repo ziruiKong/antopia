@@ -1,0 +1,239 @@
+// Small helpers: safe templates, patching the page in place, the server, time.
+
+export const NAME = document.querySelector('meta[name=product]').content
+export const TOKEN = document.querySelector('meta[name=token]').content
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+export const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c])
+
+class Html { constructor(s) { this.s = s } toString() { return this.s } }
+/** Markup we made ourselves, passed through as it is. */
+export const raw = s => new Html(s)
+const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v instanceof Html ? v.s : esc(v)
+/** Everything placed in the template is escaped unless it is itself h`…`. */
+export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
+
+export { md } from './mdown.js'
+
+// ---- patch: change only what differs, so focus, scroll and typed text survive
+const keyOf = n => n.nodeType === 1 ? n.dataset.k || n.id || '' : ''
+const alike = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && keyOf(a) === keyOf(b)
+export function patch(el, html) {
+  const t = document.createElement('template')
+  t.innerHTML = String(html)
+  children(el, t.content)
+}
+function children(a, b) {
+  let cur = a.firstChild
+  for (const want of [...b.childNodes]) {
+    let hit = cur
+    if (!hit || !alike(hit, want)) {
+      hit = null
+      if (keyOf(want)) for (let n = cur; n; n = n.nextSibling) if (alike(n, want)) { hit = n; break }
+    }
+    if (hit) {
+      if (hit !== cur) a.insertBefore(hit, cur)
+      else cur = cur.nextSibling
+      node(hit, want)
+    } else a.insertBefore(want, cur)
+  }
+  while (cur) { const n = cur.nextSibling; cur.remove(); cur = n }
+}
+function node(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return }
+  const moved = a.dataset.since !== b.dataset.since
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) {
+    a.setAttribute(name, value)
+    if (name === 'checked') a.checked = true
+  }
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === 'open' && a.nodeName === 'DETAILS') && !name.startsWith('data-live') && !(name === 'style' && a.liveKey)) {
+    a.removeAttribute(name)
+    if (name === 'checked') a.checked = false
+  }
+  if (a.nodeName === 'TEXTAREA' || a.dataset.own != null) return
+  if (a.dataset.since == null) children(a, b)
+  else if (moved || !a.firstChild) a.textContent = b.textContent
+}
+
+// ---- server
+export async function get(path) {
+  const r = await fetch('/api/' + path)
+  const d = await r.json()
+  if (!r.ok) throw Error(d.error || 'Something went wrong')
+  return d
+}
+export async function post(name, body = {}) {
+  let r
+  try {
+    r = await fetch('/api/' + name, { method: 'POST', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  } catch { throw Error(`${NAME} is not running. Start it again, then reload this page.`) }
+  const d = await r.json()
+  if (!r.ok) throw Error(d.error || 'Something went wrong')
+  return d
+}
+
+// ---- words
+let skew = 0
+export const setClock = serverNow => { skew = serverNow - Date.now() / 1000 }
+export const now = () => Date.now() / 1000 + skew
+export function dur(s) {
+  s = Math.max(0, s)
+  if (s < 1) return s < .05 ? '0s' : s.toFixed(1) + 's'
+  if (s < 60) return Math.round(s) + 's'
+  if (s < 3600) return Math.floor(s / 60) + 'm ' + String(Math.floor(s % 60)).padStart(2, '0') + 's'
+  if (s < 86400) return Math.floor(s / 3600) + 'h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm'
+  return Math.floor(s / 86400) + 'd'
+}
+export const ago = t => { const s = now() - t; return s < 5 ? 'just now' : dur(s) + ' ago' }
+export const clock = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+export const day = t => {
+  const d = new Date(t * 1000), n = new Date()
+  return d.toDateString() === n.toDateString() ? clock(t) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + clock(t)
+}
+export const money = v => v == null ? '–' : v === 0 ? '$0' : v < .01 ? '<$0.01' : '$' + v.toFixed(2)
+export const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'k' : String(n)
+export const many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`
+export const names = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)
+/** A span whose text the clock keeps current without a redraw. */
+export const since = (t, style = 'dur') => h`<span data-since="${t}" data-style="${style}">${style === 'ago' ? ago(t) : dur(now() - t)}</span>`
+/** A number whose digits roll to their new value. */
+export const roll = text => h`<span class="roll" role="img" aria-label="${text}">${[...String(text)].map((c, i, a) => /\d/.test(c) ? h`<i data-k="r${a.length - i}" style="--d:${c};--i:${a.length - i}"></i>` : h`<span>${c}</span>`)}</span>`
+/** Text in which `names` are set as code. */
+export const ticks = text => String(text).split('`').map((x, i) => i % 2 ? h`<code>${x}</code>` : x)
+/** The one place a state gets its colour: a soft tint, with a dot that pulses while something runs. */
+export const badge = (tone, text, live) => h`<span class="bdg ${tone}">${live ? h`<i class="live"></i>` : ''}${text}</span>`
+/** Work in progress. Its label rolls to the next thing being done (see affect.js). */
+export const loader = text => h`<span class="think" data-k="think"><svg viewBox="0 0 16 16" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => h`<line x1="8" y1="1.75" x2="8" y2="4.75" transform="rotate(${i * 45} 8 8)" style="animation-delay:${(i - 8) * 100}ms"/>`)}</svg><span class="tl2" data-own data-say="${text}"></span></span>`
+/** A dot whose check, or cross, draws itself. */
+export const tickd = ok => h`<svg class="okd ${ok ? '' : 'no'}" viewBox="0 0 16 16" role="img" aria-label="${ok ? 'Done' : 'Failed'}"><circle cx="8" cy="8" r="7"/><path pathLength="1" d="${ok ? 'M5 8.3l2.1 2 4-4.3' : 'M8 4.6v4M8 11v.1'}"/></svg>`
+/** The small tinted square that opens a card. */
+export const tile = (name, tint = '--ink') => h`<span class="tile" style="--tint:var(${tint})">${icon(name)}</span>`
+setInterval(() => {
+  for (const e of document.querySelectorAll('[data-since]')) {
+    const text = e.dataset.style === 'ago' ? ago(+e.dataset.since) : dur(now() - e.dataset.since)
+    if (e.textContent !== text) e.textContent = text
+  }
+}, 1000)
+
+// ---- icons, one stroke weight
+const P = {
+  colony: '<circle cx="8" cy="4.700" r="2.500"/><circle cx="4.300" cy="11.200" r="2.500"/><circle cx="11.700" cy="11.200" r="2.500"/>',
+  plan: '<path d="M4 3v10M4 5h5M4 11h5"/><circle cx="11" cy="5" r="1.6"/><circle cx="11" cy="11" r="1.6"/>',
+  trace: '<path d="M2.5 4h6M5.5 8h7M8.5 12h5"/>',
+  study: '<path d="M3 13V8M8 13V3M13 13V6"/>',
+  github: '<path style="fill:currentColor;stroke:none" d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.55-.17-.55-.38 0-.27.010-1.130.010-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.080-.2.360-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.090-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.560-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.550-.51 1.070-.46.210-1.610.550-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.010-.27.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.15.450-.55.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/>',
+  write: '<path d="M13.300 8.300v3.700a1.500 1.500 0 0 1-1.500 1.500H4a1.500 1.500 0 0 1-1.500-1.500V4.200A1.500 1.500 0 0 1 4 2.700h3.700M6.600 9.400l.4-2 5.200-5.200a1.130 1.130 0 0 1 1.600 1.600L8.600 9z"/>',
+  chip2: '<rect x="4" y="4" width="8" height="8" rx="1.500"/><path d="M6.500 1.800V4M9.500 1.800V4M6.500 12v2.200M9.500 12v2.200M1.800 6.500H4M1.800 9.500H4M12 6.500h2.200M12 9.500h2.200"/>',
+  people: '<circle cx="6" cy="5.600" r="2.300"/><path d="M1.800 13c.4-2.500 2-3.800 4.200-3.800s3.800 1.300 4.200 3.800M10.600 3.500a2.200 2.200 0 0 1 0 4.200M12 9.500c1.300.5 2 1.700 2.200 3.500"/>', trash: '<path d="M3 4.500h10M6.300 4.500V3h3.400v1.500M4.300 4.500l.6 8.500h6.200l.6-8.500M6.800 7v3.700M9.200 7v3.700"/>',
+  check: '<path d="M3.5 8.5l3 3 6-7"/>', x: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  warn: '<path d="M8 2.5l6 10.5H2zM8 6.5v3M8 11.3v.2"/>', ask: '<path d="M6 6a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M8 11.6v.2"/>',
+  lock: '<rect x="4" y="7" width="8" height="6" rx="1.5"/><path d="M5.8 7V5.2a2.2 2.2 0 0 1 4.4 0V7"/>',
+  eye: '<path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/>', wrap: '<path d="M2.5 4h11M2.5 8h8.4a2.1 2.1 0 0 1 0 4.2H8.6M10 10.4l-1.7 1.8L10 14M2.5 12.2h3"/>', tree: '<path d="M3 2.8v8.4a1 1 0 0 0 1 1h4M3 6h5"/><rect x="8.5" y="4.3" width="4.8" height="3.4" rx=".9"/><rect x="8.5" y="10.4" width="4.8" height="3.4" rx=".9"/>', panel: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M9.6 3v10"/>', side: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M6.2 3v10"/>', gate: '<path d="M8 2.3l4.8 1.8v3.6c0 3-2 5-4.8 6-2.8-1-4.8-3-4.8-6V4.1z"/><path d="M5.9 8l1.5 1.5 2.8-3"/>', undo: '<path d="M5.5 4L3 6.5 5.5 9M3.2 6.5h6a3.3 3.3 0 0 1 0 6.6H7"/>', send: '<path d="M8 13V3.6M4 7.4l4-4 4 4"/>', copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M10.5 3.2H4.6a1.6 1.6 0 0 0-1.6 1.6v5.7"/>', pen: '<path d="M10.6 3.2l2.2 2.2L6 12.2l-2.9.7.7-2.9z"/>', star: '<path d="M4 3h8v10l-4-2.8L4 13z"/>',
+  play: '<path d="M5 3.500v9l7.500-4.500z"/>',
+  stop: '<rect x="4.5" y="4.5" width="7" height="7" rx="1"/>', plus: '<path d="M8 3.5v9M3.5 8h9"/>',
+  back: '<path d="M9.5 3.5L5 8l4.5 4.5"/>', right: '<path d="M6.5 3.5L11 8l-4.5 4.5"/>', down: '<path d="M3.5 6.5L8 11l4.5-4.5"/>',
+  file: '<path d="M4.5 2.5h4.5l3 3v8h-7.5zM9 2.5v3h3"/>', terminal: '<path d="M3 5l3 3-3 3M8 11.5h5"/>',
+  model: '<path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>', sub: '<path d="M4 3v5a3 3 0 0 0 3 3h5M10 9l2 2-2 2"/>',
+  globe: '<circle cx="8" cy="8" r="5.6"/><path d="M2.600 8h10.800M8 2.400c2 1.700 2.700 3.600 2.700 5.600s-.7 3.900-2.700 5.600c-2-1.700-2.700-3.600-2.700-5.600s.7-3.900 2.700-5.600"/>',
+  search: '<circle cx="7" cy="7" r="3.8"/><path d="M10 10l3.2 3.2"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
+  list: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>',
+  flow: '<path d="M2.5 8h3.5c2.5 0 2.5-4 5-4h2.5M6 8c2.5 0 2.5 4 5 4h2.5"/><circle cx="13" cy="4" r=".6"/><circle cx="13" cy="12" r=".6"/>',
+  log: '<path d="M2 8h2.6l1.7-4.4L9.4 12l1.7-4H14"/>',
+  board: '<path d="M2.8 3.5h10.4v9H2.8zM6.3 3.5v9M9.8 3.5v9"/>',
+  cursors: '<path d="M2.500 2.500 8.200 5l-2.500.8L4.900 8.300z"/><path d="M8.200 7.200 14 9.700l-2.500.8-.8 2.500z"/><path d="M2.500 10.200 6 11.700l-1.500.5-.5 1.500z"/>',
+  flame: '<path d="M2 3h12M2 6.500h8M2 10h5M2 13.500h3"/>',
+  graph: '<circle cx="3.900" cy="8" r="2"/><circle cx="12" cy="3.900" r="2"/><circle cx="12" cy="12.100" r="2"/><path d="M5.700 7.100l4.500-2.300M5.700 8.900l4.500 2.300"/>',
+  swarm: '<circle cx="5" cy="5" r="1.7"/><circle cx="11.2" cy="4.2" r="1.3"/><circle cx="11.5" cy="10.8" r="1.7"/><circle cx="4.6" cy="11.6" r="1.3"/><circle cx="8.2" cy="8" r="1"/>',
+  up1: '<path d="M12.500 13V9.500a2.500 2.500 0 0 0-2.500-2.500H3.500M6.500 4l-3 3 3 3"/>',
+  relay: '<path d="M2.500 5.200h11M10.900 2.600l2.600 2.600-2.600 2.600M13.500 10.800h-11M5.100 8.200l-2.600 2.600 2.600 2.600"/>',
+  dots: '<path stroke-width="2.2" d="M3 13h.01M3 9.700h.01M6.300 13h.01M6.300 9.700h.01M6.300 6.400h.01M9.600 13h.01M9.600 9.700h.01M12.900 13h.01M12.900 9.700h.01M12.900 6.400h.01M12.900 3.100h.01"/>',
+  tasks: '<path d="M6.5 4h7M6.5 8h7M6.5 12h7M2.5 4l.8.8 1.4-1.500M2.5 8l.8.8 1.4-1.500M2.5 12l.8.8 1.4-1.5"/>',
+  you: '<circle cx="8" cy="5.4" r="2.5"/><path d="M3.2 13.200c.5-2.6 2.4-3.9 4.8-3.900s4.3 1.3 4.8 3.9"/>', to: '<path d="M3 8h10M9.5 4.500L13 8l-3.5 3.5"/>', out: '<path d="M5.5 10.500l5-5M6.5 5.500h4v4"/>',
+  left: '<path d="M10 3.500L5.500 8l4.500 4.500"/>',
+  up: '<path d="M3.500 9.500L8 5l4.500 4.500"/>',
+  clip: '<path d="M12.800 7.300l-5 5a3 3 0 0 1-4.300-4.300l5.300-5.200a2 2 0 0 1 2.900 2.900l-5.200 5.100a1 1 0 0 1-1.500-1.400l4.700-4.700"/>',
+  pause: '<path d="M6 4.500v7M10 4.500v7"/>', chat: '<path d="M3.5 3.500h9a1 1 0 0 1 1 1v5.500a1 1 0 0 1-1 1H8l-3 2.500V11H3.500a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1z"/>',
+  key: '<circle cx="5.5" cy="10.5" r="2.7"/><path d="M7.5 8.500l5-5M10.5 5.500l1.8 1.8"/>', git: '<circle cx="4.5" cy="4" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="6" r="1.5"/><path d="M4.5 5.500v5M11.5 7.500c0 2.5-4 1.8-6.2 3.2"/>',
+  shrink: '<path d="M5 3.500l3 3 3-3M5 12.500l3-3 3 3"/>', grow: '<path d="M5 6l3-3 3 3M5 10l3 3 3-3"/>', grid: '<rect x="3" y="3" width="4" height="4" rx=".8"/><rect x="9" y="3" width="4" height="4" rx=".8"/><rect x="3" y="9" width="4" height="4" rx=".8"/><rect x="9" y="9" width="4" height="4" rx=".8"/>',
+  repo: '<path d="M8 2.2l5 2.9v5.8l-5 2.9-5-2.9V5.1zM3.2 5.2L8 8l4.8-2.8M8 8v5.6"/>',
+  plug: '<path d="M6 2.5v3M10 2.5v3M4.5 5.5h7v2a3.5 3.5 0 0 1-7 0zM8 11v2.5"/>',
+  cost: '<circle cx="8" cy="8" r="5.700"/><path d="M9.900 6.200C9.500 5.500 8.800 5.200 8 5.200c-1.100 0-1.900.5-1.900 1.400 0 2 3.900.9 3.900 2.900 0 .9-.9 1.400-2 1.400-.9 0-1.700-.4-2.100-1.100M8 4v8"/>',
+  at: '<circle cx="8" cy="8" r="2.500"/><path d="M10.500 5.500v3.300a1.800 1.800 0 0 0 3.500 0V8a6 6 0 1 0-2.300 4.700"/>', slash: '<rect x="2.300" y="2.300" width="11.400" height="11.400" rx="3"/><path d="M9.700 5.200L6.300 10.800"/>', full: '<path d="M6 2.800H2.800V6M10 2.800h3.200V6M6 13.200H2.800V10M10 13.200h3.200V10"/>',
+  image: '<rect x="2.5" y="3" width="11" height="10" rx="1.8"/><circle cx="5.8" cy="6.2" r="1"/><path d="M3 11.500l3.200-3 2.300 2 2-1.800 2.700 2.500"/>', clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', folder: '<path d="M2.5 4.5h4l1.2 1.5h5.8v6.5h-11z"/>',
+}
+export const icon = n => new Html(`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${P[n] || ''}</svg>`)
+
+// ---- solid icons, for the places you go to: one full shape, a lighter one behind it, and what is cut out of it
+const cut = (id, hole, body) => `<mask id="cut-${id}"><rect width="16" height="16" fill="#fff"/><g fill="none" stroke="#000" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${hole}</g></mask><g mask="url(#cut-${id})">${body}</g>`
+const F = {
+  home: '<path class="lo" d="M3 7.200v5.300A1.500 1.500 0 0 0 4.500 14h7a1.500 1.500 0 0 0 1.500-1.500V7.200L8 3z"/><path d="M8.700 1.700a1.100 1.100 0 0 0-1.400 0L1.600 6.500a.75.75 0 0 0 1 1.150L8 3.100l5.400 4.550a.75.75 0 0 0 1-1.150zM6.500 14v-3a1.500 1.500 0 0 1 3 0v3z"/>',
+  colony: '<circle class="lo" cx="4.200" cy="11.300" r="3"/><circle class="lo" cx="11.800" cy="11.300" r="3"/><circle cx="8" cy="4.500" r="3"/>',
+  chat: '<rect class="lo" x="5.400" y="1.700" width="9.200" height="7.600" rx="2.500"/><path d="M3.900 5.300h5.400a2.500 2.500 0 0 1 2.500 2.500v1.900a2.500 2.500 0 0 1-2.500 2.500H6.700l-2.500 2.100a.6.6 0 0 1-1-.5v-1.700a2.500 2.500 0 0 1-1.800-2.400V7.800a2.500 2.500 0 0 1 2.500-2.500z"/>',
+  gate: cut('gate', '<path d="M5.700 8l1.700 1.700 3-3.300"/>', '<path d="M7.500 1.500a1.500 1.500 0 0 1 1 0l4 1.450a1.400 1.400 0 0 1 .9 1.300v3.250c0 3.500-2 5.700-4.850 6.900a1.400 1.400 0 0 1-1.100 0C4.600 13.200 2.600 11 2.600 7.500V4.250a1.400 1.400 0 0 1 .9-1.300z"/>'),
+  trace: cut('past', '<path d="M8 4.700V8l2.300 1.500"/>', '<circle cx="8" cy="8" r="6.400"/>'),
+  plug: cut('agents', '<path d="M4.900 6l2.300 2.100-2.300 2.100M8.800 10.300h2.500"/>', '<rect x="1.500" y="2.300" width="13" height="11.400" rx="3.200"/>'),
+  gear: '<path class="lo ln1" d="M2 5h12M2 11h12"/><circle cx="10.600" cy="5" r="2.600"/><circle cx="5.400" cy="11" r="2.600"/>',
+  folder: '<path class="lo" d="M1.500 4.300a1.700 1.700 0 0 1 1.700-1.700h2.500c.5 0 .9.2 1.200.5l1.200 1.200h4.700a1.700 1.700 0 0 1 1.700 1.700V9h-13z"/><rect x="1.500" y="6.300" width="13" height="7.200" rx="1.900"/>',
+  check: cut('done', '<path d="M5.300 8.200l1.900 1.900 3.500-3.900"/>', '<circle cx="8" cy="8" r="6.400"/>'),
+  plus: cut('new', '<path d="M8 5.100v5.800M5.100 8h5.800"/>', '<circle cx="8" cy="8" r="6.400"/>'),
+}
+// The places in the sidebar: even outlines that say what is there at a glance.
+const L = {
+  view: '<rect x="2" y="2" width="5" height="6.400" rx="1.300"/><rect x="9" y="2" width="5" height="3.600" rx="1.300"/><rect x="2" y="10.400" width="5" height="3.600" rx="1.300"/><rect x="9" y="7.600" width="5" height="6.400" rx="1.300"/>',
+  colony: '<circle cx="8" cy="3.900" r="2.100"/><circle cx="3.900" cy="11.700" r="2.100"/><circle cx="12.100" cy="11.700" r="2.100"/><path d="M7 5.800l-2.100 4M9 5.800l2.100 4M6.100 11.700h3.800"/>',
+  chat: '<path d="M1.900 8.300a2.200 2.200 0 0 1 2.200-2.200h4.300a2.200 2.200 0 0 1 2.200 2.200v1.600a2.200 2.200 0 0 1-2.200 2.200H6.300L4 13.900v-1.800a2.200 2.200 0 0 1-2.100-2.200z"/><path d="M5.700 3.700a2.200 2.200 0 0 1 2-1.300h4.200a2.200 2.200 0 0 1 2.200 2.200v2a2.200 2.200 0 0 1-1.100 1.900"/>',
+  gate: '<path d="M8 1.900l4.900 1.700v3.900c0 3.200-1.900 5.300-4.900 6.600-3-1.300-4.900-3.400-4.900-6.600V3.600z"/><path d="M5.800 7.900l1.600 1.600 2.900-3.100"/>',
+  trace: '<path d="M2.700 5.500A6 6 0 1 1 2 8.300"/><path d="M2.300 2.500v3.100h3.100M8 4.900V8l2.200 1.400"/>',
+  plug: '<rect x="2.900" y="5" width="10.200" height="8.200" rx="2.500"/><path d="M8 5V2.300M6.200 8.400v1.300M9.800 8.400v1.300M1.200 8.200v1.900M14.800 8.200v1.900"/>',
+  gear: '<path d="M6.900 1.900a2.200 2.200 0 0 1 2.200 0l3 1.750a2.200 2.200 0 0 1 1.100 1.900v3.500a2.200 2.200 0 0 1-1.100 1.900l-3 1.750a2.200 2.200 0 0 1-2.200 0l-3-1.750a2.200 2.200 0 0 1-1.100-1.900v-3.500a2.200 2.200 0 0 1 1.100-1.900z" transform="translate(0 .700)"/><circle cx="8" cy="8" r="2"/>',
+  folder: '<path d="M2 4.700a1.500 1.500 0 0 1 1.500-1.500h2.300l1.600 1.700h5.100A1.500 1.500 0 0 1 14 6.400v4.900a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 2 11.300z"/>',
+  check: '<circle cx="8" cy="8" r="6"/><path d="M5.500 8.200l1.700 1.700 3.300-3.600"/>',
+}
+export const solid = n => L[n] ? new Html(`<svg class="i li1" viewBox="0 0 16 16" aria-hidden="true">${L[n]}</svg>`) : new Html(`<svg class="i so" viewBox="0 0 16 16" aria-hidden="true">${F[n]}</svg>`)
+
+export function toast(text, bad, action) {
+  const e = document.createElement('div')
+  e.className = 'toast' + (bad ? ' bad' : '')
+  e.append(Object.assign(document.createElement('span'), { textContent: text }))
+  if (action) {
+    const b = Object.assign(document.createElement('button'), { textContent: action[0], className: 'link' })
+    b.onclick = () => { e.remove(); action[1]() }
+    e.append(b)
+  }
+  for (const o of document.querySelectorAll('.toast')) if (o.textContent === e.textContent) o.remove()      // said once is enough
+  document.getElementById('toasts').append(e)
+  setTimeout(() => e.remove(), action ? 9000 : bad ? 7000 : 3500)
+}
+/** A bar made of points: `parts` are [how many, colour name], each point stands for the same amount. */
+export function dots(parts, total, cols = 24) {
+  const sum = Math.max(total || 0, parts.reduce((a, p) => a + p[0], 0)) || 1
+  let left = cols
+  const l = parts.filter(p => p[0] > 0).map(([v, c]) => { const n = Math.min(left, Math.max(1, Math.round(v / sum * cols))); left -= n; return [n, c] })
+  return h`<span class="dbar" style="--n:${cols}" aria-hidden="true">${l.map(([n, c]) => h`<i style="--k:${n};color:var(--${c})"></i>`)}${left ? h`<i style="--k:${left}" class="nil"></i>` : ''}</span>`
+}
+
+const pt = (x, y, k) => `<circle cx="${x}" cy="${y}" r="2.3" class="w${k}"/>`
+/** The four ways to do a piece of work, each as a small figure. */
+export const WAY = {
+  one: `<path d="M9 13h14"/>${pt(6, 13, 1)}${pt(26, 13, 0)}`,
+  swarm: `<path d="M16 6 7 19h18zM16 6v0"/>${pt(16, 6, 1)}${pt(7, 19, 2)}${pt(25, 19, 3)}`,
+  many: `<path d="M8 5h14M8 13h14M8 21h14"/>${pt(6, 5, 2)}${pt(6, 13, 1)}${pt(6, 21, 3)}${pt(26, 13, 0)}<path d="M24 3l4 4m0-4-4 4M24 19l4 4m0-4-4 4" class="wx"/>`,
+  split: `<path d="M8 13h5c4 0 3-8 9-8h2M13 13h11M13 13c4 0 3 8 9 8h2"/><path d="M12 10.5v5" class="wg"/>${pt(6, 13, 1)}${pt(26, 5, 2)}${pt(26, 13, 2)}${pt(26, 21, 2)}`,
+}
+export const way = k => raw(`<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[k]}</svg>`)
+
+/** What an agent wrote for a teammate, without the code word it uses for that. */
+/** Words without their Markdown, for places that show one plain line or two: a link keeps its name, not its address. */
+export const lean = s => String(s || '').replace(/!?\[([^\]\n]*)\]\((?:<[^>\n]*>|[^()\s]*)\)/g, '$1').replace(/[`*]/g, '').replace(/^#{1,6}\s+/gm, '')
+export const plainly = s => String(s || '').replace(/^[\s>*-]*(TEAM NOTE|ASK|REPLY)\b[ \t]*([^:\n]{0,40}?)[ \t]*\**:\**[ \t]*/, (_, k, who) => k === 'TEAM NOTE' ? 'To everyone: ' : `To ${who || 'the team'}: `)
+/** The key of a button, written quietly inside it. */
+export const hintKey = k => h`<span class="kh1" aria-hidden="true"><b>${k}</b></span>`
+
+/** Lines added and removed; a file that has no lines, such as slides, is just new or changed. */
+export const grew = (add, del) => add || del ? h`<span class="pm"><b>+${add}</b>${del ? h` <i>−${del}</i>` : ''}</span>` : h`<span class="pm mute">Changed</span>`
+
+/** The first plain sentences of a report, for a line or two on a card: no tables, code or headings. */
+export const brief1 = s => String(s || '').replace(/```[\s\S]*?(```|$)/g, '').split('\n').filter(l => l.trim() && !/^\s*(\||#|---|===)/.test(l)).join(' ').replace(/!?\[([^\]\n]*)\]\((?:<[^>\n]*>|[^()\s]*)\)/g, '$1').replace(/\*\*/g, '')
+
+/** Back to the latest message; seen only while you are further up. */
+export const toEnd = () => h`<button type="button" class="end1" data-act="toend" aria-label="Go to the latest message" title="Go to the latest message">${icon('down')}</button>`

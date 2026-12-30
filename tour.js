@@ -1,0 +1,191 @@
+// The windows on the front page are the real interface, main.js and everything it needs, unchanged. What stands in for
+// the server is this file: it plays a recorded practice run (record.py), and wherever that run needed a person, it waits
+// for the visitor. Nothing is stored and nothing is sent.
+const R = globalThis.TOUR || await (await fetch('tour.json')).json()
+const Q = Object.fromEntries(new URLSearchParams(globalThis.TOURQ ?? location.search))
+const sec = () => Date.now() / 1000
+import { sample } from './sample.js'
+const inside = parent !== window && !globalThis.WHOLE       // a window on the front page, or the whole interface on a page of its own
+
+// ---- a storage of its own, so that a window here never touches the settings of the real app on the same address
+const kept = new Map(Object.entries({ theme: 'light', see: Q.see || 'live', colony: R.repo, looked: String(sec()), files: Q.files || '', around: Q.around ?? '1', slim: Q.slim || '', cursors: '0' }))
+const store = new Proxy({}, {
+  get: (_, k) => k === 'getItem' ? n => kept.get(n) ?? null : k === 'setItem' ? (n, v) => void kept.set(n, String(v)) : k === 'removeItem' ? n => void kept.delete(n) : kept.get(k),
+  set: (_, k, v) => (kept.set(k, String(v)), true), deleteProperty: (_, k) => (kept.delete(k), true), has: (_, k) => kept.has(k),
+})
+for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { value: store, configurable: true })
+
+// ---- the page around it must not jump when something in here takes the focus or scrolls itself into view
+let used = !inside
+addEventListener('pointerdown', () => { used = true }, true)
+// Someone scrolling down the page passes over a window: the page goes on. Once they have clicked in here, the window scrolls.
+if (inside) {
+  document.documentElement.addEventListener('pointerleave', () => { used = false })
+  addEventListener('wheel', e => { if (used || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); parent.postMessage({ wheel: e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1) }, '*') }, { capture: true, passive: false })
+}
+const focus = HTMLElement.prototype.focus
+HTMLElement.prototype.focus = function () { if (used) focus.call(this, { preventScroll: true }) }
+Element.prototype.scrollIntoView = function (o) {
+  let p = this.parentElement
+  while (p && !(p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement
+  if (!p) return
+  const a = this.getBoundingClientRect(), b = p.getBoundingClientRect(), how = o?.block || (o === false ? 'end' : 'start')
+  const d = how === 'center' ? a.top + a.height / 2 - b.top - b.height / 2 : how === 'end' ? a.bottom - b.bottom : how === 'nearest' ? a.top < b.top ? a.top - b.top : Math.max(0, a.bottom - b.bottom) : a.top - b.top
+  if (d) p.scrollBy({ top: d, behavior: o?.behavior || 'auto' })
+}
+
+// ---- the server's memory
+const M = { tasks: {}, spans: {}, own: {}, log: [], notes: [], room: [], swarms: [], rows: [], got: new Map(), settings: { limit: 3, repos: [R.repo], share: true, me: { id: 'you', name: 'You' } } }
+const lines = new Set()
+let batch = []
+function tell(m) { batch.push(m); if (batch.length === 1) queueMicrotask(() => { const l = batch; batch = []; for (const s of lines) s.onmessage?.({ data: JSON.stringify(l) }) }) }
+function take(m, loud) {
+  if (m.type === 'task') { const t = M.tasks[m.id] = { ...M.tasks[m.id], ...m.set, ...M.own[m.id] }; m = { type: 'task', task: t } }
+  else if (m.type === 'span') { const l = M.spans[m.task] ||= [], i = l.findIndex(s => s.id === m.span.id); i < 0 ? l.push(m.span) : l[i] = m.span }
+  else if (m.type === 'log') M.log = [...M.log, m.entry].slice(-80)
+  else if (m.type === 'notes') M.notes = m.notes
+  else if (m.type === 'room') M.room.push(m.entry)
+  else if (m.type === 'swarm') { const i = M.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? M.swarms.push(m.swarm) : M.swarms[i] = m.swarm }
+  else if (m.type === 'decision') M.rows.push(m.row)
+  if (loud) tell(m)
+}
+
+// ---- time: every stretch between two waits keeps its own shift from recorded time to now
+const parts = R.parts, from = k => k ? parts[k].at : 0, shift = parts.map(() => null)
+const partOf = t => { let k = 0; while (k + 1 < parts.length && from(k + 1) <= t) k++; while (shift[k] == null && k) k--; return k }
+const real = x => typeof x === 'number' ? x > 1e9 && x < 3e9 ? x + shift[partOf(x - R.zero)] : x : Array.isArray(x) ? x.map(real) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, real(v)])) : x
+function run(k, i, loud) {
+  const e = parts[k].events[i]
+  if (e[1] === 'get') M.got.set(e[2], [real(R.texts[e[3]])][0]); else take(real(e[2]), loud)
+}
+
+// Where this window comes in: every wait before it has been answered already.
+const find = w => w === 'end' ? parts.length : +w ? +w : Math.max(1, parts.findIndex(p => p.on === w || p.mark === w))
+let k = Q.at ? find(Q.at) : 1, ahead = +(Q.after || 0)
+{
+  const t1 = (parts[k]?.at ?? parts.at(-1).events.at(-1)[0] + 1), stop = Q.at ? t1 : ahead, t0 = sec() - R.zero - stop
+  for (let j = 0; j < k; j++) { shift[j] = t0; parts[j].done = 0; while (parts[j].done < parts[j].events.length && parts[j].events[parts[j].done][0] <= stop) run(j, parts[j].done++, false) }
+}
+const busy = sample(M, R, sec, take)
+/** Play what follows an answer. Two stretches can run at once, as two agents do. */
+const playing = new Set()
+function play(j) { if (shift[j] != null && parts[j].done != null) return; parts[j].done = 0; shift[j] = sec() - R.zero - from(j); playing.add(j) }
+if (!Q.at) playing.add(0)
+const stopped = () => Q.at || !playing.size ? null : 1
+let away = document.hidden ? sec() : 0, seen = true
+setInterval(() => {
+  if (!seen) return
+  busy()
+  for (const j of playing) {
+    const p = parts[j], t = sec() - R.zero - shift[j]
+    while (p.done < p.events.length && p.events[p.done][0] <= t) run(j, p.done++, true)
+    if (p.done >= p.events.length) playing.delete(j)
+  }
+}, 60)
+addEventListener('message', e => {
+  if (e.source !== parent || typeof e.data?.seen !== 'boolean') return
+  if (e.data.seen === seen) return
+  seen = e.data.seen
+  if (!seen) away = sec(); else for (const j of playing) shift[j] += sec() - away        // out of sight, the run stands still
+})
+
+// ---- what the interface asks for, and what it does
+const REC = 'This window plays a recorded run'
+const no = why => { throw Error(why) }
+const gate = (on, id, req) => parts.findIndex((p, j) => shift[j] == null && p.on === on && p.task === id && (!req || p.req === req))
+const push = (id, set) => { M.own[id] = { ...M.own[id], ...set }; take({ type: 'task', id, set: {} }, true) }
+let made = 0
+const ends = (id, state) => { const t = M.tasks[id]; push(id, { state, doing: null, phases: [...t.phases, [sec(), state]] }) }
+const span = (id, o) => take({ type: 'span', task: id, span: { lane: 'main', name: '', label: '', ok: null, id: 'v' + ++made, t0: sec(), t1: sec(), ...o } }, true)
+const later = (ms, f) => setTimeout(f, ms)
+const DO = {
+  decide(b) {
+    const j = gate('decide', b.task, b.req); if (j < 0) no('That was answered already')
+    const p = parts[j], said = p.answers && Object.values(p.answers)[0], got = b.answers && Object.values(b.answers)[0]
+    if (!!b.allow !== !!p.allow) no(`${REC}. In it, the answer was “${p.allow ? 'Allow' : 'Deny'}”`)
+    if (said && String(got) !== said) no(`${REC}. In it, the answer was “${said}”`)
+    play(j)
+  },
+  merge(b) {
+    if (!parts.some(p => p.task === b.task)) { ends(b.task, 'merged'); return { ok: true } }
+    const j = gate('merge', b.task), first = parts.findIndex((p, i) => shift[i] == null && p.on === 'merge')
+    if (j < 0) no('That is merged already')
+    if (parts[j].result && !parts[j].result.ok ? j !== first : parts.slice(0, j).some((p, i) => shift[i] == null && p.task === b.task)) no(`${REC}. In it, “${M.tasks[parts[first].task].title}” was merged first`)
+    if (j === parts.length - 1 || parts[j + 1]) play(j)
+    return parts[j].result
+  },
+  second(b) { const j = gate('second', b.task); if (j < 0) no(`${REC}. A second opinion needs a real agent`); play(j) },
+  send(b) {
+    const j = b.back ? gate('send', b.task) : -1
+    if (j >= 0) return void play(j)
+    span(b.task, { kind: 'user', text: b.text, label: b.text })
+    later(1300, () => span(b.task, { kind: 'model', name: 'model', ok: true, text: 'I read your message. I’m a scripted practice agent, so I can’t act on free-form notes.' }))
+  },
+  chat(b) {
+    const low = b.text.toLowerCase(), here = Object.values(M.tasks), to = here.filter(t => low.includes('@' + t.call.toLowerCase()) || /@(all|everyone)\b/.test(low))
+    const say = o => take({ type: 'room', entry: { id: 'v' + ++made, t: sec(), repo: R.repo, engine: null, to: null, to_id: null, re: null, help: false, from_id: null, ...o } }, true)
+    say({ kind: 'you', from: 'You', text: b.text, tos: to.map(t => t.id), att: [] })
+    to.forEach((t, i) => later(1400 + i * 900, () => { const n = t.changed.length, f = `${n} file${n === 1 ? '' : 's'} changed`; say({ kind: 'reply', from: t.call, from_id: t.id, engine: t.plays, to: 'You', title: t.title, text: ['review', 'merged'].includes(t.state) ? `Done with "${t.title}": ${f}${t.state === 'merged' ? ', and it is merged.' : ', and it waits for your review.'}` : `On it. I'm at "${t.title}", ${f} so far.` }) }))
+    return { to: to.length, started: [] }
+  },
+  settings(b) { Object.assign(M.settings, b); tell({ type: 'settings', settings: M.settings }) },
+  shelves(b) { M.settings.shelves = b.groups; tell({ type: 'settings', settings: M.settings }) },
+  rename(b) { push(b.task, { call: b.name }) },
+  seen(b) { push(b.task, { seen: sec() }) },
+  viewed(b) { const t = M.tasks[b.task]; t.viewed = { ...t.viewed, [b.path]: b.on ? b.key : undefined } },
+  notes(b) { M.tasks[b.task].notes = b.notes },
+  launch(b) { return { ids: b.tasks.map(t => busy.start(b.repo, t.engine || b.engine, t.title, t.prompt)), repo: b.repo } },
+  stop(b) { ends(b.task, 'stopped') }, discard(b) { ends(b.task, 'discarded') }, begin: () => ({ ok: true }),
+  check() { return { ok: true } }, repo: b => ({ ok: true, path: b.path, name: 'corner-shop' }), offer: () => ({}),
+}
+for (const n of ['cursors', 'agents', 'teach']) DO[n] ||= () => {}
+const usual = id => (M.spans[id] || []).map(s => ({ ...s, ...R.guess[id]?.[s.id] }))
+const GET = {
+  state: () => ({ now: sec(), tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms }),
+  task: q => ({ viewed: {}, notes: [], rules: [], wt: `C:\\work\\.antopia\\wt\\${q.id}`, ...M.tasks[q.id], spans: usual(q.id) }),
+  activity: () => Object.keys(M.tasks).flatMap(id => usual(id).filter(s => s.t1 && ['tool', 'model'].includes(s.kind)).map(s => [s.t1, s.kind === 'tool' ? +(s.ok !== false) : 2, s.cost || 0, id])).concat(M.acts).sort((a, b) => a[0] - b[0]),
+  decisions: () => M.rows, sessions: () => R.sessions || [],
+  around: q => ({ pc: { cpu: 18, memory: 46, disk: 57 }, limits: {}, editors: [], folder: `C:\\work\\.antopia\\wt\\${q.id}`, copy: true }),
+  files: () => [], where: q => ({ path: q.path }),
+}
+const send = (d, code = 200) => new Response(JSON.stringify(d), { status: code, headers: { 'Content-Type': 'application/json' } })
+const reach = window.fetch.bind(window)
+window.fetch = async (url, o = {}) => {
+  const u = new URL(typeof url === 'string' ? url : url.url, /^http/.test(location.href) ? location.href : 'http://here/'), m = u.pathname.match(/\/api\/(.+)$/)
+  if (!m) return reach(url, o)
+  try {
+    if (o.method === 'POST') { await new Promise(r => setTimeout(r, 90)); return send((DO[m[1]] || (() => no(`${REC}. This works in ANTOPIA itself`)))(JSON.parse(o.body || '{}')) ?? { ok: true }) }
+    const q = Object.fromEntries(u.searchParams)
+    if (GET[m[1]]) return send(GET[m[1]](q))
+    const key = m[1] + '?' + Object.entries(q).map(([a, b]) => a + '=' + b).join('&')
+    return M.got.has(key) ? send(M.got.get(key)) : send({ error: 'It is not there yet' }, 404)
+  } catch (e) { return send({ error: e.message }, 400) }
+}
+window.EventSource = class { constructor() { lines.add(this); setTimeout(() => this.onopen?.(), 0) } close() { lines.delete(this) } }
+// Pictures are asked for by address, which nothing here can answer: they are put in place instead.
+new MutationObserver(l => { for (const m of l) for (const i of m.type === 'attributes' ? [m.target] : [...m.addedNodes].flatMap(n => n.querySelectorAll ? [n, ...n.querySelectorAll('img')] : [])) {
+  const s = i.nodeName === 'IMG' ? i.getAttribute('src') || '' : ''; if (s.startsWith('/api/picture')) { const p = new URLSearchParams(s.split('?')[1]).get('path'); if (R.pictures[p]) i.src = R.pictures[p] }
+} }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] })
+
+const task = n => Object.values(M.tasks).find(t => t.title.toLowerCase().includes(n))?.id
+if (Q.go) location.hash = '#/' + Q.go.replace(/\{(.+?)\}/, (_, n) => task(n))
+
+// ---- on the front page a window stays on its one page: what the page shows can be used, the sidebar, the tabs above it
+// and links that lead elsewhere are only there to be seen
+if (inside) {
+  const page = u => { const p = (u.split('#')[1] || '/').slice(1).split('/'); return p[0] === 'task' ? p[0] + '/' + p[1] : p[0] }, home = location.hash, here = page(home)
+  const css = document.createElement('style'); css.textContent = '.pane,.frame>:not(.work2){pointer-events:none}a[data-shut]{cursor:default}'; document.head.append(css)
+  const shut = () => { for (const e of document.querySelectorAll('.pane,.frame>:not(.work2)')) e.inert = true }
+  new MutationObserver(shut).observe(document.getElementById('app'), { childList: true, subtree: true })
+  const leaves = a => a && (!a.getAttribute('href').startsWith('#') || page(a.href) !== here)
+  const stop = e => { e.preventDefault(); e.stopImmediatePropagation() }
+  addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (a) a.toggleAttribute('data-shut', leaves(a)) }, true)
+  for (const n of ['click', 'auxclick']) addEventListener(n, e => { if (leaves(e.target.closest?.('a[href]'))) stop(e) }, true)
+  addEventListener('hashchange', e => { if (page(location.href) !== here) { stop(e); history.replaceState(null, '', home) } }, true)
+  addEventListener('keydown', e => {
+    const box = e.target.closest?.('input,textarea,select,[contenteditable]'), mod = e.ctrlKey || e.metaKey
+    if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
+  }, true)
+}
+await import('./main.js')
+inside && parent.postMessage({ tour: 'ready' }, '*')

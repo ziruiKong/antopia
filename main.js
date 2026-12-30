@@ -1,0 +1,730 @@
+// Routes, the frame around every page, and everything a click or key does.
+import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js'
+import { S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf } from './store.js'
+import { home } from './home.js'
+import { E, look } from './around.js'
+import { dash } from './dash.js'
+import { fitRoad } from './road.js'
+import { SHARE, V, removing } from './share.js'
+import { Q1 } from './score.js'
+import { V1 } from './made.js'
+import { VIEW, fitView, viewMoved } from './view.js'
+import { DECK } from './deck.js'
+import { Z1 } from './crew1.js'
+import { ATTACH, U1, held, uploading } from './attach.js'
+import { rolls } from './affect.js'
+import './drop.js'
+import { wires } from './floor.js'
+import { A } from './auto.js'
+import { liquid } from './liquid.js'
+import { R, isSeen, tabOf, task, viewKey } from './task.js'
+import { T } from './trace.js'
+import { PAST, first, pastKey, pastq, session } from './past.js'
+import { P, chosen, plan } from './plan.js'
+import { wordmark } from './logo.js'
+import { mood } from './pulse.js'
+import { keys, sheet } from './keys.js'
+import { G1, agents, move, chosenAgent } from './agents.js'
+import { W1, paintStream, streamAt } from './stream.js'
+import { crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js'
+import { BEFORE, had, readOn } from './before.js'
+import { G, fitGate, gate, gateAt, lowOnes } from './gate.js'
+import { insert, save, sent } from './compose.js'
+import { paintCard, watch } from './recap.js'
+import { crawl } from './crawl.js'
+import { F, closeFile, files, oldOne, openFile, owner, paintFile, picked, toggle } from './files.js'
+import { bar, closeTab, swap, visit } from './tabs.js'
+import { aimTo } from './onto.js'
+import { paintScene, pickTurn } from './scene.js'
+import { M, name, picks, roomRepo, team, typed } from './team.js'
+import { LINK, connect as link } from './connect.js'
+import { H, herd, origin } from './herd.js'
+import { play } from './write.js'
+import { FINDER, finderKey, sessions } from './finder.js'
+import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js'
+import { FLAME, L, paintFlame } from './flame.js'
+import { Y, seek } from './replay.js'
+import { sigil } from './sigil.js'
+import { ant } from './ant.js'
+
+const app = document.getElementById('app'), over = document.getElementById('over')
+let route = [], pal = null, pop = false
+
+// ---- frame
+S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
+const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents']]
+function draw() {
+  const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
+  // Each project has a colony of its own; without a name it is the one you were in last.
+  S.scope = at === 'in' ? route[1] || (busy.includes(localStorage.colony) ? localStorage.colony : busy.at(-1) || '') : ''
+  if (at === 'in' && S.scope) localStorage.colony = S.scope
+  document.title = (q.length ? `(${q.length}) ` : '') + NAME
+  // On a task's own page its request is the one that keys and buttons answer.
+  const asks = at === 'task' && S.tasks[route[1]]?.pending
+  if (asks?.length && !asks.some(p => p.id === S.focus)) { S.focus = S.chosen = asks[0].id; S.shownAt = now() }
+  const old = at === 'traces' && route[1] && !route[2], chat = old || at === 'task' && tabOf(S.tasks[route[1]], route[2]) === 'talk', m = document.getElementById('main')
+  const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
+  const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
+  // A page that can't be drawn says so, and leaves the rest of the frame working.
+  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  let view
+  try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
+  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
+    <main class="main" id="main">${S.lost ? h`<div class="lost1" role="status" data-k="lost"><svg viewBox="0 0 74 16" width="74" height="16" aria-hidden="true"><path d="M12 8h50"/><circle class="b" cx="37" cy="8" r="2.500"/><circle cx="7" cy="8" r="4"/><circle class="o" cx="67" cy="8" r="4"/></svg><b>Reconnecting</b><span>Closed it? Start ${NAME} again.</span></div>` : ''}${view}</main></div>${shown}</div></div></div>`)
+  paintFile(mine || past)
+  crawl()
+  if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
+  patch(over, h`${removing()}${pop ? settings() : ''}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
+  liquid()
+  unread()
+  requestAnimationFrame(away1)
+  wires()
+  paintScene()
+  paintFlame()
+  paintStream(changed)
+  fitGate(changed)
+  fitView()
+  fitRoad()
+  herd()
+  paintCard()
+  const chan = at === 'team' && S.room.length + '|' + roomRepo()
+  if (chan && R.chan !== chan) { const n = document.getElementById('msgs'); if (n) n.scrollTop = n.scrollHeight }
+  R.chan = chan
+  rolls()
+  const feed = document.getElementById('feed'); if (feed && feed.live !== feed.childElementCount) { feed.live = feed.childElementCount; feed.scrollTop = feed.scrollHeight }
+  if (end && (old ? had(route[1]) : S.full[route[1]])) { R.end = route[1]; const n = document.getElementById('main'); n.scrollTop = n.scrollHeight } else if (!chat) R.end = null
+}
+/** The mark above what is new fades once you have had it on screen for a moment. */
+const eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { eye.unobserve(x.target); setTimeout(() => { x.target.dataset.liveSeen = '1' }, 5000) } }, { threshold: 1 })
+function unread() { const n = document.querySelector('.news1'); if (n && !n.watched) { n.watched = true; eye.observe(n) } }
+/** On every page: where you can go, who is at work, and every project with its tasks. */
+function pane(q, at) {
+  const ts = all(), done = localStorage.side === 'done', shut = t => ['merged', 'discarded'].includes(t.state), recent = l => l.sort((a, b) => b.phases.at(-1)[0] - a.phases.at(-1)[0])
+  const line = t => h`<a class="it" data-k="n${t.id}" title="${t.call}: ${t.title}" href="#/task/${t.id}" ${at === 'task' && route[1] === t.id ? h`aria-current="true"` : ''}>${face(t)}<span class="cut ${shut(t) || t.state === 'queued' ? 'mute' : ''}">${t.title}</span>${sign(t)}</a>`
+  const live = ts.filter(t => ['running', 'waiting'].includes(t.state)), rest = recent(ts.filter(t => !shut(t) && !live.includes(t))), now_ = [...live.sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting')), ...rest], open = S.wide.working ?? true, above = open ? new Set(now_.slice(0, 12)) : new Set()
+  const tree = l => { const in_ = new Set(l.map(t => t.id)), sub = t => l.filter(k => k.lead === t.id && k !== t); return l.filter(t => !in_.has(t.lead) || t.lead === t.id).map(t => sub(t).length ? h`<div data-k="t${t.id}">${line(t)}<div class="kids1">${sub(t).map(k => h`<div data-k="k${k.id}">${line(k)}</div>`)}</div></div>` : line(t)) }
+  const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
+  const found = foundHere([...groups.keys()])
+  return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}"><span class="sign" data-m="${mood()}">${ant('Formica', 15)}</span>${wordmark}</a><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('write')}</a></div>
+    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
+    <div class="glide seg wide1" role="group" aria-label="Which tasks">${[['all', 'folder', 'Projects'], ['done', 'trace', 'History']].map(([k, ic, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${solid(ic)}${w}</button>`)}</div>
+    <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
+      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span>Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
+        <div data-k="p" class="sgrp projs">${[...groups].map(([repo, { name, all: every, l }]) => {
+    const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
+    return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()])}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
+  })}</div>${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
+    <div class="foot"><button class="ic" data-act="settings" aria-label="Settings" aria-expanded="${pop}">${solid('gear')}<span>Settings</span></button></div></aside>`
+}
+onChange(draw)
+
+function settings() {
+  const theme = localStorage.theme || 'light'
+  return h`<div class="pop glass" role="dialog" aria-label="Settings"><label class="lab">How many agents of one platform may work at once<input type="number" id="limit" data-in="limit" min="1" max="12" value="${S.settings.limit}"></label>
+    <p class="mute small">Platforms don't wait for each other. A task waits only when its platform is full, or when it builds on work that is not merged.</p>
+    <div class="lab">Colours<div class="glide seg" style="justify-self:start">${['auto', 'light', 'dark'].map(v => h`<button data-act="theme" data-v="${v}" aria-pressed="${theme === v}">${v[0].toUpperCase() + v.slice(1)}</button>`)}</div></div>
+    <div class="lab">When a task is big enough to share<label class="sel" style="justify-self:start"><select data-pick="helpers" aria-label="Helpers">${[['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']].map(([v, w, n]) => h`<option value="${v}" ${(S.settings.helpers || 'ask') === v ? 'selected' : ''} data-note="${n}">${w}</option>`)}</select>${icon('down')}</label></div>
+    <label class="tick"><input type="checkbox" class="switch" data-act="cursors" ${H.on ? 'checked' : ''}>Show a cursor for every agent at work</label>
+    <label class="tick"><input type="checkbox" class="switch" data-act="notify" ${localStorage.notify === '1' ? 'checked' : ''}>Tell me when an agent stops and this tab is hidden</label>
+    <p class="mute small">Every answer you give an agent is logged on this computer, with how long it waited. <a class="link" href="/api/decisions.csv" download>Download the log</a></p>
+    <a class="link small" href="/site.html" target="_blank">What ${NAME} can do</a></div>`
+}
+
+// ---- go to anything
+function choices() {
+  const q = pal.q.toLowerCase()
+  const list = [...all().map(t => [`${t.call}: ${t.title}`, STATE[t.state], () => go('task/' + t.id)]), ...NAV.map(n => [n[2], '', () => go(n[0])]), ['Past sessions', '', () => go('traces')], ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).map(c => [c.title, agent(c.by).name + ', ' + day(c.t), () => go('traces/' + encodeURIComponent(c.id))]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/site.html')], ['Practise with scripted agents', '', () => ACT.practice()]]
+  return list.filter(x => !q || q.split(/\s+/).every(w => (x[0] + ' ' + (typeof x[1] === 'string' ? x[1] : '')).toLowerCase().includes(w))).slice(0, 12)
+}
+function palette() {
+  const list = choices()
+  pal.i = Math.max(0, Math.min(pal.i, list.length - 1))
+  return h`<div class="scrim" data-act="shut"><div class="pal glass" role="dialog" aria-label="Go to"><input type="text" id="palq" data-in="palq" placeholder="Agent, task or page" aria-label="Go to"><ul>${list.map((x, i) => h`<li><button data-act="choose" data-i="${i}" aria-selected="${i === pal.i}"><span class="cut">${x[0]}</span><span class="mute small push">${x[1]}</span></button></li>`)}${list.length ? '' : h`<li class="mute" style="padding:10px 12px">No match</li>`}</ul></div></div>`
+}
+
+// ---- routes
+const go = p => { location.hash = '#/' + p }
+let leaving = null
+async function arrive() {
+  route = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  if (route[0] === 'overview') return go('in')
+  pop = false; pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
+  if (!document.querySelector('.pst1')) document.getElementById('main')?.scrollTo(0, 0)
+  document.getElementById('pastone')?.scrollTo(0, 0)
+  const [at, id, sub] = route
+  visit(route, location.hash)
+  if (leaving && leaving !== id) post('seen', { task: leaving }).catch(() => {})
+  if (at === 'task') {
+    if (leaving !== id) { (R.from ||= {})[id] = S.tasks[id]?.seen; S.shownAt = now() }
+    leaving = id
+    if (!S.full[id]) openTask(id)
+  } else leaving = null
+  draw()
+  if (at === 'traces' || !at || !S.sessions || localStorage.side === 'done') again()
+  if (at === 'traces' && id) {
+    if (!sub) readOn(id)
+    const q = 'session?id=' + encodeURIComponent(id)
+    try {
+      if (!S.sess[id] || S.sess[id].error) S.sess[id] = null, changed(), S.sess[id] = { ...await get(q), spans: {} }
+      const n = /^\d+$/.test(sub) ? +sub : null
+      if (n != null && !S.sess[id].spans[n]) changed(), S.sess[id].spans[n] = (await get(q + '&turn=' + n)).spans
+    } catch (e) { S.sess[id] = { error: e.message } }
+  }
+  if (at === 'approvals' || !at) get('decisions').then(d => { S.decisions = d; changed() }).catch(e => toast(e.message, true))
+  changed()
+}
+addEventListener('hashchange', arrive)
+
+// ---- doing things
+const $ = id => document.getElementById(id)
+const val = id => $(id)?.value.trim() || ''
+/** What you typed next to a request. The same request can stand on the page and in the card over it. */
+const typedAt = id => [...document.querySelectorAll('#' + id)].filter(n => n.dataset.key === current().cur?.key).map(n => n.value.trim()).find(Boolean) || ''
+/** After a new request appears, ignore answers for a moment: they were meant for the last one. */
+const tooSoon = () => now() - S.shownAt < .6
+const inFlight = new Set()
+/** Send one action. A second press while the first is still going does nothing. */
+let sheet1 = false
+async function run(name, body, ok) {
+  const key = name + (body?.task || '') + (body?.req || '')
+  if (inFlight.has(key)) return null
+  inFlight.add(key)
+  try { const r = await post(name, body); if (ok) toast(ok); return r } catch (e) { toast(e.message, true); return null } finally { inFlight.delete(key) }
+}
+/** A button at a desk answers that desk's request, not the one at the front of the queue. */
+function aim(d) { if (d.key && S.focus !== d.key) { S.focus = S.chosen = d.key; S.shownAt = S.saw[d.key] || now() } return true }
+async function answer(allow, via, extra = {}) {
+  const { cur } = current()
+  if (!cur?.p || tooSoon()) return
+  if (!await run('decide', { task: cur.t.id, req: cur.p.id, allow, meta: meta(via), ...extra })) return
+  S.told[cur.t.id] = { t: now(), ok: allow, text: extra.answers ? Object.values(extra.answers).join(', ') : allow ? 'Allowed' : 'Denied' }
+  changed(); setTimeout(changed, 2100)
+  return true
+}
+function reply(cur, picks, extra, via) {
+  const qs = cur.p.input.questions, answers = {}
+  for (const [i, q] of qs.entries()) {
+    const a = [...(picks[i] || [])]
+    if (extra && (qs.length === 1 || i === qs.length - 1)) a.push(extra)
+    if (!a.length) return toast('Answer every question first', true)
+    answers[q.question] = a.join(', ')
+  }
+  answer(true, via, { answers })
+}
+
+const setNotes = (id, notes) => { S.full[id].notes = notes; post('notes', { task: id, notes }).catch(e => toast(e.message, true)); changed() }
+function newPlan(p, goal, demo) {
+  let k = 0
+  Object.assign(P, { plan: { ...p, tasks: p.tasks.map(t => ({ files: [], after: [], check: '', ...t, key: Date.now() + k++ })) }, goal, demo, busy: null, answer: null })
+}
+const useRepo = info => { P.info = info; P.repo = info.ok ? info.path : P.repo; changed() }
+/** A folder without Git gets it now, at the first start, and not when it is only looked at. */
+async function begun() {
+  if (!N.raw?.[N.repo] || N.from?.here) return true      // a conversation that goes on is given its project by the server
+  const r = await run('begin', { path: N.repo })
+  if (r) { delete N.raw[N.repo]; N.repo = r.path }
+  return !!r
+}
+const needRepo = () => P.info?.ok || (toast('Choose a project first', true), false)
+
+const ACT = {
+  async allow(e, d, via) {
+    aim(d)
+    const { cur } = current(), keep = d.keep || S.keep?.[cur.key]
+    if (await answer(true, via, { remember: keep === 'task' }) && keep === 'project') run('rule', { repo: cur.t.repo, tool: cur.p.tool, cmd: cur.p.input.command }, 'It runs without asking in this project from now on')
+  },
+  always: (e, d, via) => ACT.allow(e, { ...d, keep: 'project' }, via),
+  deny: (e, d, via) => aim(d) && answer(false, via, { message: typedAt('instead') }),
+  pick(e, d, via) {
+    aim(d)
+    const { cur } = current(), q = cur.p.input.questions
+    if (tooSoon()) return
+    const mine = ((S.picks ||= {})[cur.p.id] ||= {}), i = +d.q
+    if (q.length === 1 && !q[0].multiSelect) return reply(cur, { 0: [d.label] }, '', via)
+    const had = mine[i] || []
+    mine[i] = q[i].multiSelect ? had.includes(d.label) ? had.filter(x => x !== d.label) : [...had, d.label] : [d.label]
+    changed()
+  },
+  reply(e, d, via) { aim(d); const { cur } = current(); reply(cur, S.picks?.[cur.p.id] || {}, typedAt('other'), via) },
+  skip(e, d) { S.skip = [...S.skip.filter(k => k !== d.key), d.key]; S.focus = null; changed() },
+  retry: (e, d) => run('send', { task: d.id, text: 'Continue from where you stopped.' }),
+  stop: (e, d) => run('stop', { task: d.id }),
+  compact: (e, d) => run('compact', { task: d.id }),
+  force: (e, d) => run('force', { task: d.id }),
+  async discard(e, d) {
+    if (!d.quiet && !confirm('Discard this task? Its changes are deleted and cannot be brought back.')) return
+    if (await run('discard', { task: d.id, meta: meta('mouse') }, d.quiet ? 'Closed' : 'Discarded')) go(colonyOf(S.tasks[d.id]?.repo))
+  },
+  async merge(e, d) {
+    const t = S.tasks[d.id], r = await run('merge', { task: d.id, meta: meta('mouse') })
+    if (!r) return
+    if (r.ok) { toast(`Merged into ${t.base_branch}`, false, ['Undo', () => ACT.undo(null, { id: d.id })]); return go(colonyOf(t.repo)) }
+    if (r.why === 'conflict') {
+      if (confirm(`${r.files.join(', ')} changed on ${t.base_branch} too, so this can't merge as it is. Your project was not touched.\n\nAsk ${t.call} to settle it?`))
+        run('send', { task: d.id, back: true, meta: meta('mouse'), text: `There is a merge conflict with ${t.base_branch} in: ${r.files.join(', ')}. Merge ${t.base_branch} into your branch, settle the conflict so both changes keep working, run the tests, and commit the merge. Do not touch any other branch.` })
+    } else toast({ 'branch-moved': `Your project is on another branch now. Switch back to ${t.base_branch} to merge.`, dirty: `Commit or set aside your own changes first: ${r.detail}` }[r.why] || r.detail || 'Git refused the merge', true)
+  },
+  async undo(e, d) { const r = await run('undo', { task: d.id }); if (r) r.ok ? toast('The merge was undone with a new commit') : toast(r.why === 'branch-moved' ? 'Your project is on another branch now. Switch back first.' : 'Git could not undo it: ' + r.detail, true) },
+  back(e, d) {
+    const f = S.full[d.id], ev = S.diff[d.id].evidence, fail = ev.checks.filter(c => !c.ok && !c.stale).at(-1)
+    const parts = f.notes.map(n => `${n.file}:${n.line}\n${n.text}`)
+    if (fail) parts.unshift(`This check fails: ${fail.cmd}\n\n${fail.out.slice(-1200)}`)
+    if (!parts.length) { go(`task/${d.id}/talk`); return setTimeout(() => $('msg')?.focus(), 60) }
+    run('send', { task: d.id, back: true, meta: meta('mouse'), text: 'Your work was reviewed. Please fix the following, then run the tests again after your last edit.\n\n' + parts.join('\n\n') }, 'Sent back').then(r => { if (r) f.notes = []; go('') })
+  },
+  async send(e, d) {
+    const text = val('msg'), k = 'msg' + d.id, files = held(k), t = S.tasks[d.id], to = Z1.to[d.id], w = Z1.with[d.id]
+    if (uploading(k) || !text && !files.length) return
+    const real = t.engine !== 'demo', mod = Z1.model[d.id]
+    if (real && to && to !== t.engine) { if (!await run('handover', { task: d.id, engine: to, model: mod || '', text, files })) return }
+    else {
+      if (real && mod != null && mod !== (t.model || '') && !await run('model', { task: d.id, model: mod })) return
+      if (!await run(w ? 'bringin' : 'send', { task: d.id, text, files, ...w ? { engines: [w] } : {} })) return
+    }
+    for (const o of ['to', 'with', 'model']) delete Z1[o][d.id]
+    if (text) sent(text)
+    if ($('msg')) $('msg').value = ''
+    delete U1[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
+  },
+  // a sample, and the offer to share the work out
+  showrest: (e, d, via) => aim(d) && answer(true, via, { answers: { rest: true } }),
+  partsno: (e, d, via) => aim(d) && answer(false, via),
+  partsgo(e, d, via, always) { aim(d); const p = current().cur.p; return answer(true, via, { answers: { always: !!always, who: Z1.who[p.id] || {}, skip: Z1.skip[p.id] || [] } }) },
+  partsall: (e, d, via) => ACT.partsgo(e, d, via, true),
+  partskip(e, d) { const l = Z1.skip[d.id] ||= [], i = +d.i; Z1.skip[d.id] = l.includes(i) ? l.filter(x => x !== i) : [...l, i]; changed() },
+  async copycode(e) { const b = e.target.closest('.mdc'); try { await navigator.clipboard.writeText(b.querySelector('pre').textContent) } catch { return toast('Your browser did not allow copying', true) } toast('Copied') },
+  keepmsg(e, d) { save(S.full[route[1]].spans.find(s => s.id === d.id).text) },
+  ...DECK,
+  insert: (e, d) => insert(d.toField, d.v),
+  async copy(e, d) {
+    const s = S.full[route[1]]?.spans.find(s => s.id === d.id)
+    try { await navigator.clipboard.writeText(s.text) } catch { return toast('Your browser did not allow copying', true) }
+    S.copied = d.id; changed(); setTimeout(() => { if (S.copied === d.id) { S.copied = null; changed() } }, 1400)
+  },
+  again(e, d) { const s = S.full[route[1]].spans.find(s => s.id === d.id), m = $('msg'); if (!m) return; m.value = s.text; m.focus(); m.dispatchEvent(new Event('input', { bubbles: true })) },
+  rewind: (e, d) => run('rewind', { task: route[1], span: d.id }, 'The files are back. The conversation stays as it is'),
+  // the top bar and the files
+  slim() { localStorage.slim = localStorage.slim === '1' ? '' : '1'; changed() },
+  shuttab(e, d) { const to = closeTab(+d.i, route); if (to) location.hash = to; changed() },
+  reload() { location.reload() }, openmade: (e, d) => run('openmade', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), reveal: (e, d) => run('reveal', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), sheet: (e, d) => { V1.sheet[d.path] = +d.i; changed() }, agview: (e, d) => { G1.view = d.v; changed() }, scof: (e, d) => { Q1.of = d.id; changed() }, scdrill: (e, d) => { Q1.drill = d.v === '1'; changed() },
+  nextup() { const { cur } = current(); if (cur) go(`task/${cur.t.id}/${cur.kind === 'review' ? 'review' : 'talk'}`) },
+  files: (e, d) => toggle(d.v),
+  file: (e, d) => openFile(owner(d.id), d.path, +d.line || 0),
+  async openlink(e, d) {
+    const el = e.target.closest('[data-desk]'), id = el ? el.dataset.desk : route[0] === 'task' ? route[1] : route[0] === 'traces' && route[1] ? 'old:' + route[1] : ''
+    if (!id) return
+    const r = await get(`where?id=${encodeURIComponent(id)}&path=${encodeURIComponent(d.path)}`).catch(x => { toast(x.message, true) })
+    if (r) { if (el) go(`task/${id}/talk`); openFile(owner(id), r.path) }
+  },
+  shutfile: (e, d) => closeFile(d.id, d.path),
+  fdir: (e, d) => { F.open[d.v] = !d.open; changed() },
+  picknone() { F.pick = null; changed() },
+  asklines(e, d) {
+    const ref = picked(), t = S.tasks[d.id]
+    if (tabOf(t, route[2]) !== 'talk') ACT.tab(e, { id: d.id, v: 'talk' }), draw()
+    F.pick = null; insert('msg', ref); changed()
+  },
+  async copyfile(e, d) { try { await navigator.clipboard.writeText(F.data[d.id + '|' + d.path].text) } catch { return toast('Your browser did not allow copying', true) } S.copied = d.path; changed(); setTimeout(() => { S.copied = null; changed() }, 1400) },
+  // names
+  naming(e, d) { S.naming = d.id; draw(); $('nameit')?.select() },
+  crewset: names => run('crew', { names }),
+  unname: (e, d) => ACT.crewset((S.settings.names?.length ? S.settings.names : S.crew).filter(n => n !== d.v)),
+  resetnames: () => ACT.crewset([]),
+  // approvals
+  easy: (e, d) => run('easy', { repo: d.repo, on: !!d.v }),
+  rule: (e, d) => run('rule', { repo: d.repo, tool: d.tool, cmd: d.cmd }),
+  unrule: (e, d) => run('unrule', { id: d.id }),
+  gatesee(e, d) { G.only = d.v; G.max = 60; changed() },
+  gatespan(e, d) { G.span = d.v; G.hit = null; changed() },
+  gatecell(e, d) { G.cell = G.cell === d.v ? '' : d.v; G.hit = null; changed() },
+  gatemore() { G.max += 100; changed() },
+  async allowlow() { for (const x of lowOnes()) await run('decide', { task: x.t.id, req: x.p.id, allow: true, meta: meta('batch') }) },
+  seenaway() { S.away = null; changed() },
+  async check(e, d) { const cmd = val('cmd'); if (!cmd) return; R.checking = d.id; changed(); await run('check', { task: d.id, cmd }); R.checking = null; openTask(d.id) },
+  async second(e, d) { R.second = d.id; changed(); await run('second', { task: d.id, engine: thinker('', S.tasks[d.id].engine) }); R.second = null; changed() },
+  tab: (e, d) => history.replaceState(null, '', `#/task/${d.id}/${d.v}`) ?? (route[2] = d.v, changed()),
+  viewed(e, d) {
+    const f = S.full[d.id], x = S.diff[d.id].files[d.i], on = !isSeen(f, x)
+    f.viewed[x.path] = on ? viewKey(x) : null
+    delete R.shut[d.id + x.path]
+    post('viewed', { task: d.id, path: x.path, key: viewKey(x), on }).catch(() => {}); changed()
+  },
+  fold: (e, d) => { R.shut[d.id + d.path] = !d.shut; changed() },
+  foldall(e, d) { for (const x of S.diff[d.id].files) R.shut[d.id + x.path] = !!d.shut; changed() },
+  note(e, d) { if (getSelection().toString()) return; R.note = { task: d.id, file: d.file, line: +d.line }; draw(); $('note')?.focus() },
+  nonote: () => { R.note = null; changed() },
+  keep() { const text = val('note'), n = R.note; if (!text) return; R.note = null; setNotes(n.task, [...S.full[n.task].notes, { id: 'n' + Date.now(), file: n.file, line: n.line, text }]) },
+  unnote: (e, d) => setNotes(d.id, S.full[d.id].notes.filter(n => n.id !== d.n)),
+  adopt: (e, d) => setNotes(route[1], [...S.full[route[1]].notes, { id: 'n' + Date.now(), file: d.file, line: +d.line, text: d.text }]),
+  span: (e, d) => { T.sel = T.sel === d.id ? null : d.id; changed() }, only: (e, d) => { T.only = d.v; changed() }, more: () => { T.max += 500; changed() },
+  async tidy() { for (const t of all()) if (['merged', 'discarded'].includes(t.state) && !all().some(o => o.after.includes(t.id) && o.state === 'queued')) await run('forget', { task: t.id }) },
+  // new work
+  async folder() { const i = await run('pick'); if (i && i.why !== 'cancelled') useRepo(i) },
+  async repo(e, d) { const i = await run('repo', { path: d.path }); if (i) useRepo(i) },
+  async plan() {
+    if (!P.goal.trim()) return $('newtext')?.focus()
+    if (!needRepo()) return
+    const by = thinker(chosen().id)
+    if (!by) return
+    P.busy = true; P.answer = null; changed()
+    const p = await run('plan', { repo: P.repo, goal: P.goal, engine: by, model: by === chosen().id ? P.model : '' })
+    P.busy = null
+    if (p?.kind === 'answer') P.answer = p.answer; else if (p) newPlan(p, P.goal, false)
+    changed()
+  },
+  solo() { if (!P.goal.trim()) return $('newtext')?.focus(); if (needRepo()) newPlan({ tasks: [{ title: P.goal.trim().split('\n')[0].slice(0, 70), prompt: P.goal }] }, P.goal, false); changed() },
+  async practice() { const p = await run('plan', { demo: true }); if (p) { newPlan(p, p.goal, true); go('plan'); changed() } },
+  serial: (e, d) => { P.plan.tasks[d.b].after = [...new Set([...P.plan.tasks[d.b].after, +d.a])]; changed() },
+  after(e, d) { const t = P.plan.tasks[d.i], j = +d.j; t.after = t.after.includes(j) ? t.after.filter(x => x !== j) : [...t.after, j].sort(); changed() },
+  drop(e, d) { const i = +d.i; P.plan.tasks.splice(i, 1); for (const t of P.plan.tasks) t.after = t.after.filter(x => x !== i).map(x => x > i ? x - 1 : x); changed() },
+  addtask() { P.plan.tasks.push({ title: 'New task', prompt: '', files: [], after: [], check: '', key: Date.now() }); changed() },
+  replan() { P.plan = null; if (P.demo) P.goal = ''; P.demo = false; changed() },
+  async launch() {
+    origin(document.querySelector('[data-act=launch]'))
+    const tasks = P.plan.tasks.map(({ key, ...t }) => t)
+    if (tasks.some(t => !t.title.trim() || !t.prompt.trim())) return toast('Every task needs a title and instructions', true)
+    P.busy = true; changed()
+    const r = await run('launch', { repo: P.repo, goal: P.goal, tasks, demo: P.demo, engine: chosen().id, model: P.model })
+    P.busy = null
+    if (r) { Object.assign(P, { plan: null, goal: '', demo: false }); go(colonyOf(r.repo || S.tasks[r.ids?.[0]]?.repo)) }
+    changed()
+  },
+  // a new conversation
+  newchat(e, d) { e?.preventDefault?.(); unaim(); N.repo = d.repo || S.scope || N.repo; N.from = null; go(''); changed(); setTimeout(() => $('newtext')?.focus(), 40) },
+  mkproj() { N.mk = N.mk == null ? '' : null; changed(); setTimeout(() => $('mkname')?.focus(), 40) },
+  async mkgo() {
+    const name = (N.mk || '').trim()
+    if (!name) return $('mkname')?.focus()
+    const r = await run('newproject', { name })
+    if (r) { N.repo = r.path; N.mk = null; N.from = null; changed(); $('newtext')?.focus() }
+  },
+  /** Go on with a conversation held before, in the folder it was held in. */
+  goon1(e, d) {
+    if (d.id) { go('traces/' + encodeURIComponent(d.id)); return setTimeout(() => $('newtext')?.focus(), 120) }
+    unaim()
+    N.repo = d.path; N.raw = d.place === 'folder' ? { ...N.raw, [d.path]: 1 } : N.raw || {}
+    N.from = null; way1('')
+    go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60)
+  },
+  unfrom() { N.from = null; changed(); $('newtext')?.focus() },
+  env() { E.on = F.on || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.on) toggle('on'); E.at = 0; changed() },
+  openin: (e, d) => run('openin', { task: d.id, with: d.v }),
+  evcopy(e, d) { navigator.clipboard.writeText(d.v); S.copied = d.v; changed(); setTimeout(() => { S.copied = null; changed() }, 1400) },
+  way(e, d) { way1(d.v); changed(); $('newtext')?.focus() },
+  how(e, d) { S.how = S.how === d.id ? '' : d.id; changed() },
+  newwho(e, d) {
+    N.engine = d.id; N.model = ''; changed(); $('newtext')?.focus()
+  },
+  async newgo() {
+    origin($('newbox'))
+    const text = N.text.trim() || (held('newtext').length ? 'See the attached files.' : ''), a = who()
+    if (!text) return $('newtext').focus()
+    if (!N.repo) return toast('Choose a project first', true)
+    if (N.busy || uploading('newtext') || (N.many ? crewList().length < 2 : !usable(a))) return
+    N.busy = true; changed()
+    if (!await begun()) { N.busy = false; return changed() }
+    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || text.split('\n')[0].slice(0, 70), prompt: text, gets: held('newtext'), goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
+    N.busy = false
+    if (r) { delete U1.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
+    changed()
+  },
+  async newsplit() {
+    if (!N.text.trim()) return $('newtext').focus()
+    if (!N.repo) return toast('Choose a project first', true)
+    if (!await begun()) return
+    Object.assign(P, { goal: N.text, plan: null, engine: who().id, model: N.model })
+    await ACT.repo(null, { path: N.repo }); go('plan'); changed()
+    if (P.info?.ok) ACT.plan()
+  },
+  /** Write the parts yourself, without an agent that proposes them. */
+  async newown() {
+    if (!N.text.trim()) return $('newtext').focus()
+    if (!N.repo) return toast('Choose a project first', true)
+    if (!await begun()) return
+    Object.assign(P, { goal: N.text, engine: who().id, model: N.model })
+    await ACT.repo(null, { path: N.repo }); ACT.solo()
+  },
+  async newswarm() {
+    origin($('newbox'))
+    if (!N.text.trim()) return $('newtext').focus()
+    if (!N.repo) return toast('Choose a project first', true)
+    N.busy = true; changed()
+    if (!await begun()) { N.busy = false; return changed() }
+    const r = await run('swarm', { repo: N.repo, goal: N.text.trim(), crew: crewed() })
+    N.busy = false
+    if (r) { sent(N.text); Object.assign(N, { text: '' }); localStorage.see = 'live'; go(colonyOf(r?.repo || N.repo)) }
+    changed()
+  },
+  async swarmdemo() { origin($('newbox')); const r = await run('swarm', { demo: true }); if (r) { localStorage.see = 'live'; go(colonyOf(r.repo)); changed() } },
+  playfile: (e, d) => { play(S.tasks[d.id], d.path) },
+  sift: (e, d) => { if (d.p) S.byPlat = S.byPlat === d.p ? '' : d.p; else { S.only = S.only === d.v ? '' : d.v; if (!d.v) S.byPlat = '' } changed() },
+  ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
+  cursors(e) { H.on = e.target.checked; localStorage.cursors = H.on ? '1' : '0'; changed() },
+  swarmstop: (e, d) => run('swarmstop', { id: d.id }),
+  async swarmshut(e, d) { if (await run('swarmshut', { id: d.id })) { S.swarms = S.swarms.filter(s => s.id !== d.id); changed() } },
+  // the team's room
+  async roomsend() {
+    const text = M.text.trim()
+    if (!text && !held('roommsg').length || M.busy || uploading('roommsg')) return $('roommsg')?.focus()
+    M.busy = true; changed()
+    const r = await run('chat', { repo: roomRepo(), text, files: held('roommsg') })
+    M.busy = false
+    if (r) { delete U1.roommsg; M.text = ''; M.at = null; if ($('roommsg')) $('roommsg').value = '' }
+    changed(); $('roommsg')?.focus()
+  },
+  roomfill(e, d) { const el = $('roommsg'); el.value = d.v; el.focus(); typed(el); M.at = null; changed() },
+  goon: () => run('goon'),
+  see1(e, d) { S.only = d.v; S.byPlat = ''; localStorage.see = 'list'; changed() },
+  atopen() { const el = $('roommsg'); el.focus(); el.setRangeText((el.selectionStart && !/\s/.test(el.value[el.selectionStart - 1]) ? ' ' : '') + '@', el.selectionStart, el.selectionEnd, 'end'); typed(el); changed() },
+  atname(e, d) { name($('roommsg'), d.v); changed() },
+  ...LINK,
+  // frame
+  side(e, d) { localStorage.side = d.v; changed(); if (d.v === 'done') again(20) },
+  view(e, d) { localStorage.see = d.v; $('main').scrollTop = 0; changed() },
+  hand: (e, d) => { S.hand = S.hand === d.id ? null : d.id; changed() },
+  seefile(e, d) { F.at[d.id] = d.path; F.pick = null; document.querySelector('.fpv .fcode')?.scrollTo(0, 0); changed() },
+  passon(e, d) { N.engine = d.to; N.model = ''; go('traces/' + encodeURIComponent(d.id)); setTimeout(() => document.getElementById('newtext')?.focus(), 300) },
+  toend() { const m = feed1(); m?.scrollTo({ top: m.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
+  async handto(e, d) { S.hand = null; changed(); if (await run('handover', { task: d.id, engine: d.to })) openTask(d.id) },
+  unteach: (e, d) => run('unteach', { id: d.id }),
+  share: e => run('settings', { share: e.target.checked }),
+  apopen() { A.on = !A.on; changed() },
+  rpplay() { if (Y.play) Y.play = null; else { Y.play = {}; if (Y.at == null || Y.at >= Y.end * .99) Y.at = 0 } changed() },
+  rplive() { Y.at = null; Y.play = null; changed() },
+  days() { M.days = !M.days; changed() },
+  dayto(e, d) { M.days = false; changed(); const b = $('msgs'), n = document.getElementById(d.v); if (n) b.scrollTo({ top: n.offsetTop - 4, behavior: 'smooth' }) },
+  apset: (e, d) => run('settings', { auto: { [d.v]: e.target.checked } }),
+  mergechecked: () => run('mergechecked'),
+  wide: (e, d) => { S.wide[d.id] = !(S.wide[d.id] ?? !!d.was); changed() },
+  shortcuts() { pal = null; pop = false; sheet1 = !sheet1; changed() },
+  palette() { pal = { q: '', i: 0 }; pop = false; draw(); $('palq').focus() },
+  shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
+  choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
+  settings: () => { pop = !pop; changed() },
+  theme(e, d) { localStorage.theme = d.v; theme(); changed() },
+  async notify(e) { const on = e.target.checked && await Notification.requestPermission() === 'granted'; localStorage.notify = on ? '1' : '0'; if (e.target.checked && !on) toast('Your browser is blocking notifications for this page', true); changed() },
+  async recheck() { await ACT.joinit(null, { id: chosenAgent()?.id }) },
+  agsel(e, d) { G1.sel = d.id; G1.done = ''; changed() },
+  // The two tiles follow what the search on this computer really finds.
+  async joinit(e, d) {
+    if (G1.busy) return
+    G1.busy = d.id; G1.done = ''; changed()
+    const [a] = await Promise.all([run('agents'), new Promise(r => setTimeout(r, 900))])
+    G1.busy = ''; if (a) S.agents = a
+    if (!S.agents.some(x => x.id === d.id && usable(x))) G1.done = d.id
+    changed()
+  },
+  async useit(e, d) {
+    const on = !usable(S.agents.find(x => x.id === d.id))
+    G1.busy = on ? d.id : ''; G1.done = ''; changed()
+    const [a] = await Promise.all([run('useagent', { engine: d.id, on }), new Promise(r => setTimeout(r, on ? 900 : 0))])
+    G1.busy = ''; if (a) S.agents = a; G1.sel = d.id; changed()
+  },
+  beside(e, d) { localStorage.beside = d.v; changed() },
+  flowspan(e, d) { W1.span = d.v; W1.hit = null; changed() },
+  menu: (e, d) => { P.menu = P.menu === d.v ? null : d.v; P.look = d.id; changed() },
+  look: (e, d) => { P.look = d.id; changed() },
+  engine(e, d) {
+    if (d.v === 'goal') { P.engine = localStorage.engine = d.id; P.model = d.model } else Object.assign(P.plan.tasks[d.v], { engine: d.id, model: d.model })
+    P.menu = null; changed()
+  },
+  useagent(e, d) { N.engine = d.id; N.model = ''; ACT.newchat(e, {}) },
+}
+const IN = {
+  mkname: v => { N.mk = v },
+  shname: v => { V.name = v },
+  shas: v => { V.as = v }, shurl: v => { V.url = v; changed() },
+  agq() { G1.q = $('agq').value; changed() },
+  roommsg() { typed($('roommsg')); changed() },
+  flameq: v => { L.q = v; changed() },
+  newtext: v => { const was = !N.text.trim(); N.text = v; if (was !== !v.trim()) changed() }, pastq, ffind: v => { F.q = v; changed() },
+  find: v => { S.find = v; changed() }, palq: v => { pal.q = v; pal.i = 0; changed() },
+  title: (v, d) => { P.plan.tasks[d.i].title = v }, prompt: (v, d) => { P.plan.tasks[d.i].prompt = v }, check: (v, d) => { P.plan.tasks[d.i].check = v },
+  files: (v, d) => { P.plan.tasks[d.i].files = v.split(',').map(x => x.trim()).filter(Boolean); changed() },
+  limit: v => { if (+v >= 1) run('settings', { limit: +v }) },
+}
+const theme = () => { document.documentElement.dataset.theme = localStorage.theme || 'light' }
+theme()
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]')
+  if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
+  if (pop && !e.target.closest('.pop') && b?.dataset.act !== 'settings') { pop = false; changed() }
+  if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
+  if (M.days && !e.target.closest('.dayl')) { M.days = false; changed() }
+  if (S.hand && !e.target.closest('.anchor')) { S.hand = null; changed() }
+  if (N.mk != null && !e.target.closest('.mkp,.sel,.drop')) { N.mk = null; changed() }
+  if (S.how && !e.target.closest('.how1,.how2')) { S.how = ''; changed() }
+  if (P.menu && !e.target.closest('.anchor')) { P.menu = null; changed() }
+  if (!b || b.disabled || b.dataset.hold) return
+  ACT[b.dataset.act]?.(e, b.dataset, e.detail ? 'mouse' : 'keyboard')
+})
+document.addEventListener('change', async e => {
+  if (e.target.id === 'remember') { (S.keep ||= {})[e.target.dataset.key] = e.target.value; return changed() }
+  const p = e.target.dataset.pick, v = e.target.value
+  if (p === 'room') { M.repo = v; M.text = ''; M.at = null; delete U1.roommsg; const el = $('roommsg'); if (el) el.value = ''; return changed() }
+  if (p === 'gaterepo') { G.repo = v; G.cell = ''; G.hit = null; return changed() }
+  if (e.target.classList.contains('ownname')) return run('crew', { engine: e.target.dataset.platform, name: v })
+  if (p === 'model') N.model = v
+  else if (p === 'engine') { N.engine = v; N.model = '' }
+  else if (p === 'way') way1(v)
+  else if (p === 'crew') crew1(e.target.dataset.id, v)
+  else if (p === 'openin') { if (v !== 'folder') localStorage.editor = v; run('openin', { task: e.target.dataset.id, with: v }) }
+  else if (p === 'colony' && v === '-') { e.target.value = S.scope; SHARE.rmopen(null, { repo: S.scope }) }
+  else if (p === 'colony' && v === '+') { e.target.value = S.scope; const i = await run('pick'); if (i?.ok) go(colonyOf(i.path)); else if (i && i.why !== 'cancelled') toast('Choose a Git repository with at least one commit', true) }
+  else if (p === 'colony') go(colonyOf(v))
+  else if (p === 'replay') { Y.goal = v; Y.at = null; Y.play = null }
+  else if (p === 'repo' && v === '*') { e.target.value = N.repo; return ACT.mkproj() }
+  else if (p === 'repo' && v !== '+') { N.repo = v; if (e.target.selectedOptions[0]?.dataset.raw) (N.raw ||= {})[v] = 1 }
+  else if (p === 'repo') { e.target.value = N.repo; const i = await run('pick'); if (i?.ok) N.repo = i.path; else if (i && i.why !== 'cancelled') { if (i.path && i.why !== 'missing') { N.repo = i.path; (N.raw ||= {})[i.path] = 1 } else toast('That folder does not exist', true) } }
+  else if (p === 'goto1') aimTo(v)
+  else if (p === 'oldturn') pickTurn(e.target.dataset.id, v)
+  else if (p === 'towho') { Z1.to[e.target.dataset.id] = v; delete Z1.with[e.target.dataset.id]; delete Z1.model[e.target.dataset.id] }
+  else if (p === 'tomodel') Z1.model[e.target.dataset.id] = v
+  else if (p === 'mate') N.mate = v
+  else if (p === 'towith') Z1.with[e.target.dataset.id] = v
+  else if (p === 'partwho') (Z1.who[e.target.dataset.id] ||= {})[e.target.dataset.i] = v
+  else if (p === 'usual') run('settings', { usual: { [e.target.dataset.id]: v } })
+  else if (p === 'helpers') run('settings', { helpers: v })
+  else return
+  changed()
+})
+document.addEventListener('focusout', async e => {
+  if (e.target.id !== 'nameit' || !S.naming) return
+  const id = S.naming, name = e.target.value.trim()
+  S.naming = null
+  if (name && name !== S.tasks[id]?.call) await run('rename', { task: id, name })
+  changed()
+})
+document.addEventListener('submit', e => e.preventDefault())
+document.addEventListener('input', e => { const f = e.target.dataset.in; if (f) IN[f](e.target.value, e.target.dataset) })
+
+// Hard-to-undo choices are held, not clicked, so they can't be skimmed past.
+let hold = null
+function press(b, via) {
+  if (!b || hold?.b === b && hold.done) return
+  if (hold) release()
+  const fill = b.animate([{ transform: 'translateX(-101%)' }, { transform: 'none' }], { duration: 800, fill: 'both', pseudoElement: '::after', easing: 'cubic-bezier(.35,.1,.65,.9)' })
+  const sink = b.animate([{ transform: 'none' }, { transform: 'scale(.965)' }], { duration: 160, fill: 'both', easing: 'ease-out' })
+  const me = hold = { b, fill, sink, done: false }
+  fill.onfinish = () => {
+    if (hold !== me) return
+    me.done = true; sink.cancel()
+    b.animate([{ transform: 'scale(.965)' }, { transform: 'scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })
+    b.animate([{ boxShadow: '0 0 0 0 #e0672a99' }, { boxShadow: '0 0 0 9px #e0672a00' }], { duration: 420, easing: 'ease-out' })
+    setTimeout(() => { if (hold === me) hold = null; fill.cancel(); ACT[b.dataset.act](null, b.dataset, via) }, 260)
+  }
+}
+/** Let go early and the fill runs back from where it was. */
+function release() {
+  if (!hold || hold.done) return
+  const { fill, sink } = hold; hold = null
+  fill.onfinish = () => fill.cancel(); sink.onfinish = () => sink.cancel()
+  fill.updatePlaybackRate(-3); fill.play(); sink.reverse()
+}
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('#rpc')
+  if (!c || e.button) return
+  e.preventDefault(); c.focus({ preventScroll: true })
+  const move = e => { seek(e.clientX); changed() }, up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up) }
+  addEventListener('pointermove', move); addEventListener('pointerup', up); move(e)
+})
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'rpc' || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+  e.preventDefault(); Y.play = null
+  Y.at = e.key === 'Home' ? 0 : e.key === 'End' ? null : Math.max(0, (Y.at ?? Y.end) + (e.key === 'ArrowLeft' ? -1 : 1) * Y.end / 60)
+  if (Y.at >= Y.end) Y.at = null
+  changed()
+})
+document.addEventListener('keydown', e => {
+  if (route[0] !== 'agents' || G1.view === 'score' || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) || !(e.target.id === 'agq' || e.target.closest('.ag2') || e.target === document.body)) return
+  if (e.key === 'Enter') { if (e.target.id !== 'agq' && e.target !== document.body) return; const a = chosenAgent(); if (a) usable(a) ? ACT.useagent(null, { id: a.id }) : ACT.joinit(null, { id: a.id }); return e.preventDefault() }
+  e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); changed(); setTimeout(() => document.querySelector('.ag2 [aria-selected=true]')?.scrollIntoView({ block: 'nearest' }), 40)
+})
+document.addEventListener('pointermove', e => { const on = e.target.closest?.('#st4'); if (!on && !W1.hit) return; const h1 = on ? streamAt(e) : null; if (h1?.t.id !== W1.hit?.t.id || h1) { W1.hit = h1; changed() } })
+document.addEventListener('pointermove', e => { const on = e.target.closest?.('#gplot'); if (!on && G.hit == null) return; const t = on ? gateAt(e) : null; if (t !== G.hit) { G.hit = t; changed() } })
+document.addEventListener('click', e => { if (G.hit == null || !e.target.closest('#gplot')) return; G.pin = G.hit; G.only = 'all'; G.max = Math.max(G.max, 200); changed(); setTimeout(() => document.getElementById('g' + G.pin)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 40) })
+document.addEventListener('click', e => { if (W1.hit && e.target.closest('#st4')) go('task/' + W1.hit.t.id) })
+addEventListener('resize', () => { if (['rp', 'st4', 'gplot', 'road', 'ovplot'].some(id => document.getElementById(id))) changed() })
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold="1"]'); if (b && e.button === 0) press(b, 'mouse') })
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, release)
+document.addEventListener('keyup', release)
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return pal ? (pal = null, changed()) : ACT.palette() }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && 'bj'.includes(e.key.toLowerCase()) && !e.target.matches('[contenteditable]')) { e.preventDefault(); return e.key.toLowerCase() === 'b' ? ACT.slim() : route[0] === 'task' ? toggle('on') : null }
+  if (pal) {
+    if (e.key === 'Escape') pal = null
+    else if (e.key === 'ArrowDown') pal.i++, e.preventDefault()
+    else if (e.key === 'ArrowUp') pal.i--, e.preventDefault()
+    else if (e.key === 'Enter') return e.preventDefault(), ACT.choose(e, { i: pal.i })
+    else return
+    return changed()
+  }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = M.days = false; S.naming = null; pop = false; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
+    if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
+      const l = picks()
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); M.i = (M.i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length; return changed() }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); name(e.target, l[M.i % l.length].name); return changed() }
+    }
+    if (e.key !== 'Enter' || e.isComposing) return
+    if (e.target.id === 'roommsg') { if (!e.shiftKey) { e.preventDefault(); ACT.roomsend() } return }
+    const say = e.target.value.trim()
+    if (e.target.dataset.to) { if (say) run('send', { task: e.target.dataset.to, text: say }, 'Sent').then(r => { if (r) e.target.value = '' }); return }
+    if (e.target.id === 'teach') { if (say) run('teach', { repo: e.target.dataset.repo, text: say }, 'Told all of them').then(r => { if (r) e.target.value = '' }); return }
+    if (e.target.id === 'newtext') { if (!e.shiftKey) { e.preventDefault(); N.swarm ? ACT.newswarm() : N.split ? ACT.newsplit() : ACT.newgo() } return }
+    if (e.target.id === 'mkname') { e.preventDefault(); return ACT.mkgo() }
+    if (e.target.id === 'nameit') return e.target.blur()
+    if (e.target.id === 'addname') { if (say) run('crew', { names: [...(S.settings.names?.length ? S.settings.names : S.crew), say] }).then(r => { if (r) e.target.value = '' }); return }
+    if (e.target.classList.contains('ownname')) return e.target.blur()
+    if (e.target.id === 'msg') { if (!e.shiftKey) { e.preventDefault(); ACT.send(e, { id: e.target.dataset.task }) } return }
+    if (e.target.id === 'instead') return ACT.deny(e, { key: e.target.dataset.key }, 'keyboard')
+    if (e.target.id === 'other') return ACT.reply(e, { key: e.target.dataset.key }, 'keyboard')
+    if (e.ctrlKey || e.metaKey) { if (e.target.id === 'note') ACT.keep() }
+    return
+  }
+  const held = e.target.closest?.('[data-hold="1"]')
+  if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) press(held, 'keyboard'); return }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  if (e.key.toLowerCase() === 'n') { e.preventDefault(); return ACT.newchat(e, {}) }
+  if (e.key === '?') { e.preventDefault(); return ACT.shortcuts() }
+  if (e.key.toLowerCase() === 'j') { e.preventDefault(); return ACT.nextup() }
+  if (finderKey(e) || pastKey(e)) return e.preventDefault()
+  if (!document.querySelector('.next')) return
+  const { cur } = current(), k = e.key.toLowerCase()
+  if (!cur) return
+  if (k === 'o' && !route[0]) go('task/' + cur.t.id)
+  else if (k === 's') document.querySelector('.next [data-act=skip]')?.click()
+  else if (k === 'a' && cur.kind === 'permission') { const b = document.querySelector('.next [data-act=allow]'); b.dataset.hold ? press(b, 'keyboard') : ACT.allow(e, {}, 'keyboard') }
+  else if (k === 'a' && cur.kind === 'show') ACT.allow(e, { key: cur.key }, 'keyboard')
+  else if (k === 'a' && cur.kind === 'parts') ACT.partsgo(e, { key: cur.key }, 'keyboard')
+  else if (k === 'd' && cur.kind === 'permission') ACT.deny(e, {}, 'keyboard')
+  else if (/[1-9]/.test(k) && cur.kind === 'question') { const b = document.querySelectorAll('.next .opt')[k - 1]; if (b) ACT.pick(e, b.dataset, 'keyboard') }
+})
+
+const tip = $('tip')
+document.addEventListener('pointerover', e => {
+  const t = e.target.closest?.('[data-tip],[title]')
+  // The browser's own tooltip is slow and unstyled, so ours takes its text while the pointer is there.
+  if (t?.title) { const el = t; el.liveTip = el.title; el.removeAttribute('title'); el.addEventListener('pointerleave', () => { if (!el.title) el.title = el.liveTip; tip.hidden = true }, { once: true }) }
+  const text = t && (t.dataset.tip || t.liveTip)
+  tip.hidden = !text
+  if (!text) return
+  tip.textContent = text
+  const r = t.getBoundingClientRect(), above = r.top - tip.offsetHeight - 6
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'
+  tip.style.top = (above > 6 ? above : r.bottom + 6) + 'px'
+})
+setInterval(() => { if (S.ready && !document.hidden && all().some(t => ['running', 'waiting'].includes(t.state))) changed() }, 1000)
+
+watch(); setInterval(watch, 20000)
+document.addEventListener('visibilitychange', () => { watch(); changed() })
+arrive()
+connect()
+// The first time you open it, the colony builds the page in front of you. After that only when you ask.
+
+// Read far up in a conversation, one press leads back to its latest message.
+function feed1() { return document.getElementById('msgs') || document.getElementById('main') }
+function away1() { const m = feed1(); document.body.classList.toggle('up1', !!m && !!document.querySelector('.end1') && m.scrollHeight - m.scrollTop - m.clientHeight > 240) }
+document.addEventListener('scroll', e => { if (e.target === feed1()) away1() }, true)

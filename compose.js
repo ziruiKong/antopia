@@ -1,0 +1,115 @@
+// Writing to an agent: @ finds a file, / a ready-made request, arrow up what you sent before.
+import { get, h, icon, toast } from './core.js'
+
+const READY = [
+  ['Run the tests', 'Run the whole test suite after your last edit, and tell me exactly what passed and what failed.'],
+  ['Explain the change', 'Explain what you changed and why, file by file. Do not edit anything.'],
+  ['Look for problems', 'Read your own change as a strict reviewer. List the problems with file and line, worst first. Do not edit anything.'],
+  ['Make it smaller', 'Look at your change again and remove whatever the task does not need. Keep the tests passing.'],
+  ['Add a test', 'Add a test that fails without your change and passes with it, then run the suite.'],
+]
+const load = k => { try { return JSON.parse(localStorage[k] || '[]') } catch { return [] } }
+const keep = (k, v) => { localStorage[k] = JSON.stringify(v) }
+/** Remember what was sent, for arrow up. */
+export function sent(text) { keep('sent', [text, ...load('sent').filter(x => x !== text)].slice(0, 40)) }
+
+export const tools = id => h`<span class="ctools"><button type="button" data-act="insert" data-to-field="${id}" data-v="@" aria-label="Mention a file" title="Mention a file, @">${icon('at')}</button><button type="button" data-act="insert" data-to-field="${id}" data-v="/" aria-label="Ready-made requests" title="Ready-made requests, /">${icon('slash')}</button></span>`
+
+const box = Object.assign(document.createElement('div'), { id: 'finder', className: 'glass', hidden: true })
+box.setAttribute('role', 'listbox')
+document.body.append(box)
+let field = null, items = [], at = 0, from = 0, back = -1
+const files = {}
+
+function shut() { box.hidden = true; items = []; field = null }
+function show() {
+  box.innerHTML = String(items.length ? h`${items.map((x, i) => h`<button type="button" role="option" aria-selected="${i === at}" data-i="${i}">${icon(x.icon)}<span class="cut"><b>${x.name}</b> <span class="mute">${x.more}</span></span>${x.own ? h`<i data-drop="${x.name}" title="Remove">${icon('x')}</i>` : ''}</button>`)}` : h`<p class="mute small">No file by that name</p>`)
+  box.hidden = false
+  const r = field.getBoundingClientRect(), w = Math.max(280, Math.min(460, r.width))
+  box.style.width = w + 'px'
+  box.style.left = Math.min(r.left, innerWidth - w - 10) + 'px'
+  const up = r.top > box.offsetHeight + 16
+  box.style.top = (up ? r.top - box.offsetHeight - 8 : r.bottom + 8) + 'px'
+  box.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' })
+}
+/** The letters of what you typed, in order; a hit in the file's own name comes first. */
+function match(path, q) {
+  const p = path.toLowerCase(), name = p.slice(p.lastIndexOf('/') + 1)
+  if (!q) return p.split('/').length
+  if (name.startsWith(q)) return 0
+  if (name.includes(q)) return 1
+  if (p.includes(q)) return 2
+  let i = 0
+  for (const c of p) if (c === q[i]) i++
+  return i === q.length ? 4 + p.length / 100 : -1
+}
+async function look(el) {
+  const head = el.value.slice(0, el.selectionStart), f = head.match(/(?:^|\s)@([\w./-]*)$/), s = head.match(/^\/([\w ]{0,30})$/)
+  if (!f && !s) return shut()
+  field = el; at = 0
+  if (s) {
+    from = 0
+    const q = s[1].toLowerCase(), own = load('prompts')
+    items = [...own.map(([n, t]) => ({ name: n, text: t, own: true })), ...READY.map(([n, t]) => ({ name: n, text: t }))].filter(x => x.name.toLowerCase().includes(q)).map(x => ({ ...x, icon: x.own ? 'star' : 'list', more: x.text.replace(/\s+/g, ' ').slice(0, 90) }))
+    return items.length ? show() : shut()
+  }
+  const repo = el.dataset.repo, q = f[1].toLowerCase()
+  from = head.length - f[1].length - 1
+  if (!repo) return shut()
+  // An open task has files of its own, some of them new; they are read again each time you start a mention.
+  const task = el.dataset.task, key = task || repo
+  if (!files[key] || task && !q) try { files[key] = await get(task ? 'tree?id=' + task : 'files?repo=' + encodeURIComponent(repo)) } catch { files[key] = [] }
+  if (field !== el) return
+  items = files[key].map(p => [match(p, q), p]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].length - b[1].length).slice(0, 8)
+    .map(([, p]) => ({ icon: 'file', name: p.split('/').pop(), more: p.split('/').slice(0, -1).join('/'), text: '`' + p + '` ' }))
+  show()
+}
+function take(i) {
+  const x = items[i], el = field
+  if (!x) return
+  el.setRangeText(x.text, from, el.selectionStart, 'end')
+  shut(); el.focus()
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+const ours = el => el?.matches?.('textarea[data-repo]')
+document.addEventListener('input', e => { if (ours(e.target)) { back = -1; look(e.target) } })
+document.addEventListener('focusout', e => { if (e.target === field) setTimeout(() => { if (document.activeElement !== field) shut() }, 120) })
+box.addEventListener('pointerdown', e => {
+  e.preventDefault()
+  const x = e.target.closest('[data-drop]')
+  if (x) { keep('prompts', load('prompts').filter(p => p[0] !== x.dataset.drop)); return look(field) }
+  const b = e.target.closest('[data-i]'); if (b) take(+b.dataset.i)
+})
+document.addEventListener('keydown', e => {
+  const el = e.target
+  if (!ours(el) || e.isComposing) return
+  const stop = () => { e.preventDefault(); e.stopImmediatePropagation() }
+  if (!box.hidden && field === el) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { stop(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1); return show() }
+    if ((e.key === 'Enter' || e.key === 'Tab') && items.length) { stop(); return take(at) }
+    if (e.key === 'Escape') { stop(); return shut() }
+  }
+  const old = load('sent')
+  if ((e.key === 'ArrowUp' && (!el.value || back >= 0 && old[back] === el.value) || e.key === 'ArrowDown' && back >= 0) && old.length) {
+    const n = back + (e.key === 'ArrowUp' ? 1 : -1)
+    if (n >= old.length) return
+    stop()
+    el.value = n < 0 ? '' : old[n]
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    back = n; shut()
+  }
+}, true)
+
+export function insert(id, v) {
+  const el = document.getElementById(id)
+  if (!el) return
+  el.focus()
+  if (v === '/') { if (el.value.trim() && !el.value.startsWith('/')) return toast('Ready-made requests start an empty message'); el.value = '/' ; el.setSelectionRange(1, 1) }
+  else el.setRangeText((el.selectionStart && !/\s/.test(el.value[el.selectionStart - 1]) ? ' ' : '') + v, el.selectionStart, el.selectionEnd, 'end')
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+export function save(text) {
+  const name = text.split('\n')[0].slice(0, 40)
+  keep('prompts', [[name, text], ...load('prompts').filter(p => p[0] !== name)].slice(0, 30))
+  toast('Kept. Type / in an empty message to use it again')
+}

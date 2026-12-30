@@ -1,0 +1,69 @@
+// Two things an agent can put to you while it works: a sample to look at, and an offer to share the work out.
+// And the box you write in, the same one a new chat starts from.
+import { clip, tray } from './attach.js'
+import { autopilot } from './auto.js'
+import { get, h, hintKey, icon, toEnd } from './core.js'
+import { readable, reads, show1, slide } from './deck.js'
+import { tools } from './compose.js'
+import { STATE, S, agent, all, changed, face, mark, modelName, plat, usable, usual } from './store.js'
+
+const base = p => String(p).split(/[\\/]/).at(-1), PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i
+/** Kept files, as they were when they were shown. */
+export const Z1 = { of: {}, who: {}, skip: {}, with: {}, to: {}, model: {} }
+function kept(id) {
+  if (Z1.of[id] === undefined) { Z1.of[id] = null; get(`upload?id=${encodeURIComponent(id)}&as=look`).then(d => { Z1.of[id] = d }).catch(e => { Z1.of[id] = { error: e.message } }).finally(changed) }
+  return Z1.of[id]
+}
+/** The piece itself: one slide of a deck, a picture, a page, a document. */
+export function sample(id, page, path, small) {
+  const c = kept(id), src = `/api/upload?id=${encodeURIComponent(id)}`
+  if (!c) return h`<div class="smp1 wait"><i class="spin"></i></div>`
+  if (c.error || c.why) return h`<div class="smp1 wait mute">${c.error || c.why}</div>`
+  if (c.made === 'slides') { const s = c.slides[Math.min(Math.max(1, page || 1), c.slides.length) - 1]; return s ? h`<div class="smp1">${slide(s, c.ratio)}</div>` : '' }
+  if (c.made === 'picture') return h`<div class="smp1 pic"><img src="${src}" alt="${base(path)}"></div>`
+  if (reads(c) || c.text != null && readable(path)) return h`<div class="smp1 doc1">${show1(c, id, path, src)}</div>`
+  if (c.made === 'table') return h`<div class="smp1 doc1"><div class="mdt"><table>${(c.sheets[0]?.rows || []).slice(0, small ? 6 : 30).map((r, i) => h`<tr>${r.slice(0, 10).map(x => i ? h`<td>${x}</td>` : h`<th>${x}</th>`)}</tr>`)}</table></div></div>`
+  return c.text != null ? h`<pre class="cmd smp1">${c.text.slice(0, small ? 700 : 6000)}</pre>` : h`<div class="smp1 wait mute">${base(path)}</div>`
+}
+
+/** A sample that waits for you: like it, change it, or let it run to the end. */
+export function showing(x, head) {
+  const { t, p } = x, i = p.input
+  return h`<section class="next stop shw1" data-k="next">${head(i.text, h`${base(i.path)}${i.page ? h`, <span class="num">page ${i.page}</span>` : ''}`)}
+    <div class="body in" data-k="b${x.key}">${sample(i.file.id, i.page, i.path)}
+      <footer class="dec3"><div class="fld1"><input type="text" id="instead" data-key="${x.key}" data-k="instead${x.key}" placeholder="Say what to change" aria-label="What to change"><button data-act="deny" data-key="${x.key}">Change it</button></div>
+        <button class="btn" data-act="showrest" data-key="${x.key}" title="It finishes without showing each piece">Finish the rest</button><button class="btn go" data-act="allow" data-key="${x.key}">Good, go on${hintKey('A')}</button></footer></div></section>`
+}
+export const helpers = t => t.engine === 'demo' ? ['codex', 'deepseek', 'claude'] : S.agents.filter(usable).map(a => a.id)
+/** The offer to share the work out: who takes which part, all of it changeable. */
+export function parting(x, head) {
+  const { t, p } = x, l = p.input.parts, who = Z1.who[p.id] || {}, skip = Z1.skip[p.id] || [], n = l.length - skip.length
+  return h`<section class="next stop prt1" data-k="next">${head(p.input.text, `${t.call} keeps the lead and puts it together`)}
+    <div class="body in" data-k="b${x.key}"><div class="prt2">${l.map((o, i) => { const off = skip.includes(i), id = who[i] || o.engine, open = S.wide[p.id + i]; return h`<div data-k="${i}" class="${off ? 'off' : ''}"><input type="checkbox" data-act="partskip" data-id="${p.id}" data-i="${i}" ${off ? '' : 'checked'} aria-label="Hand over ${o.title}">
+        <button data-act="wide" data-id="${p.id + i}" aria-expanded="${!!open}"><b>${o.title}</b>${open ? '' : h`<span class="mute cut">${o.prompt.replace(/\s+/g, ' ')}</span>`}</button>
+        <label class="sel">${mark(id)}<select data-pick="partwho" data-id="${p.id}" data-i="${i}" aria-label="Who does ${o.title}">${helpers(t).map(e => h`<option value="${e}" ${e === id ? 'selected' : ''} data-logo="${e}">${agent(e).name.replace(' (practice)', '')}</option>`)}</select>${icon('down')}</label>
+        ${open ? h`<p class="mute">${o.prompt}</p>` : ''}</div>` })}</div>
+      <footer class="dec3"><button class="btn quiet" data-act="partsno" data-key="${x.key}">Do it alone</button><span class="push"></span><button class="btn" data-act="partsall" data-key="${x.key}" ${n ? '' : 'disabled'} title="From now on agents share big tasks out without asking">Always do this</button><button class="btn go" data-act="partsgo" data-key="${x.key}" ${n ? '' : 'disabled'}>Bring in ${n}${hintKey('A')}</button></footer></div></section>`
+}
+
+/** What was shown and what you said to it, once that is settled. */
+export function shown(s, t) {
+  const open = S.wide['sh' + s.id]
+  return h`<div class="shn1" data-k="sh${s.id}"><button data-act="wide" data-id="sh${s.id}" aria-expanded="${!!open}" class="${open ? 'big' : ''}" aria-label="${open ? 'Smaller' : 'Larger'}">${s.show ? sample(s.show.id, s.page, s.show.name, true) : ''}</button><div><p>${s.label}</p>${s.kind === 'wait' ? h`<span class="${s.ok ? 'work' : 'mute'}">${icon(s.ok ? 'check' : 'back')}${s.ok ? 'You liked it' : s.ok === false ? 'You asked for a change' : 'Not answered'}</span>${s.text ? h`<p class="mute">${s.text}</p>` : ''}` : ''}</div></div>`
+}
+
+/** Agents at work on a part of this task. */
+export const partsOf = t => all().filter(o => o.lead === t.id)
+export const crewRow = o => h`<a class="ev1 ev2" data-k="${o.id}" href="#/task/${o.id}/talk" title="${o.title}">${face(o)}<span class="cut">${o.title}</span>${o.handed ? h`<span class="work push">${icon('check')}</span>` : o.state === 'running' ? h`<i class="spin push"></i>` : h`<span class="push mute">${STATE[o.state]}</span>`}</a>`
+
+/** Writing to an agent. The same box as for a new chat: who does it, with whom, files, ready-made requests, Autopilot. */
+export function writer(t, first = '') {
+  const id = t.id, k = 'msg' + id, shut = ['merged', 'discarded'].includes(t.state), own = t.plays || t.engine, real = t.engine !== 'demo', to = Z1.to[id] || own, a = agent(to), mates = helpers(t).filter(e => e !== to), w = Z1.with[id] || ''
+  const say = shut ? `Go on with ${t.call}` : t.state === 'waiting' ? `${t.call} reads this after you answer` : t.state === 'running' ? `Add something while ${t.call} works` : `Message ${t.call}`
+  const models = real && a.models?.length && !(to === own && ['running', 'waiting'].includes(t.state)) ? a.models : [], mod = Z1.model[id] ?? (to === own ? t.model || '' : '')
+  return h`<div class="compose dock1" data-k="say">${first ? '' : toEnd()}<form class="newbox hb1 dk3">${tray(k)}<textarea id="msg" data-files data-repo="${t.repo}" data-task="${id}" rows="2" placeholder="${say}" aria-label="Message to ${t.call}"></textarea>
+    <div class="hb3">${first}${real ? h`<label class="sel">${mark(to)}<select data-pick="towho" data-id="${id}" aria-label="Agent">${helpers(t).concat(helpers(t).includes(own) ? [] : [own]).map(e => h`<option value="${e}" ${e === to ? 'selected' : ''} data-logo="${e}" ${e === own ? '' : 'data-note="Takes over with everything done so far"'}>${agent(e).name}</option>`)}</select>${icon('down')}</label>
+      ${models.length ? h`<label class="sel mdl"><select data-pick="tomodel" data-id="${id}" aria-label="Model">${usual(to) && models.includes(usual(to)) ? '' : h`<option value="">Default model</option>`}${models.map(m => h`<option value="${m}" ${m === (mod || usual(to)) ? 'selected' : ''}>${modelName(m)}</option>`)}${mod && !models.includes(mod) ? h`<option value="${mod}" selected>${modelName(mod)}</option>` : ''}</select>${icon('down')}</label>` : ''}
+      ${mates.length && to === own ? h`<label class="sel">${w && w !== 'all' ? mark(w) : icon('swarm')}<select data-pick="towith" data-id="${id}" aria-label="Who helps"><option value="">On its own</option>${mates.map(e => h`<option value="${e}" ${e === w ? 'selected' : ''} data-logo="${e}" data-note="Takes a part of the work">With ${agent(e).name}</option>`)}${mates.length > 1 ? h`<option value="all" ${w === 'all' ? 'selected' : ''} data-note="Everyone who is ready takes a part">With all of them</option>` : ''}</select>${icon('down')}</label>` : ''}` : h`<span class="sel" title="A scripted agent for practice">${mark(own)}${plat(t).name.replace(' (practice)', '')}</span>`}
+      <span class="push row">${clip(k, 'msg')}${tools('msg')}${real ? autopilot(true) : ''}<button type="button" class="btn go round" data-act="send" data-id="${id}" aria-label="Send" title="Send, Enter">${icon('send')}</button></span></div></form></div>`
+}

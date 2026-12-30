@@ -1,0 +1,213 @@
+// What the page knows, and the words it uses for it.
+import { get, h, now, raw, setClock, toast, money } from './core.js'
+import { ant } from './ant.js'
+export { now }
+
+export const S = {
+  ready: false, lost: false, tasks: {}, settings: { limit: 3, repos: [] }, agents: [], swarms: [], log: [], notes: [], room: [], saw: {}, told: {}, hand: null, wide: {},
+  full: {}, diff: {}, decisions: null, sessions: null, sess: {},
+  skip: [], focus: null, shownAt: 0,
+}
+/** Those who want every event as it comes, not only the state after it. */
+export const taps = new Set()
+let redraw = () => {}
+export const onChange = f => { redraw = f }
+let queued = false
+export function changed() {
+  if (queued) return
+  queued = true
+  // A hidden tab gets no animation frames; it still has to keep its title right.
+  const run = () => { queued = false; redraw() }
+  document.hidden ? setTimeout(run, 200) : requestAnimationFrame(run)
+}
+
+const later = {}
+export function refreshDiff(id, wait = 250) {
+  clearTimeout(later[id])
+  later[id] = setTimeout(async () => {
+    try { S.diff[id] = await get('diff?id=' + id) } catch { }
+    changed()
+  }, wait)
+}
+export async function openTask(id) {
+  try {
+    S.full[id] = await get('task?id=' + id)
+    refreshDiff(id, 0)
+  } catch (e) { toast(e.message, true) }
+  changed()
+}
+
+function take(m) {
+  if (m.type === 'task') {
+    const was = S.tasks[m.task.id]
+    S.tasks[m.task.id] = m.task
+    if (S.full[m.task.id]) {
+      Object.assign(S.full[m.task.id], m.task)
+      const print = t => t && t.state + t.verdict + t.verifying + JSON.stringify(t.changed)
+      if (print(was) !== print(m.task)) refreshDiff(m.task.id)
+    }
+    if (m.task.state === 'waiting' && was && was.pending.length < m.task.pending.length) nudge(m.task)
+  } else if (m.type === 'span') {
+    const f = S.full[m.task]
+    if (f) {
+      const i = f.spans.findLastIndex(s => s.id === m.span.id)
+      i < 0 ? f.spans.push(m.span) : f.spans[i] = m.span
+    }
+  } else if (m.type === 'log') { S.log = [...S.log, m.entry].slice(-80); S.moved?.() }
+  else if (m.type === 'notes') S.notes = m.notes
+  else if (m.type === 'room') S.room = [...S.room, m.entry].slice(-120)
+  else if (m.type === 'swarm') { const i = S.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? S.swarms.push(m.swarm) : S.swarms[i] = m.swarm }
+  else if (m.type === 'settings') S.settings = m.settings
+  else if (m.type === 'agents') S.agents = m.agents
+  else if (m.type === 'decision') S.decisions?.push(m.row)
+  else if (m.type === 'far') S.far = m.far
+  else if (m.type === 'left') { S.room = S.room.filter(e => e.repo !== m.repo); S.notes = S.notes.filter(n => n.repo !== m.repo); S.swarms = S.swarms.filter(x => x.repo !== m.repo) }
+  else if (m.type === 'gone') { delete S.tasks[m.id]; delete S.full[m.id] }
+  for (const f of taps) f(m)
+}
+function nudge(t) {
+  if (document.hidden && window.Notification?.permission === 'granted' && localStorage.notify === '1')
+    new Notification(`${t.call} is waiting for you`, { body: t.title, tag: t.id })
+}
+
+export async function connect() {
+  const load = async () => {
+    const d = await get('state')
+    setClock(d.now)
+    S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, swarms: d.swarms || [], far: d.far || {}, ready: true, lost: false })
+    for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
+    changed()
+  }
+  const es = new EventSource('/api/events')
+  es.onopen = () => load().catch(() => {})
+  es.onmessage = e => { for (const m of JSON.parse(e.data)) take(m); changed() }
+  es.onerror = () => { if (!S.lost) { S.lost = true; changed() } }
+}
+
+// ---- lists
+export const all = () => Object.values(S.tasks).sort((a, b) => a.created - b.created)
+/** The tasks of the project whose colony is open; on every other page, all of them. */
+export const mine = () => S.scope ? all().filter(t => t.repo === S.scope) : all()
+export const colonyOf = repo => repo ? 'in/' + encodeURIComponent(repo) : ''
+export const tint = t => TINT[plat(t).id] || '#8a8f98'
+export const OPEN = ['running', 'waiting', 'review', 'failed', 'stopped']
+export const enteredState = t => t.phases.at(-1)[0]
+
+/** Everything that needs a person. Stopped agents first, then the longest wait. */
+/** A part that was handed in: whoever asked for it makes one piece of it, and that is what you review. */
+export const handed = t => !!t.handed && t.state === 'review' && !!S.tasks[t.lead]
+export function queue() {
+  const q = []
+  for (const t of all()) {
+    if (handed(t)) continue
+    if (t.state === 'waiting') for (const p of t.pending) q.push({ key: p.id, t, p, kind: p.kind, at: p.t, rank: 0 })
+    if (t.state === 'failed') q.push({ key: t.id + enteredState(t), t, kind: 'failed', at: enteredState(t), rank: 1 })
+    if (t.state === 'review') q.push({ key: t.id + enteredState(t), t, kind: 'review', at: enteredState(t), rank: 2 })
+  }
+  const late = x => S.skip.indexOf(x.key)
+  return q.sort((a, b) => late(a) - late(b) || a.rank - b.rank || a.at - b.at)
+}
+/** A request in front of you stays until it is settled or skipped, so a click never
+    lands on something else. A review gives way to a stopped agent, unless you chose it. */
+export function current() {
+  const every = queue(), own = every.filter(x => !S.scope || x.t.repo === S.scope), q = own.length ? own : every
+  const held = q.find(x => x.key === S.focus)
+  const cur = held && (!held.rank || q[0].rank || S.chosen === held.key) ? held : q[0]
+  if ((cur?.key ?? null) !== S.focus) { S.focus = cur?.key ?? null; S.shownAt = now() }
+  return { cur, rest: q.filter(x => x !== cur) }
+}
+export const meta = via => ({ shown: S.shownAt, via })
+
+/** Seconds a task spent in a state since a moment. */
+export function spent(t, state, from = 0) {
+  let sum = 0
+  t.phases.forEach(([a, s], i) => {
+    const b = t.phases[i + 1]?.[0] ?? now()
+    if (s === state && b > from) sum += b - Math.max(a, from)
+  })
+  return sum
+}
+export const midnight = () => new Date().setHours(0, 0, 0, 0) / 1000
+
+// ---- who can do the work
+/** A model's code as a name: gpt-6.2-sol is GPT-6.2 Sol. */
+export const modelName = m => m.replace(/\[.*$/, '').replace(/^gpt-([\d.]+)-?/i, 'GPT-$1 ').replace(/^deepseek-/i, 'DeepSeek ').replace(/^claude-/, '').replace(/-/g, ' ').replace(/(^| )([a-z])/g, (_, a, b) => a + b.toUpperCase()).trim()
+export const usual = id => S.settings.usual?.[id] || ''
+export const models = (a, sel) => [['', usual(a.id) ? modelName(usual(a.id)) : 'Default model'], ...a.models.filter(m => m !== usual(a.id)).map(m => [m, modelName(m)])].map(([v, n]) => h`<option value="${v}" ${v === (sel === usual(a.id) ? '' : sel) ? 'selected' : ''}>${n}</option>`)
+export const agent = id => S.agents.find(a => a.id === id) || { id, name: id === 'demo' ? 'Practice agent' : id, state: 'missing', models: [] }
+export const usable = a => a.state === 'ready' || a.state === 'installed'
+const LOGOS = ['claude', 'codex', 'deepseek', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
+const ONE = ['cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
+/** The platform's own logo; the names and logos belong to their owners. */
+export const mark = (id, off) => LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
+const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }
+/** Who does a task. Small, it is the platform's logo; large, it is the ant itself, carrying that logo. */
+export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" title="${t.call}, on ${plat(t).name}">${ant(t.call)}<span class="on1">${plat(t).mark}</span></span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${plat(t).mark}</span>`
+/** How an agent is called in a sentence: its platform, then its own name, since two can share a platform. */
+export const nm = t => `${agent(t.plays || t.engine).name} (${t.call})`
+/** The platform an agent runs on. In practice a script plays one, and it says so. */
+export const plat = t => { const id = t.plays || t.engine; return { id, name: agent(id).name + (t.engine === 'demo' && t.plays ? ' (practice)' : ''), mark: mark(id) } }
+/** Planning and second opinions need an agent that can answer in a fixed form. */
+const THINKERS = ['claude', 'codex', 'deepseek']
+export function thinker(first, not) {
+  const ok = THINKERS.filter(id => agent(id).state === 'ready')
+  return ok.includes(first) && first !== not ? first : ok.find(id => id !== not) || ok[0] || null
+}
+
+// ---- words
+export const STATE = {
+  queued: 'Queued', running: 'Working', waiting: 'Waiting for you', review: 'Ready for review',
+  failed: 'Failed', stopped: 'Stopped', merged: 'Merged', over: 'Finished', discarded: 'Discarded',
+}
+/** The state of a task in one small flat sign; the same everywhere a row ends with it. */
+export function sign(t) {
+  const st = t.pending.length ? 'waiting' : t.state, w = { waiting: 'Waits for your answer', running: 'Working', review: 'Finished, ready for you', failed: 'Failed', stopped: 'Paused', queued: 'Starts later', merged: 'Merged', discarded: 'Discarded' }[st]
+  const p = { waiting: '<circle cx="8" cy="8" r="6.250"/><path d="M8 4.900v3.700M8 10.900v.1"/>', running: '<circle class="t" cx="8" cy="8" r="6.250"/><path class="s" d="M8 1.750a6.250 6.250 0 0 1 6.250 6.250"/>', review: '<circle cx="8" cy="8" r="6.250"/><circle class="f" cx="8" cy="8" r="2.750"/>', failed: '<circle cx="8" cy="8" r="6.250"/><path d="M6 6l4 4M10 6l-4 4"/>', stopped: '<circle cx="8" cy="8" r="6.250"/><path d="M6.500 6v4M9.500 6v4"/>', queued: '<circle cx="8" cy="8" r="6.250" stroke-dasharray="1.900 2.030"/>', merged: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8.200l1.800 1.700 3.200-3.600"/>', discarded: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8h5"/>' }[st]
+  return h`<svg class="sg1 ${st}" viewBox="0 0 16 16" role="img" aria-label="${w}" data-tip="${w}">${raw(p)}</svg>`
+}
+export const pill = t => h`<span class="pill"><i class="dot ${t.state}"></i>${t.verifying ? 'Running the check' : t.auto?.step === 'cross' && t.state === 'running' ? 'Being cross-checked' : t.auto?.step === 'merge' && t.state === 'running' ? 'Merging' : t.undone ? 'Merge undone' : STATE[t.state]}</span>`
+export const VERDICT = {
+  backed: ['work', 'Tests passed after the last edit'], stale: ['you', 'Tests ran before the last edit'],
+  failed: ['bad', 'The check fails'], none: ['you', 'No test was run'], docs: ['mute', 'Only documents changed'],
+}
+export const median = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n ? n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2 : 0 }
+export const verdict = (v, changedAny = true) => !changedAny ? ['mute', 'No files changed'] : VERDICT[v] || ['mute', 'Not checked yet']
+
+/** What a request would do, as short capsules. What the rules can't tell is said once, not three times. */
+export function facts(r) {
+  const l = [], no = []
+  r.scope === 'inside' ? l.push(['ok', 'In its own copy']) : r.scope === 'outside' ? l.push(['odd', h`Outside its copy: <span class="mono" title="${r.paths.join('\n')}">${r.paths.slice(0, 2).map(p => p.split(/[\\/]/).filter(Boolean).slice(-2).join('/')).join(', ')}${r.paths.length > 2 ? ` and ${r.paths.length - 2} more` : ''}</span>`]) : no.push('where it acts')
+  r.undo === 'yes' ? l.push(['ok', 'Can be undone']) : r.undo === 'no' ? l.push(['odd', "Can't be undone"]) : no.push('whether it can be undone')
+  r.reach === 'local' ? l.push(['ok', 'Reaches no one else']) : r.reach === 'network' ? l.push(['odd', 'Uses the internet']) : r.reach === 'public' ? l.push(['odd', 'Others may see the result']) : no.push('who else it reaches')
+  return { l, no }
+}
+const WHY = {
+  owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
+  opaque: 'Part of it is built while it runs, so the full command is not visible here.', outside: 'It names a path outside the task.',
+  web: 'It reads the web.', tool: 'It uses a tool these rules do not know.',
+  'check:test': "It runs the project's own tests. These rules can't see what the tests do.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
+}
+export const why = r => r.why.map(w => WHY[w]).filter(Boolean).join(' ')
+
+export function wants(tool, r) {
+  if (tool === 'Bash' || tool === 'PowerShell') {
+    if (r.why.includes('publish')) return 'wants to publish something'
+    if (r.why.includes('check:test')) return 'wants to run the tests'
+    if (r.why.includes('destroy')) return 'wants to run a command that deletes or rewrites'
+    if (r.why.includes('network')) return 'wants to use the internet'
+    return 'wants to run a command'
+  }
+  return { Edit: 'wants to edit a file', Write: 'wants to write a file', Read: 'wants to read a file', WebFetch: 'wants to open a web page', WebSearch: 'wants to search the web', ExitPlanMode: 'wants you to approve its plan' }[tool] || `wants to use ${tool}`
+}
+export const FLAG = {
+  unplanned: ['Not in the plan', ''], sensitive: ['Sensitive', ''], deleted: ['Deleted', 'bad'], 'tests-cut': ['Tests removed', 'bad'],
+}
+export const flags = f => f.flags.map(x => h`<span class="flag ${FLAG[x][1]}">${FLAG[x][0]}</span>`)
+
+/** What a task has cost: as reported, or worked out from its text at list prices and then marked so. */
+export const bill = t => t.cost ? money(t.cost) : t.est ? (t.guess && t.est >= .01 ? '≈ ' : '') + money(t.est) : ''
+
+/** Scripts play the agents of a practice run, under the names and marks of real platforms. This says so. */
+export const PRAC = 'A practice run: scripts play these agents. No account is used and nothing is charged.'
+export const practice = t => t?.engine === 'demo' ? h`<span class="prac1" title="${PRAC}">Practice</span>` : ''

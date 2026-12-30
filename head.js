@@ -1,0 +1,7 @@
+// The top of every conversation, a task's or a past session's: who and what on the left, the views
+// on the right, on one line. Where that is too narrow, the views take a line of their own.
+import { h } from './core.js'
+
+export const head = ({ k, back = '', who, title, state = '', facts = [], tabs, acts = '' }) => h`<header class="hd0" data-k="hd${k}"><div class="hd1">${back}<span class="hd2">${who}</span>
+    <div class="hd3"><h1><span class="cut" title="${title}">${title}</span>${state}</h1>${facts.filter(Boolean).length ? h`<p>${facts.filter(Boolean)}</p>` : ''}</div>
+    ${tabs ? h`<nav class="glide seg hd4" aria-label="View">${tabs}</nav>` : ''}${acts ? h`<div class="hd5">${acts}</div>` : ''}</div></header>`

@@ -1,0 +1,39 @@
+// What runs by itself after an agent finishes, and what it did for one task.
+import { h, icon, many } from './core.js'
+import { S, agent, handed, mine, mark } from './store.js'
+
+export const A = { on: false }
+const START = { fix: true, cross: false, merge: false }
+export const auto = () => ({ ...START, ...S.settings.auto })
+const ROWS = [
+  ['fix', 'Fix failed tests', 'Runs the tests after each task and sends failures back, twice at most.'],
+  ['cross', 'Cross-check', 'An agent on another platform reads each change. Uses that account.'],
+  ['merge', 'Merge what passes', 'Only tested, cross-checked, low-risk changes. You can undo each one.'],
+]
+/** Work that passed everything and only needs your yes. */
+export const passed = () => mine().filter(t => t.state === 'review' && !handed(t) && t.auto?.ok)
+
+/** The switches, next to the button for new work. */
+export function autopilot(small) {
+  const s = auto(), on = k => s[k] || k === 'cross' && s.merge, n = ROWS.filter(r => on(r[0])).length
+  return h`<span class="anchor ap1" data-k="autop"><button type="button" class="btn ${small ? 'quiet' : ''}" data-act="apopen" aria-label="Autopilot" aria-expanded="${A.on}" title="${small ? `Autopilot, ${n} of 3 on` : 'What runs without you'}"><span class="ap3" aria-hidden="true">${ROWS.map(([k]) => h`<i class="${on(k) ? 'on' : ''}"></i>`)}</span>${small ? '' : h`Autopilot<span class="mute num">${n} of 3</span>`}</button>
+    ${A.on ? h`<div class="ap2 glass" role="dialog" aria-label="Autopilot">${ROWS.map(([k, w, d]) => h`<label data-k="${k}"><span><b>${w}</b><small>${d}</small></span><input type="checkbox" class="switch" data-act="apset" data-v="${k}" ${on(k) ? 'checked' : ''} ${k === 'cross' && s.merge ? 'disabled title="Merging needs it"' : ''}></label>`)}</div>` : ''}</span>`
+}
+export const mergeAll = () => { const n = passed().length; return n ? h`<button class="btn" data-k="mergeall" data-act="mergechecked" title="Each is tested once more on top of the others">${icon('check')}Merge ${n} checked</button>` : '' }
+
+/** The way one task went through the gate, and why it stops with you. */
+export function gate(t) {
+  const a = t.auto, r = t.review
+  if (!a || !['running', 'review', 'merged'].includes(t.state)) return ''
+  const now = t.verifying ? 'test' : a.step, tested = ['backed', 'docs'].includes(t.verdict)
+  const stage = (k, st, w, ic) => h`<li class="${st}" data-k="${k}">${st === 'at' ? h`<i class="spin"></i>` : ic || icon(st === 'ok' ? 'check' : st === 'no' ? 'x' : 'ask')}<span>${w}</span></li>`
+  const l = [stage('test', now === 'test' ? 'at' : tested ? 'ok' : t.verdict === 'failed' ? 'no' : 'off', now === 'test' ? 'Testing' : t.verdict === 'docs' ? 'Only documents' : tested ? 'Tests pass' : t.verdict === 'failed' ? 'Tests fail' : 'Not tested')]
+  if (a.fixes) l.push(stage('fix', 'ok', a.fixes > 1 ? `Fixed itself, ${a.fixes} tries` : 'Fixed itself', icon('undo')))
+  if (now === 'cross' || r) l.push(stage('cross', now === 'cross' ? 'at' : r.findings.length ? 'no' : 'ok', now === 'cross' ? `${agent(a.by).name} is reading it` : r.findings.length ? `${agent(r.by).name} raises ${many(r.findings.length, 'point')}` : `${agent(r.by).name} agrees`, now === 'cross' ? '' : mark(r.by)))
+  if (t.state === 'merged') l.push(stage('end', 'ok', a.merged ? 'Merged by itself' : 'Merged by you'))
+  else if (now === 'merge') l.push(stage('end', 'at', 'Merging'))
+  else if (t.state === 'review') l.push(stage('end', a.ok ? 'go' : 'you', a.ok ? 'Ready to merge' : a.why, icon(a.ok ? 'check' : 'you')))
+  return h`<ol class="apg" data-k="gate" aria-label="Automatic checks">${l}</ol>`
+}
+/** One line for a small place: what happens now, or why it is yours. */
+export const gateWord = t => t.verifying ? 'Testing' : t.auto?.step === 'cross' ? `${agent(t.auto.by).name} is reading it` : t.auto?.step === 'merge' ? 'Merging' : ''
