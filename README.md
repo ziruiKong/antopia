@@ -2,8 +2,8 @@
 
 The front page of ANTOPIA, a place where one person and several AI agents work on a project together. The windows on the page are the real interface, running on practice data. No model runs and nothing is sent.
 
-- Front page: https://ziruikong.github.io/antopia/
-- App: https://ziruikong.github.io/antopia/app.html
+- Front page: https://antopia.site/
+- App: https://antopia.site/app.html
 
 A web page can't start programs on your computer. On the app page practice agents work, and “My computer” opens the ANTOPIA that runs on yours.
 
