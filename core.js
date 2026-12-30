@@ -76,6 +76,11 @@ export async function post(name, body = {}) {
 let skew = 0
 export const setClock = serverNow => { skew = serverNow - Date.now() / 1000 }
 export const now = () => Date.now() / 1000 + skew
+export function resetTime(at) {
+  const d = new Date(at * 1000), today = d.toDateString() === new Date().toDateString()
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return today ? time : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + time
+}
 export function dur(s) {
   s = Math.max(0, s)
   if (s < 1) return s < .05 ? '0s' : s.toFixed(1) + 's'

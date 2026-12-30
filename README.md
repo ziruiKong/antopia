@@ -5,6 +5,6 @@ The front page of ANTOPIA, a place where one person and several AI agents work o
 - Front page: https://ziruikong.github.io/antopia/
 - App: https://ziruikong.github.io/antopia/app.html
 
-A web page can't start programs on your computer. The app page therefore opens the ANTOPIA that already runs on it, or lets you look around with practice agents.
+A web page can't start programs on your computer. On the app page practice agents work, and “My computer” opens the ANTOPIA that runs on yours.
 
 Some interface effects build on [affectUI](https://github.com/flohoeller/affectui) (MIT). Product names and logos belong to their owners.

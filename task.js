@@ -3,7 +3,7 @@ import { fileList, filesPage } from './shown.js'
 import { hint } from './keys.js'
 import { head } from './head.js'
 import { run } from './run.js'
-import { badge, dur, grew, h, icon, many, md, money, now, since, ticks } from './core.js'
+import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks } from './core.js'
 import { S, STATE, agent, all, face, flags, sign, spent, thinker, verdict, practice, plat } from './store.js'
 import { gate } from './auto.js'
 import { code } from './floor.js'
@@ -26,7 +26,7 @@ export function task(id, tab) {
   tab = tabOf(t, tab)
   const closed = ['merged', 'discarded'].includes(t.state)
   return h`<div class="page" data-k="task${id}">
-    ${head({ k: id, title: t.title, who: face(t, true), state: h`<span class="sta1 ${t.pending.length ? 'waiting' : t.state}">${sign(t)}${t.pending.length ? 'Needs you' : STATE[t.state]}</span>`,
+    ${head({ k: id, title: t.title, who: face(t, true), state: h`<span class="sta1 ${t.pending.length ? 'waiting' : t.state}">${sign(t)}${t.resume_at ? `Goes on at ${resetTime(t.resume_at)}` : t.pending.length ? 'Needs you' : STATE[t.state]}</span>`,
       facts: [S.tasks[t.lead] && h`<a href="#/task/${t.lead}/talk" title="Takes a part of this task">${icon('up1')}<span class="cut">${S.tasks[t.lead].title}</span></a>`, of(t), h`<span>${called(t)}</span>`, t.engine === 'demo' && !/practice/i.test(t.repo_name) && practice(t), !closed && t.state !== 'queued' && h`<span class="num" title="Time at work">${dur(spent(t, 'running'))}</span>`],
       tabs: t.state === 'queued' ? '' : [['talk', 'Conversation'], ['run', 'Run'], ['files', 'Files'], ['review', 'Review'], ['trace', 'Trace']].map(([k, w]) => h`<button aria-pressed="${tab === k}" data-act="tab" data-id="${id}" data-v="${k}">${w}${k === 'files' && fileList(t).length ? h`<small class="num">${fileList(t).length}</small>` : ''}</button>`),
       acts: t.state === 'running' ? h`<button class="btn" data-act="stop" data-id="${id}">${icon('stop')}Stop</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="btn" data-act="undo" data-id="${id}">Undo the merge</button>` : '' })}

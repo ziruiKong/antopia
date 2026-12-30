@@ -1,6 +1,6 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
 import { clock, dur, grew, h, icon, loader, many, md, now, tickd, ticks } from './core.js'
-import { S, mark, plat, queue, verdict } from './store.js'
+import { S, all, mark, plat, queue, verdict } from './store.js'
 import { doing, next } from './home.js'
 import { edited, lines } from './floor.js'
 import { R, broke } from './task.js'
@@ -39,6 +39,11 @@ function touched(l) {
   for (const s of l) if (s.kind === 'tool' && KIND[s.name] === 'e' && s.ok !== false) { const r = edited(s.input), x = m.get(s.label) || { path: s.label, add: 0, del: 0 }; x.add += r.filter(y => y[0] === 'a').length; x.del += r.filter(y => y[0] === 'd').length; m.set(s.label, x) }
   return [...m.values()]
 }
+/** Who can't start before this work is in the project. */
+function held(t) {
+  const l = all().filter(x => x.state === 'queued' && x.after?.includes(t.id))
+  return l.length ? h`<p class="held1">${icon('clock')}<span>${l.map((x, i) => h`${i ? ', ' : ''}<a href="#/task/${x.id}">${x.title}</a>`)} ${l.length > 1 ? 'start' : 'starts'} once ${t.verdict === 'docs' ? 'you keep this' : 'this is merged'}</span></p>` : ''
+}
 function turn(t, f, g, last, live, tail) {
   const busy = last && live, end = g.l.findLast(s => s.kind === 'model' && ownWords(s.text)), after = end && g.l.slice(g.l.indexOf(end) + 1).some(s => s.kind === 'tool' && s.name !== 'Check' || s.kind === 'wait')
   const final = end && !after ? end : null, ss = steps(t, g.l.filter(s => s !== final), f.spans, busy && !final), n = ss.filter(x => x.k !== 'say').length
@@ -50,7 +55,7 @@ function turn(t, f, g, last, live, tail) {
     ${final ? h`<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(ownWords(final.text))}</div>${acts(final)}</div>` : ''}
     ${g.q ? h`<p class="ask1" data-k="q${g.q.id}">${g.q.label}</p>` : ''}
     ${last && !live ? shelf(t) : ''}
-    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div></section>`
+    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
       : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}`
 }
 
