@@ -1,5 +1,5 @@
 // What the page knows, and the words it uses for it.
-import { get, h, now, raw, setClock, toast, money } from './core.js'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js'
 import { ant } from './ant.js'
 export { now }
 
@@ -30,6 +30,7 @@ export function refreshDiff(id, wait = 250) {
   }, wait)
 }
 export async function openTask(id) {
+  if (S.ready && !S.tasks[id]) return            // the page says so itself
   try {
     S.full[id] = await get('task?id=' + id)
     refreshDiff(id, 0)
@@ -76,21 +77,29 @@ function nudge(t, was) {
 
 /** ANTOPIA was updated while this page was open: load the page again, but never while you are writing. */
 export const renew = () => { if (S.old && ![...document.querySelectorAll('textarea,input[type=text],input[type=email]')].some(x => x.value.trim())) location.reload() }
+let look1 = 0
 export async function connect() {
   const load = async () => {
+    if (S.lost) await rekey()
     const d = await get('state')
     setClock(d.now)
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, ready: true, lost: false })
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }
   const es = new EventSource('/api/events')
-  es.onopen = () => load().catch(() => {})
+  // Open, but not answering yet: ask again until it does.
+  es.onopen = () => load().catch(() => { if (es.readyState === 1) setTimeout(() => es.readyState === 1 && es.onopen(), 1000) })
   es.onmessage = e => { for (const m of JSON.parse(e.data)) take(m); changed() }
-  es.onerror = () => { if (!S.lost) { S.lost = true; changed() } }
+  es.onerror = () => {
+    if (!S.lost) { S.lost = true; changed() }
+    // The browser waits longer and longer between its own tries. One look a second finds the program as soon as it is back.
+    es.close(); clearInterval(look1)
+    look1 = setInterval(() => fetch('/lost.js', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
+  }
 }
 
 // ---- lists

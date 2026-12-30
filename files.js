@@ -7,7 +7,8 @@ import { S, changed } from './store.js'
 import { code } from './floor.js'
 import { look, openers, was } from './made.js'
 import { K1, asCode, isPage, readable } from './deck.js'
-import { cursors, edits, playButton, strike } from './write.js'
+import { cursors, edits, strike } from './write.js'
+import { empty } from './void.js'
 
 const set = (k, v) => { localStorage[k] = v ? '1' : '' }
 export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, auto: false, talk: false, get out() { return this.on || this.auto }, no: new Set((localStorage.pvno || '').split(' ').filter(Boolean)), saw: {}, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
@@ -90,12 +91,12 @@ export const picked = () => F.pick && `\`${F.pick.path}:${F.pick.a}${F.pick.b > 
 const shows1 = (path, c) => c && !asCode(path) && isPage(path) && c.text != null
 export function tools1(t, path, c) {
   const shows = shows1(path, c)
-  return h`${shows ? h`${sizes(t.id + path, c.wide)}${designs(t, path)}` : ''}${c?.text != null && readable(path) ? h`<button class="tool" data-act="srcview" data-path="${path}" aria-pressed="${!asCode(path)}" aria-label="Show it as it looks" title="${asCode(path) ? 'Show it as it looks' : 'Show the code'}">${icon('eye')}</button>` : ''}${c?.text != null && !shows ? h`${playButton(t, path)}<button class="tool" data-act="files" data-v="wrap" aria-pressed="${F.wrap}" aria-label="Wrap long lines" title="Wrap long lines">${icon('wrap')}</button><button class="tool" data-act="copyfile" data-id="${t.id}" data-path="${path}" aria-label="Copy the file" title="Copy">${icon(S.copied === path ? 'check' : 'copy')}</button>` : ''}
+  return h`${shows ? h`${sizes(t.id + path, c.wide)}${designs(t, path)}` : ''}${c?.text != null && readable(path) ? h`<button class="tool" data-act="srcview" data-path="${path}" aria-pressed="${!asCode(path)}" aria-label="Show it as it looks" title="${asCode(path) ? 'Show it as it looks' : 'Show the code'}">${icon('eye')}</button>` : ''}${c?.text != null && !shows ? h`<button class="tool" data-act="files" data-v="wrap" aria-pressed="${F.wrap}" aria-label="Wrap long lines" title="Wrap long lines">${icon('wrap')}</button><button class="tool" data-act="copyfile" data-id="${t.id}" data-path="${path}" aria-label="Copy the file" title="Copy">${icon(S.copied === path ? 'check' : 'copy')}</button>` : ''}
       ${shows && c.wide ? h`<button class="tool" data-act="zoom1" data-id="${t.id + path}" aria-pressed="${!!K1.full[t.id + path]}" title="${K1.full[t.id + path] ? 'Fit the panel' : 'Show at full size'}">${K1.full[t.id + path] ? 'Fit' : '100%'}</button>` : ''}${shows || ['picture', 'film'].includes(c?.made) ? h`<button class="tool" data-act="large1" aria-label="Full screen" title="Full screen">${icon('full')}</button>` : ''}${path && !c?.gone ? openers(t, path, c) : ''}`
 }
 export function body1(t, path, c) {
   const l = F.list[t.id], how = c && (c.error || (c.gone ? 'This file was deleted.' : c.binary ? c.why ? c.why + '.' : 'A binary file; there is no text to show.' : ''))
-  return h`<div class="fcode ${F.wrap ? 'wrap' : ''}" data-k="fcode">${how || !path ? h`<p class="mute none1">${how || (l?.error ? l.error + '.' : 'Pick a file from the list above.')}</p>` : ''}${c?.kept ? h`<p class="kept1">Kept in the conversation. The file itself is gone.</p>` : ''}${c && !how ? look(t, path, c) : ''}<div class="ls" id="fcode" data-own data-k="own"></div><div class="curs1" data-own data-k="curs1"></div></div>`
+  return h`<div class="fcode ${F.wrap ? 'wrap' : ''}" data-k="fcode">${how || !path ? empty({ k: 'f' + t.id, part: true, title: (how || l?.error || 'Pick a file').replace(/\.$/, ''), text: how || l?.error ? '' : 'The list is behind the folder above.', act: how && path && t.changed?.some(x => x.path === path) ? h`<a class="vo6" href="#/task/${t.id}/review">See the change</a>` : '' }) : ''}${c?.kept ? h`<p class="kept1">Kept in the conversation. The file itself is gone.</p>` : ''}${c && !how ? look(t, path, c) : ''}<div class="ls" id="fcode" data-own data-k="own"></div><div class="curs1" data-own data-k="curs1"></div></div>`
 }
 
 // ---- the panel

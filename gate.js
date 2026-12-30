@@ -1,5 +1,6 @@
 // Approvals as a console: how long agents waited for each answer, who asked and how risky it was,
 // what may pass without you, and every answer in a log. The parts filter each other.
+import { empty } from './void.js'
 import { badge, clock, day, dur, h, icon, now } from './core.js'
 import { S, agent, all, mark, median, midnight, queue } from './store.js'
 import { projects } from './start.js'
@@ -85,7 +86,7 @@ export function gate() {
       <div class="glide seg" role="group" aria-label="Period">${[['day', 'Today'], ['week', '7 days'], ['all', 'All']].map(([k, w]) => h`<button data-act="gatespan" data-v="${k}" aria-pressed="${G.span === k}">${w}</button>`)}</div>
       ${G.cell ? h`<button class="gch add" data-act="gatecell" data-v="${G.cell}">${mark(G.cell.split('|')[0])}${RISK.find(r => r[0] === G.cell.split('|')[1])[1]}${icon('x')}</button>` : ''}
       <span class="push row">${low.length > 1 ? h`<button class="btn go" data-act="allowlow">Allow ${low.length} low-risk</button>` : ''}${raw?.length ? h`<a class="btn" href="/api/decisions.csv" download>Export CSV</a>` : ''}</span></header>
-    ${!raw ? h`<p class="mute">Loading…</p>` : !raw.length ? h`<div class="calm"><b>No answers yet</b>The first request from an agent starts the record.</div>` : h`<section class="ga1">
+    ${!raw ? h`<p class="mute">Loading…</p>` : !raw.length ? empty({ k: 'gate', part: true, title: 'No answers yet', text: 'The first request from an agent starts the record.' }) : h`<section class="ga1">
       <dl class="ga2">${stat('Answers', rows.length)}${stat('Passed by rule', per(rows.length - asked.length), '%', `${rows.length - asked.length} without you`)}${stat('Median wait', dur(median(waits)))}${stat('Longest wait', dur(Math.max(0, ...waits)))}${stat('Denied', deny, '', `${per(deny)}% of all`)}</dl>
       <div class="ga3"><div><h2>Time each agent waited<span class="gkey"><i></i>You answered<i class="high"></i>High risk or denied<i class="by"></i>By rule${asked.length > 2 ? h`<i class="mid"></i>Median` : ''}</span></h2>${rows.length ? chart(rows) : h`<p class="mute" style="padding:30px 0">Nothing in this period.</p>`}</div><div><h2>Platform and risk</h2>${matrix()}</div></div></section>
     <section class="ga1"><h2 class="ga9">Passes without asking</h2>${rules(ps.filter(([p]) => !G.repo || p === G.repo))}</section>

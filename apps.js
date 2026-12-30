@@ -1,4 +1,5 @@
 // Integrations: tools an agent can use while it works. A connection is written into the platform's own settings, by the platform's own command.
+import { empty } from './void.js'
 import { get, h, icon, many, post, toast } from './core.js'
 import { agent, changed, mark, usable } from './store.js'
 import { brand, known } from './brands.js'
@@ -94,7 +95,7 @@ export function apps(route = [], seek = '') {
   const have = [...at.values()].sort((a, b) => Object.values(b.by).some(x => x.state === 'on') - Object.values(a.by).some(x => x.state === 'on') || a.name.localeCompare(b.name)), live = have.filter(t => Object.values(t.by).some(x => x.state === 'on')), wait = have.filter(t => Object.values(t.by).some(x => x.state === 'signin'))
   if (route[1]) {
     const c = d.catalog.find(a => a.id === route[1]), t = have.find(t => t.key === route[1] || c && t.app === c.id), back = h`<header class="bar1"><a class="tool" href="#/tools" aria-label="All tools" title="All tools">${icon('back')}</a><h1 class="sr">Tools</h1></header>`
-    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : h`<div class="calm"><b>No tool with this name</b></div>`}</div></div>`
+    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : empty({ k: 'tool', part: true, title: 'No tool with this name', act: h`<a class="vo6" href="#/tools">All tools</a>` })}</div></div>`
   }
   const q = q0, hit = a => (!q || `${a.name} ${a.group || ''} ${a.text || ''}`.toLowerCase().includes(q)) && (APPS.cat !== 'on' || at.has(a.id || a.key)) && (APPS.cat !== 'free' || a.free)
   const groups = [...new Set(d.catalog.map(a => a.group))].map(g => [g, d.catalog.filter(a => a.group === g && hit(a))]).filter(x => x[1].length), more = have.filter(t => !t.app && hit(t))

@@ -1,4 +1,5 @@
 // Routes, the frame around every page, and everything a click or key does.
+import { empty } from './void.js'
 import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js'
 import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js'
 import { home } from './home.js'
@@ -14,6 +15,9 @@ import { DECK } from './deck.js'
 import { DESIGN, looked } from './design.js'
 import { PVACT } from './preview.js'
 import { T1, whenPick } from './clock.js'
+import './edge.js'
+import { LOSTACT, lost } from './lost.js'
+import { VOICE, met, pace } from './voice.js'
 import { Z1 } from './crew1.js'
 import { ATTACH, U1, held, uploading } from './attach.js'
 import { rolls } from './affect.js'
@@ -52,7 +56,6 @@ import { paintScene, pickTurn } from './scene.js'
 import { M, name, picks, roomRepo, team, typed } from './team.js'
 import { LINK, connect as link } from './connect.js'
 import { H, herd, origin } from './herd.js'
-import { play } from './write.js'
 import './hand.js'
 import { FINDER, finderKey, sessions } from './finder.js'
 import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js'
@@ -83,9 +86,9 @@ function draw() {
   // A page that can't be drawn says so, and leaves the rest of the frame working.
   const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
-  try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
-  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
-    <main class="main" id="main">${S.lost ? h`<div class="lost1" role="status" data-k="lost"><svg viewBox="0 0 74 16" width="74" height="16" aria-hidden="true"><path d="M12 8h50"/><circle class="b" cx="37" cy="8" r="2.500"/><circle cx="7" cy="8" r="4"/><circle class="o" cx="67" cy="8" r="4"/></svg><b>Reconnecting</b><span>Closed it? Start ${NAME} again.</span></div>` : ''}${view}</main></div>${shown}</div></div></div>`)
+  try { view = page() } catch (e) { console.error(e); view = empty({ k: 'bad', title: 'This page could not be shown', text: 'The rest of the site still works.', act: h`<button class="vo6" data-act="reload" title="${e.message}">Reload</button>` }) }
+  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}${lost()}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
+    <main class="main" id="main">${view}</main></div>${shown}</div></div></div>`)
   paintFile(mine || past)
   field()
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
@@ -132,7 +135,7 @@ function pane(q, at) {
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
     <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${solid('gear')}<span>Settings</span></a></div></aside>`
 }
-onChange(() => { draw(); looked() })
+onChange(() => { draw(); met(); looked() })
 S.told = told
 S.again = () => again()
 
@@ -175,7 +178,7 @@ async function arrive() {
   const [at, id, sub] = route
   if (at === 'settings') { if (PF.at !== 'settings') about(true) } else PF.from = location.hash || '#/'
   PF.at = at
-  if (leaving && leaving !== id) post('seen', { task: leaving }).catch(() => {})
+  if (leaving && leaving !== id && S.tasks[leaving]) post('seen', { task: leaving }).catch(() => {})
   if (at === 'task') {
     if (leaving !== id) { (R.from ||= {})[id] = S.tasks[id]?.seen; S.shownAt = now() }
     leaving = id
@@ -510,7 +513,6 @@ const ACT = {
     changed()
   },
   async swarmdemo() { origin($('newbox')); const r = await run('swarm', { demo: true }); if (r) { localStorage.see = 'live'; go(colonyOf(r.repo)); changed() } },
-  playfile: (e, d) => { play(S.tasks[d.id], d.path) },
   sift: (e, d) => { if (d.p) S.byPlat = S.byPlat === d.p ? '' : d.p; else { S.only = S.only === d.v ? '' : d.v; if (!d.v) S.byPlat = '' } changed() },
   ...GHACT, pflogin: () => github(() => about(true)), ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
   cursors(e) { H.on = e.target.checked; localStorage.cursors = H.on ? '1' : '0'; changed() },
@@ -565,7 +567,7 @@ const ACT = {
   palette() { pal = { q: '', i: 0 }; draw(); $('palq').focus() },
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
-  ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...SKACT, ...BASEACT,
+  ...VOICE, ...LOSTACT, ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...SKACT, ...BASEACT,
   settings: () => go('settings/profile'),
   welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
@@ -645,6 +647,7 @@ document.addEventListener('change', async e => {
   if (p === 'gaterepo') { G.repo = v; G.cell = ''; G.hit = null; return changed() }
   if (e.target.classList.contains('ownname')) return run('crew', { engine: e.target.dataset.platform, name: v })
   if (p?.startsWith('when') || 'when' in e.target.dataset) { whenPick(p || 'at', v); return changed() }
+  if (p === 'pace') return pace(v)
   if (p === 'model') N.model = v
   else if (p === 'engine') { N.engine = v; N.model = '' }
   else if (p === 'way') way1(v)
@@ -770,6 +773,7 @@ document.addEventListener('keydown', e => {
 
 const tip = $('tip')
 // Once pressed it has said what it had to say, and a page in a frame does not tell when the pointer moved onto it.
+document.addEventListener('edge', () => ACT.env())
 document.addEventListener('pointerdown', () => { tip.hidden = true }, true)
 document.addEventListener('pointerout', e => { if (e.relatedTarget?.localName === 'iframe' || !e.relatedTarget) tip.hidden = true })
 document.addEventListener('pointerover', e => {

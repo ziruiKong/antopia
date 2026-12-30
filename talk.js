@@ -16,6 +16,7 @@ import { E, around } from './around.js'
 import { earlier, joint, mine1 } from './before.js'
 import { looking, passedOn, remark } from './visit.js'
 import { SAYS, cell, opened, pill } from './skills.js'
+import { listen } from './voice.js'
 
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
 const file = p => p.split(/[\\/]/).at(-1)
@@ -33,7 +34,7 @@ function tool(s, live) {
     <div class="fd"><div><div class="in2">${k === 'e' && !bad ? h`<div class="pn ${long && !all ? 'capd' : ''}">${lines(cut(rows))}</div>` : h`<pre class="pn ${bad ? 'err' : ''} ${long && !all && k !== 'x' ? 'capd' : ''}">${out.length ? cut(out).join('\n') : busy ? 'Waiting for output' : 'No output'}</pre>`}${long ? unfold(s.id + '+', all, `${n} lines`, h`data-was="${all ? 1 : ''}"`) : ''}</div></div></div></div>`
 }
 /** What you can do with one message. A checkpoint is kept each time you write, so its files can come back. */
-const acts = (s, t) => h`<div class="mact"><button data-act="copy" data-id="${s.id}" aria-label="Copy" title="Copy">${icon(S.copied === s.id ? 'check' : 'copy')}</button>${t ? h`<button data-act="keepmsg" data-id="${s.id}" aria-label="Keep as a ready-made request" title="Keep as a ready-made request">${icon('star')}</button><button data-act="again" data-id="${s.id}" aria-label="Write this again" title="Edit and send again">${icon('pen')}</button>${s.cp && ['review', 'stopped', 'failed'].includes(t.state) ? h`<button data-act="rewind" data-id="${s.id}" title="Put the files back to how they were before this message">${icon('undo')}<span>Go back to here</span></button>` : ''}` : ''}</div>`
+const acts = (s, t) => h`<div class="mact ${t || !S.voice ? '' : 'keep1'}">${t ? '' : listen(s.id)}<button data-act="copy" data-id="${s.id}" aria-label="Copy" title="Copy">${icon(S.copied === s.id ? 'check' : 'copy')}</button>${t ? h`<button data-act="keepmsg" data-id="${s.id}" aria-label="Keep as a ready-made request" title="Keep as a ready-made request">${icon('star')}</button><button data-act="again" data-id="${s.id}" aria-label="Write this again" title="Edit and send again">${icon('pen')}</button>${s.cp && ['review', 'stopped', 'failed'].includes(t.state) ? h`<button data-act="rewind" data-id="${s.id}" title="Put the files back to how they were before this message">${icon('undo')}<span>Go back to here</span></button>` : ''}` : ''}</div>`
 const NONE = l => l.filter(x => x.kind === 'tool' && x.t1 == null)
 /** What one step used: the edits and commands themselves, or the words that were exchanged. */
 export const inner = (g, all) => h`<div class="tgl">${all.map(s => s.kind === 'tool' && s.name !== 'AskUserQuestion' ? tool(s) : h`<div class="pn2 ${s.kind === 'wait' ? 'mono' : ''}" data-k="${s.id}">${s.kind === 'model' ? md(ownWords(s.text)) : s.name === 'brief' ? h`<pre>${s.text}</pre>` : ticks(s.label)}</div>`)}</div>`

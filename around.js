@@ -13,7 +13,7 @@ export function look(id) {
   E.busy = true; E.at = now()
   get('around?id=' + id).then(d => { E.of[id] = d; changed() }).catch(() => { }).finally(() => { E.busy = false })
 }
-setInterval(() => { if (!document.hidden && document.querySelector('.env1')) changed() }, 3000)
+setInterval(() => { if (!document.hidden && E.on && document.querySelector('.env1')) changed() }, 3000)
 
 const bar = (ic, name, pct, tip, pace) => h`<div class="ev3" data-k="${name}" title="${tip}">${icon(ic)}<span>${name}</span><span class="ev4 ${pct >= 90 ? 'high' : ''}"><i style="width:${Math.min(100, pct)}%"></i>${pace != null ? h`<u style="left:${(pace * 100).toFixed(1)}%"></u>` : ''}</span><b class="num">${pct}%</b></div>`
 /** The small mark on the bar is where even use would be by now. */
@@ -29,15 +29,13 @@ function todo(spans) {
 }
 export function around(t, f) {
   if (F.out) return ''
-  if (!E.on) return h`<button type="button" class="env2" data-act="env" data-k="env2" aria-label="Show the details" title="Show the details">${icon('slim1')}</button>`
-  const fold = h`<button type="button" class="env3" data-act="env" aria-label="Put the details away" title="Put away">${icon('fold1')}</button>`
   const d = E.of[t.id], sum = k => t.changed.reduce((a, x) => a + x[k], 0), over = ['merged', 'discarded'].includes(t.state), [vc, vw] = verdict(t.verdict, t.changed.length)
   const help = f.spans.filter(s => s.kind === 'tool' && ['Agent', 'Task'].includes(s.name)), live = help.filter(s => s.t1 == null).length, met = f.spans.filter(s => s.kind === 'note' && ['ask', 'reply'].includes(s.name)).length
   const id = t.plays || t.engine, lim = d?.limits?.[id], used = f.spans.findLast(s => s.kind === 'model' && s.lane === 'main' && s.tok), ctx = used && used.tok[0] + used.tok[2] + used.tok[3], ed = d && (d.editors.find(e => e.id === localStorage.editor) || d.editors[0])
   const open = S.wide['ev' + t.id] ?? help.length < 4
   const list = todo(f.spans), did = list.filter(x => x[1] === 'completed').length, crew = partsOf(t), cost = t.cost || t.est, made = t.changed.filter(x => /\.(png|jpe?g|svg|xlsx|csv|ipynb|pdf|docx|pptx|md|html?)$/i.test(x.path)).slice(0, 6), key = 'el' + t.id, all1 = S.wide[key]
-  return h`<aside class="beside env1" data-k="env" aria-label="Around this task">
-    ${d ? h`<section data-k="o" class="opn2"><div class="ev1"><button data-act="openin" data-id="${t.id}" data-v="${ed?.id || 'folder'}">${ed ? ed.id === 'cursor' ? mark('cursor') : h`<img src="/api/editor.svg?id=${ed.id}" alt="" width="16" height="16">` : icon('folder')}<span>${ed ? `Open in ${ed.name}` : 'Open the folder'}</span></button>${ed ? h`<label class="sel"><select data-pick="openin" data-id="${t.id}" aria-label="Open with">${d.editors.map(e => h`<option value="${e.id}" ${e === ed ? 'selected' : ''}>${e.name}</option>`)}<option value="folder">File Explorer</option></select>${icon('down')}</label>` : ''}</div>${fold}</section>` : h`<section data-k="o" class="opn2"><div class="ev1"></div>${fold}</section>`}
+  return h`<button type="button" class="edge" data-act="env" data-k="edge" aria-expanded="${E.on}" aria-label="${E.on ? 'Put the details away' : 'Show the details'}"><i></i></button><div class="env0" data-k="env0" ${E.on ? '' : 'inert'}><aside class="beside env1" data-k="env" aria-label="Around this task">
+    ${d ? h`<section data-k="o" class="opn2"><div class="ev1"><button data-act="openin" data-id="${t.id}" data-v="${ed?.id || 'folder'}">${ed ? ed.id === 'cursor' ? mark('cursor') : h`<img src="/api/editor.svg?id=${ed.id}" alt="" width="16" height="16">` : icon('folder')}<span>${ed ? `Open in ${ed.name}` : 'Open the folder'}</span></button>${ed ? h`<label class="sel"><select data-pick="openin" data-id="${t.id}" aria-label="Open with">${d.editors.map(e => h`<option value="${e.id}" ${e === ed ? 'selected' : ''}>${e.name}</option>`)}<option value="folder">File Explorer</option></select>${icon('down')}</label>` : ''}</div></section>` : ''}
     <section data-k="g">
       <button class="ev1" data-act="evcopy" data-v="${t.branch}" title="Copy the branch name">${icon(S.copied === t.branch ? 'check' : 'graph')}<span class="cut">${t.branch}</span></button>
       <a class="ev1" href="#/task/${t.id}/review">${icon('file')}<span>Changes <span class="mute">${over ? 'in' : 'vs'} ${t.base_branch}</span></span><span class="push">${!t.changed.length ? h`<span class="mute">None</span>` : sum('add') + sum('del') ? grew(sum('add'), sum('del')) : many(t.changed.length, 'file')}</span></a>
@@ -52,5 +50,5 @@ export function around(t, f) {
     <section data-k="u"><div class="ev3 ev6">${icon('clock')}<span>At work</span><b class="num push">${dur(spent(t, 'running'))}</b></div>${cost ? h`<div class="ev3 ev6" title="${t.cost ? 'As the platform reports it' : 'Worked out from its tokens at list price'}">${icon('cost')}<span>Cost</span><b class="num push">${t.cost || cost < .01 ? '' : '≈ '}${money(cost)}</b></div>` : ''}
       ${t.passed || t.asked_you ? h`<a class="ev1" href="#/approvals" title="${t.passed || 0} stayed in its own copy and went ahead. ${t.asked_you || 0} came to you">${icon('lock')}<span>Permissions</span><span class="push mute num">${t.asked_you ? `${t.asked_you} asked, ` : ''}${t.passed || 0} passed</span></a>` : ''}</section>
     ${lim || ctx ? h`<section data-k="l">${lim ? h`<p class="ev5">${mark(id)}${plat(t).name.replace(' (practice)', '')} account</p>${limit('clock', 'Session', lim.session)}${limit('trace', 'Weekly', lim.week)}` : ''}${context(t, f)}</section>` : ''}
-    ${d && !over ? h`<section data-k="p" class="ev10">${[['CPU', d.pc.cpu], ['Memory', d.pc.memory], ['Disk', d.pc.disk]].filter(x => x[1] != null).map(([n, v]) => h`<div data-k="${n}" title="${v}% of this computer's ${n === 'CPU' ? 'processor' : n.toLowerCase()} in use"><span>${n}</span><b class="num">${v}%</b><span class="ev4 ${v >= 90 ? 'high' : ''}"><i style="width:${v}%"></i></span></div>`)}</section>` : ''}</aside>`
+    ${d && !over ? h`<section data-k="p" class="ev10">${[['CPU', d.pc.cpu], ['Memory', d.pc.memory], ['Disk', d.pc.disk]].filter(x => x[1] != null).map(([n, v]) => h`<div data-k="${n}" title="${v}% of this computer's ${n === 'CPU' ? 'processor' : n.toLowerCase()} in use"><span>${n}</span><b class="num">${v}%</b><span class="ev4 ${v >= 90 ? 'high' : ''}"><i style="width:${v}%"></i></span></div>`)}</section>` : ''}</aside></div>`
 }

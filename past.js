@@ -1,5 +1,6 @@
 // One past session. Above: what it used, and every turn as a bar in the order it happened.
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
+import { empty } from './void.js'
 import { fileList, filesPage } from './shown.js'
 import { oldOne } from './files.js'
 import { ago, count, day, dur, h, icon, many, md, money, now, unfold } from './core.js'
@@ -67,9 +68,9 @@ export function session(id, n) {
   if (typeof n !== 'number') return reading(id, n)
   const s = S.sess[id], info = seek(id), [name] = called(info)
   if (!s) return h`<div class="page"><div class="calm"><b>Reading the session…</b>${info ? `${size(info.size)} on disk. Large ones take a few seconds.` : ''}</div></div>`
-  if (s.error) return h`<div class="page"><div class="calm"><b>This session can't be read</b>${s.error}</div></div>`
+  if (s.error) return empty({ k: id, title: 'This session can’t be read', text: s.error })
   const ts = s.turns
-  if (!ts.length) return h`<div class="page"><div class="calm"><b>Nothing was asked here</b>This session holds no messages.</div></div>`
+  if (!ts.length) return empty({ k: id, title: 'Nothing was asked here', text: 'This session holds no messages.' })
   const sum = k => ts.reduce((a, t) => a + (t[k] || 0), 0), cost = sum('cost'), secs = sum('secs'), steps = sum('tools'), bad = sum('errors'), hit = ts.filter(t => t.errors).length
   const top = ts.map(t => t.cost || 0).sort((a, b) => b - a).slice(0, 10).reduce((a, c) => a + c, 0), long = Math.max(...ts.map(t => t.secs))
   const from = date(ts[0].t0), till = date(ts.at(-1).t0), pick = n ?? first(s)

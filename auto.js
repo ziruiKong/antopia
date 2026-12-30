@@ -1,6 +1,6 @@
 // What runs by itself after an agent finishes, and what it did for one task.
 import { h, icon, many } from './core.js'
-import { S, agent, handed, mine, mark } from './store.js'
+import { S, agent, handed, mine, mark, verdict } from './store.js'
 import { HAND } from './compose.js'
 
 export const A = { on: false }
@@ -29,13 +29,16 @@ export function gate(t) {
   if (!a || !['running', 'review', 'merged'].includes(t.state)) return ''
   if (t.state === 'merged' && !a.merged && !a.fixes && !r) return ''        // the sign beside the title says it already
   const now = t.verifying ? 'test' : a.step, tested = ['backed', 'docs'].includes(t.verdict)
+  // What the page below says anyway is left out: the strip is there for work in progress, and for a reason you would not see otherwise.
+  const said = a.ok || !a.why || a.why === verdict(t.verdict)[1] || /^(No files changed|Several tried this)/.test(a.why), busy = now || r || a.fixes
+  if (t.state === 'review' && !busy && said) return ''
   const stage = (k, st, w, ic) => h`<li class="${st}" data-k="${k}">${st === 'at' ? h`<i class="spin"></i>` : ic || icon(st === 'ok' ? 'check' : st === 'no' ? 'x' : 'ask')}<span>${w}</span></li>`
-  const l = [stage('test', now === 'test' ? 'at' : tested ? 'ok' : t.verdict === 'failed' ? 'no' : 'off', now === 'test' ? 'Testing' : t.verdict === 'docs' ? 'Only documents' : tested ? 'Tests pass' : t.verdict === 'failed' ? 'Tests fail' : 'Not tested')]
+  const l = t.state === 'review' && !busy ? [] : [stage('test', now === 'test' ? 'at' : tested ? 'ok' : t.verdict === 'failed' ? 'no' : 'off', now === 'test' ? 'Testing' : t.verdict === 'docs' ? 'Only documents' : tested ? 'Tests pass' : t.verdict === 'failed' ? 'Tests fail' : 'Not tested')]
   if (a.fixes) l.push(stage('fix', 'ok', a.fixes > 1 ? `Fixed itself, ${a.fixes} tries` : 'Fixed itself', icon('undo')))
   if (now === 'cross' || r) l.push(stage('cross', now === 'cross' ? 'at' : r.findings.length ? 'no' : 'ok', now === 'cross' ? `${agent(a.by).name} is reading it` : r.findings.length ? `${agent(r.by).name} raises ${many(r.findings.length, 'point')}` : `${agent(r.by).name} agrees`, now === 'cross' ? '' : mark(r.by)))
   if (t.state === 'merged') l.push(stage('end', 'ok', a.merged ? 'Merged by itself' : 'Merged by you'))
   else if (now === 'merge') l.push(stage('end', 'at', 'Merging'))
-  else if (t.state === 'review') l.push(stage('end', a.ok ? 'go' : 'you', a.ok ? 'Ready to merge' : a.why, icon(a.ok ? 'check' : 'you')))
+  else if (t.state === 'review' && (a.ok || !said)) l.push(stage('end', a.ok ? 'go' : 'you', a.ok ? 'Ready to merge' : a.why, icon(a.ok ? 'check' : 'you')))
   return h`<ol class="apg" data-k="gate" aria-label="Automatic checks">${l}</ol>`
 }
 /** One line for a small place: what happens now, or why it is yours. */

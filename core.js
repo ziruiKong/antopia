@@ -1,7 +1,12 @@
 // Small helpers: safe templates, patching the page in place, the server, time.
 
 export const NAME = document.querySelector('meta[name=product]').content
-export const TOKEN = document.querySelector('meta[name=token]').content
+export let TOKEN = document.querySelector('meta[name=token]').content
+/** After a restart the program has a new key; the page asks for it, so that nothing you typed is lost to a reload. */
+export async function rekey() {
+  const m = /<meta name="?token"? content="([\w-]{20,})"/.exec(await fetch(location.pathname, { cache: 'no-store' }).then(r => r.text()).catch(() => ''))
+  if (m) TOKEN = m[1]
+}
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 export const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c])
@@ -140,7 +145,7 @@ const P = {
   eye: '<path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/>', wrap: '<path d="M2.5 4h11M2.5 8h8.4a2.1 2.1 0 0 1 0 4.2H8.6M10 10.4l-1.7 1.8L10 14M2.5 12.2h3"/>', tree: '<path d="M3 2.8v8.4a1 1 0 0 0 1 1h4M3 6h5"/><rect x="8.5" y="4.3" width="4.8" height="3.4" rx=".9"/><rect x="8.5" y="10.4" width="4.8" height="3.4" rx=".9"/>', panel: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M9.6 3v10"/>', side: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M6.2 3v10"/>', gate: '<path d="M8 2.3l4.8 1.8v3.6c0 3-2 5-4.8 6-2.8-1-4.8-3-4.8-6V4.1z"/><path d="M5.9 8l1.5 1.5 2.8-3"/>', undo: '<path d="M5.5 4L3 6.5 5.5 9M3.2 6.5h6a3.3 3.3 0 0 1 0 6.6H7"/>', send: '<path d="M8 13V3.6M4 7.4l4-4 4 4"/>', copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M10.5 3.2H4.6a1.6 1.6 0 0 0-1.6 1.6v5.7"/>', pen: '<path d="M10.6 3.2l2.2 2.2L6 12.2l-2.9.7.7-2.9z"/>', star: '<path d="M4 3h8v10l-4-2.8L4 13z"/>',
   play: '<path d="M5 3.500v9l7.500-4.500z"/>',
   fold1: '<rect x="2.200" y="3" width="11.600" height="10" rx="1.800"/><path d="M9.800 3v10M5 6.200L6.800 8 5 9.800"/>', slim1: '<rect x="2.200" y="3" width="11.600" height="10" rx="1.800"/><path d="M9.800 3v10M6.800 6.200L5 8l1.800 1.800"/>',
-  panel1: '<rect x="2.500" y="3.500" width="11" height="9" rx="1.600"/><path d="M5 8h6M6.500 6.500L5 8l1.500 1.500M9.500 6.500L11 8l-1.500 1.500"/>', screen1: '<rect x="2.200" y="3" width="11.600" height="7.800" rx="1.400"/><path d="M6 13.200h4M8 10.800v2.400"/>', phone1: '<rect x="4.800" y="2.200" width="6.400" height="11.600" rx="1.600"/><path d="M7.300 11.800h1.400"/>', again1: '<path d="M12.800 8a4.800 4.800 0 1 1-1.500-3.500M12.900 2.600v2.700h-2.700"/>',
+  say1: '<path d="M2.500 6.200h2.300L8.300 3.200v9.600L4.800 9.800H2.500z"/><path d="M10.600 6a2.900 2.900 0 010 4M12.500 4.200a5.400 5.400 0 010 7.600"/>', dl1: '<path d="M8 2.800v7M5 7l3 3 3-3M3 13h10"/>', panel1: '<rect x="2.500" y="3.500" width="11" height="9" rx="1.600"/><path d="M5 8h6M6.500 6.500L5 8l1.500 1.500M9.500 6.500L11 8l-1.500 1.500"/>', screen1: '<rect x="2.200" y="3" width="11.600" height="7.800" rx="1.400"/><path d="M6 13.200h4M8 10.800v2.400"/>', phone1: '<rect x="4.800" y="2.200" width="6.400" height="11.600" rx="1.600"/><path d="M7.300 11.800h1.400"/>', again1: '<path d="M12.800 8a4.800 4.800 0 1 1-1.500-3.500M12.900 2.600v2.700h-2.700"/>',
   aim: '<path d="M7.200 7.200l6.300 2.300-2.700 1.300-1.300 2.700zM2.500 5V3.500a1 1 0 0 1 1-1H5M8.500 2.500h1.500a1 1 0 0 1 1 1V5M2.500 8.500V10a1 1 0 0 0 1 1H5"/>', grow1: '<path d="M6 2.800H3.800a1 1 0 0 0-1 1V6M10 2.800h2.200a1 1 0 0 1 1 1V6M6 13.200H3.800a1 1 0 0 1-1-1V10M10 13.200h2.200a1 1 0 0 0 1-1V10"/>',
   stop: '<rect x="4.5" y="4.5" width="7" height="7" rx="1"/>', plus: '<path d="M8 3.5v9M3.5 8h9"/>', minus: '<path d="M3.5 8h9"/>',
   back: '<path d="M9.5 3.5L5 8l4.5 4.5"/>', right: '<path d="M6.5 3.5L11 8l-4.5 4.5"/>', down: '<path d="M3.5 6.5L8 11l4.5-4.5"/>',

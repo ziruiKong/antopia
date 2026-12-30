@@ -116,4 +116,3 @@ export async function play(t, path) {
   layer.innerHTML = ''; P1.on = ''; P1.stop = null
   changed()
 }
-export const playButton = (t, path) => edits(t.id, path).length ? h`<button class="tool" data-act="playfile" data-id="${t.id}" data-path="${path}" aria-pressed="${!!P1.on}" title="${P1.on ? 'Stop' : `Watch ${t.call} write this`}" aria-label="${P1.on ? 'Stop' : 'Watch the edits'}">${icon(P1.on ? 'stop' : 'play')}</button>` : ''

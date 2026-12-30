@@ -1,5 +1,6 @@
 // The team's room: one channel per project where you and every agent write in turn, whatever
 // platform it runs on. Name someone with @ and it is theirs; name a platform with no work here and it starts.
+import { empty, fresh } from './void.js'
 import { clock, dur, grew, h, icon, md, now, plainly, ticks, toEnd } from './core.js'
 import { S, all, agent, face, mark, plat, practice, usable } from './store.js'
 import { tree } from './tree.js'
@@ -83,7 +84,7 @@ function openers(repo, ts) {
 
 export function team() {
   const repo = roomRepo()
-  if (!repo) return h`<div class="page slim"><div class="top"><div><h1>Team</h1></div></div><div class="calm"><b>The room is empty</b>It opens with your first task. <button class="link" data-act="newchat">Start one</button></div></div>`
+  if (!repo) return empty({ k: 'team', title: 'The room is empty', text: 'It opens with your first task.', act: fresh() })
   const list = rooms(), ids = projects().map(([r]) => r), name = list.find(([r]) => r === repo)[1]
   const ts = all().filter(t => t.repo === repo), l = [...S.room.filter(e => e.repo === repo), ...farSaid(repo)].sort((a, b) => a.t - b.t), on = ts.filter(t => HERE.includes(t.state)), next = ts.filter(t => t.state === 'queued')
   let last = null

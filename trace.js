@@ -1,4 +1,5 @@
 // Where time and money went: a waterfall for one run, live or past.
+import { empty } from './void.js'
 import { count, dur, h, icon, many, money, now, ticks, plainly } from './core.js'
 import { S } from './store.js'
 import { flame } from './flame.js'
@@ -16,7 +17,7 @@ export function waterfall(spans, live, t) {
   const t1n = now()
   const S1 = s => s.t1 ?? (live ? t1n : s.t0)
   const real = spans.filter(s => s.kind !== 'user')
-  if (!real.length) return h`<div class="calm"><b>Nothing recorded yet</b>Steps appear here as the agent works.</div>`
+  if (!real.length) return empty({ k: 'trace', part: true, title: 'Nothing recorded yet', text: 'Steps appear here as the agent works.' })
   const t0 = Math.min(...spans.map(s => s.t0)), t1 = Math.max(...spans.map(S1)), len = Math.max(.5, t1 - t0)
   const iv = k => real.filter(s => s.kind === k && !s.sub).map(s => [s.t0, S1(s)])
   const waits = union(iv('wait'))

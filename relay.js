@@ -1,5 +1,6 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
+import { empty } from './void.js'
 import { h, icon, many, plainly, ticks, unfold } from './core.js'
 import { S, all, mine, bill, face, mark, plat } from './store.js'
 import { proofs, source } from './team.js'
@@ -30,7 +31,7 @@ export function relay() {
   const s = sw(), last = mine().at(-1), ts = mine().filter(t => (s ? s.tasks.some(x => x.id === t.id) : t.repo === last?.repo) && t.state !== 'discarded').slice(-8), P = pairs(ts)
   return h`<div class="relay" data-k="relay"><div class="lane"><svg id="rsvg" data-own aria-hidden="true"></svg>
     <div class="rcards">${ts.map(card)}</div>
-    ${P.length ? h`<div class="rcols">${P.map(col)}</div>` : S.old ? h`<div class="calm"><b>One agent did all of this</b>What an agent gives to its helpers, and what comes back, shows up here.</div>` : h`<div class="calm"><b>Nothing has been passed on yet</b>Questions, findings and finished parts that go from one agent to another show up here.</div>`}</div></div>`
+    ${P.length ? h`<div class="rcols">${P.map(col)}</div>` : S.old ? empty({ k: 'relay', part: true, title: 'One agent did all of this', text: 'What an agent gives to its helpers, and what comes back, shows up here.' }) : empty({ k: 'relay', part: true, title: 'Nothing has been passed on yet', text: 'Questions, findings and finished parts that go from one agent to another show up here.' })}</div></div>`
 }
 function card(t) {
   const next = all().filter(o => o.state === 'queued' && o.after.includes(t.id)), d = t.doing

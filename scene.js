@@ -1,5 +1,6 @@
 // An old conversation through the same eyes as a colony: its agent and the helpers it sent out,
 // drawn by the very views a project has. While one is drawn, it stands in for the project's own tasks.
+import { empty } from './void.js'
 import { day, dur, get, h, icon, many, plainly, raw, unfold } from './core.js'
 import { S, agent, changed, mark, usable } from './store.js'
 import { desks1 } from './floor.js'
@@ -45,7 +46,7 @@ export function scene1(id, v) {
   if (v === 'replay' && !turns) return hush()
   if (!d) { queueMicrotask(() => load(id, n)); return hush() }
   if (!d.r) return d.error ? h`<div class="calm"><b>This can't be read</b>${d.error}</div>` : hush()
-  if (!d.r.tasks.length) return h`<div class="calm"><b>Only words were exchanged here</b>No tool was used and no helper was sent.</div>`
+  if (!d.r.tasks.length) return empty({ k: 'scene', part: true, title: 'Only words were exchanged here', text: 'No tool was used and no helper was sent.' })
   if (v === 'handoffs' && d.r.tasks.length === 1) return turns ? duet(id, d.r.tasks[0], turns) : hush()
   const draw = { live: desks1, graph, handoffs: relay, replay }[v]
   const page = String(within(d.r, draw, v === 'replay' && turns.length > 1 ? which(id, turns, n) : '')).replace(/#\/task\/(o\d+)[^"]*/g, (_, o) => { const t = d.r.tasks.find(t => t.id === o); return `#/traces/${encodeURIComponent(id)}${t?.turn != null ? '/' + t.turn : ''}` }).replace(/ data-ant="o\d+"/g, '')

@@ -9,8 +9,11 @@ const MODES = [['auto', 'panel1', 'As wide as this panel'], ['desk', 'screen1', 
 const modeOf = key => PV.mode[key] || 'auto'
 const calm = s => String(s ?? '').replace(/[\u0000-\u001f`]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-/** Its tools: how wide, and once more from the start. A page drawn for one size has no other width. */
-export const sizes = (key, wide) => h`${wide ? '' : h`<span class="pvm" role="group" aria-label="Width">${MODES.map(([k, i, w]) => h`<button class="tool" data-act="pvmode" data-id="${key}" data-v="${k}" aria-pressed="${modeOf(key) === k}" aria-label="${w}" title="${w}">${icon(i)}</button>`)}</span>`}<button class="tool" data-act="pvagain" data-id="${key}" aria-label="Load it again" title="Load it again">${icon('again1')}</button>`
+/** Its tools: how wide, in one button that goes round, and once more from the start. A page drawn for one size has no other width. */
+export const sizes = (key, wide) => {
+  const i = MODES.findIndex(m => m[0] === modeOf(key)), [, ic, w] = MODES[i], n = MODES[(i + 1) % 3]
+  return h`${wide ? '' : h`<button class="tool" data-act="pvmode" data-id="${key}" data-v="${n[0]}" aria-label="Width: ${w}" title="${w}. Press for: ${n[2].toLowerCase()}">${icon(ic)}</button>`}<button class="tool" data-act="pvagain" data-id="${key}" aria-label="Load it again" title="Load it again">${icon('again1')}</button>`
+}
 
 export function page2(url, key, wide, shut, t) {
   url += PV.bump[key] ? '&r=' + PV.bump[key] : ''

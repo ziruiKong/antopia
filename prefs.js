@@ -49,6 +49,11 @@ const SECTIONS = {
     ['Your data', [
       r('Where it lies', a1().home || 'In your user folder.', a1().home ? btn('evcopy', S.copied === a1().home ? 'Copied' : 'Copy path', S.copied === a1().home ? 'check' : 'copy', h`data-v="${a1().home}"`) : ''),
       r('Your decisions', 'Every answer you gave an agent, with how long it waited.', h`<a class="btn" href="/api/decisions.csv" download>${icon('file')}Download</a>`)]]]],
+  voice: ['Voice', 'say1', 'Answers read aloud on this computer', () => [['', !S.voice ? [r('Not on this computer', 'The voice needs Windows on an ordinary 64-bit processor.', '')] : [
+    r('Read answers aloud', 'The answer you have open is read when it is done. Of other work you hear that it is done, or that it waits for you.', sw('sayauto', localStorage.sayit === '1')),
+    r('Pace', 'How fast it speaks.', sel('pace', localStorage.pace || '1', [['.85', 'Calm'], ['1', 'Normal'], ['1.2', 'Brisk'], ['1.4', 'Fast']])),
+    r('The voice', S.voice.ready ? 'On this computer. What it reads never leaves it.' : S.voice.say ? (S.voice.say === 'Downloading' ? `Getting it, ${Math.round(S.voice.at / .85 * 100)}%` : S.voice.say) : S.voice.bad || `Fetched once, ${Math.round(S.voice.size / 1e6)} MB. After that it needs no internet.`,
+      S.voice.ready ? h`${btn('sayhear', 'Hear it', 'say1')}${btn('saydrop', 'Remove', '')}` : S.voice.say ? h`<i class="spin"></i>` : btn('sayget', 'Get it', 'dl1', h`data-id="-"`))]]]],
   general: ['General', 'folder', 'This program and your projects', () => [['', [
     r('Start with Windows', 'Runs quietly in the background. The site’s Start button can open it too.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
     r('New projects go to', st().home || `A folder named ${NAME} in your user folder. It changes when you choose another one for a new project.`, ''),
@@ -64,7 +69,7 @@ const SECTIONS = {
     ['This week', [r('Tasks', 'Started in the last seven days.', h`<b class="num pf11">${week().length}</b>`), r('Cost', 'Reported by the platforms, or worked out from their prices.', h`<b class="num pf11">$${week().reduce((x, t) => x + (t.cost || t.est || 0), 0).toFixed(2)}</b>`), r('By day and by agent', 'Who worked when, on what, and how it went.', h`<a class="btn" href="#/agents">Open Agents</a>`)]]]],
 }
 const week = () => Object.values(S.tasks).filter(t => t.phases[0][0] > now() - 7 * 86400)
-const GROUPS = [['Personal', ['profile', 'preferences', 'notifications', 'privacy']], ['Workspace', ['general', 'agents', 'security', 'usage']]]
+const GROUPS = [['Personal', ['profile', 'preferences', 'voice', 'notifications', 'privacy']], ['Workspace', ['general', 'agents', 'security', 'usage']]]
 export const isSection = k => k in SECTIONS
 
 const row = (x, i) => h`<div class="${x.wide ? 'pf4 wide' : 'pf4'}" data-k="${typeof x.name === 'string' ? x.name : i}">${x.lead || ''}<div class="pf3"><b>${x.name}</b>${x.text ? h`<small>${x.text}</small>` : ''}</div>${x.ctl ? h`<div class="pf2">${x.ctl}</div>` : ''}</div>`

@@ -144,7 +144,7 @@ details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s
 .res .sign{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fill2);color:var(--mute)}.res .sign .i{width:13px;height:13px}.res.ok .sign{background:var(--workbg,var(--addbg));color:var(--work)}.res.err .sign{background:var(--badbg);color:var(--bad)}.res.warn .sign{background:var(--youbg);color:var(--you)}
 .res h2{font:550 15.5px/22px var(--head)}.res .prose{color:var(--mute);margin:2px 0 10px;max-width:78ch}.res .prose:empty{display:none}
 .ran summary{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;padding:4px 9px;border-radius:7px;background:var(--fill);cursor:pointer;transition:background-color .15s}.ran summary:hover{background:var(--fill2)}.ran summary>.i{width:12px;height:12px;color:var(--mute);transition:transform .22s var(--ease)}.ran[open] summary>.i{transform:rotate(180deg)}.ran summary span .i{display:block;width:13px;height:13px}.ran pre{background:var(--fill);border-radius:8px;padding:10px 12px;margin-top:6px;max-height:260px;overflow:auto}.ran+.ran{margin-top:6px}
-.res .more{margin-top:8px}.res .more[open]>summary{margin-bottom:8px}.prove{max-width:520px;margin-top:10px}.more .prove{margin-top:0}
+.res .more{margin-top:8px}.res .more[open]>summary{margin-bottom:8px}
 .fl{border-radius:10px;background:var(--card);box-shadow:var(--hair);overflow:clip}.fl>header{display:flex;align-items:baseline;gap:10px;padding:11px 16px}
 .fl .df{margin:0;border-radius:0;background:none;box-shadow:none;border-top:.5px solid var(--line2);scroll-margin-top:60px}.fl .df>header{padding:0 16px 0 0;gap:12px;transition:background-color .12s}.fl .df>header:hover{background:var(--fill)}.fl .df>header>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 0 10px 14px;text-align:left}.fl .df>header>button>.i{flex:none;width:13px;height:13px;color:var(--mute);transition:transform .22s var(--ease);transform:rotate(90deg)}.fl .shut>header>button>.i{transform:none}.fl .pm{flex:none}.fl .seen>header b{color:var(--mute)}
 .fl .body{border-top:.5px solid var(--line);padding:6px 0;animation:in .3s var(--ease)}.fl .hunk{padding:0;border:0}.gap{padding:4px 16px 4px 58px;color:var(--mute);font-size:12.5px;background:var(--fill);margin:6px 0}
@@ -162,7 +162,7 @@ details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s
 .top.sub{margin:30px 0 10px;align-items:center;gap:14px}.top.sub h2{font:550 15.5px/22px var(--head)}
 .past{display:grid;grid-template-columns:46px 18px minmax(0,1fr) 88px auto 84px 52px;align-items:center;gap:10px;padding:7px 16px;min-height:36px;transition:background-color .1s}.past+.past{border-top:.5px solid var(--line)}a.past:hover{background:var(--fill)}.past .mk{width:15px;height:15px}.past .bdg{justify-self:start}.past .r{text-align:right}
 /* several attempts at one task */
-.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:16px}.tries a{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--card);box-shadow:var(--hair);transition:box-shadow .15s}.tries a:hover{box-shadow:var(--hair2)}.tries a[aria-current]{box-shadow:0 0 0 1.5px var(--ink)}.tries .row{gap:8px;min-width:0}.tries .discarded{opacity:.55}
+
 /* messages and writing them */
 .mine{justify-self:end;display:grid;justify-items:end;max-width:78%}.mine .me{max-width:none;margin:6px 0 0}.mact{display:flex;gap:2px;min-height:24px;opacity:0;transition:opacity .15s}.saidit .mact{margin-left:-5px}.mine:hover .mact,.saidit:hover .mact,.mact:focus-within{opacity:1}.mact button{display:flex;align-items:center;gap:5px;height:24px;padding:0 6px;border-radius:5px;color:var(--mute);font-size:12.5px}.mact button:hover{background:var(--fill2);color:var(--ink)}.mact .i{width:13px;height:13px}
 @media(hover:none){.mact{opacity:1}}
@@ -226,7 +226,7 @@ details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s
 .past{grid-template-columns:46px 18px minmax(0,1fr) 88px 70px 84px 52px}
 /* a button keeps its size; what stands beside it gives way. In one row they are equally high */
 .btn,.btn.small{flex:none;white-space:nowrap}.row>input[type=text],.acts>input[type=text]{flex:1 1 160px;min-width:0}
-.prove,.acts{align-items:center}.prove .btn,.prove input,.acts .btn,.acts input[type=text]{height:30px;min-height:0;box-sizing:border-box}
+.acts{align-items:center}.acts .btn,.acts input[type=text]{height:30px;min-height:0;box-sizing:border-box}
 .pill .named{margin-right:0}.pane .list{margin-right:-8px;padding-right:8px}.compose .btn:not(.go){min-height:28px}
 /* one scale of text: 13 for everything you read or press, 12 for what stands beside it, 17 for the title of a page */
 h1{font:650 26px/28px var(--head);letter-spacing:-.014em}.top p{margin-top:3px}

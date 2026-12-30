@@ -18,7 +18,7 @@ function size() {
   const r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width), h = Math.round(r.height)
   const night = (document.documentElement.dataset.theme || (dark.matches ? 'dark' : 'light')) === 'dark'
   ink = night ? '#c9cbd3' : '#17171a'
-  const b = document.querySelector('#newbox')?.getBoundingClientRect(), t = document.querySelector('.hb2')?.getBoundingClientRect()
+  const b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), t = document.querySelector('.hb2')?.getBoundingClientRect()
   hole = b ? [b.left - r.left, (t?.top ?? b.top) - r.top, b.right - r.left, b.bottom - r.top + 46] : null
   if (w === W && h === H && cv.width === Math.round(w * k)) return
   W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k); g.setTransform(k, 0, 0, k, 0, 0)

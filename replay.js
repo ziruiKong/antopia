@@ -1,5 +1,6 @@
 // One goal played back: what each agent was doing at every moment, and what
 // they sent each other. The line above and the messages below share one clock.
+import { empty } from './void.js'
 import { h, icon, many, now, plainly } from './core.js'
 import { S, agent, face, mine, openTask, tint } from './store.js'
 
@@ -100,7 +101,7 @@ function hills(sp, st, X, y) {
 
 export function replay() {
   const [id, ts] = cast()
-  if (!ts.length) return h`<div class="calm"><b>Nothing to play back yet</b>Once agents start on a goal, you can watch it here moment by moment.</div>`
+  if (!ts.length) return empty({ k: 'replay', part: true, title: 'Nothing to play back yet', text: 'Once agents start on a goal, you can watch it here moment by moment.' })
   const sw = S.swarms.find(s => s.id === ts[0].swarm), st = new Map(ts.map(t => [t.id, steps(t)])), sp = new Map(ts.map(t => [t.id, spells(t)]))
   const from = Math.min(sw && sw.t > ts[0].created - 600 ? sw.t : Infinity, ...ts.map(t => sp.get(t.id)[0]?.a ?? t.created)), live = ts.some(t => t.state === 'running')
   const busy = [...sp.values()].flat().map(s => s.st === 'running' ? [s.a, s.b] : [s.a, Math.min(s.b, s.a + GAP)])

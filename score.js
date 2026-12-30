@@ -1,5 +1,6 @@
 // How each platform does, told by what was recorded and never by what it says of itself.
 // There is no single mark: a fast agent and a careful one are good at different things.
+import { empty } from './void.js'
 import { ago, dur, h, icon, many, money } from './core.js'
 import { S, all, mark, median, spent } from './store.js'
 
@@ -27,7 +28,7 @@ export function score() {
   const drill = Q1.drill ?? (!real.length && !!mock.length), ts = drill ? mock : real
   const who = [...new Set(ts.map(id))].sort((a, b) => ts.filter(t => id(t) === b).length - ts.filter(t => id(t) === a).length)
   const pick = real.length && mock.length ? h`<div class="glide seg push" role="group" aria-label="Which tasks">${[[0, 'Real work'], [1, 'Practice']].map(([v, w]) => h`<button data-act="scdrill" data-v="${v}" aria-pressed="${!!v === drill}">${w}</button>`)}</div>` : drill ? h`<span class="prac1 push" title="Scripts play these agents, so this says nothing about the real ones">Practice</span>` : ''
-  if (!who.length) return h`<div class="calm" style="padding-top:90px"><b>Nothing to judge yet</b>Agents are measured by the tasks they finish here.</div>`
+  if (!who.length) return empty({ k: 'score', part: true, title: 'Nothing to judge yet', text: 'Agents are measured by the tasks they finish here.' })
   const me = who.includes(Q1.of) ? Q1.of : who[0], of = i => ts.filter(t => id(t) === i), name = i => S.agents.find(a => a.id === i)?.name || i, l = of(me)
   return h`<div data-k="score"><div class="sc0" role="group" aria-label="Agent">${who.map(i => h`<button data-act="scof" data-id="${i}" data-k="${i}" aria-pressed="${i === me}">${mark(i)}${name(i)}<small class="num">${of(i).length}</small></button>`)}${pick}</div>
     <div class="sc1">${MEASURES.map(m => {

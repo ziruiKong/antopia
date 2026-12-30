@@ -74,14 +74,14 @@ function draw() {
   const x = D1.now, n = D1.notes.length
   card.hidden = !D1.on || !x && !n
   card.className = x ? '' : 'bar'
-  card.innerHTML = String(card.hidden ? '' : x ? h`<header><span class="cut"><b>${kind(x.el)}</b>${x.text ? h` <span class="mute">${x.text}</span>` : ''}</span>${x.up ? h`<button type="button" class="tool" data-do="up" aria-label="Pick what it is in" title="Pick what it is in">${icon('grow1')}</button>` : ''}<button type="button" class="tool" data-do="none" aria-label="Close" title="Close">${icon('x')}</button></header>
-      <textarea rows="2" placeholder="What should change?" aria-label="What should change?" maxlength="2000"></textarea>
-      <footer><button type="button" class="btn quiet" data-do="more" disabled>${icon('plus')}Add another</button><button type="button" class="btn go round push" data-do="send" aria-label="Send" title="Send" ${n ? '' : 'disabled'}>${icon('send')}</button></footer>`
+  card.innerHTML = String(card.hidden ? '' : x ? h`<span class="ds1">${x.up ? h`<button type="button" data-do="up" title="Pick what it is in">${kind(x.el)}</button>` : h`<b>${kind(x.el)}</b>`}<button type="button" class="ds2" data-do="none" aria-label="Close" title="Close">${icon('x')}</button></span>
+      <textarea rows="1" placeholder="What should change?" aria-label="What should change?" maxlength="2000"></textarea>
+      <button type="button" class="ds3" data-do="send" aria-label="${n ? `Send ${many(n + 1, 'note')}` : 'Send'}" ${n ? '' : 'disabled'}>${n ? h`<b class="num">${n + 1}</b>` : ''}${icon('send')}</button>`
     : h`<b>${many(n, 'note')}</b><button type="button" class="btn quiet" data-do="drop">Clear</button><button type="button" class="btn go" data-do="send">Send</button>`)
   if (x) { const a = card.querySelector('textarea'); if (x.say) { a.value = x.say; typed() } a.focus() }
   place()
 }
-function typed() { const some = !!card.querySelector('textarea')?.value.trim(); for (const b of card.querySelectorAll('[data-do=more],[data-do=send]')) b.disabled = !some && (b.dataset.do === 'more' || !D1.notes.length) }
+function typed() { const some = !!card.querySelector('textarea')?.value.trim(); const b = card.querySelector('.ds3'); if (b) b.disabled = !some && !D1.notes.length }
 /** Beside the part, on the side with room, and always whole in the window. */
 function place() {
   const f = frame()
@@ -120,7 +120,6 @@ card.addEventListener('input', () => { typed(); place() })
 card.addEventListener('click', e => {
   const b = e.target.closest('[data-do]')?.dataset.do
   if (b === 'send') send()
-  else if (b === 'more') { keep(); draw(); tell({ clear: 1 }) }
   else if (b === 'none') { D1.now = null; draw(); tell({ clear: 1 }) }
   else if (b === 'drop') { D1.notes = []; draw(); tell() }
   else if (b === 'up') tell({ up: 1 })
