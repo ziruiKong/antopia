@@ -1,6 +1,7 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
 import { ago, get, h, icon, many, md, post, toast } from './core.js'
 import { S, agent, changed, mark } from './store.js'
+import { isMade, shelf } from './made.js'
 
 export const SK = { tab: '', q: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path, short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n)
@@ -9,10 +10,30 @@ const ask = () => 'skillfind?' + (SK.tab === 'new' ? 'new=1&' : '') + 'q=' + enc
 /** Asked for when the page opens. What has changed at its source is looked up once, behind it. */
 export async function loadSkills(again) {
   if (loadSkills.on || SK.list && !again) return
-  loadSkills.on = true
+  loadSkills.on = true; SK.none = 0
   try { SK.list = await get('skills') } catch { SK.list ||= [] }
   loadSkills.on = false; SK.tab ||= SK.list.length ? 'mine' : 'top'; if (SK.tab !== 'mine') search(); changed()
   if (SK.news == null && SK.list.length) { SK.news = []; get('skillnews').then(l => { SK.news = l; changed() }).catch(() => {}) }
+}
+/** The same list where you write or read a conversation; GitHub is not asked for that. */
+export async function have() {
+  if (SK.list || SK.none > Date.now() - 20000) return SK.list || []
+  SK.none = Date.now()
+  const l = await get('skills').catch(() => [])
+  if (l.length && !SK.list) { SK.list = l; SK.tab ||= 'mine'; changed() }
+  return SK.list || []
+}
+/** How a skill you picked stands at the start of a message. */
+export const SAYS = /^Use the ([\w .-]{1,64}?) skill(?::\s*|\.\s*|$)/
+export const says = x => `Use the ${x.name} skill: `
+const called = id => SK.list?.find(x => x.id === id)?.name || id
+export const pill = id => h`<button class="skp" data-act="skopen" data-id="${id}" data-k="p${id}" title="Open this skill">${icon('skill')}<span class="cut">${called(id)}</span></button>`
+/** The skills opened in these steps, and those a small model was given whole. */
+export function opened(t, l, first, said) {
+  const ids = new Set(first || SAYS.test(said || '') ? t.given || [] : [])
+  for (const s of l) if (s.kind === 'tool') for (const m of `${s.label} ${s.input ? JSON.stringify(s.input) : ''}`.matchAll(/[\\/]skills[\\/]+([a-z0-9-]+)[\\/]/g)) if (t.skills?.includes(m[1])) ids.add(m[1])
+  if (ids.size) have()
+  return [...ids]
 }
 let late = 0
 async function search() {
@@ -42,13 +63,14 @@ const row = (x, end) => h`<div class="lgr sk1 ${SK.at && (SK.at.id ? SK.at.id ==
 const sw = x => h`<input type="checkbox" class="switch" data-act="skuse" data-id="${x.id}" ${x.on ? 'checked' : ''} aria-label="Offer ${x.name} to the agents" title="${x.on ? 'Offered to every agent' : 'Not offered'}">`
 const fold = (repo, on, ends, body) => h`<div data-k="${repo}"><button class="lg3" data-act="skfold" data-v="${repo}" aria-expanded="${on}">${icon('github')}<b class="cut">${repo}</b>${ends}${icon('down')}</button>${on ? body() : ''}</div>`
 function side() {
-  const a = SK.at, k = a.id || key(a), x = { ...a, ...SK.full[k] }, got = mine(x), old = got && !a.id && got.sha !== x.sha && x.sha, uses = (a.id && got?.used || []).map(id => S.tasks[id]).filter(Boolean), busy = SK.busy === key(x)
+  const a = SK.at, k = a.id || key(a), x = { ...a, ...SK.full[k] }, got = mine(x), old = got && !a.id && got.sha !== x.sha && x.sha, uses = (a.id && got?.used || []).map(id => S.tasks[id]).filter(Boolean), busy = SK.busy === key(x), made = uses.filter(t => t.changed?.some(f => f.status !== 'deleted' && isMade(f.path))).slice(-3).reverse()
   return h`<aside class="lg4 sk4" data-k="side${k}"><div class="lg8"><header><span class="lg9">${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a></span><button class="tool" data-act="skshut" aria-label="Close" title="Close">${icon('x')}</button></header>
     <h3>${x.name}</h3><p class="lg7">${x.text}</p>
-    <div class="sk5">${got && !old ? h`<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
+    <div class="sk5">${got && !old ? h`${got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
       : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div>
-    <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd><dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}<span class="mute">You are asked before one runs</span>` : 'None'}</dd>${x.sha ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
+    <dl><dt>Files</dt><dd>${x.files}${x.size ? h`<span class="mute">${x.size < 1000 ? x.size + ' B' : x.size < 1e6 ? Math.round(x.size / 1000) + ' KB' : (x.size / 1e6).toFixed(1) + ' MB'}</span>` : ''}</dd>${x.left ? h`<dt>Left out</dt><dd>${many(x.left, 'large picture')}</dd>` : ''}<dt>Scripts</dt><dd>${x.runs?.length ? h`${x.runs.length}<span class="mute">You are asked before one runs</span>` : 'None'}</dd>${x.sha ? h`<dt>Version</dt><dd><code>${x.sha.slice(0, 7)}</code></dd>` : ''}</dl>
     ${x.hidden ? h`<p class="lg7">Its text holds characters nobody can see, so it can’t be added.</p>` : ''}
+    ${made.length ? h`<h4>Made with it</h4><div class="skm">${made.map(t => shelf(t, t.changed, 4, 'sk' + t.id))}</div>` : ''}
     ${uses.length ? h`<h4>Where it was used</h4><div class="lg5">${uses.slice(-5).reverse().map(t => h`<a data-k="${t.id}" href="#/task/${t.id}">${mark(t.engine)}<span class="lgw"><span>${t.title}</span><small class="cut">${agent(t.engine).name}</small></span>${icon('right')}</a>`)}</div>` : ''}
     <h4>What the agents read</h4>${x.why ? h`<p class="lg7">${x.why}</p>` : x.body == null ? h`<div class="sk0 sk7">${[90, 74, 82, 60, 78].map(w => h`<i style="--w:${w}%"></i>`)}</div>` : h`<div class="md sk3">${md(flow(x.body))}</div>`}
     ${got && a.id ? h`<footer><button class="lgx ${SK.sure === got.id ? 'bad' : ''}" data-act="skdrop" data-id="${got.id}">${icon('trash')}${SK.sure === got.id ? 'Remove it?' : 'Remove'}</button></footer>` : ''}</div></aside>`
@@ -79,6 +101,7 @@ export const SKACT = {
   skretry: () => search(), skshut() { SK.at = null; changed() },
   skfold(e, d) { if (SK.tab === 'mine') { SK.shut.has(d.v) ? SK.shut.delete(d.v) : SK.shut.add(d.v); return changed() } if (SK.open.has(d.v)) { SK.open.delete(d.v); changed() } else unfold(d.v) },
   skat(e, d) { const x = d.id ? SK.list.find(s => s.id === d.id) : SK.repos[d.repo]?.skills?.find(s => s.path === d.path); if (x) show(x) },
+  async skopen(e, d) { location.hash = '#/skills'; await loadSkills(); const x = SK.list.find(s => s.id === d.id); if (x) { SK.tab = 'mine'; SK.q = ''; show(x) } },
   sknew(e, d) { const x = SK.list.find(s => s.id === d.id); if (x) show({ repo: x.repo, path: x.path, name: x.name, text: x.text, files: x.files, size: x.size, runs: x.runs }) },
   async skadd() {
     const x = { ...SK.at, ...SK.full[key(SK.at)] }; SK.busy = key(x); changed()

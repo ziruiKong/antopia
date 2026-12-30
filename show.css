@@ -772,3 +772,5 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 
 /* one round button: it stops the agent while it works, and sends as soon as you write something */
 .newbox:has(.halt):has(#msg:placeholder-shown) [data-act=send],.newbox:has(.halt):not(:has(#msg:placeholder-shown)) .halt{display:none}.halt .i{fill:currentColor;stroke:none}.hb3 .halt .i{width:16px;height:16px}
+/* A skill in a conversation: which one is at work, in front of what it made. */
+.skps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 -4px}.skp{display:inline-flex;align-items:center;gap:7px;max-width:260px;height:28px;padding:0 11px 0 9px;border-radius:14px;color:#1d62c9;background:#e8f1fd;font:560 13px/28px var(--sans);transition:background-color .15s,transform .15s var(--ease)}button.skp:hover{background:#d9e8fc}button.skp:active{transform:scale(.97)}.skp .i{width:15px;height:15px;flex:none}.me .skp.in1{display:flex;width:max-content;max-width:100%;margin:2px 0 7px -4px;background:#fff}.skm{display:grid;gap:10px;margin-top:8px}

@@ -13,6 +13,7 @@ import { ownWords, step, steps, summary } from './run.js'
 import { E, around } from './around.js'
 import { earlier, joint, mine1 } from './before.js'
 import { looking, passedOn, remark } from './visit.js'
+import { SAYS, opened, pill } from './skills.js'
 
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
 const file = p => p.split(/[\\/]/).at(-1)
@@ -55,7 +56,9 @@ function turn(t, f, g, last, live, tail) {
   const final = end && !after ? end : null, ss = steps(t, g.l.filter(s => s !== final), f.spans, busy && !final), n = ss.filter(x => x.k !== 'say').length
   const key = 'tn' + g.id, open = S.wide[key] ?? busy, wait = ss.filter(x => x.k === 'you').reduce((a, x) => a + (x.t1 ?? now()) - x.t0, 0), el = ss.length ? (ss.at(-1).t1 ?? now()) - ss[0].t0 - wait : 0
   const files = last && !live ? t.changed : [], [vc, vw] = verdict(t.verdict, t.changed.length), sum = k => files.reduce((a, x) => a + x[k], 0), small = (last || tail) && !live ? [] : touched(g.l)
+  const own = SAYS.exec(g.said1 || (g.first ? t.prompt : ''))?.[1].toLowerCase(), sk = opened(t, g.l, g.first, g.said1).filter(x => x !== own?.replace(/[^a-z0-9]+/g, '-'))
   return h`${g.top}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
+    ${sk.length ? h`<p class="skps" data-k="sk${g.id}">${sk.map(pill)}</p>` : ''}
     ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : icon('tasks')}<b>${busy ? 'Working' : 'Worked'}</b><span class="mute num">${dur(Math.max(0, el))}</span>${open ? '' : h`<span class="cps">${summary(ss)}</span>`}<span class="push mute num">${many(n, 'step')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<ol>${ss.map(x => step(t, x, inner))}</ol>` : ''}</div></div></section>` : ''}
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
@@ -71,7 +74,7 @@ function turn(t, f, g, last, live, tail) {
 export function talk(t, f) {
   const from = R.from?.[t.id], turns = [], live = ['running', 'waiting'].includes(t.state)
   let cur = null
-  const start = (id, top) => { cur = { id, top, l: [], v: [], q: null, said1: '' }; turns.push(cur) }
+  const start = (id, top) => { cur = { id, top, l: [], v: [], q: null, said1: '', first: !turns.length }; turns.push(cur) }
   const mine = (id, body, s) => {
     const fix = /^There is a merge conflict with (\S+) in: (.+?)\. Merge/.exec(body)
     if (fix) return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" disabled>${icon('graph')}<b>Asked to settle a conflict with ${fix[1]}</b><span class="cps">${fix[2].split(', ').map(x => h`<code>${x.split('/').pop()}</code>`)}</span></button></section>`
@@ -85,7 +88,8 @@ export function talk(t, f) {
       const [say, ...rest] = body.slice(back[0].length).split(/\n\n+/), more = rest.join('\n\n').trim(), key = 'bk' + id, open = S.wide[key], cmd = /^This check fails: (.+)$/.exec(say)
       return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" data-act="wide" data-id="${key}" aria-expanded="${!!open}" ${more ? '' : 'disabled'}>${icon('back')}<b>${cmd ? 'Sent back, a check fails' : 'Sent back'}</b>${cmd ? h`<span class="cps"><code>${cmd[1]}</code></span>` : h`<span class="mute cut">${say}</span>`}<span class="push"></span>${more ? icon('down') : ''}</button><div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<pre class="bk2">${more}</pre>` : ''}</div></div></section>`
     }
-    return h`<div class="mine" data-k="m${id}"><div class="me">${mine1('ml' + id, String(body), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`
+    const pk = SAYS.exec(body)
+    return h`<div class="mine" data-k="m${id}"><div class="me">${pk ? h`<span class="skp in1">${icon('skill')}<span>${pk[1]}</span></span>` : ''}${mine1('ml' + id, String(body).replace(SAYS, ''), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`
   }
   if (!f.spans.some(s => s.kind === 'user')) start('first', mine('first', t.prompt))
   for (const s of f.spans.filter(s => s.lane === 'main').sort((a, b) => a.t0 - b.t0)) {

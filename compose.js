@@ -1,5 +1,6 @@
-// Writing to an agent: @ finds a file, / a ready-made request, arrow up what you sent before.
+// Writing to an agent: @ finds a file, / a skill or a ready-made request, arrow up what you sent before.
 import { get, h, icon, toast } from './core.js'
+import { SAYS, have, says } from './skills.js'
 
 const READY = [
   ['Run the tests', 'Run the whole test suite after your last edit, and tell me exactly what passed and what failed.'],
@@ -13,7 +14,7 @@ const keep = (k, v) => { localStorage[k] = JSON.stringify(v) }
 /** Remember what was sent, for arrow up. */
 export function sent(text) { keep('sent', [text, ...load('sent').filter(x => x !== text)].slice(0, 40)) }
 
-export const tools = id => h`<span class="ctools"><button type="button" data-act="insert" data-to-field="${id}" data-v="@" aria-label="Mention a file" title="Mention a file, @">${icon('at')}</button><button type="button" data-act="insert" data-to-field="${id}" data-v="/" aria-label="Ready-made requests" title="Ready-made requests, /">${icon('slash')}</button></span>`
+export const tools = id => h`<span class="ctools"><button type="button" data-act="insert" data-to-field="${id}" data-v="@" aria-label="Mention a file" title="Mention a file, @">${icon('at')}</button><button type="button" data-act="insert" data-to-field="${id}" data-v="/" aria-label="Skills and ready-made requests" title="Skills and ready-made requests, /">${icon('skill')}</button></span>`
 
 const box = Object.assign(document.createElement('div'), { id: 'finder', className: 'glass', hidden: true })
 box.setAttribute('role', 'listbox')
@@ -43,14 +44,23 @@ function match(path, q) {
   for (const c of p) if (c === q[i]) i++
   return i === q.length ? 4 + p.length / 100 : -1
 }
+const skilled = async q => (await have()).filter(x => x.on && (!q || (x.name + ' ' + x.name.replace(/-/g, ' ')).toLowerCase().includes(q))).slice(0, 12).map(x => ({ icon: 'skill', name: x.name, more: x.text.slice(0, 110), text: says(x) }))
+/** With words already written, a skill goes in front of them. */
+async function front(el) {
+  field = el; at = 0
+  const l = await skilled('')
+  if (field !== el) return
+  items = l.map(x => ({ ...x, front: true })); l.length ? show() : (shut(), toast('No skills yet. Find some on the Skills page'))
+}
 async function look(el) {
-  const head = el.value.slice(0, el.selectionStart), f = head.match(/(?:^|\s)@([\w./-]*)$/), s = head.match(/^\/([\w ]{0,30})$/)
+  const head = el.value.slice(0, el.selectionStart), f = head.match(/(?:^|\s)@([\w./-]*)$/), s = head.match(/^\/([\w .-]{0,40})$/)
   if (!f && !s) return shut()
   field = el; at = 0
   if (s) {
     from = 0
-    const q = s[1].toLowerCase(), own = load('prompts')
-    items = [...own.map(([n, t]) => ({ name: n, text: t, own: true })), ...READY.map(([n, t]) => ({ name: n, text: t }))].filter(x => x.name.toLowerCase().includes(q)).map(x => ({ ...x, icon: x.own ? 'star' : 'list', more: x.text.replace(/\s+/g, ' ').slice(0, 90) }))
+    const q = s[1].toLowerCase(), own = load('prompts'), sk = await skilled(q)
+    if (field !== el || !el.value.startsWith('/')) return
+    items = [...sk, ...[...own.map(([n, t]) => ({ name: n, text: t, own: true })), ...READY.map(([n, t]) => ({ name: n, text: t }))].filter(x => x.name.toLowerCase().includes(q)).map(x => ({ ...x, icon: x.own ? 'star' : 'list', more: x.text.replace(/\s+/g, ' ').slice(0, 90) }))]
     return items.length ? show() : shut()
   }
   const repo = el.dataset.repo, q = f[1].toLowerCase()
@@ -67,7 +77,8 @@ async function look(el) {
 function take(i) {
   const x = items[i], el = field
   if (!x) return
-  el.setRangeText(x.text, from, el.selectionStart, 'end')
+  if (x.front) { const old = SAYS.exec(el.value)?.[0].length || 0; el.setRangeText(x.text, 0, old); el.setSelectionRange(el.value.length, el.value.length) }
+  else el.setRangeText(x.text, from, el.selectionStart, 'end')
   shut(); el.focus()
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
@@ -104,7 +115,7 @@ export function insert(id, v) {
   const el = document.getElementById(id)
   if (!el) return
   el.focus()
-  if (v === '/') { if (el.value.trim() && !el.value.startsWith('/')) return toast('Ready-made requests start an empty message'); el.value = '/' ; el.setSelectionRange(1, 1) }
+  if (v === '/') { if (el.value.trim() && !el.value.startsWith('/')) return front(el); el.value = '/' ; el.setSelectionRange(1, 1) }
   else el.setRangeText((el.selectionStart && !/\s/.test(el.value[el.selectionStart - 1]) ? ' ' : '') + v, el.selectionStart, el.selectionEnd, 'end')
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }

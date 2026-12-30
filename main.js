@@ -30,7 +30,7 @@ import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './pre
 import { LOGACT, LOGIN1 } from './log.js'
 import { BASEACT, BASEIN, basePick, base_ } from './base.js'
 import { MEMACT, MEMIN, MM, memory } from './memory.js'
-import { SKACT, SKIN, loadSkills, skills } from './skills.js'
+import { SAYS, SK, SKACT, SKIN, loadSkills, says, skills } from './skills.js'
 import { APPACT, APPIN, APPS, apps } from './apps.js'
 import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
@@ -413,6 +413,7 @@ const ACT = {
     N.from = null; way1('')
     go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60)
   },
+  sktry(e, d) { const x = SK.list.find(s => s.id === d.id); unaim(); N.from = null; N.text = says(x); go(''); changed(); setTimeout(() => { const b = $('newtext'); if (b) { b.value = N.text; b.dispatchEvent(new Event('input', { bubbles: true })); b.focus(); b.setSelectionRange(b.value.length, b.value.length) } }, 60) },
   unfrom() { N.from = null; changed(); $('newtext')?.focus() },
   env() { E.on = F.on || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.on) toggle('on'); E.at = 0; changed() },
   openin: (e, d) => run('openin', { task: d.id, with: d.v }),
@@ -432,7 +433,7 @@ const ACT = {
     if (N.busy || uploading('newtext') || (N.many ? crewList().length < 2 : !usable(a))) return
     N.busy = true; changed()
     if (!await begun()) { N.busy = false; return changed() }
-    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || text.split('\n')[0].slice(0, 70), prompt: text, gets: held('newtext'), goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
+    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: held('newtext'), goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
     N.busy = false
     if (r) { delete U1.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
     changed()
