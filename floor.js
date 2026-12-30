@@ -74,13 +74,13 @@ function segs(t) {
 const steps = t => h`<div class="trail" data-k="trail">${(t.trail || []).filter(x => x[5] != null).slice(-3).reverse().map(([id, k, name, label, a, b, ok]) => h`<div class="step1" data-k="${id}"><span class="lg s">${icon(PIC[k])}</span><span class="cut">${did(name)} ${base(label, k)}</span>${ok === false ? h`<span class="bad small">Failed</span>` : ''}<span class="num small mute">${dur(b - a)}</span></div>`)}</div>`
 
 /** The button that passes work on, and the agents that can take it. */
-export const handTo = ({ id, act, list, say, cls = 'btn', busy }) => h`<span class="anchor" data-k="hand"><button class="${cls}" data-act="hand" data-id="${id}" aria-haspopup="dialog" aria-expanded="${S.hand === id}" ${busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('flow')}<span>Hand over</span></button>${S.hand === id ? h`<div class="handm" role="dialog" aria-label="Hand over to">
+export const handTo = ({ id, act, list, say, cls = 'hib', busy }) => h`<span class="anchor" data-k="hand"><button class="${cls}" ${cls === 'hib' ? h`aria-label="Hand over" ${S.hand === id ? '' : h`data-tip="Hand over"`}` : ''} data-act="hand" data-id="${id}" aria-haspopup="dialog" aria-expanded="${S.hand === id}" ${busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('flow')}${cls === 'hib' ? '' : h`<span>Hand over</span>`}</button>${S.hand === id ? h`<div class="handm" role="dialog" aria-label="Hand over to">
     ${list.length ? list.map(a => h`<button class="mi" data-act="${act}" data-id="${id}" data-to="${a.id}">${mark(a.id)}<span>${a.name}</span></button>`) : h`<p class="small">No other agent is ready. <a class="link" href="#/agents">See what each one needs</a></p>`}<p class="mute small">${say}</p></div>` : ''}</span>`
 /** Pass the task to another platform. */
 export function hand(t, top) {
   const me = t.plays || t.engine, demo = t.engine === 'demo'
   if (t.state === 'queued' || !top && ['merged', 'discarded'].includes(t.state)) return ''
-  return handTo({ id: t.id, act: 'handto', cls: top ? 'btn' : 'btn quiet small', list: demo ? S.agents.filter(a => ['claude', 'codex', 'deepseek', 'antigravity'].includes(a.id) && a.id !== me) : S.agents.filter(a => a.id !== me && usable(a)),
+  return handTo({ id: t.id, act: 'handto', cls: top ? 'hib' : 'btn quiet small', list: demo ? S.agents.filter(a => ['claude', 'codex', 'deepseek', 'antigravity'].includes(a.id) && a.id !== me) : S.agents.filter(a => a.id !== me && usable(a)),
     say: demo ? 'Practice: a script plays the other agent.' : 'It gets the files, your decisions and the notes.' })
 }
 

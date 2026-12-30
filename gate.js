@@ -5,7 +5,7 @@ import { badge, clock, day, dur, h, icon, now } from './core.js'
 import { S, agent, all, mark, median, midnight, queue } from './store.js'
 import { projects } from './start.js'
 import { sigil } from './sigil.js'
-import { dots } from './dots.js'
+import { dots, field, figure, mini } from './dots.js'
 
 export const G = { only: 'all', span: 'all', repo: '', cell: '', hit: null, pin: 0, max: 60, w: 900 }
 export const lowOnes = () => queue().filter(x => x.kind === 'permission' && x.p.risk?.level === 'low')
@@ -60,13 +60,13 @@ export function fitGate(changed) {
   const w = Math.floor(el.clientWidth); if (w > 200 && Math.abs(w - G.w) > 1) { G.w = w; setTimeout(changed) }
 }
 
-/** Platforms against risk. The darker the cell, the more requests; a click filters everything else. */
+/** Platforms against risk. The fuller the field of points, the more requests; a click filters everything else. */
 function matrix() {
   const l = scope(false), n = {}, ids = {}
   for (const r of l) { const k = runs(r) + '|' + riskOf(r); n[k] = (n[k] || 0) + 1; ids[runs(r)] = (ids[runs(r)] || 0) + 1 }
   const top = Math.max(1, ...Object.values(n)), rows = Object.entries(ids).sort((a, b) => b[1] - a[1]).slice(0, 6)
   return h`<div class="ga5" role="group" aria-label="Requests by platform and risk"><span></span>${RISK.map(([k, w]) => h`<small title="${w}">${{ low: 'Low', mid: 'Mid', high: 'High' }[k] || 'Other'}</small>`)}
-    ${rows.map(([id]) => h`<span class="ga6" title="${agent(id).name}">${mark(id)}<span class="cut">${agent(id).name}</span></span>${RISK.map(([k, w]) => { const c = id + '|' + k, v = n[c] || 0; return v ? h`<button data-act="gatecell" data-v="${c}" aria-pressed="${G.cell === c}" style="--v:${Math.round(14 + v / top * 74)}%" class="${v / top > .55 ? 'full' : ''} ${G.cell && G.cell !== c ? 'dim' : ''}" title="${v} from ${agent(id).name}, ${w.toLowerCase()}">${v}</button>` : h`<i></i>` })}`)}</div>`
+    ${rows.map(([id]) => h`<span class="ga6" title="${agent(id).name}">${mark(id)}<span class="cut">${agent(id).name}</span></span>${RISK.map(([k, w]) => { const c = id + '|' + k, v = n[c] || 0; return v ? h`<button data-act="gatecell" data-v="${c}" aria-pressed="${G.cell === c}" class="${G.cell && G.cell !== c ? 'dim' : ''}" title="${v} from ${agent(id).name}, ${w.toLowerCase()}">${field(Math.max(1, Math.round(Math.log(1 + v) / Math.log(1 + top) * 15)), k === 'high' ? 'bad' : 'rev')}<span class="num">${v}</span></button>` : h`<i>${field(0)}</i>` })}`)}</div>`
 }
 
 function rules(ps) {
@@ -81,13 +81,18 @@ export function gate() {
   const raw = S.decisions, names = new Map(projects()), low = lowOnes(), seen = [...new Set([...all().map(t => t.repo), ...(S.settings.allow || []).map(r => r.repo)])]
   const ps = seen.map(p => [p, names.get(p) || base(p)]).sort((a, b) => a[1].localeCompare(b[1], 'en', { numeric: true })), rows = scope(), asked = rows.filter(r => r.via !== 'rule'), waits = asked.map(r => r.waited_s || 0)
   const list = rows.filter(HOW[G.only]).slice().reverse(), top = Math.max(1, ...waits), per = n => rows.length ? Math.round(n / rows.length * 100) : 0, deny = rows.filter(HOW.denied).length
-  const stat = (w, v, u, sub) => h`<div data-k="${w}"><dt>${w}</dt><dd class="num">${v}${u ? h`<small>${u}</small>` : ''}</dd>${sub ? h`<span>${sub}</span>` : ''}</div>`
+  const stat = (w, v, cols, tip = '') => h`<div data-k="${w}" ${tip ? h`data-tip="${tip}"` : ''}><dt>${w}</dt><dd>${figure(v)}</dd><dd>${mini(cols)}</dd></div>`
+  const N = 24, five = (v, m) => v ? Math.max(1, Math.round(v / m * 5)) : 0, ruled = rows.length - asked.length, share = (n, tone) => { const k = n ? Math.max(1, Math.round(n / rows.length * N * 5)) : 0; return Array.from({ length: N }, (_, i) => ({ n: 5, tone: k >= (i + 1) * 5 - 2 ? tone : 'rest' })) }
+  // When they came, how long the waits were on a log scale, and the longest ones side by side.
+  const t0 = rows.length ? Math.min(...rows.map(r => r.t)) : 0, t1 = rows.length ? Math.max(...rows.map(r => r.t)) : 1, into = Array(N).fill(0); rows.forEach(r => into[Math.min(N - 1, Math.floor((r.t - t0) / (t1 - t0 || 1) * N))]++)
+  const lg = v => Math.min(N - 1, Math.floor(Math.log10(Math.max(1, v)) / Math.log10(Math.max(60, top) * 1.01) * N)), wide = Array(N).fill(0); waits.forEach(v => wide[lg(v)]++)
+  const most = m => Math.log10(1 + Math.max(1, ...m)), up = m => m.map(v => five(Math.log10(1 + v), most(m))), mid = lg(median(waits) || 1), long = waits.slice().sort((a, b) => b - a).slice(0, N)
   return h`<div class="page wide"><header class="bar1"><h1 class="sr">Approvals</h1><label class="sel">${icon('folder')}<select data-pick="gaterepo" aria-label="Project"><option value="">All projects</option>${ps.map(([p, n]) => h`<option value="${p}" ${G.repo === p ? 'selected' : ''}>${n}</option>`)}</select>${icon('down')}</label>
       <div class="glide seg" role="group" aria-label="Period">${[['day', 'Today'], ['week', '7 days'], ['all', 'All']].map(([k, w]) => h`<button data-act="gatespan" data-v="${k}" aria-pressed="${G.span === k}">${w}</button>`)}</div>
       ${G.cell ? h`<button class="gch add" data-act="gatecell" data-v="${G.cell}">${mark(G.cell.split('|')[0])}${RISK.find(r => r[0] === G.cell.split('|')[1])[1]}${icon('x')}</button>` : ''}
-      <span class="push row">${low.length > 1 ? h`<button class="btn go" data-act="allowlow">Allow ${low.length} low-risk</button>` : ''}${raw?.length ? h`<a class="btn" href="/api/decisions.csv" download>Export CSV</a>` : ''}</span></header>
+      <span class="push row">${low.length > 1 ? h`<button class="btn go" data-act="allowlow">Allow ${low.length} low-risk</button>` : ''}</span></header>
     ${!raw ? h`<p class="mute">Loading…</p>` : !raw.length ? empty({ k: 'gate', part: true, title: 'No answers yet', text: 'The first request from an agent starts the record.' }) : h`<section class="ga1">
-      <dl class="ga2">${stat('Answers', rows.length)}${stat('Passed by rule', per(rows.length - asked.length), '%', `${rows.length - asked.length} without you`)}${stat('Median wait', dur(median(waits)))}${stat('Longest wait', dur(Math.max(0, ...waits)))}${stat('Denied', deny, '', `${per(deny)}% of all`)}</dl>
+      <dl class="ga2">${stat('Answers', rows.length, up(into).map(n => ({ n, tone: 'rev' })))}${stat('By rule', `${per(ruled)}%`, share(ruled, 'rev'), `${ruled} passed without you`)}${stat('Median wait', dur(median(waits)) || '0s', up(wide).map((n, i) => ({ n, tone: i === mid ? 'rev' : 'rest' })), 'All waits, from one second to the longest')}${stat('Longest wait', dur(Math.max(0, ...waits)) || '0s', Array.from({ length: N }, (_, i) => ({ n: long[i] == null ? 0 : Math.max(1, Math.round((lg(long[i]) + 1) / N * 5)), tone: i ? 'rest' : 'rev' })), 'The longest waits, side by side')}${stat('Denied', deny, share(deny, 'bad'), `${per(deny)}% of all`)}</dl>
       <div class="ga3"><div><h2>Time each agent waited<span class="gkey"><i></i>You answered<i class="high"></i>High risk or denied<i class="by"></i>By rule${asked.length > 2 ? h`<i class="mid"></i>Median` : ''}</span></h2>${rows.length ? chart(rows) : h`<p class="mute" style="padding:30px 0">Nothing in this period.</p>`}</div><div><h2>Platform and risk</h2>${matrix()}</div></div></section>
     <section class="ga1"><h2 class="ga9">Passes without asking</h2>${rules(ps.filter(([p]) => !G.repo || p === G.repo))}</section>
     <section class="ga1 glog"><header><h2>Log</h2><div class="glide seg">${[['all', 'All'], ['asked', 'You'], ['rule', 'By rule'], ['denied', 'Denied'], ['reviews', 'Reviews']].map(([k, w]) => h`<button data-act="gatesee" data-v="${k}" aria-pressed="${G.only === k}">${w}</button>`)}</div><span class="push mute num">${list.length}</span></header>
