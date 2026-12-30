@@ -51,7 +51,7 @@ function node(a, b) {
     a.setAttribute(name, value)
     if (name === 'checked') a.checked = true
   }
-  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === 'open' && a.nodeName === 'DETAILS') && !name.startsWith('data-live') && !(name === 'style' && a.liveKey) && !('em' in a.dataset && (name === 'width' || name === 'height'))) {
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(a.nodeName === 'CANVAS' && (name === 'width' || name === 'height')) && !(name === 'open' && a.nodeName === 'DETAILS') && !name.startsWith('data-live') && !(name === 'style' && a.liveKey) && !('em' in a.dataset && (name === 'width' || name === 'height'))) {
     a.removeAttribute(name)
     if (name === 'checked') a.checked = false
   }

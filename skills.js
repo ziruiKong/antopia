@@ -137,7 +137,7 @@ export function skills(route = []) {
   SK.at = null
   if (SK.y) { const y = SK.y; SK.y = 0; requestAnimationFrame(() => document.getElementById('main')?.scrollTo(0, y)) }
   const tab = route[0] === 'tools' ? 'tools' : SK.tab || 'mine', on = tab === 'mine', find = on ? 'Search your skills' : tab === 'tools' ? 'Search tools' : 'Search GitHub'
-  return h`<div class="page wide ${route[0] === 'tools' ? '' : 'mm0'}"><header class="bar1"><h1 class="sr">Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['mine', 'Library', SK.list?.length], ['top', 'Popular'], ['new', 'New this month'], ['tools', 'Tools']].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
+  return h`<div class="page wide ${route[0] === 'tools' ? '' : 'mm0'}"><header class="bar1 skhd9"><h1 class="sr">Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['mine', 'Library', SK.list?.length], ['top', 'Popular'], ['new', 'New this month'], ['tools', 'Tools']].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
       <span class="push row"><label class="bq">${icon('search')}<input type="text" id="skq" data-in="skq" value="${SK.q}" placeholder="${find}" aria-label="${find}" autocomplete="off"></label></span></header>
     ${tab === 'tools' ? apps(route, SK.q) : h`<div class="lg1"><div class="lg2">${!SK.list ? h`<div class="skg">${wait(6)}</div>` : on ? library() : discover()}</div></div>`}</div>`
 }

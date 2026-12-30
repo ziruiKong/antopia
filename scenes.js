@@ -59,7 +59,6 @@ const S = [
     }
   } },
   { hue: ['#ff4d1c', '#ffb21a'], lay: ring },
-  { hue: ['#15171c', '#ff4d1c'], lay: walk },
   { hue: ['#0f6fe0', '#ff6a3d'], at(x, y, t) {          // the sea at evening
     const H = -.12; C = 0; V = 0
     const r = hypot(x, y - H + .06) / .5
@@ -94,12 +93,102 @@ const S = [
     if (y > edge) V *= .12; if (abs(y - edge) < .035) { V = 1; C = 0 }
   } },
 ]
+/** Rockets that burst, each at a place of its own. */
+function burst(w, h, t, B) {
+  const { v, c } = B, u = min(w, h * 1.5)
+  v.fill(0); c.fill(0)
+  const put = (x, y, m, k) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return; const at = y * w + x; if (m > v[at]) { v[at] = m; c[at] = k } }
+  for (let k = 0; k < 5; k++) {
+    const T = t * .34 + k * .2, n = floor(T), f = T - n, X = (.14 + .72 * rnd(n + 3, k + 1)) * w, Y = (.2 + .34 * rnd(k + 2, n + 5)) * h
+    if (f < .24) { const q = f / .24, y = h - (h - Y) * (1 - (1 - q) ** 2); for (let i = 0; i < 9; i++) put(X + sin(i * .7 + t * 9) * .4, y + i, (1 - i / 9) * .9, 1); continue }
+    const p = (f - .24) / .76, R = u * (.25 + .15 * rnd(n, k)), fade = (1 - p) ** .5
+    for (let i = 0; i < 150; i++) {
+      const a = i * 2.39996, z = sqrt((i + .5) / 150), far = i % 3 ? z : 1
+      for (let j = 0; j < 12; j++) { const q = max(0, p - j * .016), d = (1 - exp(-4.2 * q)) * R * far; put(X + cos(a) * d, Y + sin(a) * d + q * q * u * .1, min(1, fade * (1.15 - j / 12)), i % 3 ? 0 : 1) }
+    }
+    if (p < .1) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (hypot(i, j) < 3.4) put(X + i, Y + j, 1 - p * 6, 1)
+  }
+}
+const egg = (x, y, cx, cy, a, A, D) => { const dx = x - cx, dy = y - cy, e = cos(a), f = sin(a); return hypot((dx * e + dy * f) / A, (dy * e - dx * f) / D) }
+// What is seen while a picture is being made. The first page has the scenes above, and none of these.
+const MAKE = [
+  { hue: ['#20242e', '#ff2f6e'], at(x, y, t) {          // the blades of a lens, opening and closing on the light behind them
+    const r = hypot(x, y), a = atan2(y, x), o = .16 + .2 * (1 + sin(t * 1.25)), n = PI / 4, turn = o * 1.5 + t * .1
+    V = 0; C = 0
+    if (r > .735) { if (r < .8) V = fr((a - t * .12) / PI * 24) < .5 ? .95 : .3; return }
+    let d = -9; for (let k = 0; k < 8; k++) d = max(d, cos(a - k * n - turn) * r)
+    if (d < o) { C = 1; V = cl(.25 + (1 - r / (o * 1.08)) * .9 + .16 * sin(r * 30 - t * 7)); return }
+    const s = fr((a - turn + Math.acos(min(1, o / r))) / n); V = .1 + s ** 1.6 * .85
+  } },
+  { hue: ['#ff2f62', '#ffb21a'], at(x, y, t) {          // a flower that opens, one ring of petals after the other
+    const r = hypot(x, y), a = atan2(y, x), g = .5 - .5 * cos(t * .95); V = 0; C = 0
+    for (let i = 0; i < 5; i++) {
+      const n = 5 + i, R = (.16 + i * .15) * (.35 + .65 * st(i * .13, .5 + i * .12, g)), q = abs(sin((a + i * .7 + t * (i % 2 ? .1 : -.1)) * n / 2)), E = R * (.5 + .5 * q ** .55)
+      if (r < E) { const l = r / E; V = .16 + l ** 2.2 * .84 - (q < .24 ? .13 : 0); C = i % 2 ? .55 : 0; if (r < .085) { V = 1; C = 1 } return }
+    }
+  } },
+  { hue: ['#2b2fd6', '#12c4f2'], at(x, y, t) {          // a butterfly
+    const beat = .3 + .7 * abs(cos(t * 2.3)), Y = y + sin(t * 4.6) * .035, X = abs(x) / beat; V = 0; C = 0
+    if (egg(abs(x), Y, 0, .04, 0, .032, .3) < 1 || hypot(x, Y + .3) < .05) { V = 1; return }
+    const f = abs(abs(x) - (-Y - .32) * .42); if (Y < -.32 && Y > -.66 && f < .014) { V = .7; return }
+    const p = egg(X, Y, .5, -.27, -.62, .53, .3), q = egg(X, Y, .37, .32, .72, .4, .25), d = min(p, q)
+    if (d > 1) return
+    const vein = abs(sin(atan2(Y - .02, X) * 7)) < .16
+    if (d > .8) { V = 1; C = 0; if (fr(atan2(Y, X) * 5) < .3 && d > .86 && d < .95) { C = 1; V = .5 } } else { V = vein ? .3 : .55 + .4 * d; C = 1 }
+    if (egg(X, Y, .7, -.42, 0, .085, .085) < 1 || egg(X, Y, .47, .4, 0, .065, .065) < 1) { V = 1; C = 0 }
+  } },
+  { hue: ['#7c35f2', '#ff6fb5'], at(x, y, t) {          // jellyfish, rising with every beat
+    V = 0; C = 0
+    for (let k = 0; k < 3; k++) {
+      const z = [1, .5, .38][k], T = t + k * 1.7, p = 1 + .13 * sin(T * 3.1), X = (x - [0, -.92, .95][k]) / z, Y = (y - [-.2, .12, -.28][k] - sin(T * 3.1 - .9) * .05) / z
+      const d = hypot(X / (.47 * p), Y / (.42 / p))
+      if (Y < .07 && d < 1) { V = .18 + d ** 3 * .8 + (abs(sin(X / p * 13)) < .3 ? .16 : 0); C = cl(.25 + Y * 1.4 + .45); if (Y > .015) { V = .95; C = 1 } return }
+      if (Y > 0 && Y < 1.05) for (let i = -3; i <= 3; i++) { const m = i * .125 * p + sin(Y * 6.5 - T * 3.1 + i * .9) * .09 * Y; if (abs(X - m) < (i % 2 ? .014 : .034) + .006 / z) { V = max(V, (1 - Y / 1.05) * (i % 2 ? .65 : .95)); C = i % 2 ? 0 : 1 } }
+    }
+    if (!V) { const i = floor(x * 9), s = rnd(i, 4); if (s > .55 && hypot(fr(x * 9) - .5, (fr(y * .6 + t * (.1 + s * .12) + s * 7) - .5) * 15) < .22) { V = .45; C = .5 } }
+  } },
+  { hue: ['#ff3a2a', '#ffb914'], lay: burst },
+  { hue: ['#22386f', '#ffab17'], at(x, y, t) {          // a town at night, whose windows light up
+    V = 0; C = 0; const G = .56
+    const m = hypot(x - .72, y + .5); if (m < .17 && hypot(x - .79, y + .54) > .15) { V = .95; C = 1; return }
+    const up = y > G ? 2 * G - y : y, wet = y > G ? .42 : 1, X = y > G ? x + sin(y * 46 + t * 4) * .018 : x
+    for (let i = 2; i >= 0; i--) {
+      const s = [.34, .27, .2][i], q = X / s + t * (.05 + i * .035) + i * 7, n = floor(q), f = q - n, H = G - (.2 + rnd(n, i + 1) * (.95 - i * .2)) * st(0, 1, .5 + .5 * sin(t * .5 + rnd(n, 9) * 6) + .55)
+      if (f < .07 || up < H) { if (abs(f - .53) < .05 && up < H && up > H - .1 && rnd(n, 3) > .6) { V = .7 * wet; return } continue }
+      const a = floor((f - .07) / .93 * (i ? 4 : 6)), b = floor((up - H) * 15), fx = fr((f - .07) / .93 * (i ? 4 : 6)), fy = fr((up - H) * 15)
+      const on = fx > .25 && fx < .8 && fy > .25 && rnd(a + n * 9, b + i * 31 + floor(t * .4 + rnd(a, b + n) * 9)) > .52
+      V = (on ? .95 : .2 + i * .2) * wet; C = on ? 1 : 0; return
+    }
+    if (rnd(floor(x * 30), floor(y * 30)) > .982 && y < G) V = .25 + .2 * sin(t * 3 + x * 60)
+  } },
+  { hue: ['#0a9d8f', '#ff4f2e'], at(x, y, t) {          // two paints, stirred into each other
+    const r = hypot(x, y), a = 1.5 * exp(-r * 1.3) * sin(t * .5), X = x * cos(a) - y * sin(a), Y = x * sin(a) + y * cos(a)
+    const p = noise(X * 1.7 + t * .22, Y * 1.7), q = noise(X * 1.7 + 5, Y * 1.7 - t * .22), n = noise(X * 1.3 + p * 2.7, Y * 1.3 + q * 2.7 + t * .12), l = sin(n * 25 + p * 4)
+    V = st(-.75, .8, l) * .92; C = st(.46, .54, q * .55 + n * .45)
+  } },
+  { hue: ['#ff5316', '#1c2029'], at(x, y, t) {          // two carp going round
+    const T = t * .75, r = hypot(x, y * 1.16); let a = atan2(y * 1.16, x); V = 0; C = 0
+    for (let k = 0; k < 2; k++) {
+      const s = ((T + k * PI - a) % (2 * PI) + 2 * PI) % (2 * PI), l = s * .5, R = .56 + sin(s * 3.1 - t * 5) * .03 * s, d = r - R          // l runs from the nose to the tail
+      if (l > 1.02) continue
+      const W = l < .74 ? .165 * sin(PI * min(1, (l + .012) / .8) ** .62) ** .8 : .035 + (l - .74) * .62, e = abs(d) / W
+      const fin = (l > .2 && l < .36 && abs(d) < .15 + (l - .2) * .95 || l > .5 && l < .6 && abs(d) < .09 + (l - .5) * .8) && e >= 1
+      if (e >= 1 && !fin || l > .92 && abs(d) < (l - .92) * 1.1) continue
+      V = fin || l > .74 ? .3 + .38 * abs(sin((fin ? abs(d) + l : d) * 46)) : 1 - e ** 3 * .4; C = k
+      if (!fin && l < .72 && noise(l * 7 + k * 5.3, d * 7 + 3) > .55) { C = 1 - k; V = .95 }
+      if (abs(l - .1) < .02 && abs(abs(d) - .07) < .022) { V = 1; C = 1 - k }
+      return
+    }
+    for (let k = 0; k < 3; k++) { const f = fr(t * .22 + k / 3), d = abs(hypot(x - [.95, -1, .1][k], (y - [-.5, .45, 0][k]) * 1.2) - f * .5); if (d < .02) { V = .5 * (1 - f); C = 1 } }
+  } },
+  { hue: ['#15171c', '#ff4d1c'], lay: walk },
+]
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
-for (const s of S) s.hue = s.hue.map(rgb)
+for (const s of [...S, ...MAKE]) s.hue = s.hue.map(rgb)
 const TURN = 1.5
 
 function start(el) {
-  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = S[el.dataset.only], home = 'home' in el.dataset, L = home ? S.filter(s => s.lay !== walk) : S,       // its points are too coarse there for something as fine as an ant
+  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = S[el.dataset.only], home = 'home' in el.dataset, L = home ? S : MAKE,
      STAY = home ? 9 : 5.2
   let w = 0, h = 0, step = 7, ratio = 1, W = 0, H = 0, ground = '', a, b, mx = -9, my = -9, press = 0, t0 = performance.now(), last = 0
   const set = () => ({ v: new Float32Array(w * h), c: new Float32Array(w * h), z: new Float32Array(w * h) })
@@ -127,7 +216,7 @@ function start(el) {
     if (el.clientWidth !== W || el.clientHeight !== H || (devicePixelRatio || 1) !== ratio || el.width !== Math.round(W * ratio)) size()
     if (!W) return
     if (home) space()
-    const t = (now - t0) / 1000 + 1.2, round = floor((t - 1.2) / STAY), in_ = (t - 1.2) - round * STAY, p = still || !round && in_ < TURN ? 2 : in_ / TURN
+    const t = max(0, now - t0) / 1000 + 1.2, round = floor((t - 1.2) / STAY), in_ = (t - 1.2) - round * STAY, p = still || !round && in_ < TURN ? 2 : in_ / TURN
     const s = only || L[(round + first) % L.length], o = L[(round + first + L.length - 1) % L.length], turn = !only && p < 1.6 && round > 0
     fill(s, home ? t * .6 : t, a); if (turn) fill(o, home ? t * .6 : t, b)
     g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, W, H)

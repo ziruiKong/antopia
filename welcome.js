@@ -71,7 +71,10 @@ function signin() {
 }
 /** The window that Windows will show, drawn before it comes, so that nobody presses an unknown one. */
 const picture = () => h`<div class="wlwin" aria-hidden="true"><header><span>${NAME}</span><i>${icon('x')}</i></header><p><em>?</em><span>Let antopia.site use the agents on this computer?</span></p><footer><b>Yes</b><span>No</span></footer></div>`
+/** The agents run on a computer, and a page on a phone has no way to it. */
+const PHONE = /iPhone|iPad|Android/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
 function connect() {
+  if (PHONE) return head('Open it on your computer', `${NAME} and your agents run there. A phone cannot reach them yet.`)
   if (W.state === 'window') return h`${head('Choose Yes in the window', `It is open on your screen. ${W.left} s left.`)}${picture()}<button class="wlback" data-w="cancel">Cancel</button>`
   if (W.err === 'off' && !W.state) return h`${head(`Start ${NAME}`, 'It runs on this computer. You sign in after that.')}
     <a class="wlgo" href="antopia:start" data-w="start">${W.began ? h`<i class="spin"></i>Starting` : `Start ${NAME}`}</a>${W.late ? bad('It has not started yet.', `Open ${NAME} on this computer yourself, and this page goes on.`) : ''}`
@@ -135,7 +138,7 @@ function draw() {
   const body = { connect, signin, account, allow, agents: agents_, project, autonomy, kit }[W.at]
   const back = place() > (W.link ? 1 : 0)      // a connection that stands is not made again
   patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
-    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}${W.at === 'connect' && !W.state && !W.busy ? h`<button class="wlback" data-w="practice">Look around with practice agents</button>` : ''}</section></div>`)
+    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}</section></div>`)
   show ||= sheet(art)
   show.say(TEXT())
 }
@@ -218,7 +221,7 @@ const DO = {
   open() { if (W.code) { copyCode(W.code); W.sent = true; setTimeout(draw, 50) } },
   async keep() { W.busy = 'keep'; draw(); try { await post('account', { email: W.mail }); W.busy = ''; W.link && S.settings.met ? W.done?.() : to('allow') } catch (e) { W.busy = ''; W.err = e.message; draw() } }, back() { to(order()[place() - 1]) }, next() { to(order()[place() + 1]) },
   allow: permit, cancel() { clearInterval(tick); W.state = ''; W.busy = ''; draw() }, look,
-  practice() { close(); W.link.practice() }, shut: () => close(),
+  shut: () => close(),
   repo(b) { W.repo = b.dataset.v; W.err = ''; draw() }, how(b) { W.can = { ...HOW.find(x => x[0] === b.dataset.v)[2] }; draw() }, from(b) { W.from = b.dataset.v; W.err = ''; draw(); if (W.from === 'new') root.querySelector('#wmk')?.focus() },
   async pick() {
     const i = await post('pick').catch(e => ({ why: 'x', text: e.message }))
