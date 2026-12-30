@@ -3,64 +3,92 @@ import { get, h, icon, many, post, toast } from './core.js'
 import { agent, changed, mark, usable } from './store.js'
 import { brand } from './brands.js'
 
-export const APPS = { d: null, busy: false, at: 0, q: '', cat: '', doing: '', mine: false, name: '', url: '', engine: 'claude' }
+export const APPS = { d: null, busy: false, wait: new Set(), q: '', cat: '', doing: '', mine: false, name: '', url: '', engine: '' }
+/** The list is there at once. Each platform then says what it has; that takes it some seconds, so they answer one by one. */
 export function loadApps(again) {
   if (APPS.busy || APPS.d && !again) return
   APPS.busy = true
-  get('apps' + (again ? '?now=1' : '')).then(d => { APPS.d = d }).catch(e => { APPS.d ||= { catalog: [], on: [], bad: e.message } }).finally(() => { APPS.busy = false; changed() })
+  const ask = e => { APPS.wait.add(e); return get('apps?engine=' + e + (again ? '&now=1' : '')).then(r => { APPS.d.on = [...APPS.d.on.filter(x => x.engine !== e), ...r.on] }).catch(() => {}).finally(() => { APPS.wait.delete(e); changed() }) }
+  const first = APPS.d ? Promise.resolve() : get('apps').then(d => { APPS.d = d })
+  first.then(() => { const l = HOSTS.map(ask); changed(); return Promise.all(l) }).catch(e => { APPS.d ||= { catalog: [], on: [], bad: e.message } }).finally(() => { APPS.busy = false; changed() })
 }
 const HOSTS = ['claude', 'codex'], TINT = { claude: '#d97757', codex: '#4a7ff0' }, on = (id, e) => APPS.d.on.filter(x => x.app === id && (!e || x.engine === e))
 function mine() {
-  return h`<form class="app5" data-k="mine"><label>Name<input type="text" id="apname" data-in="apname" value="${APPS.name}" placeholder="my-tool" autocomplete="off" spellcheck="false"></label><label class="grow">Address<input type="text" id="apurl" data-in="apurl" value="${APPS.url}" placeholder="https://example.com/mcp" autocomplete="off" spellcheck="false"></label><div class="glide seg" role="group" aria-label="For">${HOSTS.map(e => h`<button type="button" data-act="aphost" data-v="${e}" aria-pressed="${APPS.engine === e}">${mark(e)}${agent(e).name}</button>`)}</div><button type="button" class="btn go" data-act="appown" ${APPS.name && /^https:\/\/\S+\.\S+/.test(APPS.url) && !APPS.doing ? '' : 'disabled'}>Add</button></form>`
+  return h`<form class="app5" data-k="mine"><label>Name<input type="text" id="apname" data-in="apname" value="${APPS.name}" placeholder="my-tool" autocomplete="off" spellcheck="false"></label><label class="grow">Address<input type="text" id="apurl" data-in="apurl" value="${APPS.url}" placeholder="https://example.com/mcp" autocomplete="off" spellcheck="false"></label><div class="glide seg" role="group" aria-label="For">${['', ...HOSTS].map(e => h`<button type="button" data-act="aphost" data-v="${e}" aria-pressed="${APPS.engine === e}">${e ? mark(e) : ''}${e ? agent(e).name : 'Both'}</button>`)}</div><button type="button" class="btn go" data-act="appown" ${APPS.name && /^https:\/\/\S+\.\S+/.test(APPS.url) && !APPS.doing ? '' : 'disabled'}>Add</button></form>`
 }
 /** Nine points: all lit when the tool answers, a hollow square when it does not. */
 const lamp = ok => h`<svg class="ig5 ${ok ? '' : 'no'}" viewBox="0 0 12 12" aria-hidden="true">${[...Array(9)].map((_, i) => h`<circle cx="${2 + i % 3 * 4}" cy="${2 + Math.floor(i / 3) * 4}" r="1.5"/>`)}</svg>`
-function cell(id, e, l) {
-  const x = l[0], key = (id || x?.name || '') + e, off = x?.own ? h`<button class="tool" data-act="appdrop" data-id="${id || x.name}" data-v="${e}" data-n="${x.name}" aria-label="Remove from ${agent(e).name}" title="Remove from ${agent(e).name}">${icon('trash')}</button>` : ''
-  const acc = id && APPS.d.catalog.find(a => a.id === id)?.page
-  if (acc && (!x || x.state !== 'on') && !APPS.doing) return h`<span class="ig4" data-k="${e}"><a class="btn" href="${e === 'claude' ? 'https://claude.ai/customize/connectors' : 'https://chatgpt.com/apps'}" target="_blank" rel="noreferrer" title="Connected in your ${e === 'claude' ? 'Claude' : 'ChatGPT'} account; it then works in ${agent(e).name} too">${x ? 'Sign in' : 'Connect'}${icon('out')}</a></span>`
-  return h`<span class="ig4" data-k="${e}">${APPS.doing === key ? h`<span class="on mute"><i class="spin"></i>${x ? 'Removing' : 'Connecting'}</span>` : !x ? id ? h`<button class="btn" data-act="appadd" data-id="${id}" data-v="${e}" aria-label="Connect to ${agent(e).name}">Connect</button>` : '' : x.state === 'signin' ? h`<button class="btn go" data-act="appsign" data-v="${e}" data-n="${x.name}">Sign in</button>${off}` : h`<span class="on ${x.state === 'on' ? '' : 'mute'}">${lamp(x.state === 'on')}${x.state === 'on' ? 'Connected' : 'No answer'}</span>${off}`}</span>`
+const here = () => HOSTS.filter(e => usable(agent(e))), asking = e => APPS.wait.has(e) && !APPS.d.on.some(x => x.engine === e)
+const cell = (e, k, x) => h`<span class="ig4" data-k="${e + k}">${x}</span>`, turning = w => h`<span class="on mute"><i class="spin"></i>${w}</span>`
+/** One platform's place in a tool's line. `give` is what it takes to put the tool there. */
+function place(t, e, x, give) {
+  if (!x && asking(e)) return cell(e, 'w', h`<i class="ig6" aria-label="Asking ${agent(e).name}"></i>`)
+  const key = (t.id || t.key) + e, off = x?.own ? h`<button class="tool" data-act="appdrop" data-id="${t.id || t.key}" data-v="${e}" data-n="${x.name}" aria-label="Remove from ${agent(e).name}" title="Remove from ${agent(e).name}">${icon('trash')}</button>` : ''
+  if (APPS.doing === key) return cell(e, '', turning(x ? 'Removing' : 'Connecting'))
+  if (t.page && x?.state !== 'on') return cell(e, '', h`<a class="btn" href="${e === 'claude' ? 'https://claude.ai/customize/connectors' : 'https://chatgpt.com/apps'}" target="_blank" rel="noreferrer" title="Connected in your ${e === 'claude' ? 'Claude' : 'ChatGPT'} account; it then works in ${agent(e).name} too">${x ? 'Sign in' : 'Connect'}${icon('out')}</a>`)
+  if (!x) return cell(e, '', give && usable(agent(e)) ? h`<button class="btn" data-act="appadd" data-id="${t.id || t.key}" data-v="${e}" data-n="${give.name || ''}" data-u="${give.url || ''}" title="Give it to ${agent(e).name} too">${icon('plus')}Share</button>` : '')
+  return cell(e, '', x.state === 'signin' ? h`<button class="btn go" data-act="appsign" data-v="${e}" data-n="${x.name}">Sign in</button>${off}` : h`<span class="on ${x.state === 'on' ? '' : 'mute'}">${lamp(x.state === 'on')}${x.state === 'on' ? 'Connected' : 'No answer'}</span>${off}`)
+}
+/** A tool from the list: one press gives it to every platform here. */
+function places(a) {
+  const by = Object.fromEntries(HOSTS.map(e => [e, on(a.id, e).sort((x, y) => (y.state === 'on') - (x.state === 'on'))[0]]))
+  if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${here().length ? '' : 'disabled'} title="For ${here().map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
+  return HOSTS.map(e => place(a, e, by[e], {}))
+}
+/** One that was set up elsewhere can go to the other platform too, unless it belongs to an account. */
+function others(t) {
+  const x = Object.values(t.by)[0], name = t.key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40), give = !/^claude\.ai /.test(x.name) && /^https:\/\/[A-Za-z0-9.-]+(:\d{1,5})?(\/[A-Za-z0-9._~\/-]*)?$/.test(x.url) && name ? { name, url: x.url } : null
+  return HOSTS.map(e => place(t, e, t.by[e], give))
+}
+/** A tool's own mark; one that comes from a platform here wears that platform's. */
+const tile = (id, name, t) => {
+  const own = /^(claude|codex)\b/i.exec(name)?.[1].toLowerCase(), box = x => h`<span class="br1" aria-hidden="true">${x}</span>`
+  return own ? box(mark(own)) : t?.by && !t.app && !Object.values(t.by)[0].url ? box(icon('prompt')) : brand(t?.by && !t.app && APPS.d.catalog.find(a => name.toLowerCase().startsWith(a.name.toLowerCase() + ' '))?.id || id, name)
 }
 /** Who can use what, as a board of wires: platforms at the left, the tools they reach at the right, points in between. */
 function wires(tools) {
+  const none = !tools.length, slots = none ? [...Array(Math.min(12, Math.max(4, +localStorage.tools || 6))).keys()].map(i => ({ key: 'slot' + i, by: {} })) : tools; tools = slots
   const W = 1000, gap = Math.max(44, 250 / Math.max(tools.length, 1)), H = Math.max(190, tools.length * gap), Y = i => (i + .5) * H / tools.length, hosts = HOSTS.map((e, i) => [e, (i + 1) * H / (HOSTS.length + 1)])
   const dots = (y0, y1, ok, c) => { const n = 58; return [...Array(n)].map((_, i) => { const t = i / (n - 1), s = t * t * (3 - 2 * t); return h`<circle class="${ok ? 'p' : 'q'}" cx="${(196 + t * 520).toFixed(1)}" cy="${(y0 + (y1 - y0) * s).toFixed(1)}" r="${ok ? 2.4 : 1.6}"/>` }) }
-  return h`<svg class="igw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Which platform can use which tool">${hosts.flatMap(([e, y]) => tools.map((t, i) => { const x = t.by[e]; return x ? h`<g data-k="${e + t.key}" style="--c:${TINT[e]}">${dots(y, Y(i), x.state === 'on')}${x.state === 'on' ? h`<circle class="r" r="4.5" style="offset-path:path('M196,${y}C456,${y} 456,${Y(i)} 716,${Y(i)}');animation-delay:${-i * .7}s"/>` : ''}</g>` : '' }))}
-    ${hosts.map(([e, y]) => h`<g data-k="${e}"><foreignObject x="0" y="${y - 15}" width="30" height="30"><span class="pf5">${mark(e)}</span></foreignObject><text x="42" y="${y - 1}">${agent(e).name}</text><text class="m" x="42" y="${y + 16}">${many(tools.filter(t => t.by[e]?.state === 'on').length, 'tool')}</text></g>`)}
-    ${tools.map((t, i) => h`<g data-k="${t.key}"><foreignObject x="730" y="${Y(i) - 15}" width="30" height="30">${brand(t.app || t.key, t.name)}</foreignObject><text x="772" y="${Y(i) + 5}">${t.name.length > 26 ? t.name.slice(0, 25) + '…' : t.name}</text></g>`)}</svg>`
+  return h`<svg class="igw" viewBox="0 0 ${W} ${H}" role="img" aria-label="Which platform can use which tool">${hosts.flatMap(([e, y]) => tools.map((t, i) => { const x = t.by[e]; return !x && asking(e) && none ? h`<g data-k="${e + t.key}" class="ask" style="--c:${TINT[e]}">${dots(y, Y(i), false)}<circle class="r" r="3.4" style="offset-path:path('M196,${y}C456,${y} 456,${Y(i)} 716,${Y(i)}');animation-duration:1.7s;animation-delay:${-(i * .34 + (e === 'codex' ? .17 : 0)).toFixed(2)}s"/></g>` : x ? h`<g data-k="${e + t.key}" style="--c:${TINT[e]}">${dots(y, Y(i), x.state === 'on')}${x.state === 'on' ? h`<circle class="r" r="4.5" style="offset-path:path('M196,${y}C456,${y} 456,${Y(i)} 716,${Y(i)}');animation-delay:${-i * .7}s"/>` : ''}</g>` : '' }))}
+    ${hosts.map(([e, y]) => h`<g data-k="${e}"><foreignObject x="0" y="${y - 15}" width="30" height="30"><span class="pf5">${mark(e)}</span></foreignObject><text x="42" y="${y - 1}">${agent(e).name}</text><text class="m" x="42" y="${y + 16}">${asking(e) ? 'Asking' : many(tools.filter(t => t.by[e]?.state === 'on').length, 'tool')}</text></g>`)}
+    ${none ? tools.map((t, i) => h`<g data-k="${t.key}" class="slot" style="--n:${i}">${[...Array(16)].map((_, j) => h`<circle cx="${736 + j % 4 * 6}" cy="${(Y(i) - 9 + Math.floor(j / 4) * 6).toFixed(1)}" r="1.9"/>`)}${[...Array(11 + i * 7 % 6)].map((_, j) => h`<circle cx="${775 + j * 6}" cy="${Y(i).toFixed(1)}" r="1.9"/>`)}</g>`) : tools.map((t, i) => h`<g data-k="${t.key}"><foreignObject x="730" y="${Y(i) - 15}" width="30" height="30">${tile(t.app || t.key, t.name, t)}</foreignObject><text x="772" y="${Y(i) + 5}">${t.name.length > 26 ? t.name.slice(0, 25) + '…' : t.name}</text></g>`)}</svg>`
 }
 export function apps() {
   loadApps()
   const d = APPS.d, stat = (w, v, s = '') => h`<div><dt>${w}</dt><dd class="num">${v}</dd>${s ? h`<span>${s}</span>` : ''}</div>`
   const head = h`<header class="bar1"><h1 class="sr">Integrations</h1><label class="bq">${icon('search')}<input type="text" id="apq" data-in="apq" placeholder="Search tools" autocomplete="off" aria-label="Search tools" value="${APPS.q}"></label><div class="glide seg" role="group" aria-label="Which">${[['', 'All'], ['on', 'Connected'], ['free', 'No account']].map(([v, w]) => h`<button data-act="apcat" data-v="${v}" aria-pressed="${APPS.cat === v}">${w}</button>`)}</div><span class="push row" style="gap:6px"><button class="tool" data-act="apagain" aria-label="Check again" title="Check again">${APPS.busy ? h`<i class="spin"></i>` : icon('undo')}</button><button class="btn" data-act="appmine" aria-expanded="${APPS.mine}">${icon('plus')}Add your own</button></span></header>`
-  if (!d) return h`<div class="page wide">${head}<p class="mute" role="status">Asking Claude Code and Codex what they can use…</p></div>`
+  if (!d) return h`<div class="page wide">${head}</div>`
   if (!d.catalog.length) return h`<div class="page wide">${head}<div class="calm"><b>This works with the agents on your computer</b>${d.bad || ''}</div></div>`
   const at = new Map(), nice = n => { const w = n.replace(/^claude\.ai /, '').replace(/^plugin:[^:]+:/, '').replace(/[_-]+/g, ' '); return w[0].toUpperCase() + w.slice(1) }
   for (const x of d.on) { const c = d.catalog.find(a => a.id === x.app), k = x.app || nice(x.name).toLowerCase(), t = at.get(k) || { key: k, app: x.app, name: c?.name || nice(x.name), by: {} }; if (!t.by[x.engine] || x.state === 'on') t.by[x.engine] = x; at.set(k, t) }
   const have = [...at.values()].sort((a, b) => Object.values(b.by).some(x => x.state === 'on') - Object.values(a.by).some(x => x.state === 'on') || a.name.localeCompare(b.name)), live = have.filter(t => Object.values(t.by).some(x => x.state === 'on')), wait = have.filter(t => Object.values(t.by).some(x => x.state === 'signin'))
   const q = APPS.q.trim().toLowerCase(), hit = a => (!q || `${a.name} ${a.group || ''} ${a.text || ''}`.toLowerCase().includes(q)) && (APPS.cat !== 'on' || at.has(a.id || a.key)) && (APPS.cat !== 'free' || a.free)
   const groups = [...new Set(d.catalog.map(a => a.group))].map(g => [g, d.catalog.filter(a => a.group === g && hit(a))]).filter(x => x[1].length), more = have.filter(t => !t.app && hit(t))
-  const line = (a, l) => h`<div class="ig3" data-k="${a.key || a.id}">${brand(a.app || a.id || a.key, a.name)}<span class="nm"><b class="cut">${a.name}</b><small class="cut" title="${a.text || ''}">${a.text || (Object.values(a.by)[0].url ? new URL(Object.values(a.by)[0].url).host : 'A program on this computer')}</small></span>${l}</div>`
+  let row = 0
+  const line = (a, l) => h`<div class="ig3" data-k="${a.key || a.id}" style="--n:${row++ % 14}">${tile(a.app || a.id || a.key, a.name, a)}<span class="nm"><b class="cut">${a.name}</b><small class="cut" title="${a.text || ''}">${a.text || (Object.values(a.by)[0].url ? new URL(Object.values(a.by)[0].url).host : 'A program on this computer')}</small></span>${l}</div>`
   const top = g => h`<div class="ig3 hd"><b>${g}</b>${HOSTS.map(e => h`<span>${mark(e)}${agent(e).name}</span>`)}</div>`
+  if (!APPS.wait.size && have.length) localStorage.tools = have.length
+  const still = HOSTS.some(asking), held = h`<i class="ig6 big"></i>`
   // two columns of about the same length, in reading order
-  const boxes = [...groups.map(([g, l]) => [l.length, h`<section class="ga1" data-k="${g}">${top(g)}${l.map(a => line(a, HOSTS.map(e => cell(a.id, e, on(a.id, e)))))}</section>`]), ...(more.length ? [[more.length, h`<section class="ga1" data-k="more">${top('Set up elsewhere')}${more.map(t => line(t, HOSTS.map(e => t.by[e] ? cell('', e, [t.by[e]]) : h`<span class="ig4"></span>`)))}</section>`]] : [])]
+  const boxes = [...groups.map(([g, l]) => [l.length, h`<section class="ga1" data-k="${g}">${top(g)}${l.map(a => line(a, places(a)))}</section>`]), ...(more.length ? [[more.length, h`<section class="ga1" data-k="more">${top('Set up elsewhere')}${more.map(t => line(t, others(t)))}</section>`]] : [])]
   const cols = [[], []], len = [0, 0]
   for (const [n, x] of boxes) { const i = len[0] <= len[1] ? 0 : 1; cols[i].push(x); len[i] += n + 1 }
   return h`<div class="page wide">${head}${APPS.mine ? mine() : ''}
-    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ga2 ig1">${stat('Connected', live.length)}${stat('Waiting for a sign-in', wait.length, wait.map(t => t.name).slice(0, 2).join(', '))}${HOSTS.map(e => stat(agent(e).name, live.filter(t => t.by[e]?.state === 'on').length, usable(agent(e)) ? 'tools it can use' : 'not signed in'))}</dl>${have.length ? h`<div class="ig2"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
+    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ga2 ig1">${stat('Connected', still && !live.length ? held : live.length)}${stat('Waiting for a sign-in', still && !wait.length ? held : wait.length, wait.map(t => t.name).slice(0, 2).join(', '))}${HOSTS.map(e => stat(agent(e).name, asking(e) ? held : live.filter(t => t.by[e]?.state === 'on').length, asking(e) ? 'being asked' : usable(agent(e)) ? 'tools it can use' : 'not signed in'))}</dl>${have.length || still ? h`<div class="ig2" role="status"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
     <div class="ig0">${cols.map((c, i) => h`<div data-k="c${i}">${c}</div>`)}</div>
     ${groups.length || more.length ? '' : h`<div class="calm"><b>${APPS.cat === 'on' ? 'Nothing connected yet' : 'No tool matches'}</b></div>`}</div>`
 }
 async function doing(key, name, b, good) {
   if (APPS.doing) return
   APPS.doing = key; changed()
-  try { const x = await post(name, b); toast(x?.window ? `Finish signing in in the window that opened, then check again` : good) } catch (e) { toast(e.message, true) }
+  try { const x = await post(name, b), n = +x?.window || 0; toast(n > 1 ? `Sign in once for each: ${n} windows opened. Then check again` : n ? 'Finish signing in in the window that opened, then check again' : x?.missed?.length ? `${good}. ${x.missed.join(', ')} did not take it` : good) } catch (e) { toast(e.message, true) }
   APPS.doing = ''; loadApps(true)
 }
 export const APPACT = {
   appmine() { APPS.mine = !APPS.mine; changed() }, aphost(e, d) { APPS.engine = d.v; changed() },
   apcat(e, d) { APPS.cat = d.v; changed() }, apagain() { loadApps(true); changed() },
-  appadd: (e, d) => doing(d.id + d.v, 'addapp', { engine: d.v, app: d.id }, 'Connected. New tasks can use it'),
+  appadd: (e, d) => doing(d.id + d.v, 'addapp', d.u ? { engine: d.v, name: d.n, url: d.u } : { engine: d.v, app: d.id }, 'Connected. New tasks can use it'),
   appown: () => doing('own', 'addapp', { engine: APPS.engine, name: APPS.name, url: APPS.url }, 'Added. New tasks can use it'),
   appsign: (e, d) => doing('sign', 'signapp', { engine: d.v, name: d.n }, 'Signed in'),
   appdrop: (e, d) => doing(d.id + d.v, 'dropapp', { engine: d.v, name: d.n }, 'Removed'),

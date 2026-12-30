@@ -122,6 +122,7 @@ setInterval(() => {
 
 // ---- icons, one stroke weight
 const P = {
+  prompt: '<rect x="2.2" y="3.2" width="11.6" height="9.6" rx="2.2"/><path d="M5 6.4 6.8 8 5 9.600M8.400 9.800h2.600"/>',
   colony: '<circle cx="8" cy="4.700" r="2.500"/><circle cx="4.300" cy="11.200" r="2.500"/><circle cx="11.700" cy="11.200" r="2.500"/>',
   plan: '<path d="M4 3v10M4 5h5M4 11h5"/><circle cx="11" cy="5" r="1.6"/><circle cx="11" cy="11" r="1.6"/>',
   trace: '<path d="M2.5 4h6M5.5 8h7M8.5 12h5"/>',

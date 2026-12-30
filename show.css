@@ -675,3 +675,10 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 .hall:has(.rdy)>aside{padding-top:16px}
 @media(max-width:760px){.rdy1{grid-template-columns:1fr 1fr}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.br1 .mk{width:19px;height:19px;background-size:contain}
+/* while the platforms are being asked: points that light up in turn */
+.ig6{display:block;width:12px;height:12px;margin:0 3px;background:radial-gradient(circle at 2px 2px,var(--mute) 1.4px,#0000 1.7px) 0 0/4px 4px;animation:ig6 1.3s ease-in-out infinite;animation-delay:calc(var(--n,0)*70ms)}.ig6.big{width:36px;height:20px;margin:4px 0 5px;background-image:radial-gradient(circle at 2px 2px,var(--mute) 1.5px,#0000 1.8px)}.ig1>div:nth-child(2) .ig6{--n:3}.ig1>div:nth-child(3) .ig6{--n:6}.ig1>div:nth-child(4) .ig6{--n:9}@keyframes ig6{0%,100%{opacity:.22}45%{opacity:1}}
+.ig2 .slot{animation:ig6 1.7s ease-in-out infinite;animation-delay:calc(var(--n)*.34s + .9s)}.ig2 .slot circle{fill:var(--mute)}
+.ig7{grid-column:3/5}.ig7 .btn{flex:1;max-width:188px;justify-content:center}.ig4 .btn .i{width:12px;height:12px}
+.ig4>.on,.ig4>.btn{animation:ig8 .3s var(--ease) both}@keyframes ig8{from{opacity:0;transform:translateY(3px)}}
+@media(max-width:760px){.ig7{grid-column:auto/span 2}}
