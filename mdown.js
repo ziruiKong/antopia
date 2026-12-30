@@ -119,5 +119,7 @@ function blocks(ls, deep = 0) {
 /** `of` names the message, { id, span }, so that what it holds can be asked for. */
 export const md = (text, of) => {
   of1 = of ? { ...of, n: 0 } : null
+  // Small models put their whole answer into one fence; it is read as the text it is.
+  text = String(text ?? '').replace(/^\s*```(?:markdown|md)\b[^\n]*\n(?:\s*<!--[^\n]*-->\s*\n)?([\s\S]*)$/, (all, x) => { const b = x.replace(/\n```\s*$/, ''); return /^```(.*)$/m.exec(b)?.[1].trim() === '' ? all : b })
   try { return blocks(String(text ?? '').replace(/\r\n?/g, '\n').split('\n')) } finally { of1 = null }
 }

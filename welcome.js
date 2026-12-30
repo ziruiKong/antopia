@@ -83,7 +83,7 @@ function account() {
   if (!a) return h`${head('Verify your e-mail', 'Asking GitHub.')}<div class="wlwait"><i class="spin"></i></div>${bad(W.err)}`
   if (!a.tool) return h`${head('GitHub’s tool is missing', 'The sign-in needs it.')}<a class="wlgo" href="https://cli.github.com" target="_blank" rel="noreferrer">Get GitHub CLI${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
   if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : 'Sign in at GitHub', W.err ? 'GitHub gives you a code for this.' : 'Enter this code on GitHub’s page.')}
-    ${a.login ? box('GitHub', a.login, true) : ''}${bad(W.err)}${W.err ? go('Get a new code', 'gh') : h`${letters(W.code)}<a class="wlgo" href="${W.url || '#'}" target="_blank" rel="noreferrer" data-w="open" ${W.code ? '' : 'aria-disabled="true"'}>${W.sent ? h`<i class="spin"></i>Waiting for GitHub` : h`Copy code and open GitHub${icon('out')}`}</a>`}`
+    ${a.login ? box('GitHub', a.login, true) : ''}${bad(W.err)}${W.err ? go('Get a new code', 'gh') : h`${letters(W.code)}<a class="wlgo" href="${W.url || '#'}" target="_blank" rel="noreferrer" data-w="open" ${W.code ? '' : 'aria-disabled="true"'}>${W.sent ? h`<i class="spin"></i>Waiting for GitHub` : h`Copy code and open GitHub${icon('out')}`}</a>${W.sent ? h`<button class="wlback" data-w="gh">Get a new code</button>` : ''}`}`
   if (!a.emails.length) return h`${head('Verify your e-mail', 'GitHub has no verified address of yours yet.')}${box('GitHub', a.login, true)}<a class="wlgo" href="https://github.com/settings/emails" target="_blank" rel="noreferrer">Open GitHub settings${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
   return h`${head('Is this you?', 'Verified by GitHub.')}${box('GitHub', a.login, true)}
     ${a.emails.length === 1 ? box('E-mail', a.emails[0], true) : h`<div class="wl3" data-k="mails"><span>E-mail</span><div class="wlpick" role="radiogroup" aria-label="E-mail">${a.emails.slice(0, 5).map(e => h`<button role="radio" aria-checked="${W.mail === e}" data-w="mail" data-v="${e}" data-k="${e}"><span class="cut">${e}</span><i></i></button>`)}</div></div>`}
@@ -143,7 +143,7 @@ async function wait() {
   const s = await get('ghstate').catch(() => null)
   if (!W.on || W.at !== 2 || !W.code) return
   if (s?.state === 'ok') { W.code = ''; W.acc = null; W.busy = ''; draw(); return who() }
-  if (s?.state === 'bad') { W.code = W.busy = ''; W.err = s.why; return draw() }
+  if (s && s.state !== 'wait') { W.code = W.busy = ''; W.err = s.why || 'This code no longer works.'; return draw() }
   ask = setTimeout(wait, 2000)
 }
 /** Everything on the list at once. On the public page the browser and then Windows are asked first. */
@@ -187,7 +187,7 @@ function close() { W.on = false; clearInterval(tick); clearTimeout(poll); show?.
 
 const DO = {
   github() { to(1) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
-  async gh() { clearTimeout(ask); W.err = W.code = ''; W.sent = false; W.busy = 'gh'; draw(); try { const r = await post('ghlogin'); if (!W.on || W.at !== 2) return; W.code = r.code; W.url = r.url; draw(); wait() } catch (e) { W.busy = ''; W.err = e.message; draw() } },
+  async gh(b) { clearTimeout(ask); W.err = W.code = ''; W.sent = false; W.busy = 'gh'; draw(); try { const r = await post('ghlogin', { fresh: !!b }); if (!W.on || W.at !== 2) return; W.code = r.code; W.url = r.url; draw(); wait() } catch (e) { W.busy = ''; W.err = e.message; draw() } },
   open() { if (W.code) { copyCode(W.code); W.sent = true; setTimeout(draw, 50) } },
   async keep() { W.busy = 'keep'; draw(); try { await post('account', { email: W.mail }); W.busy = ''; to(3) } catch (e) { W.busy = ''; W.err = e.message; draw() } }, back() { to(W.at - 1) }, next() { to(W.at + 1) },
   allow: permit, cancel() { clearInterval(tick); W.state = ''; W.busy = ''; draw() }, look,

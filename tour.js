@@ -129,6 +129,7 @@ const DO = {
     return { to: to.length, started: [] }
   },
   settings(b) { Object.assign(M.settings, b); tell({ type: 'settings', settings: M.settings }) },
+  addskill(b) { const x = SHELF.find(x => x.path === b.path); x.on = true; return x }, useskill(b) { SHELF.find(x => x.id === b.id).on = b.on }, dropskill(b) { SHELF.find(x => x.id === b.id).on = null },
   shelves(b) { M.settings.shelves = b.groups; tell({ type: 'settings', settings: M.settings }) },
   rename(b) { push(b.task, { call: b.name }) },
   seen(b) { push(b.task, { seen: sec() }) },
@@ -140,13 +141,22 @@ const DO = {
 }
 for (const n of ['cursors', 'agents', 'teach']) DO[n] ||= () => {}
 const usual = id => (M.spans[id] || []).map(s => ({ ...s, ...R.guess[id]?.[s.id] }))
+/** Skills for practice: they show how the page works and are kept nowhere. */
+const REPOS = [{ repo: 'practice/writing', text: 'Texts that people finish reading', stars: 4120 }, { repo: 'practice/web', text: 'Pages that hold up when they are used', stars: 2875 }, { repo: 'practice/data', text: 'From a messy file to a chart you can trust', stars: 960, born: true }]
+const SHELF = [['release-notes', 'writing', 'Turn merged changes into notes a customer understands. Use before a release.', '1. Read the merged changes\n2. Keep what a customer notices\n3. Say what they can do now, and nothing about the code', 3, 0, true], ['plain-words', 'writing', 'Edit a text until each sentence says one thing.', '- Cut what repeats\n- Name who does what\n- Read it once more from the top', 1, 0, true],
+  ['form-check', 'web', 'Test a form with wrong, empty and very long input. Use after changing one.', '1. Send it empty\n2. Send it with 5,000 letters\n3. Press the button twice', 4, 1, true], ['keyboard-only', 'web', 'Go through a page without a mouse and fix where you get stuck.', '- Tab through everything\n- The focus is always visible\n- Escape closes what is open', 2, 0, null],
+  ['clean-table', 'data', 'Find doubled rows, broken dates and mixed units in a CSV file.', '1. Count before you change\n2. Keep the original\n3. Report what you removed', 5, 2, null], ['honest-chart', 'data', 'Choose a chart by the question and label it so it stands alone.', '- One question, one chart\n- Start bars at zero\n- Say where the numbers come from', 2, 0, null]]
+  .map(([name, r, text, how, files, n, on]) => ({ id: name, name, repo: 'practice/' + r, path: 'skills/' + name, text, how, files, size: files * 2100, runs: Array(n).fill('check.py'), sha: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', on, used: [] }))
 const GET = {
   state: () => ({ now: sec(), tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms }),
   task: q => ({ viewed: {}, notes: [], rules: [], wt: `C:\\work\\.antopia\\wt\\${q.id}`, ...M.tasks[q.id], spans: usual(q.id) }),
   activity: () => Object.keys(M.tasks).flatMap(id => usual(id).filter(s => s.t1 && ['tool', 'model'].includes(s.kind)).map(s => [s.t1, s.kind === 'tool' ? +(s.ok !== false) : 2, s.cost || 0, id])).concat(M.acts).sort((a, b) => a[0] - b[0]),
   decisions: () => M.rows, sessions: () => R.sessions || [],
   around: q => ({ pc: { cpu: 18, memory: 46, disk: 57 }, limits: {}, editors: [], folder: `C:\\work\\.antopia\\wt\\${q.id}`, copy: true }),
-  files: () => [], where: q => ({ path: q.path }),
+  files: () => [], where: q => ({ path: q.path }), skillnews: () => [],
+  skills: () => SHELF.filter(x => x.on != null),
+  skill: q => { const x = SHELF.find(x => q.id ? x.id === q.id : x.path === q.path); return { ...x, body: `# ${x.name}\n\n${x.text}\n\n${x.how}` } },
+  skillfind: q => q.repo ? { repo: q.repo, skills: SHELF.filter(x => x.repo === q.repo).map(({ on, id, ...x }) => x) } : REPOS.filter(r => (r.repo + r.text).toLowerCase().includes((q.q || '').toLowerCase()) && (!q.new || r.born)),
 }
 const send = (d, code = 200) => new Response(JSON.stringify(d), { status: code, headers: { 'Content-Type': 'application/json' } })
 const reach = window.fetch.bind(window)

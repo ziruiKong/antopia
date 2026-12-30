@@ -8,7 +8,7 @@ import { K1, asCode, isPage, readable } from './deck.js'
 import { cursors, edits, playButton, strike } from './write.js'
 
 const set = (k, v) => { localStorage[k] = v ? '1' : '' }
-export const F = { on: localStorage.files === '1', tree: localStorage.tree !== '', wrap: localStorage.wrap !== '', follow: false, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
+export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
 const MAX = 3000
 const base = p => p.slice(p.lastIndexOf('/') + 1)
 
@@ -41,7 +41,7 @@ export function text(t, path) {
 
 // ---- moving about
 export function openFile(t, path, line) {
-  F.on = true; set('files', true)
+  F.on = true; F.tree = false; set('files', true)
   const tabs = F.tabs[t.id] ||= []
   if (!tabs.includes(path)) tabs.push(path)
   if (tabs.length > 6) tabs.shift()
@@ -60,7 +60,7 @@ export function closeFile(id, path) {
   if (!F.tabs[id].length) F.shut = id
   changed()
 }
-export function toggle(k) { F[k] = !F[k]; if (k !== 'follow') set({ on: 'files' }[k] || k, F[k]); changed() }
+export function toggle(k) { F[k] = !F[k]; if (k !== 'follow' && k !== 'tree') set({ on: 'files' }[k] || k, F[k]); changed() }
 export function pickLine(path, n, more) {
   const p = F.pick
   F.pick = p?.path === path && more ? { path, a: Math.min(p.from ?? p.a, n), b: Math.max(p.from ?? p.a, n), from: p.from ?? p.a } : p?.path === path && p.a === n && p.b === n ? null : { path, a: n, b: n, from: n }
@@ -77,7 +77,7 @@ export function tools1(t, path, c) {
 }
 export function body1(t, path, c) {
   const l = F.list[t.id], how = c && (c.error || (c.gone ? 'This file was deleted.' : c.binary ? c.why ? c.why + '.' : 'A binary file; there is no text to show.' : ''))
-  return h`<div class="fcode ${F.wrap ? 'wrap' : ''}" data-k="fcode">${how || !path ? h`<p class="mute none1">${how || (l?.error ? l.error + '.' : 'Pick a file on the right.')}</p>` : ''}${c?.kept ? h`<p class="kept1">Kept in the conversation. The file itself is gone.</p>` : ''}${c && !how ? look(t, path, c) : ''}<div class="ls" id="fcode" data-own data-k="own"></div><div class="curs1" data-own data-k="curs1"></div></div>`
+  return h`<div class="fcode ${F.wrap ? 'wrap' : ''}" data-k="fcode">${how || !path ? h`<p class="mute none1">${how || (l?.error ? l.error + '.' : 'Pick a file from the list above.')}</p>` : ''}${c?.kept ? h`<p class="kept1">Kept in the conversation. The file itself is gone.</p>` : ''}${c && !how ? look(t, path, c) : ''}<div class="ls" id="fcode" data-own data-k="own"></div><div class="curs1" data-own data-k="curs1"></div></div>`
 }
 
 // ---- the panel
@@ -93,10 +93,9 @@ export function files(t) {
     <header><div class="ftabs">${tabs.map(p => h`<span class="ftab" data-k="${p}" ${p === path ? 'data-on' : ''}><button data-act="file" data-id="${t.id}" data-path="${p}" title="${p}">${sort(p)}<span class="cut">${base(p)}</span></button><button class="x" data-act="shutfile" data-id="${t.id}" data-path="${p}" aria-label="Close ${base(p)}">${icon('x')}</button></span>`)}${tabs.length ? '' : h`<b>Files</b>`}</div>
       ${t.state === 'running' ? h`<button class="tool" data-act="files" data-v="follow" aria-pressed="${F.follow}" title="Open each file as ${t.call} works on it">${icon('eye')}<span>Follow</span></button>` : ''}
       <button class="tool" data-act="files" data-v="on" aria-label="Close the file panel" title="Close">${icon('x')}</button></header>
-    <div class="fpath">${path ? h`<span class="cut">${parts.map((p, i) => h`${i ? icon('right') : ''}<span class="${i === parts.length - 1 ? '' : 'mute'}">${p}</span>`)}</span>` : h`<span class="mute">${t.repo_name}</span>`}<span class="push row" style="gap:2px">
-      ${tools1(t, path, c)}<button class="tool" data-act="files" data-v="tree" aria-pressed="${F.tree}" aria-label="File tree" title="File tree">${icon('tree')}</button></span></div>
-    <div class="fbody ${F.tree ? '' : 'solo1'}">${body1(t, path, c)}
-      ${F.tree ? h`<nav class="ftree" data-k="ftree" aria-label="Files"><input type="text" data-in="ffind" id="ffind" placeholder="Search files" value="${F.q}" aria-label="Search files"><div>${l ? branch(t, l.files) : ''}</div></nav>` : ''}</div>
+    <div class="fpath"><div class="fdrop"><button class="fnow" data-act="files" data-v="tree" aria-expanded="${F.tree}" aria-label="Choose a file" title="${path || 'Choose a file'}"><span class="cut">${path ? parts.map((p, i) => h`${i ? icon('right') : ''}<span class="${i === parts.length - 1 ? '' : 'mute'}">${p}</span>`) : 'Choose a file'}</span>${icon('down')}</button>
+      ${F.tree ? h`<nav class="ftree" data-k="ftree" aria-label="Files"><input type="text" data-in="ffind" id="ffind" placeholder="Search files" value="${F.q}" aria-label="Search files"><div>${l ? branch(t, l.files) : ''}</div></nav>` : ''}</div><span class="push row" style="gap:2px">${tools1(t, path, c)}</span></div>
+    <div class="fbody solo1">${body1(t, path, c)}</div>
     ${F.pick && F.pick.path === path && !t.old ? h`<div class="fpick glass" data-k="fpick"><span class="num">${F.pick.b > F.pick.a ? `Lines ${F.pick.a} to ${F.pick.b}` : `Line ${F.pick.a}`}</span><button class="btn small go" data-act="asklines" data-id="${t.id}">Ask ${t.call} about this</button><button class="btn quiet small" data-act="picknone" aria-label="Clear">${icon('x')}</button></div>` : ''}</aside>`
 }
 

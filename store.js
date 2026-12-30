@@ -74,10 +74,14 @@ function nudge(t, was) {
   n.onclick = () => { window.focus(); location.hash = '#/task/' + t.id; n.close() }
 }
 
+/** ANTOPIA was updated while this page was open: load the page again, but never while you are writing. */
+export const renew = () => { if (S.old && ![...document.querySelectorAll('textarea,input[type=text],input[type=email]')].some(x => x.value.trim())) location.reload() }
 export async function connect() {
   const load = async () => {
     const d = await get('state')
     setClock(d.now)
+    if (S.made && d.made !== S.made) S.old = true
+    S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
     Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]

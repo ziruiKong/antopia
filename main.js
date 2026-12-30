@@ -1,6 +1,6 @@
 // Routes, the frame around every page, and everything a click or key does.
 import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js'
-import { S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf } from './store.js'
+import { S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js'
 import { home } from './home.js'
 import { E, look } from './around.js'
 import { dash } from './dash.js'
@@ -30,6 +30,7 @@ import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './pre
 import { LOGACT, LOGIN1 } from './log.js'
 import { BASEACT, BASEIN, basePick, base_ } from './base.js'
 import { MEMACT, MEMIN, MM, memory } from './memory.js'
+import { SKACT, SKIN, loadSkills, skills } from './skills.js'
 import { APPACT, APPIN, APPS, apps } from './apps.js'
 import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
@@ -60,7 +61,7 @@ let route = [], pal = null
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['data', 'base', 'Database'], ['tools', 'link', 'Integrations']]
+const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database'], ['tools', 'link', 'Integrations']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
   // Each project has a colony of its own; without a name it is the one you were in last.
@@ -74,7 +75,7 @@ function draw() {
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
   const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
-  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'data' ? base_() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills() : at === 'data' ? base_() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
@@ -520,7 +521,7 @@ const ACT = {
   palette() { pal = { q: '', i: 0 }; draw(); $('palq').focus() },
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
-  ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...BASEACT,
+  ...PREF, ...APPACT, ...LOGACT, ...MEMACT, ...SKACT, ...BASEACT,
   settings: () => go('settings/profile'),
   welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
@@ -569,7 +570,7 @@ const IN = {
   find: v => { S.find = v; changed() }, palq: v => { pal.q = v; pal.i = 0; changed() },
   title: (v, d) => { P.plan.tasks[d.i].title = v }, prompt: (v, d) => { P.plan.tasks[d.i].prompt = v }, check: (v, d) => { P.plan.tasks[d.i].check = v },
   files: (v, d) => { P.plan.tasks[d.i].files = v.split(',').map(x => x.trim()).filter(Boolean); changed() },
-  ...PREFIN, ...APPIN, ...LOGIN1, ...MEMIN, ...BASEIN,
+  ...PREFIN, ...APPIN, ...LOGIN1, ...MEMIN, ...SKIN, ...BASEIN,
 }
 const theme = () => { document.documentElement.dataset.theme = localStorage.theme || 'light' }
 theme()
@@ -579,6 +580,7 @@ document.addEventListener('click', e => {
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
   if (more.on && !e.target.closest('.ful2')) { more.on = false; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
+  if (F.tree && !e.target.closest('.fdrop')) { F.tree = false; changed() }
   if (APPS.sure && !e.target.closest('.igo')) { APPS.sure = ''; changed() }
   if (C1.on && !e.target.closest('.crw')) { C1.on = false; changed() }
   if (M.days && !e.target.closest('.dayl')) { M.days = false; changed() }
@@ -693,7 +695,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()
@@ -753,7 +755,7 @@ document.addEventListener('pointerover', e => {
 setInterval(() => { if (S.ready && !document.hidden && all().some(t => ['running', 'waiting'].includes(t.state))) changed() }, 1000)
 
 watch(); setInterval(watch, 20000)
-document.addEventListener('visibilitychange', () => { watch(); changed() })
+document.addEventListener('visibilitychange', () => { renew(); watch(); changed() })
 /** The first steps, on the program's own page. The public page has gone through them before it comes here. */
 function first1() { welcome({ done: repo => { if (repo) N.repo = repo; go(''); changed() } }) }
 arrive()
