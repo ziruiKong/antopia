@@ -3,7 +3,7 @@ import { h, icon, now } from './core.js'
 import { S, STATE, face, sign } from './store.js'
 import { ant } from './ant.js'
 
-const KINDS = ['Formica', 'Lasius', 'Messor', 'Myrmica', 'Tapinoma', 'Oecophylla', 'Pheidole']
+const KINDS = ['Formica', 'Lasius', 'Messor', 'Myrmica', 'Tepi', 'Oeco', 'Pheido']
 const one = k => KINDS[[...String(k)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % KINDS.length]
 const when = t => { const m = Math.max(0, now() - t) / 60; return m < 1 ? 'now' : m < 60 ? `${m | 0}m ago` : m < 1440 ? `${m / 60 | 0}h ago` : `${m / 1440 | 0}d ago` }
 const moved = t => t.ended || t.started || t.created || 0

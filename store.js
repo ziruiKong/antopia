@@ -1,4 +1,5 @@
 // What the page knows, and the words it uses for it.
+import { genus } from './genus.js'
 import { rekey, get, h, now, raw, setClock, toast, money } from './core.js'
 import { ant } from './ant.js'
 export { now }
@@ -161,7 +162,7 @@ const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 
 export const mark = (id, off) => LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
 const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', local: '#2f8f6b', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }
 /** Who does a task. Small, it is the platform's logo; large, it is the ant itself, carrying that logo. */
-export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" title="${t.call}, on ${plat(t).name}">${ant(t.call)}<span class="on1">${plat(t).mark}</span></span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${plat(t).mark}</span>`
+export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" data-who="${t.call}" data-on="${plat(t).name}" role="img" aria-label="${genus(t.call)}, on ${plat(t).name}">${ant(t.call)}<span class="on1">${plat(t).mark}</span></span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${plat(t).mark}</span>`
 /** How an agent is called in a sentence: its platform, then its own name, since two can share a platform. */
 export const nm = t => `${agent(t.plays || t.engine).name} (${t.call})`
 /** The platform an agent runs on. In practice a script plays one, and it says so. */

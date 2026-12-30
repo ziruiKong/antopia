@@ -60,7 +60,7 @@ export function dune(box, [sx, sy, sr, shift = 0, many = 6]) {
   const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o }
   const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0)
-  const U = Object.fromEntries([...'RMVTDSKQ'].map(n => [n, gl.getUniformLocation(pr, n)])), calm = matchMedia('(prefers-reduced-motion:reduce)'), names = ['Atta', 'Lasius', 'Messor', 'Pheidole', 'Eciton', 'Oecophylla', 'Myrmica', 'Formica']
+  const U = Object.fromEntries([...'RMVTDSKQ'].map(n => [n, gl.getUniformLocation(pr, n)])), calm = matchMedia('(prefers-reduced-motion:reduce)'), names = ['Atta', 'Lasius', 'Messor', 'Pheido', 'Eciton', 'Oeco', 'Myrmica', 'Formica']
   const row = [...ROWS[4]]; row[3] += shift
   let on = false, raf = 0, t = 20, last = 0, w = 0, h = 0, k = 0, want = 0, m = [0, 0], still = ''
   const isDark = () => false // this page is always white

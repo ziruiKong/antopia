@@ -1,3 +1,4 @@
+import { antcard } from './name.js'
 // Routes, the frame around every page, and everything a click or key does.
 import { empty } from './void.js'
 import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js'
@@ -784,13 +785,14 @@ document.addEventListener('edge', () => ACT.env())
 document.addEventListener('pointerdown', () => { tip.hidden = true }, true)
 document.addEventListener('pointerout', e => { if (e.relatedTarget?.localName === 'iframe' || !e.relatedTarget) tip.hidden = true })
 document.addEventListener('pointerover', e => {
-  const t = e.target.closest?.('[data-tip],[title]')
+  const t = e.target.closest?.('[data-who],[data-tip],[title]')
   // The browser's own tooltip is slow and unstyled, so ours takes its text while the pointer is there.
   if (t?.title) { const el = t; el.liveTip = el.title; el.removeAttribute('title'); el.addEventListener('pointerleave', () => { if (!el.title) el.title = el.liveTip; tip.hidden = true }, { once: true }) }
-  const text = t && (t.dataset.tip || t.liveTip)
+  const name = t?.dataset.who, text = t && (name || t.dataset.tip || t.liveTip)
   tip.hidden = !text
   if (!text) return
-  tip.textContent = text
+  tip.className = name ? 'who' : ''
+  if (name) tip.innerHTML = String(antcard(name, t.dataset.on)); else tip.textContent = text
   const r = t.getBoundingClientRect(), above = r.top - tip.offsetHeight - 6
   tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'
   tip.style.top = (above > 6 ? above : r.bottom + 6) + 'px'

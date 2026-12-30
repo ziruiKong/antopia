@@ -3,6 +3,7 @@
 // that no two look alike: head, jaws, waist, back end, legs and its two colours are its own.
 // A name of your own gets a build and colours of its own too, the same every time.
 import { h, raw } from './core.js'
+import { genus } from './genus.js'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {
@@ -18,10 +19,30 @@ const BUILD = {
   ponera: { head: [4, 5.6, 'square'], mid: [3.2, 5.4], back: [3.8, 8.4, 'sting'], legs: [8, 'bent'], jaw: 1.4, feel: 'elbow', spines: 0, hue: ['#27389b', '#6f7ff0'] },
   dorylus: { head: [6.4, 6.4, 'square'], mid: [3.6, 5.4], back: [4.8, 9, 'bands'], legs: [9, 'even'], jaw: 4.4, feel: 'none', spines: 0, hue: ['#8f1d1d', '#e4574f'] },
   cataulacus: { head: [7, 4.8, 'square'], mid: [6, 4.8], back: [7.6, 6.6, 'ring'], legs: [6.5, 'even'], jaw: 0, feel: 'short', spines: 2, hue: ['#4a4d57', '#e0b400'] },
+  camponotus: { head: [6.6, 6.2, 'heart'], mid: [2.8, 6.2], back: [6.8, 8.6, 'bands'], legs: [12.5, 'wide'], jaw: 1.6, feel: 'elbow', spines: 0, hue: ['#15171c', '#c98a2b'] },
+  solenopsis: { head: [4, 4.4, 'tri'], mid: [2.4, 3.4], back: [6.6, 7, 'ring'], legs: [8, 'bent'], jaw: 1, feel: 'short', spines: 0, nodes: 2, hue: ['#e8481c', '#5a1a10'] },
+  crematogaster: { head: [5.6, 4.6, 'round'], mid: [2.6, 3.8], back: [7.6, 5, 'sting'], legs: [9, 'bent'], jaw: 0, feel: 'elbow', spines: 1, nodes: 2, hue: ['#a8541f', '#2b2f3a'] },
+  polyrhachis: { head: [4.6, 5.2, 'round'], mid: [4.4, 5.4], back: [7.2, 6.4, 'solid'], legs: [13.5, 'tall'], jaw: 0, feel: 'long', spines: 3, hue: ['#23252c', '#d9a514'] },
+  myrmecia: { head: [6, 5.4, 'square'], mid: [2.2, 6.6], back: [4.8, 7.6, 'sting'], legs: [15, 'wide'], jaw: 7, feel: 'long', spines: 0, nodes: 2, hue: ['#e0561f', '#1d1f26'] },
+  odontomachus: { head: [4.6, 7.4, 'heart'], mid: [1.8, 6.4], back: [4.4, 6.8, 'sting'], legs: [13, 'even'], jaw: 6, feel: 'elbow', spines: 0, hue: ['#7a2f12', '#c65a2a'] },
+  harpegnathos: { head: [5.2, 6.4, 'tri'], mid: [2.8, 6], back: [4.4, 9, 'bands'], legs: [14, 'tall'], jaw: 8, feel: 'long', spines: 0, hue: ['#e79b1e', '#8a3b12'] },
+  pogonomyrmex: { head: [7.6, 6.2, 'square'], mid: [3.2, 4.6], back: [5.8, 6.2, 'solid'], legs: [11, 'even'], jaw: 1.6, feel: 'short', spines: 1, nodes: 2, hue: ['#b8321a', '#e3714a'] },
+  cephalotes: { head: [9.2, 5.4, 'round'], mid: [7, 4], back: [6.6, 7.6, 'ring'], legs: [8, 'bent'], jaw: 0, feel: 'none', spines: 3, hue: ['#1c1e24', '#9aa3b2'] },
+  acromyrmex: { head: [7.6, 5.4, 'heart'], mid: [3.8, 5.4], back: [4.4, 4.4, 'bands'], legs: [13, 'bent'], jaw: 2.4, feel: 'elbow', spines: 4, hue: ['#8c4a1c', '#d08a4a'] },
+  dinoponera: { head: [6.2, 6.6, 'square'], mid: [4, 7], back: [5.4, 8.8, 'sting'], legs: [15, 'even'], jaw: 3.6, feel: 'elbow', spines: 0, hue: ['#101a3a', '#4a62b8'] },
+  paraponera: { head: [6.8, 5.6, 'heart'], mid: [3.6, 6.4], back: [6.4, 7.4, 'bands'], legs: [13.5, 'bent'], jaw: 3, feel: 'long', spines: 1, hue: ['#5a1f2e', '#a8485a'] },
+  dolichoderus: { head: [5, 5, 'round'], mid: [3.4, 4.6], back: [7.4, 6, 'ring'], legs: [9.5, 'even'], jaw: 0, feel: 'elbow', spines: 1, hue: ['#7b1f6a', '#f2c230'] },
+  linepithema: { head: [3.8, 4.8, 'tri'], mid: [1.8, 4.6], back: [3.8, 6.2, 'solid'], legs: [11, 'tall'], jaw: 0, feel: 'long', spines: 0, hue: ['#8a6a4f', '#c7a98a'] },
+  gigantiops: { head: [7.8, 5, 'round'], mid: [1.8, 6.2], back: [5, 6, 'bands'], legs: [16, 'tall'], jaw: 0, feel: 'short', spines: 0, hue: ['#0e6b52', '#e8c34a'] },
+  strumigenys: { head: [6.4, 7.6, 'heart'], mid: [1.8, 3.4], back: [4.4, 4.8, 'ring'], legs: [7.5, 'bent'], jaw: 4.4, feel: 'none', spines: 1, nodes: 2, hue: ['#c77a12', '#f4c66a'] },
+  neivamyrmex: { head: [4.4, 6, 'round'], mid: [2, 6.6], back: [3.6, 8.6, 'bands'], legs: [11.5, 'wide'], jaw: 2.4, feel: 'none', spines: 0, nodes: 2, hue: ['#a01458', '#5c2a8a'] },
+  cataglyphis: { head: [5.2, 5.4, 'square'], mid: [2, 5.8], back: [5.4, 4.6, 'solid'], legs: [16, 'wide'], jaw: 1, feel: 'long', spines: 0, hue: ['#6f7d92', '#c9a24a'] },
+  myrmecocystus: { head: [4, 4, 'round'], mid: [1.8, 3.4], back: [9, 9, 'ring'], legs: [9.5, 'wide'], jaw: 0, feel: 'elbow', spines: 0, hue: ['#7a3d08', '#f5a800'] },
+  daceton: { head: [8.6, 7, 'tri'], mid: [2.4, 5.6], back: [4.6, 5.6, 'ring'], legs: [14, 'wide'], jaw: 5, feel: 'elbow', spines: 4, nodes: 2, hue: ['#b58900', '#5f7a12'] },
 }
 const HUES = [['#0f7fb8', '#5cc4ea'], ['#b3420e', '#f2a65a'], ['#417505', '#9ed13c'], ['#8a2be2', '#d29bff'], ['#a11a5b', '#ff8fb3'], ['#00716b', '#ffb020'], ['#3949ab', '#ff7a59']]
 function build(name) {
-  const k = name.toLowerCase().replace(/ \d+$/, '')
+  const k = genus(name).toLowerCase().replace(/ \d+$/, '')
   if (BUILD[k]) return BUILD[k]
   let x = 2166136261
   for (const c of k) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0

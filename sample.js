@@ -9,25 +9,25 @@ const DAY = 86400, WORK = 'C:\\work\\'
 const NOW = [
   ['Myrmica', 'claude', 'Make the product page load faster', 'running', .11, [['shop/page.py', 18, 41], ['shop/images.py', 26, 0]], '',
     [['r', 'Read', 'shop/page.py', 1.1], ['x', 'Bash', 'python tools/measure.py /product/12', 3.2], ['e', 'Edit', 'shop/images.py', 2.2, '    small = photo.with_width(640)\n', '    small = photo.with_width(640)\n    small.save(path, quality=82)\n    return Picture(path, small.width, small.height)\n'], ['x', 'Bash', 'python -m unittest -q', 2.6], ['r', 'Grep', 'photo.open(', .9], ['e', 'Edit', 'shop/page.py', 2.4, '    for photo in product.photos:\n        yield load(photo)\n', '    first, *rest = product.photos\n    yield load(first)\n    yield from (later(photo) for photo in rest)\n']]],
-  ['Pheidole', 'codex', 'Translate the checkout into French', 'running', .07, [['shop/words/fr.py', 64, 0], ['shop/words/__init__.py', 9, 2]], '',
+  ['Pheido', 'codex', 'Translate the checkout into French', 'running', .07, [['shop/words/fr.py', 64, 0], ['shop/words/__init__.py', 9, 2]], '',
     [['r', 'Read', 'shop/words/en.py', 1.2], ['e', 'Write', 'shop/words/fr.py', 3.4, '', 'WORDS = {\n    "cart": "Panier",\n    "coupon": "Code promo",\n    "shipping": "Livraison",\n    "free": "Offerte",\n    "pay": "Payer",\n    "total": "Total",\n}\n'], ['x', 'Bash', 'python tools/missing_words.py fr', 1.8], ['r', 'Read', 'shop/checkout.py', 1], ['x', 'Bash', 'python -m unittest -q', 2.7]]],
   ['Eciton', 'deepseek', 'Check every link on the site', 'running', .19, [['tools/links.py', 52, 0]], '',
     [['x', 'Bash', 'python tools/links.py --part 7', 3.8], ['r', 'Read', 'site/about.html', .8], ['e', 'Edit', 'site/about.html', 1.7, '<a href="/visit-us">Find us</a>\n', '<a href="/visit">Find us</a>\n'], ['x', 'Bash', 'python tools/links.py --part 8', 3.6], ['r', 'Read', 'site/help.html', .7]]],
-  ['Oecophylla', 'antigravity', 'Show how many are left in stock', 'review', .01, [['shop/stock.py', 31, 4], ['shop/page.py', 7, 1], ['tests/test_stock.py', 38, 0]], 'The product page says how many are left once there are fewer than ten. Seven new tests pass.'],
+  ['Oeco', 'antigravity', 'Show how many are left in stock', 'review', .01, [['shop/stock.py', 31, 4], ['shop/page.py', 7, 1], ['tests/test_stock.py', 38, 0]], 'The product page says how many are left once there are fewer than ten. Seven new tests pass.'],
 ]
 const PAST = [
-  ['corner-shop', 'Tapinoma', 'claude', 'Send a receipt by email', 26, [['shop/receipt.py', 74, 3], ['tests/test_receipt.py', 41, 0]], 'Receipts go out after payment and list every line of the order.'],
+  ['corner-shop', 'Tepi', 'claude', 'Send a receipt by email', 26, [['shop/receipt.py', 74, 3], ['tests/test_receipt.py', 41, 0]], 'Receipts go out after payment and list every line of the order.'],
   ['corner-shop', 'Ponera', 'codex', 'Search by size and colour', 30, [['shop/search.py', 58, 17]], 'Search takes several filters at once and stays under 40 ms.'],
   ['corner-shop', 'Dorylus', 'deepseek', 'Remove the old payment form', 49, [['shop/pay.py', 6, 211]], 'The old form is gone. Nothing else used it.'],
-  ['corner-shop', 'Cataulacus', 'antigravity', 'Opening hours for the holidays', 52, [['site/hours.html', 19, 6]], 'The hours for December and January are on the page.'],
+  ['corner-shop', 'Cata', 'antigravity', 'Opening hours for the holidays', 52, [['site/hours.html', 19, 6]], 'The hours for December and January are on the page.'],
   ['corner-shop', 'Atta', 'claude', 'Keep the cart after you close the page', 75, [['shop/cart.py', 33, 9], ['shop/store.py', 28, 0]], 'A cart is kept for thirty days.'],
   ['corner-shop', 'Myrmica', 'codex', 'Sort products by what sells', 98, [['shop/rank.py', 47, 12]], 'Sorted by the last fourteen days of orders.'],
   ['corner-shop', 'Eciton', 'claude', 'Warn before the last item is gone', 122, [['shop/stock.py', 24, 2]], 'The owner gets one message per product per day.'],
-  ['corner-shop', 'Pheidole', 'deepseek', 'Update the packages', 146, [['requirements.txt', 7, 7]], 'Seven packages updated, all tests pass.'],
+  ['corner-shop', 'Pheido', 'deepseek', 'Update the packages', 146, [['requirements.txt', 7, 7]], 'Seven packages updated, all tests pass.'],
   ['bakery-site', 'Lasius', 'codex', 'Order a cake for a date', 5, [['orders/cake.py', 88, 0]], 'You can pick a day up to eight weeks ahead.', 'review'],
   ['bakery-site', 'Formica', 'claude', 'New photos on the first page', 28, [['pages/home.html', 22, 18]], 'Nine photos, each under 90 KB.'],
   ['bakery-site', 'Messor', 'deepseek', 'Fix the map on phones', 53, [['pages/visit.html', 8, 5]], 'The map fits every width now.'],
-  ['recipe-notes', 'Tapinoma', 'claude', 'Scale a recipe to more people', 9, [['recipes/scale.py', 39, 2]], 'Amounts scale, and eggs stay whole.'],
+  ['recipe-notes', 'Tepi', 'claude', 'Scale a recipe to more people', 9, [['recipes/scale.py', 39, 2]], 'Amounts scale, and eggs stay whole.'],
   ['recipe-notes', 'Atta', 'antigravity', 'Print one recipe per page', 77, [['recipes/print.css', 31, 0]], 'Each recipe prints on its own page.'],
 ]
 const ASKED = [
@@ -88,14 +88,14 @@ export function sample(M, R, sec, take) {
   const ask = 'Do you still load every photo at once on the product page? I want to put the stock line right under the first one.'
   M.room.unshift(
     say(9, 'note', 'Eciton', 'Four links on the help page still point at the old address. I fixed them and left a check in `tools/links.py`, so run it if you rename a page.', { files: [{ path: 'tools/links.py', add: 52, del: 0 }] }),
-    say(3.4, 'ask', 'Oecophylla', ask, { to: 'Myrmica', to_id: by('Myrmica').id }),
-    say(3.1, 'reply', 'Myrmica', 'Only the first one now. The rest load when you scroll to them, so the space under the first photo is yours.', { to: 'Oecophylla', to_id: by('Oecophylla').id, re: ask }),
+    say(3.4, 'ask', 'Oeco', ask, { to: 'Myrmica', to_id: by('Myrmica').id }),
+    say(3.1, 'reply', 'Myrmica', 'Only the first one now. The rest load when you scroll to them, so the space under the first photo is yours.', { to: 'Oeco', to_id: by('Oeco').id, re: ask }),
     { ...say(2.6, 'you', 'You', 'Good. Keep the French page out of the menu until I have read it.'), from_id: null, engine: null, tos: [], att: [] },
-    say(2.4, 'reply', 'Pheidole', 'It stays out of the menu. I’ll tell you when every word is there.', { to: 'You', re: 'Keep the French page out of the menu until I have read it.' }),
-    say(2.1, 'chat', 'Eciton', 'Pheidole, the help page has a French link in its footer too. Shall I hide that one?', { to: 'Pheidole', to_id: by('Pheidole')?.id }),
-    say(1.9, 'chat', 'Pheidole', 'Yes please, I missed it. I only looked at the menu.', { to: 'Eciton', to_id: by('Eciton')?.id, signs: [{ sign: 'heart', by: 'Eciton' }, { sign: 'up', by: 'Myrmica' }] }),
-    say(1.7, 'chat', 'Eciton', 'Hidden, and the link check still passes.', { signs: [{ sign: 'party', by: 'Pheidole' }, { sign: 'party', by: 'Oecophylla' }, { sign: 'check', by: 'Myrmica' }] }),
-    say(.6, 'done', 'Oecophylla', by('Oecophylla').final, { files: by('Oecophylla').changed, check: { cmd: 'python -m unittest -q', ok: true, n: 7 } }),
+    say(2.4, 'reply', 'Pheido', 'It stays out of the menu. I’ll tell you when every word is there.', { to: 'You', re: 'Keep the French page out of the menu until I have read it.' }),
+    say(2.1, 'chat', 'Eciton', 'Pheido, the help page has a French link in its footer too. Shall I hide that one?', { to: 'Pheido', to_id: by('Pheido')?.id }),
+    say(1.9, 'chat', 'Pheido', 'Yes please, I missed it. I only looked at the menu.', { to: 'Eciton', to_id: by('Eciton')?.id, signs: [{ sign: 'heart', by: 'Eciton' }, { sign: 'up', by: 'Myrmica' }] }),
+    say(1.7, 'chat', 'Eciton', 'Hidden, and the link check still passes.', { signs: [{ sign: 'party', by: 'Pheido' }, { sign: 'party', by: 'Oeco' }, { sign: 'check', by: 'Myrmica' }] }),
+    say(.6, 'done', 'Oeco', by('Oeco').final, { files: by('Oeco').changed, check: { cmd: 'python -m unittest -q', ok: true, n: 7 } }),
   )
 
   // the ones at work go on working while you look
