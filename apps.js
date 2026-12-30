@@ -1,7 +1,7 @@
 // Integrations: tools an agent can use while it works. A connection is written into the platform's own settings, by the platform's own command.
 import { get, h, icon, many, post, toast } from './core.js'
 import { agent, changed, mark, usable } from './store.js'
-import { brand } from './brands.js'
+import { brand, known } from './brands.js'
 
 export const APPS = { d: null, busy: false, wait: new Set(), q: '', cat: '', doing: '', mine: false, name: '', url: '', engine: '' }
 /** The list is there at once. Each platform then says what it has; that takes it some seconds, so they answer one by one. */
@@ -43,7 +43,7 @@ function others(t) {
 /** A tool's own mark; one that comes from a platform here wears that platform's. */
 const tile = (id, name, t) => {
   const own = /^(claude|codex)\b/i.exec(name)?.[1].toLowerCase(), box = x => h`<span class="br1" aria-hidden="true">${x}</span>`
-  return own ? box(mark(own)) : t?.by && !t.app && !Object.values(t.by)[0].url ? box(icon('prompt')) : brand(t?.by && !t.app && APPS.d.catalog.find(a => name.toLowerCase().startsWith(a.name.toLowerCase() + ' '))?.id || id, name)
+  return own ? box(mark(own)) : t?.by && !t.app && !known(id) && !Object.values(t.by)[0].url ? box(icon('prompt')) : brand(t?.by && !t.app && !known(id) && APPS.d.catalog.find(a => name.toLowerCase().startsWith(a.name.toLowerCase() + ' '))?.id || id, name)
 }
 /** Who can use what, as a board of wires: platforms at the left, the tools they reach at the right, points in between. */
 function wires(tools) {
