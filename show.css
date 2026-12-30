@@ -1002,3 +1002,4 @@ a.due3:hover>div{box-shadow:var(--hair2)}
 .tmc::after{content:none}.tmc .say1{position:relative;left:auto;right:auto;bottom:auto;box-sizing:border-box;width:calc(100% - 48px);margin:4px auto 18px}.tmc .msgs>div{padding-bottom:26px}.tmc>.tmtree{flex:1;min-height:0;scrollbar-width:none}.tmc>.tmtree::-webkit-scrollbar{display:none}.tmc>.tmtree,.tmc>.msgs{mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 .tmtree .tr1{display:none}
 .mem1 .avs .av1.more{padding:0 0 0 7px}
+.tmc:has(>.tmtree) .say1{display:none}.tmc>.tmtree{padding-bottom:10px}
