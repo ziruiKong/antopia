@@ -81,11 +81,12 @@ function chart(id, ts, pick, figs) {
 }
 
 function list(id, s, pick) {
-  const l = rows(s), shown = l.slice(0, V.max)
+  const l = rows(s), shown = l.slice(0, V.max), f = VALUE[V.by], big = Math.max(...s.turns.map(f), 1e-9)
   let d = ''
   return h`${l.length ? '' : h`<p class="mute small none3">${V.q ? 'No turn matches.' : 'No step failed in this session.'}</p>`}${shown.map(t => {
-    const { text, pics } = asked(t), new_ = V.only !== 'most' && date(t.t0) !== d; d = date(t.t0)
-    return h`${new_ ? h`<h3 data-k="d${d}">${d}</h3>` : ''}<a class="ps1" data-k="t${t.n}" href="${to(id, t.n)}" ${t.n === pick ? h`aria-current="true"` : ''}><span class="ps2"><b class="two">${text || (t.said || '').replace(/[*`#]+/g, '') || 'A picture'}</b><span class="mute small num">${pics ? h`<span class="pic1" title="${many(pics, 'picture')}">${icon('image')}${pics > 1 ? pics : ''}</span>` : ''}${V.only === 'most' ? day(t.t0) : hour(t.t0)}, ${dur(t.secs)}${t.errors ? h`, <span class="bad">${t.errors} failed</span>` : ''}</span></span><span class="num small">${SAY[V.by](t)}</span></a>`
+    const { text, pics } = asked(t), most = V.only === 'most', new_ = !most && date(t.t0) !== d, n = f(t) ? Math.max(1, Math.round(f(t) / big * 10)) : 0; d = date(t.t0)
+    const more = [pics ? h`<span title="${many(pics, 'picture')}">${icon('image')}${pics}</span>` : '', t.files ? h`<span title="${many(t.files, 'file')} changed">${icon('file')}${t.files}</span>` : '', t.errors && V.by !== 'failed' ? h`<span class="bad" title="${many(t.errors, 'step')} failed">${icon('warn')}${t.errors}</span>` : ''].filter(String)
+    return h`${new_ ? h`<h3 data-k="d${d}">${d}</h3>` : ''}<a class="ps1" data-k="t${t.n}" href="${to(id, t.n)}" ${t.n === pick ? h`aria-current="true"` : ''}><span class="ps3 num">${hour(t.t0)}${most ? h`<small>${date(t.t0)}</small>` : ''}</span><i class="ps4"></i><span class="ps2"><b class="two">${text || (t.said || '').replace(/[*`#]+/g, '') || 'A picture'}</b><span class="ps5 num"><span class="ps6 ${V.by === 'failed' ? 'red1' : ''}" aria-hidden="true">${[...Array(10)].map((_, i) => h`<i class="${i < n ? 'on' : ''}"></i>`)}</span><em>${SAY[V.by](t)}</em>${more}</span></span></a>`
   })}${l.length > V.max ? h`<button class="btn small" data-act="pastmore" style="margin:10px">Show ${Math.min(300, l.length - V.max)} more</button>` : ''}`
 }
 

@@ -2,7 +2,8 @@
 import { h, icon, many, md } from './core.js'
 import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js'
 import { code } from './floor.js'
-import { sort, text } from './files.js'
+import { sort, text, tree } from './files.js'
+import { S, changed } from './store.js'
 
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i, DRAWN = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg|xlsx|csv|tsv|zip|ipynb|pptx|docx|pdf|html?|mp4|webm|mov|mp3|wav|m4a|ogg)$/i, FILM = /\.(mp4|webm|mov)$/i
 export const isMade = p => DRAWN.test(p)
@@ -30,12 +31,64 @@ function thumb(t, p, c) {
   if (c?.made === 'paper') return h`<span class="md6">${c.blocks.filter(b => b.runs).slice(0, 9).map(b => h`<span class="${b.k}">${b.runs.map(r => r.t).join('').slice(0, 120)}</span>`)}</span>`
   return h`<span class="md4">${ext(p).toUpperCase()}</span>`
 }
-export function shelf(t, of = t.changed, most = 12) {
-  const l = of.filter(f => f.status !== 'deleted' && isMade(f.path)).slice(0, most)
-  if (!l.length) return ''
-  return h`<section class="md0" data-k="made">${l.map(f => { const p = f.path, c = DRAWN.test(p) ? text(t, p) : null
+const HREF = /\]\((<[^<>\n]+>|[^()\s<>]+(?:\([^()\s]*\)[^()\s<>]*)?)/g
+/** The files an answer links to, among those that belong to the conversation. */
+export function linked(t, words) {
+  const to = [...String(words || '').matchAll(HREF)].map(m => m[1].replace(/^<|>$/g, '')).filter(u => /^(file:|\/?[a-z]:[\\/])/i.test(u) || !/^([a-z][\w+.-]*:|#|\/\/)/i.test(u)).map(u => {
+    try { u = decodeURIComponent(u) } catch { }
+    return u.replace(/\\/g, '/').replace(/^file:\/+/i, '').replace(/^(\.{0,2}\/)+/, '').replace(/(\.\w{1,8})[:#]L?\d+(-L?\d+)?$/, '$1').toLowerCase()
+  }).filter(isMade)
+  if (!to.length) return []
+  const all = [...new Set([...t.changed.filter(f => f.status !== 'deleted').map(f => f.path), ...(tree(t)?.files || [])])], out = new Map()
+  for (const u of to) {
+    const p = all.filter(p => ('/' + p.toLowerCase()).endsWith('/' + u)).sort((a, b) => a.length - b.length)[0]
+    if (p) out.set(p, { path: p })
+  }
+  return [...out.values()]
+}
+const both = (t, p) => h`${opens(p) ? h`<button class="tool" data-act="openmade" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Open the original of ${base(p)}" title="Open the original">${icon('out')}</button>` : ''}<button class="tool" data-act="reveal" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Show ${base(p)} in its folder" title="Show in its folder">${icon('folder')}</button>`
+// A picture's frame has the shape of the picture. Its shape is known once it has loaded, and kept.
+const SHAPE = new Map(), GONE = new Set()
+document.addEventListener('load', e => { const i = e.target; if (i.dataset?.pic && i.naturalWidth && !SHAPE.has(i.dataset.pic)) { SHAPE.set(i.dataset.pic, [i.naturalWidth, i.naturalHeight]); changed() } }, true)
+document.addEventListener('error', e => { const i = e.target; if (i.dataset?.pic && !GONE.has(i.dataset.pic)) { GONE.add(i.dataset.pic); changed() } }, true)
+/** One picture stands alone, at most its own size. Several stand in rows of one height, each as wide as its shape asks for. */
+function frame1(key, l) {
+  const s = SHAPE.get(key), r = s ? s[0] / s[1] : 1, one = l.length < 2
+  if (one) return `--r:${r.toFixed(4)};width:min(100%,${s ? Math.round(Math.min(430 * Math.sqrt(r), 520 * r, 820, Math.max(s[0], 48))) : 380}px)`
+  const rs = l.map(x => SHAPE.get(x.key)).filter(Boolean).map(x => x[0] / x[1]), mid = rs.length ? rs.reduce((x, y) => x + y, 0) / rs.length : 1, tall = mid < .8 ? 300 : mid < 1.25 ? 220 : 165
+  return `--r:${r.toFixed(4)};flex:${r.toFixed(3)} 1 ${Math.round(tall * r)}px;max-width:min(100%,${Math.round(Math.min(tall * 1.5 * r, s ? Math.max(s[0], 48) : 900))}px)`
+}
+/** l: { key, src, name, act, more }. */
+export function gallery(l, k) {
+  l = l.filter(x => !GONE.has(x.key))
+  return l.length ? h`<section class="pz0" data-k="pz${k}">${l.map(x => h`<figure data-k="${x.key}" class="${SHAPE.has(x.key) ? '' : 'wt'}" style="${frame1(x.key, l)}">${x.act(h`<img src="${x.src}" data-pic="${x.key}" alt="${x.name}">`)}<figcaption><span class="cut" title="${x.name}">${x.name}</span>${x.more || ''}</figcaption></figure>`)}</section>` : ''
+}
+/** Pictures an answer found on the web: those it shows, and for a request about pictures also the pages it names. */
+const EYE = /参考|图片|图集|海报|灵感|配图|照片|壁纸|插画|\b(pictures?|images?|photos?|posters?|inspiration|moodboard|references?|illustrations?|wallpapers?)\b/i
+export function webPics(id, span, words, ask) {
+  if (S.settings.webpics === false || !span) return ''
+  const found = new Map(), put = (u, name, page) => { if (!found.has(u) && found.size < 16) found.set(u, { name: name.replace(/[*_`]/g, '').trim() || new URL(u).hostname, page }) }
+  const w = String(words || '')
+  for (const m of w.matchAll(/(?:\[)?!\[([^\]\n]*)\]\((https?:\/\/[^()\s]+(?:\([^()\s]*\)[^()\s]*)?)[^()\n]*\)(?:\]\((https?:\/\/[^()\s]+)\))?/g)) put(m[2], m[1], m[3] || m[2])
+  if (EYE.test(ask || '')) for (const m of w.matchAll(/(?<!!)\[([^\]\n!]+)\]\((https?:\/\/[^()\s]+(?:\([^()\s]*\)[^()\s]*)?)[^()\n]*\)/g)) if (!/\.(pdf|zip)([#?]|$)/i.test(m[2]) && ![...found.values()].some(x => x.page === m[2])) put(m[2], m[1], m[2])
+  return gallery([...found].map(([u, x]) => ({ key: u, name: x.name, src: `/api/webpic?id=${encodeURIComponent(id)}&span=${encodeURIComponent(span)}&u=${encodeURIComponent(u)}`,
+    act: img => h`<a href="${x.page}" target="_blank" rel="noreferrer noopener" aria-label="Open the page ${x.name} comes from">${img}</a>`, more: h`<small class="mute cut">${new URL(x.page).hostname.replace(/^www\./, '')}</small>` })), 'w' + span)
+}
+/** Pictures made with a platform's own picture tool, and one that is still being made. */
+export function art(t, l, key) {
+  const now_ = l.filter(s => s.name === 'Picture' && s.t1 == null && t.state === 'running')
+  return h`${now_.map(s => h`<div class="pz2" data-k="mk${s.id}" role="status" aria-label="Making a picture">${[...Array(256)].map((_, i) => h`<i style="--d:${Math.hypot(i % 16 - 7.5, Math.floor(i / 16) - 7.5).toFixed(1)}"></i>`)}</div>`)}${pics(t, l.flatMap(s => s.art || []).map(p => 'earlier:/' + p.replace(/\\/g, '/')), 'a' + key)}`
+}
+const pics = (t, l, key) => gallery(l.map(p => ({ key: t.id + p + (text(t, p)?.v || ''), name: base(p), src: src(t, p, text(t, p)), act: img => h`<button data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${img}</button>`, more: both(t, p) })), key)
+export function shelf(t, of = t.changed, most = 12, key = '') {
+  const every = of.filter(f => f.status !== 'deleted' && isMade(f.path)).slice(0, most), l = every.filter(f => !PIC.test(f.path)), p = every.filter(f => PIC.test(f.path)).map(f => f.path)
+  if (!every.length) return ''
+  return h`${p.length ? pics(t, p, 's' + key) : ''}${l.length ? cards1(t, l, key) : ''}`
+}
+function cards1(t, l, key) {
+  return h`<section class="md0 ${key ? 'md9' : ''}" data-k="made${key}">${l.map(f => { const p = f.path, c = DRAWN.test(p) ? text(t, p) : null
     return h`<article data-k="${p}"><button class="md1" data-act="file" data-id="${t.id}" data-path="${p}" aria-label="Open ${base(p)}">${thumb(t, p, c)}</button>
-      <footer>${sort(p)}<span><b class="cut" title="${p}">${base(p)}</b><small>${WORD[ext(p)] || 'Picture'}${c ? h` <span class="num">${what(p, c)}</span>` : ''}</small></span><button class="tool" data-act="reveal" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Show ${base(p)} in its folder" title="Show in its folder">${icon('folder')}</button></footer></article>` })}</section>`
+      <footer>${sort(p)}<span><b class="cut" title="${p}">${base(p)}</b><small>${WORD[ext(p)] || 'Picture'}${c ? h` <span class="num">${what(p, c)}</span>` : ''}</small></span>${both(t, p)}</footer></article>` })}</section>`
 }
 
 const letter = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26)

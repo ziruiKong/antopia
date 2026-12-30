@@ -3,10 +3,11 @@ import { h, icon, many } from './core.js'
 import { S, agent, handed, mine, mark } from './store.js'
 
 export const A = { on: false }
-const START = { fix: true, cross: false, merge: false }
+const START = { fix: true, cross: false, merge: false, visit: true }
 export const auto = () => ({ ...START, ...S.settings.auto })
 const ROWS = [
   ['fix', 'Fix failed tests', 'Runs the tests after each task and sends failures back, twice at most.'],
+  ['visit', 'Drop-by', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account, on a small model.'],
   ['cross', 'Cross-check', 'An agent on another platform reads each change. Uses that account.'],
   ['merge', 'Merge what passes', 'Only tested, cross-checked, low-risk changes. You can undo each one.'],
 ]
@@ -16,7 +17,7 @@ export const passed = () => mine().filter(t => t.state === 'review' && !handed(t
 /** The switches, next to the button for new work. */
 export function autopilot(small) {
   const s = auto(), on = k => s[k] || k === 'cross' && s.merge, n = ROWS.filter(r => on(r[0])).length
-  return h`<span class="anchor ap1" data-k="autop"><button type="button" class="btn ${small ? 'quiet' : ''}" data-act="apopen" aria-label="Autopilot" aria-expanded="${A.on}" title="${small ? `Autopilot, ${n} of 3 on` : 'What runs without you'}"><span class="ap3" aria-hidden="true">${ROWS.map(([k]) => h`<i class="${on(k) ? 'on' : ''}"></i>`)}</span>${small ? '' : h`Autopilot<span class="mute num">${n} of 3</span>`}</button>
+  return h`<span class="anchor ap1" data-k="autop"><button type="button" class="btn ${small ? 'quiet' : ''}" data-act="apopen" aria-label="Autopilot" aria-expanded="${A.on}" title="${small ? `Autopilot, ${n} of ${ROWS.length} on` : 'What runs without you'}"><span class="ap3" aria-hidden="true">${ROWS.map(([k]) => h`<i class="${on(k) ? 'on' : ''}"></i>`)}</span>${small ? '' : h`Autopilot<span class="mute num">${n} of ${ROWS.length}</span>`}</button>
     ${A.on ? h`<div class="ap2 glass" role="dialog" aria-label="Autopilot">${ROWS.map(([k, w, d]) => h`<label data-k="${k}"><span><b>${w}</b><small>${d}</small></span><input type="checkbox" class="switch" data-act="apset" data-v="${k}" ${on(k) ? 'checked' : ''} ${k === 'cross' && s.merge ? 'disabled title="Merging needs it"' : ''}></label>`)}</div>` : ''}</span>`
 }
 export const mergeAll = () => { const n = passed().length; return n ? h`<button class="btn" data-k="mergeall" data-act="mergechecked" title="Each is tested once more on top of the others">${icon('check')}Merge ${n} checked</button>` : '' }

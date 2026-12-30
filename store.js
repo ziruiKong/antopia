@@ -46,7 +46,7 @@ function take(m) {
       const print = t => t && t.state + t.verdict + t.verifying + JSON.stringify(t.changed)
       if (print(was) !== print(m.task)) refreshDiff(m.task.id)
     }
-    if (m.task.state === 'waiting' && was && was.pending.length < m.task.pending.length) nudge(m.task)
+    if (was) nudge(m.task, was)
   } else if (m.type === 'span') {
     const f = S.full[m.task]
     if (f) {
@@ -65,9 +65,13 @@ function take(m) {
   else if (m.type === 'gone') { delete S.tasks[m.id]; delete S.full[m.id] }
   for (const f of taps) f(m)
 }
-function nudge(t) {
-  if (document.hidden && window.Notification?.permission === 'granted' && localStorage.notify === '1')
-    new Notification(`${t.call} is waiting for you`, { body: t.title, tag: t.id })
+/** Something happened while you were in another window. Which of these you want to hear of is set in Settings. */
+function nudge(t, was) {
+  if (!document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
+  const [k, w] = t.state === 'waiting' && was.pending.length < t.pending.length ? ['ask', 'is waiting for you'] : t.state === was.state ? (t.remarks || 0) > (was.remarks || 0) ? ['visit', 'got a remark from another agent'] : [] : t.state === 'review' ? ['done', 'is ready for review'] : ['failed', 'stopped'].includes(t.state) ? ['fail', t.state === 'failed' ? 'ran into an error' : 'was stopped'] : []
+  if (!k || S.told && !S.told(k)) return
+  const n = new Notification(`${t.call} ${w}`, { body: t.title, tag: t.id })
+  n.onclick = () => { window.focus(); location.hash = '#/task/' + t.id; n.close() }
 }
 
 export async function connect() {

@@ -3,8 +3,9 @@
 import { clash, elsewhere } from './share.js'
 import { gateWord } from './auto.js'
 import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js'
-import { S, all, handed, mine, tint, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js'
+import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js'
 import { called } from './name.js'
+import { ant } from './ant.js'
 import { ownWords } from './run.js'
 import { holdText } from './home.js'
 import { group, seats } from './swarm.js'
@@ -153,13 +154,22 @@ function rest(ts, repo) {
         <span class="rst3"><i class="lnk" style="left:${X(t.phases[0][0])}%;right:${(100 - X(end(t))).toFixed(2)}%"></i>${bars(t)}</span></a>`)}
       <div class="rst4" data-k="main">${sigil(repo, projects().map(([p]) => p), 22)}<b>${ts.at(-1).base_branch}</b><span class="rst3"><i class="rail"></i>${ends.map((t, i) => h`<i class="dot" data-k="d${i}" style="left:${X(t)}%"></i>`)}${shown.map(t => h`<time class="num" data-k="t${t}" style="left:${X(t)}%">${clock(t)}</time>`)}</span></div></div></section>`
 }
+/** Nobody at work and nothing done yet: who is free, and something to begin with. */
+const FIRST = [['study', 'Get to know this project', 'Read this project and tell me what it does, how it is built and how to run it. Change nothing.'], ['check', 'Run the tests and fix what fails', 'Run the tests of this project. If something fails, find the cause and fix it.'], ['search', 'Look for bugs', 'Look for bugs that a user of this project would notice. List them with file and line, the worst first. Change nothing yet.']]
+const CREW = { claude: 'Pheidole', codex: 'Lasius', deepseek: 'Atta', antigravity: 'Camponotus' }
+function ready1(repo) {
+  const l = S.agents.filter(usable).slice(0, 6), first = l[0]
+  return h`<section class="rdy" data-k="ready"><header><h2>Ready for work</h2><span class="mute">${many(l.length, 'agent')}, nobody busy</span></header>
+    <div class="rdy1" style="--n:${Math.min(3, l.length || 1)}">${l.map((a, i) => h`<button data-k="${a.id}" data-act="giveto" data-id="${a.id}" style="--b:${tint({ engine: a.id })};--i:${i}"><span class="rdy2" aria-hidden="true">${ant(CREW[a.id] || a.name)}</span><span class="rdy3">${mark(a.id)}<b class="cut">${a.name}</b></span><small class="cut">${usual(a.id) ? modelName(usual(a.id)) : 'Default model'}</small><em>Give it a task${icon('send')}</em></button>`)}</div>
+    ${first ? h`<div class="rdy4">${FIRST.map(([ic, w, t]) => h`<button data-act="giveto" data-v="${t}">${icon(ic)}<span>${w}</span>${icon('up1')}</button>`)}</div>` : h`<div class="rdy4"><a href="#/agents">${icon('plug')}<span>Connect an agent first</span></a></div>`}</section>`
+}
 export function floor() {
   const ts = mine(), here = ts.filter(t => ['running', 'waiting', 'review', 'failed', 'stopped'].includes(t.state)), wait = ts.filter(t => t.state === 'queued')
   const sit = seats(), repo = (here.at(-1) || ts.at(-1))?.repo || S.scope || S.swarms.at(-1)?.repo, over = ts.filter(t => t.state === 'merged' && t.repo === repo)
   const calm = !sit && !here.length && !wait.length
   // One agent alone has nobody to talk to; the pane beside it comes when there is something in it.
   const beside = sit || here.length + wait.length > 1 || S.room.some(e => e.repo === repo && SAYS[e.kind]) || S.notes.some(n => n.repo === repo)
-  return h`<div class="hall ${beside ? '' : 'solo1'}"><div class="floor" data-k="floor">${calm && over.length ? rest(over, repo) : h`<div class="desks">${sit}${here.map(desk)}${wait.map(t => h`<a class="desk free" data-k="${t.id}" data-desk="${t.id}" href="#/task/${t.id}">${face(t, true)}<b>${plat(t).name.replace(' (practice)', '')} <span class="mute small">${t.call}</span></b><span>${t.title}</span><span class="mute small">${holdText(t)}</span></a>`)}${calm ? h`<div class="calm"><b>Every desk is empty</b>Give them a goal and watch them start.</div>` : ''}</div>
+  return h`<div class="hall ${beside ? '' : 'solo1'}"><div class="floor" data-k="floor">${calm && over.length ? rest(over, repo) : calm ? ready1(repo) : h`<div class="desks">${sit}${here.map(desk)}${wait.map(t => h`<a class="desk free" data-k="${t.id}" data-desk="${t.id}" href="#/task/${t.id}">${face(t, true)}<b>${plat(t).name.replace(' (practice)', '')} <span class="mute small">${t.call}</span></b><span>${t.title}</span><span class="mute small">${holdText(t)}</span></a>`)}</div>
       ${over.length ? h`<div class="next-up">${over.map(t => h`<a class="chip done" data-k="${t.id}" href="#/task/${t.id}/review">${face(t)}<span class="cut">${t.title}</span><span class="work small">Merged</span></a>`)}</div>` : ''}`}
       ${elsewhere(repo)}<svg id="wires" data-own aria-hidden="true"></svg></div>
     ${beside ? h`<aside>${aside(repo)}</aside>` : ''}</div>`

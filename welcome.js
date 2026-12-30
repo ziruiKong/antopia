@@ -1,0 +1,216 @@
+// The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
+// On the public page it also makes the connection to the program on your computer; the program asks you there itself.
+import { NAME, get, h, icon, patch, post } from './core.js'
+import { S, mark, usable } from './store.js'
+import { wordmark } from './logo.js'
+import { sheet } from './printout.js'
+
+const W = { on: false, at: 0, link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null }
+const STEPS = ['Sign in', 'Permissions', 'Account', 'Agents', 'Project', 'Autonomy']
+const HOW = [['ask', 'Ask me', {}], ['help', 'Help each other', { fix: true, visit: true }], ['auto', 'Autopilot', { fix: true, visit: true, cross: true, merge: true }]]
+const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
+const root = Object.assign(document.createElement('div'), { id: 'welcome' }), left = document.createElement('div'), art = Object.assign(document.createElement('canvas'), { className: 'wlart' })
+left.className = 'wlhost'; art.setAttribute('aria-hidden', 'true')
+let show = null, tick = 0, poll = 0
+const base = p => p.split(/[\\/]/).at(-1)
+const go = (w, act, off, busy) => h`<button class="wlgo" data-w="${act}" ${off || busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>${w}` : h`${w}<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.500 13.500 8 9 12.500"/></svg>`}</button>`
+const sw = (k, on, act = 'tog', w = k) => h`<input type="checkbox" class="switch" data-w="${act}" data-v="${k}" aria-label="${w}" ${on ? 'checked' : ''}>`
+const row = (w, t, end, ic = '') => h`<div class="wlr1" data-k="${w}">${ic}<div><b>${w}</b>${t ? h`<small>${t}</small>` : ''}</div>${end}</div>`
+const seg = (label, l, at, act) => h`<div class="wl3" data-k="${label}"><span>${label}</span><div class="wlseg" role="radiogroup" aria-label="${label}" style="--n:${l.length};--i:${l.findIndex(x => x[0] === at)}">${l.map(([k, w]) => h`<button role="radio" aria-checked="${k === at}" data-w="${act}" data-v="${k}">${w}</button>`)}</div></div>`
+const head = (w, t) => h`<ol class="wlbars" aria-label="Step ${W.at + 1} of ${STEPS.length}">${STEPS.map((x, i) => h`<li class="${i <= W.at ? 'ok' : ''}"></li>`)}</ol><h1>${w}</h1><p class="wl2">${t}</p>`
+const bad = (w, t = '') => w ? h`<p class="wlbad" role="alert"><b>${w}</b>${t ? h` ${t}` : ''}</p>` : ''
+const box = (label, v, ok) => h`<div class="wl3" data-k="${label}"><span>${label}</span><div class="wlbox"><span class="cut">${v}</span>${ok ? h`<i class="wlok">${icon('check')}</i>` : ''}</div></div>`
+
+/** What the sheet at the right prints: the steps the program really takes, the current one first. */
+function TEXT() {
+  const ready = S.agents.filter(usable).map(a => `  ${a.id.padEnd(12)} ready`)
+  return [[
+    ['> antopia login', '', '  identity   github', '  password   never asked', '  kept in    ~/.antopia', ''],
+    W.state === 'window' ? ['> waiting for your yes', '', '  window     open', '  key        not yet made', ''] : ['> antopia allow', '', '  agents     run', '  projects   in a copy', `  history    ${W.past ? 'read' : 'off'}`, `  startup    ${W.start ? 'on' : 'off'}`, `  notify     ${W.note ? 'on' : 'off'}`, ''],
+    ['> gh api user/emails', '', `  login      ${W.acc?.login ? 'ok' : '...'}`, `  e-mail     ${W.acc?.emails?.length ? 'verified' : '...'}`, '  scope      user:email, read', ''],
+    ['> antopia agents', '', ...(ready.length ? ready : ['  looking']), ''],
+    ['> git worktree add', '', '  main', '  |-- antopia/atta-task-f9c3', '  |-- antopia/lasius-count-3b4e', "  '-- antopia/myrmica-deck-bbc9", ''],
+    ['> antopia open', '', ...Object.entries({ fix: 0, visit: 0, cross: 0, merge: 0, ...W.can }).map(([k, v]) => `  ${k.padEnd(11)}${v ? 'on' : 'off'}`), ''],
+  ][W.at], CODE].flat()
+}
+const CODE = `def pair(site):
+    """A new key, if the person agrees."""
+    if site not in SITES:
+        raise ValueError("can't connect")
+    if not ask(site):
+        said_no[site] = time.time()
+        raise ValueError("Not allowed")
+    key = secrets.token_urlsafe(32)
+    keep(site, sha256(key.encode()))
+    return key
+
+def start(task):
+    wt = worktree(task.repo, task.branch)
+    with lock:
+        busy = [t for t in tasks if t.on]
+        if len(busy) >= limit:
+            return queue(task)
+    run(task.engine, wt, task.prompt)
+
+def passes(tool, inp, wt):
+    if leaves(wt, tool, inp):
+        return ask_person(tool, inp)
+    return True
+
+def merge(task):
+    if not tests(task.wt):
+        return send_back(task)
+    git("merge", "--no-ff", task.branch)
+    note(task, "merged", undo=True)`.split('\n')
+function signin() {
+  return h`${head(`Sign in to ${NAME}`, 'With your GitHub account.')}<button class="wlgo" data-w="github">${icon('github')}Continue with GitHub</button>`
+}
+/** The window that Windows will show, drawn before it comes, so that nobody presses an unknown one. */
+const picture = () => h`<div class="wlwin" aria-hidden="true"><header><span>${NAME}</span><i>${icon('x')}</i></header><p><em>?</em><span>Let antopia.site use the agents on this computer?</span></p><footer><b>Yes</b><span>No</span></footer></div>`
+function allow() {
+  if (W.state === 'window') return h`${head('Choose Yes in the window', `It is open on your screen. ${W.left} s left.`)}${picture()}<button class="wlback" data-w="cancel">Cancel</button>`
+  if (W.state) return h`${head(W.state === 'ok' ? 'Connected' : 'Choose Allow in your browser', W.state === 'ok' ? 'It asks only this once.' : 'So that this page can reach your computer.')}<div class="wlwait">${W.state === 'ok' ? icon('check') : h`<i class="spin"></i>`}</div>`
+  return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
+    ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
+    ${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
+    ${W.err === 'off' ? bad(`${NAME} is not running on this computer.`, 'Start it, and this page goes on.') : W.err === 'browser' ? bad('Your browser said no.', 'Allow access to this device in its site settings.') : bad(W.err)}
+    ${go('Allow access', 'allow', false, W.busy === 'allow')}`
+}
+/** The sign-in itself. GitHub's own tool does it, in a window and a page of its own; this only looks at the outcome. */
+function account() {
+  const a = W.acc
+  if (!a) return h`${head('Verify your e-mail', 'Asking GitHub.')}<div class="wlwait"><i class="spin"></i></div>${bad(W.err)}`
+  if (!a.tool) return h`${head('GitHub’s tool is missing', 'The sign-in needs it.')}<a class="wlgo" href="https://cli.github.com" target="_blank" rel="noreferrer">Get GitHub CLI${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
+  if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : 'Sign in at GitHub', W.busy === 'gh' ? 'Press Enter in the small window, then paste the code.' : 'GitHub asks you in your browser.')}
+    ${a.login ? box('GitHub', a.login, true) : ''}${a.login ? box('E-mail', W.busy === 'gh' ? 'Waiting for GitHub' : 'Not verified yet') : ''}${bad(W.err)}${go(W.busy === 'gh' ? 'Waiting for GitHub' : a.login ? 'Verify with GitHub' : 'Continue with GitHub', 'gh', false, W.busy === 'gh')}${W.busy === 'gh' ? h`<button class="wlback" data-w="gh">Open it again</button>` : ''}`
+  if (!a.emails.length) return h`${head('Verify your e-mail', 'GitHub has no verified address of yours yet.')}${box('GitHub', a.login, true)}<a class="wlgo" href="https://github.com/settings/emails" target="_blank" rel="noreferrer">Open GitHub settings${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
+  return h`${head('Is this you?', 'Verified by GitHub.')}${box('GitHub', a.login, true)}
+    ${a.emails.length === 1 ? box('E-mail', a.emails[0], true) : h`<div class="wl3" data-k="mails"><span>E-mail</span><div class="wlpick" role="radiogroup" aria-label="E-mail">${a.emails.slice(0, 5).map(e => h`<button role="radio" aria-checked="${W.mail === e}" data-w="mail" data-v="${e}" data-k="${e}"><span class="cut">${e}</span><i></i></button>`)}</div></div>`}
+    ${bad(W.err)}${go('Continue', 'keep', !W.mail, W.busy === 'keep')}`
+}
+function agents_() {
+  const l = S.agents.filter(a => a.state !== 'missing'), n = l.filter(usable).length
+  if (W.busy === 'look') return h`${head('Which agents work here?', 'Looking on this computer.')}<div class="wlwait"><i class="spin"></i></div>`
+  return h`${head('Which agents work here?', n ? 'Found on this computer.' : 'None is ready yet. Install one and sign in to it.')}
+    ${l.map(a => row(a.name, usable(a) || a.state === 'off' ? '' : a.signin || 'Not signed in', usable(a) || a.state === 'off' ? sw(a.id, usable(a), 'agent', a.name) : '', h`<span class="wl5">${mark(a.id)}</span>`))}
+    ${go('Continue', 'next')}<button class="wlback" data-w="look">Look again</button>`
+}
+const from = () => W.from || (W.repo || S.settings.repos?.length ? 'old' : 'new')
+function project() {
+  const l = [...new Set([W.repo, ...S.settings.repos || [], ...W.found].filter(Boolean))].slice(0, 4), at = from()
+  return h`${head('Where should they start?', 'A project is a folder.')}
+    ${seg('Project', [['old', 'Existing'], ['new', 'New']], at, 'from')}
+    ${at === 'new' ? h`<label class="wl3" data-k="new"><span>Name</span><input type="text" id="wmk" maxlength="60" spellcheck="false" autocomplete="off" value="${W.mk || ''}" placeholder="my-project"></label>` : h`<div class="wl3" data-k="old"><span>Folder</span><div class="wlpick" role="radiogroup" aria-label="Folder">${l.map(p => h`<button role="radio" aria-checked="${W.repo === p}" data-w="repo" data-v="${p}" data-k="${p}" title="${p}"><span class="cut">${base(p)}</span><i></i></button>`)}<button data-w="pick" data-k="pick"><span>Choose a folder</span>${icon('folder')}</button></div></div>`}
+    ${bad(W.err)}${go('Continue', 'project', at === 'new' ? !W.mk?.trim() : !W.repo, W.busy === 'mk')}`
+}
+function autonomy() {
+  const same = HOW.find(([, , x]) => CAN.every(([k]) => !!x[k] === !!W.can[k]))
+  return h`${head('How much on their own?', 'What leaves the copy always asks you.')}
+    ${seg('Autonomy', HOW, same?.[0], 'how')}${CAN.map(([k, w, t]) => row(w, t, sw(k, W.can[k], 'can', w)))}
+    ${go(`Open ${NAME}`, 'end', false, W.busy === 'end')}`
+}
+function draw() {
+  if (!W.on) return
+  const body = [signin, allow, account, agents_, project, autonomy][W.at]
+  const back = W.at && !W.state && W.busy !== 'gh'
+  patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${STEPS[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
+    <section class="wl1" data-k="s${W.at}${W.state}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}${W.link && W.at === 1 && W.err === 'off' ? h`<button class="wlback" data-w="practice">Look around with practice agents</button>` : ''}</section></div>`)
+  show ||= sheet(art)
+  show.say(TEXT())
+}
+const load = async () => { const d = await get('state'); Object.assign(S, { settings: d.settings, agents: d.agents }); W.repo ||= d.settings.repos?.[0] || '' }
+async function look() {
+  W.busy = 'look'; draw()
+  const [a] = await Promise.all([post('agents').catch(() => null), new Promise(r => setTimeout(r, 1100))])
+  if (a) S.agents = a
+  W.busy = ''; draw()
+  get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
+}
+const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (n === 2) { W.acc = null; W.busy = ''; draw(); who() } if (n === 3) look(); root.querySelector('.wl1')?.scrollTo(0, 0) }
+
+let ask = 0
+/** Looks who is signed in; while GitHub's page is open, again and again, for ten minutes at most. */
+async function who(till = 0) {
+  const a = await get('account').catch(e => { W.err = e.message; return null })
+  if (!W.on || W.at !== 2) return
+  if (a) { W.acc = a; W.mail = a.emails?.includes(W.mail) ? W.mail : a.emails?.[0] || '' }
+  if (a?.login && a.emails) { W.busy = ''; W.err = '' } else if (till > Date.now()) ask = setTimeout(() => who(till), 2500)
+  else if (till) { W.busy = ''; W.err = 'GitHub has not answered. Try once more.' }
+  draw()
+}
+/** Everything on the list at once. On the public page the browser and then Windows are asked first. */
+async function permit() {
+  clearTimeout(poll); W.err = ''; W.busy = 'allow'
+  try {
+    if (W.link) {
+      W.state = 'browser'; draw()
+      const known = await W.link.hello()
+      if (!known) {
+        W.state = 'window'; W.left = 90; draw()
+        tick = setInterval(() => { W.left = Math.max(0, W.left - 1); draw() }, 1000)
+        await W.link.pair()
+        clearInterval(tick)
+      }
+      if (!W.on) return
+      W.state = 'ok'; draw(); W.link.open(); await new Promise(r => setTimeout(r, 700))
+    }
+    await load()
+    await post('settings', { past: W.past }).catch(() => {})
+    await post('startup', { on: W.start }).catch(() => {})
+    if (W.note) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
+    W.busy = ''; to(2)
+  } catch (e) {
+    clearInterval(tick); W.busy = ''; W.state = ''
+    W.err = e.why || e.message
+    if (W.err === 'off') poll = setTimeout(async () => { if (W.on && W.at === 1 && W.err === 'off' && !W.busy && await W.link.there()) permit(); else if (W.err === 'off') again() }, 3000)
+    draw()
+  }
+}
+const again = () => { poll = setTimeout(async () => { if (!W.on || W.at !== 1 || W.err !== 'off' || W.busy) return; await W.link.there() ? permit() : again() }, 3000) }
+async function finish(auto) {
+  W.busy = 'end'; draw()
+  await post('settings', { auto: { fix: false, visit: false, cross: false, merge: false, ...auto } }).catch(() => {})
+  await post('settings', { met: true }).catch(() => {})
+  localStorage.met = '1'
+  close()
+  W.done?.(W.repo)
+}
+function close() { W.on = false; clearInterval(tick); clearTimeout(poll); show?.stop(); show = null; root.classList.add('out'); document.body.classList.remove('wl'); setTimeout(() => { root.remove(); left.textContent = ''; root.className = '' }, 450) }
+
+const DO = {
+  github() { to(1) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
+  async gh() { clearTimeout(ask); W.err = ''; W.busy = 'gh'; draw(); try { await post('ghlogin'); ask = setTimeout(() => who(Date.now() + 6e5), 4000) } catch (e) { W.busy = ''; W.err = e.message; draw() } },
+  async keep() { W.busy = 'keep'; draw(); try { await post('account', { email: W.mail }); W.busy = ''; to(3) } catch (e) { W.busy = ''; W.err = e.message; draw() } }, back() { to(W.at - 1) }, next() { to(W.at + 1) },
+  allow: permit, cancel() { clearInterval(tick); W.state = ''; W.busy = ''; draw() }, look,
+  practice() { close(); W.link.practice() }, shut: () => close(),
+  repo(b) { W.repo = b.dataset.v; W.err = ''; draw() }, how(b) { W.can = { ...HOW.find(x => x[0] === b.dataset.v)[2] }; draw() }, from(b) { W.from = b.dataset.v; W.err = ''; draw(); if (W.from === 'new') root.querySelector('#wmk')?.focus() },
+  async pick() {
+    const i = await post('pick').catch(e => ({ why: 'x', text: e.message }))
+    if (i.why === 'cancelled') return
+    if (i.path && !i.ok && i.why !== 'missing') await post('begin', { path: i.path }).catch(e => { W.err = e.message })
+    if (i.path && !W.err) { W.repo = i.path; W.found = [i.path, ...W.found] } else W.err ||= i.text || 'That folder can’t be used'
+    draw()
+  },
+  async project() {
+    if (from() === 'new') { W.busy = 'mk'; draw(); try { W.repo = (await post('newproject', { name: W.mk.trim() })).path; W.busy = ''; to(5) } catch (e) { W.busy = ''; W.err = e.message; draw() } } else to(5)
+  },
+  end: () => finish(W.can),
+}
+root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); DO[b.dataset.w]?.(b) })
+root.addEventListener('input', e => { if (e.target.id === 'wmk') { W.mk = e.target.value; draw() } })
+root.addEventListener('change', async e => {
+  const { w, v } = e.target.dataset
+  if (w === 'can') { W.can = { ...W.can, [v]: e.target.checked }; draw() }
+  if (w === 'tog') { W[v] = e.target.checked; draw() }
+  if (w === 'agent') { const a = await post('useagent', { engine: v, on: e.target.checked }).catch(() => null); if (a) S.agents = a; draw() }
+})
+root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.matches('input[type=text]')) root.querySelector('.wlgo:not(:disabled)')?.click() })
+document.addEventListener('keydown', e => { if (W.on && !root.contains(e.target)) e.stopImmediatePropagation() }, true)
+
+/** link: how the public page reaches the program; without it this is the program's own page. */
+export function welcome(o = {}) {
+  Object.assign(W, { on: true, at: o.at || 0, link: o.link || null, done: o.done, again: !!S.settings?.met, err: o.err || '', state: '', busy: '', past: S.settings?.past !== false })
+  root.append(left, art); document.body.append(root); document.body.classList.add('wl')
+  draw()
+  if (W.err === 'off') again()
+}

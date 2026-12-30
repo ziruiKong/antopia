@@ -2,6 +2,10 @@
 // Everything is escaped. Pictures and other pages are never loaded from it; a link opens only when you click it.
 import { h, icon } from './core.js'
 
+/** Blocks that are drawn instead of shown as code: name -> (what it holds, where it stands, whether it is complete). */
+export const DRAWN1 = {}
+let of1 = null
+
 const TOKEN1 = new RegExp([
   /(`+)([\s\S]*?[^`])\1(?!`)/, /!\[([^\]\n]*)\]\(([^()\s]+)[^()\n]*\)/, /\[([^\]\n]+)\]\((<[^<>\n]+>|[^()\s<>]+(?:\([^()\s]*\)[^()\s<>]*)?)(?:\s+"[^"\n]*")?\)/,
   /\*\*(?=\S)([\s\S]+?)\*\*(?!\*)/, /(?<!\w)__(?=\S)([^\n]+?)__(?!\w)/, /(?<![\w*])\*(?=[^\s*])([^*\n]+?)\*(?!\w)/, /(?<!\w)_(?=[^\s_])([^_\n]+?)_(?!\w)/,
@@ -19,7 +23,7 @@ export function inline1(s) {
     if (m.index > at) out.push(h`${s.slice(at, m.index)}`)
     at = m.index + m[0].length
     if (m[2] != null) out.push(h`<code>${m[2].replace(/^ (.+) $/, '$1')}</code>`)
-    else if (m[4] != null) out.push(web1(m[4]) ? out1(m[4], m[3] || m[4]) : h`<code title="${m[4]}">${m[3] || m[4]}</code>`)
+    else if (m[4] != null) out.push(web1(m[4]) ? out1(m[4], m[3] || m[4]) : file1(m[4]) ? near1(m[4], m[3] || m[4].split(/[\\/]/).pop()) : h`<code title="${m[4]}">${m[3] || m[4]}</code>`)
     else if (m[6] != null) { const u = m[6].replace(/^<|>$/g, ''); out.push(web1(u) ? out1(u, inline1(m[5])) : file1(u) ? near1(u, inline1(m[5])) : h`<code title="${u}">${m[5].replace(/`/g, '')}</code>`) }
     else if (m[7] ?? m[8]) out.push(h`<b>${inline1(m[7] ?? m[8])}</b>`)
     else if (m[9] ?? m[10]) out.push(h`<em>${inline1(m[9] ?? m[10])}</em>`)
@@ -59,9 +63,12 @@ function blocks(ls, deep = 0) {
     const l = ls[i], f = FENCE.exec(l)
     if (!l.trim()) { i++; continue }
     if (f) {
-      const body = [], cut = f[1].length
+      const body = [], cut = f[1].length, name = f[3].toLowerCase()
       for (i++; i < ls.length && !(ls[i].trim().startsWith(f[2]) && !ls[i].trim().replaceAll(f[2][0], '')); i++) body.push(ls[i].slice(0, cut).trim() ? ls[i] : ls[i].slice(cut))
+      const whole = i < ls.length
       i++
+      const pic = !deep && DRAWN1[name]?.(body.join('\n'), of1, whole)
+      if (pic) { out.push(pic); continue }
       out.push(h`<div class="mdc">${f[3] ? h`<span class="mute">${f[3]}</span>` : ''}<button type="button" class="tool" data-act="copycode" aria-label="Copy the code" title="Copy">${icon('copy')}</button><pre class="cmd">${body.join('\n')}</pre></div>`)
       continue
     }
@@ -109,4 +116,8 @@ function blocks(ls, deep = 0) {
   }
   return out
 }
-export const md = text => blocks(String(text ?? '').replace(/\r\n?/g, '\n').split('\n'))
+/** `of` names the message, { id, span }, so that what it holds can be asked for. */
+export const md = (text, of) => {
+  of1 = of ? { ...of, n: 0 } : null
+  try { return blocks(String(text ?? '').replace(/\r\n?/g, '\n').split('\n')) } finally { of1 = null }
+}

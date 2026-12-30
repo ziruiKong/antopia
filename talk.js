@@ -7,10 +7,12 @@ import { R, broke } from './task.js'
 import { F } from './files.js'
 import { attached } from './attach.js'
 import { shown, writer } from './crew1.js'
-import { isMade, shelf } from './made.js'
+import { art, isMade, linked, shelf, webPics } from './made.js'
+import './shows.js'
 import { ownWords, step, steps, summary } from './run.js'
 import { E, around } from './around.js'
 import { earlier, joint, mine1 } from './before.js'
+import { looking, passedOn, remark } from './visit.js'
 
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
 const file = p => p.split(/[\\/]/).at(-1)
@@ -44,6 +46,10 @@ function held(t) {
   const l = all().filter(x => x.state === 'queued' && x.after?.includes(t.id))
   return l.length ? h`<p class="held1">${icon('clock')}<span>${l.map((x, i) => h`${i ? ', ' : ''}<a href="#/task/${x.id}">${x.title}</a>`)} ${l.length > 1 ? 'start' : 'starts'} once ${t.verdict === 'docs' ? 'you keep this' : 'this is merged'}</span></p>` : ''
 }
+/** Files the answer names that are not shown under it as changed anyway. */
+const refs = (t, s, end) => { const l = linked(t, ownWords(s.text)).filter(f => !end || !t.changed.some(c => c.path === f.path)); return l.length ? shelf(t, l, 8, s.id) : '' }
+/** An answer that is only the address of a picture shown below it says nothing more. */
+export const wordsOnly = (w, l) => { const shown = new Set(l.flatMap(s => s.art || [])); return shown.size ? w.split('\n').filter(x => !shown.has(x.trim().replace(/^`|`$/g, ''))).join('\n') : w }
 function turn(t, f, g, last, live, tail) {
   const busy = last && live, end = g.l.findLast(s => s.kind === 'model' && ownWords(s.text)), after = end && g.l.slice(g.l.indexOf(end) + 1).some(s => s.kind === 'tool' && s.name !== 'Check' || s.kind === 'wait')
   const final = end && !after ? end : null, ss = steps(t, g.l.filter(s => s !== final), f.spans, busy && !final), n = ss.filter(x => x.k !== 'say').length
@@ -52,21 +58,25 @@ function turn(t, f, g, last, live, tail) {
   return h`${g.top}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
     ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : icon('tasks')}<b>${busy ? 'Working' : 'Worked'}</b><span class="mute num">${dur(Math.max(0, el))}</span>${open ? '' : h`<span class="cps">${summary(ss)}</span>`}<span class="push mute num">${many(n, 'step')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<ol>${ss.map(x => step(t, x, inner))}</ol>` : ''}</div></div></section>` : ''}
-    ${final ? h`<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(ownWords(final.text))}</div>${acts(final)}</div>` : ''}
+    ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
+    ${art(t, g.l, g.id)}
     ${g.q ? h`<p class="ask1" data-k="q${g.q.id}">${g.q.label}</p>` : ''}
     ${last && !live ? shelf(t) : ''}
     ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
-      : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}`
+      : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}
+    ${g.v.map(s => remark(s, t))}${last ? looking(t) : ''}`
 }
 
 /** Turns: your words, one card with how it got there, then its answer. A question and your reply are a turn too. */
 export function talk(t, f) {
   const from = R.from?.[t.id], turns = [], live = ['running', 'waiting'].includes(t.state)
   let cur = null
-  const start = (id, top) => { cur = { id, top, l: [], q: null }; turns.push(cur) }
+  const start = (id, top) => { cur = { id, top, l: [], v: [], q: null, said1: '' }; turns.push(cur) }
   const mine = (id, body, s) => {
     const fix = /^There is a merge conflict with (\S+) in: (.+?)\. Merge/.exec(body)
     if (fix) return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" disabled>${icon('graph')}<b>Asked to settle a conflict with ${fix[1]}</b><span class="cps">${fix[2].split(', ').map(x => h`<code>${x.split('/').pop()}</code>`)}</span></button></section>`
+    const heard = passedOn(id, body)
+    if (heard) return heard
     const settled = /^(?:This is settled now: (.+?)\. Try that step|The connection that was missing is set up now)/.exec(body)
     if (settled) return h`<div class="hnd1" data-k="m${id}"><span>${settled[1] ? `Set up: ${settled[1]}` : 'Connection set up'}</span></div>`
     // Sent back from the review: one line for what is wrong, the output behind a fold.
@@ -79,9 +89,10 @@ export function talk(t, f) {
   }
   if (!f.spans.some(s => s.kind === 'user')) start('first', mine('first', t.prompt))
   for (const s of f.spans.filter(s => s.lane === 'main').sort((a, b) => a.t0 - b.t0)) {
-    if (s.kind === 'user') { start(s.id, mine(s.id, s.text, s)); continue }
+    if (s.kind === 'user') { start(s.id, mine(s.id, s.text, s)); cur.said1 = s.text; continue }
     if (s.kind === 'tool' && s.name === 'AskUserQuestion' || s.kind === 'wait' && s.t1 == null || s.kind === 'tool' && s.t1 == null && t.pending.some(p => p.span === s.id)) continue
     if (!cur) start('open', '')
+    if (s.name === 'visit') { cur.v.push(s); continue }
     if (s.name === 'show' && (s.kind === 'wait' || s.kind === 'note')) { start(s.id, shown(s, t)); continue }
     if (s.kind === 'note' && s.name === 'again') { start(s.id, h`<div class="hnd1" data-k="c${s.id}"><span>${s.label}</span></div>`); continue }
     if (s.kind === 'wait' && s.name === 'question') {

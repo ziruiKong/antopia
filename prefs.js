@@ -1,0 +1,107 @@
+// Settings: a page of its own with its own list at the left. Every row here is a switch of something that works.
+import { NAME, get, h, icon, now, post, resetTime, solid, toast } from './core.js'
+import { S, changed, modelName, usable, usual, mark } from './store.js'
+import { H } from './herd.js'
+
+export const PF = { about: null, q: '', busy: false }
+/** What only the program knows: read when Settings opens. */
+export function about(again) {
+  if (PF.busy || PF.about && !again) return
+  PF.busy = true
+  get('about').then(d => { PF.about = d }).catch(() => { PF.about = {} }).finally(() => { PF.busy = false; changed() })
+}
+const ic = n => String(icon(n)).includes('undefined') ? solid(n) : icon(n)
+const st = () => S.settings, a1 = () => PF.about || {}
+const sw = (act, on, v, off = false) => h`<input type="checkbox" class="switch" data-act="${act}" ${v == null ? '' : h`data-v="${v}"`} ${on ? 'checked' : ''} ${off ? 'disabled' : ''}>`
+const sel = (pick, val, opts, id) => h`<label class="sel pf8"><select data-pick="${pick}" ${id ? h`data-id="${id}"` : ''} aria-label="Choose">${opts.map(([v, w, n]) => h`<option value="${v}" ${n ? h`data-note="${n}"` : ''} ${String(v) === String(val) ? 'selected' : ''}>${w}</option>`)}</select>${icon('down')}</label>`
+const btn = (act, w, ic, o = '') => h`<button class="btn" data-act="${act}" ${o}>${ic ? icon(ic) : ''}${w}</button>`
+/** name, what it does, the control */
+const r = (name, text, ctl, lead) => ({ name, text, ctl, lead })
+const proj = p => p.split(/[\\/]/).at(-1)
+
+const KINDS = [['ask', 'Something needs your yes', 'An agent stopped at a command, a question or a plan.'], ['done', 'A task is ready for review', 'It finished and is waiting for you to look.'], ['fail', 'A task failed or stopped', 'So that you can start it again or change the request.'], ['visit', 'Another agent left a remark', 'Someone dropped by and had something to say.']]
+export const told = k => { try { return JSON.parse(localStorage.told || '{}')[k] ?? true } catch { return true } }
+const LOOKS = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Same as Windows']]
+const bar = (w, x) => { const p = Math.round(x?.used || 0); return h`<span class="pf9"><span>${w}</span><i><em style="width:${p}%" class="${p > 85 ? 'hi' : ''}"></em></i><b class="num">${p}%</b><small>${x?.reset > now() ? `until ${resetTime(x.reset)}` : ''}</small></span>` }
+
+const near = a => a.state !== 'missing' || (st().off || []).includes(a.id)
+const SECTIONS = {
+  profile: ['Profile', 'you', 'Your name, and the account your work is published under', () => [['', [
+    r('Your name', 'Agents and people you share a project with see it.', h`<input type="text" id="pfname" data-in="pfname" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${a1().github || 'Your name'}" aria-label="Your name" value="${st().me?.name || ''}">`),
+    r('GitHub', a1().github ? 'Used to publish projects and to share them.' : a1().github === '' ? 'Sign in to publish and share projects. It opens in a terminal of its own.' : 'GitHub CLI is not installed on this computer.', a1().github ? h`<span class="pf7">${icon('github')}${a1().github}</span>` : a1().github === '' ? btn('ghlogin', 'Sign in', 'github') : h`<a class="btn" href="https://cli.github.com" target="_blank" rel="noreferrer">Get it</a>`)]],
+    ['What agents know about you', [{ wide: true, name: 'Custom instructions', text: 'Goes along with every new task, on every platform.', ctl: h`<textarea id="pfwords" data-in="pfwords" rows="5" maxlength="4000" placeholder="Answer in Chinese. Keep changes small. Never touch the database.">${st().words || ''}</textarea><footer class="row"><small class="mute" id="pfsaved">${PF.saved ? 'Saved' : ''}</small></footer>` }]]]],
+  preferences: ['Preferences', 'gear', 'How the site looks and how work is shared out', () => [['Work', [
+    r('When a task is big enough to share', 'Other platforms can take parts of it, each in a copy of its own.', sel('helpers', st().helpers || 'ask', [['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']])),
+    r('Agents of one platform at once', 'Platforms never wait for each other.', h`<span class="pf6"><button data-act="pflimit" data-n="-1" aria-label="Fewer" ${st().limit <= 1 ? 'disabled' : ''}>${icon('minus')}</button><b class="num">${st().limit}</b><button data-act="pflimit" data-n="1" aria-label="More" ${st().limit >= 12 ? 'disabled' : ''}>${icon('plus')}</button></span>`),
+    ...[['fix', 'Fix failed tests', 'Runs the tests after each task and sends failures back, twice at most.'], ['visit', 'Drop-by', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account.'], ['cross', 'Cross-check', 'An agent on another platform reads each change. Uses that account.'], ['merge', 'Merge what passes', 'Only tested, cross-checked, low-risk changes. You can undo each one.']].map(([k, w, t]) => r(w, t, sw('apset', st().auto?.[k] || k === 'cross' && st().auto?.merge, k, k === 'cross' && st().auto?.merge)))]],
+    ['Look', [
+      r('Appearance', 'Applies to this browser.', sel('look1', localStorage.theme || 'light', LOOKS)),
+      r('A cursor for every agent at work', 'Shows where in the page each of them is busy.', sw('cursors', H.on)),
+      r('Keyboard shortcuts', 'Every key the site listens to.', btn('shortcuts', 'Show', ''))]]]],
+  notifications: ['Notifications', 'chat', 'What reaches you while you are in another window', () => {
+    const on = localStorage.notify === '1' && window.Notification?.permission === 'granted'
+    return [['', [r('Notifications on this computer', window.Notification?.permission === 'denied' ? 'Your browser blocks them for this page. Allow them in its site settings.' : 'Shown by your browser, and only while this tab is hidden.', sw('notify', on, null, window.Notification?.permission === 'denied'))]],
+      ['Tell me when', KINDS.map(([k, w, t]) => r(w, t, sw('told', told(k), k, !on)))]]
+  }],
+  privacy: ['Privacy', 'eye', 'What the site reads, and what stays on this computer', () => [['', [
+    r('Read past conversations', 'Lists what you did in Claude Code and Codex before, so that you can go on with it. Nothing is copied or sent.', sw('pfset', st().past !== false, 'past')),
+    r('Pictures from the web in answers', 'When an answer points to pictures, this computer fetches and shows them, without cookies.', sw('pfset', st().webpics !== false, 'webpics'))]],
+    ['Your data', [
+      r('Where it lies', a1().home || 'In your user folder.', a1().home ? btn('evcopy', S.copied === a1().home ? 'Copied' : 'Copy path', S.copied === a1().home ? 'check' : 'copy', h`data-v="${a1().home}"`) : ''),
+      r('Your decisions', 'Every answer you gave an agent, with how long it waited.', h`<a class="btn" href="/api/decisions.csv" download>${icon('file')}Download</a>`)]]]],
+  general: ['General', 'home', 'This program and your projects', () => [['', [
+    r('Start with Windows', 'Runs quietly in the background, so the site can reach your agents.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
+    r('New projects go to', st().home || `A folder named ${NAME} in your user folder. It changes when you choose another one for a new project.`, ''),
+    r(`What ${NAME} can do`, 'A tour of the whole site.', h`<a class="btn" href="${document.querySelector('meta[name=program]') ? '/' : '/home'}" target="_blank">Open ${icon('out')}</a>`),
+    r('First steps', 'Go through the introduction once more.', btn('welcome', 'Start', ''))]]]],
+  agents: ['Agents', 'model', 'Which platforms work for you, and with which model', () => [['', S.agents.filter(near)], ['More platforms', S.agents.filter(a => !near(a))]].map(([w, l]) => [w, l.map(a => r(a.name, a.state === 'ready' ? 'Signed in on this computer.' : (st().off || []).includes(a.id) ? 'Turned off here. Its own program is not touched.' : a.state === 'missing' ? 'Not on this computer yet.' : usable(a) ? 'Ready.' : a.signin || 'Not signed in.',
+    h`${usable(a) && a.models.length ? sel('usual', usual(a.id) || '', [['', 'Its own default'], ...a.models.map(m => [m, modelName(m)])], a.id) : ''}${usable(a) || (st().off || []).includes(a.id) ? sw('pfagent', usable(a), a.id) : h`<a class="btn" href="#/agents">Connect</a>`}`, h`<span class="pf5">${mark(a.id)}</span>`))])],
+  security: ['Security', 'gate', 'What may happen without your yes', () => [
+    ['Commands that stay in the copy', (st().repos || []).map(p => r(proj(p), (st().strict || []).includes(p) ? 'Asks about every command.' : 'What cannot leave the copy goes ahead without asking.', sw('pfeasy', !(st().strict || []).includes(p), p)))],
+    ['Always allowed', (st().allow || []).length ? st().allow.map(x => r(h`<code>${x.cmd}</code>`, `In ${proj(x.repo)}`, h`<button class="btn" data-act="unrule" data-id="${x.id}">Take back</button>`)) : [r('Nothing yet', 'When you allow a command, you can choose to always allow it in that project.', '')]],
+    ['Websites that may use the agents here', S.sites?.length ? S.sites.map(o => r(o.split('://')[1], 'You said yes to it in a window of this computer.', h`<button class="btn" data-act="forgetsite" data-site="${o}">Disconnect</button>`)) : [r('None', 'A site has to ask, and you say yes in a window on this computer.', '')]]]],
+  usage: ['Usage', 'cost', 'How much of each plan is used up', () => [['Plans', S.agents.filter(usable).map(a => { const l = a1().limits?.[a.id]; return r(a.name, l ? '' : a.id === 'claude' ? 'Claude Code shows it while a task runs.' : 'This platform does not report it.', l ? h`<span class="pf10">${l.session ? bar('Session', l.session) : ''}${l.week ? bar('Week', l.week) : ''}</span>` : '', h`<span class="pf5">${mark(a.id)}</span>`) })],
+    ['This week', [r('Tasks', 'Started in the last seven days.', h`<b class="num pf11">${week().length}</b>`), r('Cost', 'Reported by the platforms, or worked out from their prices.', h`<b class="num pf11">$${week().reduce((x, t) => x + (t.cost || t.est || 0), 0).toFixed(2)}</b>`), r('By day and by agent', 'Who worked when, on what, and how it went.', h`<a class="btn" href="#/agents">Open Agents</a>`)]]]],
+}
+const week = () => Object.values(S.tasks).filter(t => t.phases[0][0] > now() - 7 * 86400)
+const GROUPS = [['Personal', ['profile', 'preferences', 'notifications', 'privacy']], ['Workspace', ['general', 'agents', 'security', 'usage']]]
+export const isSection = k => k in SECTIONS
+
+const row = (x, i) => h`<div class="${x.wide ? 'pf4 wide' : 'pf4'}" data-k="${typeof x.name === 'string' ? x.name : i}">${x.lead || ''}<div class="pf3"><b>${x.name}</b>${x.text ? h`<small>${x.text}</small>` : ''}</div>${x.ctl ? h`<div class="pf2">${x.ctl}</div>` : ''}</div>`
+const cards = l => l.filter(([, rows]) => rows.length).map(([title, rows], i) => h`<section data-k="${title || 'c' + i}">${title ? h`<h2>${title}</h2>` : ''}<div class="pf1">${rows.map(row)}</div></section>`)
+
+/** The list at the left while Settings is open. */
+export function prefPane(at) {
+  const me = st().me?.name || a1().github || 'You'
+  return h`<aside class="pane pfp"><div class="top1"><a class="pfback" href="${PF.from || '#/in'}" aria-label="Leave settings">${icon('back')}<span>Settings</span></a></div>
+    <label class="bq pfq">${icon('search')}<input type="text" id="pfq" data-in="pfq" placeholder="Search settings" autocomplete="off" aria-label="Search settings" value="${PF.q}"></label>
+    <div class="list">${GROUPS.map(([g, l]) => h`<div class="sgrp" data-k="${g}"><p class="gh pfg">${g}</p><nav class="glide nav" aria-label="${g}">${l.map(k => h`<a href="#/settings/${k}" ${at === k && !PF.q ? h`aria-current="page"` : ''}>${ic(SECTIONS[k][1])}<span>${SECTIONS[k][0]}</span></a>`)}</nav></div>`)}</div>
+    <div class="foot"><a class="ic" href="#/settings/profile"><span class="pfme" aria-hidden="true">${me[0].toUpperCase()}</span><span class="cut">${me}</span></a></div></aside>`
+}
+export function prefs(at) {
+  about()
+  const q = PF.q.trim().toLowerCase()
+  if (q) {
+    const hit = Object.entries(SECTIONS).map(([k, s]) => [k, s, s[3]().flatMap(([t, rows]) => rows.filter(x => `${s[0]} ${t} ${typeof x.name === 'string' ? x.name : ''} ${typeof x.text === 'string' ? x.text : ''}`.toLowerCase().includes(q)))]).filter(x => x[2].length)
+    return h`<div class="page pf0" data-k="q"><header><h1>${hit.length ? 'Found' : 'Nothing found'}</h1><p>${hit.length ? `“${PF.q}”` : 'Try another word.'}</p></header>${hit.map(([k, s, l]) => h`<section data-k="${k}"><h2><a href="#/settings/${k}" data-act="pfclear">${s[0]}${icon('right')}</a></h2>${l.length ? h`<div class="pf1">${l.map(row)}</div>` : ''}</section>`)}</div>`
+  }
+  const [name, , line, body] = SECTIONS[at]
+  return h`<div class="page pf0" data-k="${at}"><header><h1>${name}</h1><p>${line}</p></header>${cards(body())}</div>`
+}
+
+let later
+const save = b => { clearTimeout(later); later = setTimeout(() => post('settings', b).then(() => { PF.saved = 'words' in b; changed(); setTimeout(() => { PF.saved = false; changed() }, 1600) }).catch(e => toast(e.message, true)), 600) }
+export const PREF = {
+  pfset: (e, d) => post('settings', { [d.v]: e.target.checked }).then(() => { if (d.v === 'past') S.again?.() }).catch(x => toast(x.message, true)),
+  pflimit: (e, d) => post('settings', { limit: Math.min(12, Math.max(1, st().limit + +d.n)) }).catch(x => toast(x.message, true)),
+  pfeasy: (e, d) => post('easy', { repo: d.v, on: e.target.checked }).catch(x => toast(x.message, true)),
+  pfclear() { PF.q = '' },
+  async pfagent(e, d) { const a = await post('useagent', { engine: d.v, on: e.target.checked }).catch(x => toast(x.message, true)); if (a) S.agents = a; changed() },
+  async startup(e) { const on = e.target.checked; try { await post('startup', { on }); about(true) } catch (x) { toast(x.message, true); e.target.checked = !on } },
+  told(e, d) { let o = {}; try { o = JSON.parse(localStorage.told || '{}') } catch { } localStorage.told = JSON.stringify({ ...o, [d.v]: e.target.checked }); changed() },
+}
+export const PREFIN = {
+  pfq: v => { PF.q = v; changed() },
+  pfname: v => { clearTimeout(PF.t); PF.t = setTimeout(() => v.trim() && post('myname', { name: v.trim() }).catch(e => toast(e.message, true)), 700) },
+  pfwords: v => save({ words: v }),
+}

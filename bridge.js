@@ -1,6 +1,6 @@
 // On the public page: pictures, films and pages that agents made lie on your computer, and a picture's address can't
 // carry a key. This stands between: it fetches them from the ANTOPIA there, with the key. Everything else passes by.
-const FILES = /^\/api\/(picture|play|page|upload|editor\.svg)$/, PASS = ['Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges']
+const FILES = /^\/api\/(picture|play|page|widget|webpic|upload|editor\.svg)$/, PASS = ['Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges']
 addEventListener('install', () => skipWaiting())
 addEventListener('activate', e => e.waitUntil(clients.claim()))
 addEventListener('fetch', e => {

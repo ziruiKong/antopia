@@ -46,25 +46,24 @@ function connect() {
   }, true)
 }
 
-let say = () => {}
-/** Asks the browser, then the person at the computer. Both ask only once. */
-async function use(b) {
-  const was = b.textContent
-  b.disabled = true; b.textContent = 'Connecting'
-  try {
+/** What the first steps need to reach the program: the browser asks first, then the program itself, each only once. */
+const steps = {
+  there: () => hello().then(() => true, () => false),
+  async hello() {
     const h = await hello().catch(async () => {
       const p = await navigator.permissions.query({ name: 'loopback-network' }).catch(() => null)
-      throw Error(p?.state === 'denied' ? 'This browser keeps pages away from your computer. Allow it in the site settings, or use Chrome or Edge' : 'ANTOPIA is not running on this computer. Start it, then try again')
+      throw Object.assign(Error(), { why: p?.state === 'denied' ? 'browser' : 'off' })
     })
-    if (!h.known) {
-      b.textContent = 'Say yes in the window'
-      const r = await far('/api/pair', { method: 'POST' }), d = await r.json()
-      if (!r.ok) throw Error(d.error)
-      await box.put('/link', new Response(JSON.stringify({ home, key: d.key })))
-    }
-    location.hash = '#/'
-    location.reload()
-  } catch (e) { say(e.message, true); b.disabled = false; b.textContent = was }
+    return !!h.known
+  },
+  async pair() {
+    const r = await far('/api/pair', { method: 'POST' }), d = await r.json()
+    if (!r.ok) throw Error(d.error)
+    key = d.key
+    await box.put('/link', new Response(JSON.stringify({ home, key })))
+  },
+  open: connect,
+  practice() { sessionStorage.look = '1'; location.hash = '#/'; location.reload() },
 }
 
 let on = false
@@ -78,12 +77,16 @@ if (on) {
   await navigator.serviceWorker?.register('bridge.js').then(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 3000))])).catch(() => {})
   await import('./main.js')
 } else {
-  globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'
-  await import('./tour.js')
-  if (top1 && box) {
-    ({ toast: say } = await import('./core.js'))
-    const b = Object.assign(document.createElement('button'), { id: 'mine', textContent: key ? 'Connect again' : 'Use my agents', title: 'Practice agents work on this page. Connect the ANTOPIA on your computer, and your own agents do.' })
-    b.onclick = () => use(b)
-    document.body.append(b)
+  const first = top1 && box && !sessionStorage.look
+  if (first) (await import('./welcome.js')).welcome({ link: steps, at: key ? 1 : 0, err: key ? 'off' : '', done: () => { location.hash = '#/'; location.reload() } })
+  else {
+    const store = sessionStorage
+    globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'
+    await import('./tour.js')
+    if (top1 && box) {
+      const b = Object.assign(document.createElement('button'), { id: 'mine', textContent: 'Sign in', title: 'Practice agents work on this page. Sign in, and your own agents do.' })
+      b.onclick = () => { store.removeItem('look'); location.reload() }
+      document.body.append(b)
+    }
   }
 }

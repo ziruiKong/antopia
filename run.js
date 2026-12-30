@@ -10,7 +10,7 @@ const TEAMLINE = /^[\s>*-]*(TEAM NOTE|ASK[ \t]+[^:\n]{1,40}:|HELP[ \t]+[^:\n]{1,
 /** Its words without the lines meant for colleagues; those are steps of their own. */
 export const ownWords = s => String(s || '').replace(TEAMLINE, '').trim()
 const first = s => { const p = plainly(ownWords(s)).replace(/[`*]/g, '').split(/(?<=[.!?:])\s+|\n+/).filter(Boolean); return (/:$/.test(p[0] || '') && p[1] ? p[1].replace(/^[-•]\s*/, '') : p[0] || '').slice(0, 110) }
-const KIND = { Read: 'look', Grep: 'look', Glob: 'look', Agent: 'help', Task: 'help', Edit: 'edit', MultiEdit: 'edit', Write: 'edit', Check: 'test', Bash: 'run', PowerShell: 'run' }
+const KIND = { Read: 'look', Grep: 'look', Glob: 'look', Agent: 'help', Task: 'help', Edit: 'edit', MultiEdit: 'edit', Write: 'edit', Check: 'test', Bash: 'run', PowerShell: 'run', Picture: 'draw' }
 const NOTE = { brief: 'brief', ask: 'team', reply: 'team', none: 'team', help: 'team', part: 'team', answer: '', show: '' }
 const kindOf = s => s.kind === 'note' ? NOTE[s.name] ?? 'note' : s.kind === 'wait' || s.name === 'AskUserQuestion' ? 'you' : s.kind !== 'tool' ? '' : KIND[s.name] === 'run' && /\b(test|pytest|unittest|jest|vitest)\b/.test(s.label) ? 'test' : KIND[s.name] || 'other'
 const uniq = l => [...new Set(l)]

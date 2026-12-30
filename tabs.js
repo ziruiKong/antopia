@@ -1,8 +1,7 @@
 // The top bar: what you have open, as tabs. A task or a past session opens one; it stays until you close it.
-import { hint } from './keys.js'
 import { h, icon, roll } from './core.js'
 import { E } from './around.js'
-import { S, face, mark, queue } from './store.js'
+import { S, face, mark, plat, queue } from './store.js'
 import { called, seek } from './trace.js'
 import { F } from './files.js'
 import { missing } from './connect.js'
@@ -42,7 +41,7 @@ export function bar(route, slim) {
     if (info && o.name !== name) { o.name = name; keep() }
     return h`<span class="tab" data-k="${o.at}${o.id}" ${on ? 'data-on' : ''}><a href="${o.hash}" title="${name}" ${on ? h`aria-current="page"` : ''}>${k ? face(k) : info ? mark(info.by) : icon('trace')}<span class="cut">${name}</span>${k?.pending.length ? h`<i class="dot waiting"></i>` : k?.state === 'running' ? h`<i class="spin"></i>` : ''}</a><button class="x" data-act="shuttab" data-i="${i}" aria-label="Close ${name}">${icon('x')}</button></span>`
   })}<button class="tool" data-act="newchat" aria-label="New chat" data-keys="N">${icon('plus')}</button></nav>
-    <div class="row push" style="gap:4px;flex:none">${missing() || q.length ? h`<span class="nds">${missing() ? h`<button data-act="linkshow" data-k="l">${icon('plug')}Not connected</button>` : ''}${q.length ? h`<button data-act="nextup" data-ant="*" data-k="n" class="${q.some(x => x.kind !== 'review') ? 'hot' : ''}" aria-label="${q.length} waiting for you. Go to the one that has waited longest"><b class="num">${roll(q.length)}</b>${q.length > 1 ? 'need you' : q[0].kind === 'review' ? 'to review' : 'needs you'}${hint('J', true)}</button>` : ''}</span>` : ''}
+    <div class="row push" style="gap:4px;flex:none">${missing() || q.length ? h`<span class="nds">${missing() ? h`<button data-act="linkshow" data-k="l">${icon('plug')}Not connected</button>` : ''}${q.length ? h`<button data-act="nextup" data-ant="*" data-k="n" data-keys="J" class="up1 ${q.some(x => x.kind !== 'review') ? 'hot' : ''}" aria-label="${q.length} waiting for you. Go to the one that has waited longest"><span class="up2" aria-hidden="true">${[...new Map(q.map(x => [x.t.id, x.t])).values()].slice(0, 3).map(t => h`<i data-k="${t.id}">${mark(plat(t).id)}</i>`)}</span><span>${q[0].kind === 'review' ? 'Review' : q[0].kind === 'question' ? 'Answer' : q[0].kind === 'permission' ? 'Allow' : 'Decide'}</span>${q.length > 1 ? h`<b class="num">${roll(q.length)}</b>` : ''}${icon('right')}</button>` : ''}</span>` : ''}
       <button class="tool" data-act="palette" aria-label="Search" data-keys="Ctrl K">${icon('search')}</button>
       ${t && t.state !== 'queued' ? h`<button class="tool" data-act="env" aria-pressed="${E.on && !F.on}" aria-label="Around this task" title="Branch, helpers and limits">${icon('list')}</button>` : ''}${t && t.state !== 'queued' ? h`<button class="tool" data-act="files" data-v="on" aria-pressed="${F.on}" aria-label="Files" data-keys="Ctrl J">${icon('panel')}</button>` : ''}</div></header>`
 }

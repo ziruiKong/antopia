@@ -24,7 +24,5 @@ const near = new IntersectionObserver(l => { for (const e of l) e.target.classLi
 steps.forEach(s => near.observe(s))
 
 $('logo').innerHTML = $('mark2').innerHTML = String(h`${antsign}${wordmark}`)
-const links = all('.nav nav a'), seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) for (const a of links) a.toggleAttribute('data-on', a.hash === '#' + e.target.id) }, { rootMargin: '-45% 0px -50%' })
-for (const s of all('main>section')) seen.observe(s)
-// Packed into one file (pack.py) there is no app to open.
-if (globalThis.TOURPAGE) document.querySelector('.nav a.go').remove()
+// Packed into one file (pack.py) there is no app to open and no second page.
+if (globalThis.TOURPAGE) document.querySelectorAll('.nav a.go, .nav nav').forEach(x => x.remove())

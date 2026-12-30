@@ -25,6 +25,9 @@ import { antsign } from './sign.js'
 import { wordmark } from './logo.js'
 import './pulse.js'
 import { keys, sheet } from './keys.js'
+import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js'
+import { APPACT, APPIN, apps } from './apps.js'
+import { welcome } from './welcome.js'
 import { G1, agents, move, chosenAgent } from './agents.js'
 import { W1, paintStream, streamAt } from './stream.js'
 import { C1, crew1, crewList, crewed, gap, job, N, open1, projects, settle, unaim, way1, who } from './start.js'
@@ -49,11 +52,11 @@ import { sigil } from './sigil.js'
 import { ant } from './ant.js'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
-let route = [], pal = null, pop = false
+let route = [], pal = null
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents']]
+const NAV = [['in', 'colony', 'Colony'], ['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['tools', 'link', 'Integrations']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
   // Each project has a colony of its own; without a name it is the one you were in last.
@@ -67,15 +70,15 @@ function draw() {
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
   const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
-  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'tools' ? apps() : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = h`<div class="page"><div class="calm"><b>This view could not be shown</b><button class="btn" data-act="reload" title="${e.message}">Reload</button></div></div>` }
-  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
+  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
     <main class="main" id="main">${S.lost ? h`<div class="lost1" role="status" data-k="lost"><svg viewBox="0 0 74 16" width="74" height="16" aria-hidden="true"><path d="M12 8h50"/><circle class="b" cx="37" cy="8" r="2.500"/><circle cx="7" cy="8" r="4"/><circle class="o" cx="67" cy="8" r="4"/></svg><b>Reconnecting</b><span>Closed it? Start ${NAME} again.</span></div>` : ''}${view}</main></div>${shown}</div></div></div>`)
   paintFile(mine || past)
   crawl()
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
-  patch(over, h`${removing()}${pop ? settings() : ''}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
+  patch(over, h`${removing()}${pal ? palette() : ''}${sheet1 ? sheet() : ''}${link()}`)
   liquid()
   unread()
   requestAnimationFrame(away1)
@@ -115,27 +118,16 @@ function pane(q, at) {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
     return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()])}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
   })}</div>${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
-    <div class="foot"><button class="ic" data-act="settings" aria-label="Settings" aria-expanded="${pop}">${solid('gear')}<span>Settings</span></button></div></aside>`
+    <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${solid('gear')}<span>Settings</span></a></div></aside>`
 }
 onChange(draw)
-
-function settings() {
-  const theme = localStorage.theme || 'light'
-  return h`<div class="pop glass" role="dialog" aria-label="Settings"><label class="lab">How many agents of one platform may work at once<input type="number" id="limit" data-in="limit" min="1" max="12" value="${S.settings.limit}"></label>
-    <p class="mute small">Platforms don't wait for each other. A task waits only when its platform is full, or when it builds on work that is not merged.</p>
-    <div class="lab">Colours<div class="glide seg" style="justify-self:start">${['auto', 'light', 'dark'].map(v => h`<button data-act="theme" data-v="${v}" aria-pressed="${theme === v}">${v[0].toUpperCase() + v.slice(1)}</button>`)}</div></div>
-    <div class="lab">When a task is big enough to share<label class="sel" style="justify-self:start"><select data-pick="helpers" aria-label="Helpers">${[['ask', 'Ask me first', 'You choose who takes which part'], ['auto', 'Bring in helpers', 'Uses the accounts of the other platforms'], ['off', 'Never', 'One agent does it all']].map(([v, w, n]) => h`<option value="${v}" ${(S.settings.helpers || 'ask') === v ? 'selected' : ''} data-note="${n}">${w}</option>`)}</select>${icon('down')}</label></div>
-    <label class="tick"><input type="checkbox" class="switch" data-act="cursors" ${H.on ? 'checked' : ''}>Show a cursor for every agent at work</label>
-    <label class="tick"><input type="checkbox" class="switch" data-act="notify" ${localStorage.notify === '1' ? 'checked' : ''}>Tell me when an agent stops and this tab is hidden</label>
-    ${S.sites?.map(o => h`<div class="row small" data-k="${o}"><span>${o.split('://')[1]} uses the agents here</span><button class="btn push" data-act="forgetsite" data-site="${o}">Disconnect</button></div>`)}
-    <p class="mute small">Every answer you give an agent is logged on this computer, with how long it waited. <a class="link" href="/api/decisions.csv" download>Download the log</a></p>
-    <a class="link small" href="${document.querySelector('meta[name=program]') ? '/' : '/site.html'}" target="_blank">What ${NAME} can do</a></div>`
-}
+S.told = told
+S.again = () => again()
 
 // ---- go to anything
 function choices() {
   const q = pal.q.toLowerCase()
-  const list = [...all().map(t => [`${t.call}: ${t.title}`, STATE[t.state], () => go('task/' + t.id)]), ...NAV.map(n => [n[2], '', () => go(n[0])]), ['Past sessions', '', () => go('traces')], ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).map(c => [c.title, agent(c.by).name + ', ' + day(c.t), () => go('traces/' + encodeURIComponent(c.id))]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/site.html')], ['Practise with scripted agents', '', () => ACT.practice()]]
+  const list = [...all().map(t => [`${t.call}: ${t.title}`, STATE[t.state], () => go('task/' + t.id)]), ...NAV.map(n => [n[2], '', () => go(n[0])]), ['Past sessions', '', () => go('traces')], ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).map(c => [c.title, agent(c.by).name + ', ' + day(c.t), () => go('traces/' + encodeURIComponent(c.id))]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/home')], ['Practise with scripted agents', '', () => ACT.practice()]]
   return list.filter(x => !q || q.split(/\s+/).every(w => (x[0] + ' ' + (typeof x[1] === 'string' ? x[1] : '')).toLowerCase().includes(w))).slice(0, 12)
 }
 function palette() {
@@ -150,10 +142,12 @@ let leaving = null
 async function arrive() {
   route = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   if (route[0] === 'overview') return go('in')
-  pop = false; pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
+  pal = null; P.menu = null; T.sel = null; T.max = 300; T.only = 'all'; R.note = null
   if (!document.querySelector('.pst1')) document.getElementById('main')?.scrollTo(0, 0)
   document.getElementById('pastone')?.scrollTo(0, 0)
   const [at, id, sub] = route
+  if (at === 'settings') { if (PF.at !== 'settings') about(true) } else PF.from = location.hash || '#/'
+  PF.at = at
   visit(route, location.hash)
   if (leaving && leaving !== id) post('seen', { task: leaving }).catch(() => {})
   if (at === 'task') {
@@ -256,6 +250,7 @@ const ACT = {
   retry: (e, d) => run('send', { task: d.id, text: 'Continue from where you stopped.' }),
   stop: (e, d) => run('stop', { task: d.id }),
   compact: (e, d) => run('compact', { task: d.id }),
+  heed: (e, d) => run('heed', { task: d.id, span: d.span, yes: !!d.yes, meta: meta('mouse') }),
   force: (e, d) => run('force', { task: d.id }),
   async discard(e, d) {
     if (!d.quiet && !confirm('Discard this task? Its changes are deleted and cannot be brought back.')) return
@@ -509,11 +504,13 @@ const ACT = {
   apset: (e, d) => run('settings', { auto: { [d.v]: e.target.checked } }),
   mergechecked: () => run('mergechecked'),
   wide: (e, d) => { S.wide[d.id] = !(S.wide[d.id] ?? !!d.was); changed() },
-  shortcuts() { pal = null; pop = false; sheet1 = !sheet1; changed() },
-  palette() { pal = { q: '', i: 0 }; pop = false; draw(); $('palq').focus() },
+  shortcuts() { pal = null; sheet1 = !sheet1; changed() },
+  palette() { pal = { q: '', i: 0 }; draw(); $('palq').focus() },
   shut(e) { if (e.target.classList.contains('scrim')) { pal = null; sheet1 = false; changed() } },
   choose(e, d) { const c = choices()[d.i]; pal = null; c?.[2](); changed() },
-  settings: () => { pop = !pop; changed() },
+  ...PREF, ...APPACT,
+  settings: () => go('settings/profile'),
+  welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
   theme(e, d) { localStorage.theme = d.v; theme(); changed() },
   async notify(e) { const on = e.target.checked && await Notification.requestPermission() === 'granted'; localStorage.notify = on ? '1' : '0'; if (e.target.checked && !on) toast('Your browser is blocking notifications for this page', true); changed() },
@@ -542,6 +539,11 @@ const ACT = {
     if (d.v === 'goal') { P.engine = localStorage.engine = d.id; P.model = d.model } else Object.assign(P.plan.tasks[d.v], { engine: d.id, model: d.model })
     P.menu = null; changed()
   },
+  giveto(e, d) {
+    if (d.id) { N.engine = d.id; N.model = '' }
+    changed()
+    setTimeout(() => { const x = $('newtext'); if (!x) return ACT.newchat(e, {}); if (d.v) { x.value = d.v; x.dispatchEvent(new Event('input', { bubbles: true })) } x.focus() }, 60)
+  },
   useagent(e, d) { N.engine = d.id; N.model = ''; ACT.newchat(e, {}) },
 }
 const IN = {
@@ -555,7 +557,7 @@ const IN = {
   find: v => { S.find = v; changed() }, palq: v => { pal.q = v; pal.i = 0; changed() },
   title: (v, d) => { P.plan.tasks[d.i].title = v }, prompt: (v, d) => { P.plan.tasks[d.i].prompt = v }, check: (v, d) => { P.plan.tasks[d.i].check = v },
   files: (v, d) => { P.plan.tasks[d.i].files = v.split(',').map(x => x.trim()).filter(Boolean); changed() },
-  limit: v => { if (+v >= 1) run('settings', { limit: +v }) },
+  ...PREFIN, ...APPIN,
 }
 const theme = () => { document.documentElement.dataset.theme = localStorage.theme || 'light' }
 theme()
@@ -563,7 +565,6 @@ theme()
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]')
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
-  if (pop && !e.target.closest('.pop') && b?.dataset.act !== 'settings') { pop = false; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
   if (C1.on && !e.target.closest('.crw')) { C1.on = false; changed() }
   if (M.days && !e.target.closest('.dayl')) { M.days = false; changed() }
@@ -599,6 +600,7 @@ document.addEventListener('change', async e => {
   else if (p === 'towith') Z1.with[e.target.dataset.id] = v
   else if (p === 'partwho') (Z1.who[e.target.dataset.id] ||= {})[e.target.dataset.i] = v
   else if (p === 'usual') run('settings', { usual: { [e.target.dataset.id]: v } })
+  else if (p === 'look1') ACT.theme(e, { v })
   else if (p === 'helpers') run('settings', { helpers: v })
   else return
   changed()
@@ -665,7 +667,7 @@ for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, rele
 document.addEventListener('keyup', release)
 
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return pal ? (pal = null, changed()) : ACT.palette() }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (route[0] === 'settings' && !pal) return $('pfq')?.focus(); return pal ? (pal = null, changed()) : ACT.palette() }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && 'bj'.includes(e.key.toLowerCase()) && !e.target.matches('[contenteditable]')) { e.preventDefault(); return e.key.toLowerCase() === 'b' ? ACT.slim() : route[0] === 'task' ? toggle('on') : null }
   if (pal) {
     if (e.key === 'Escape') pal = null
@@ -675,7 +677,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; pop = false; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()
@@ -702,6 +704,7 @@ document.addEventListener('keydown', e => {
   const held = e.target.closest?.('[data-hold="1"]')
   if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) press(held, 'keyboard'); return }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  if (route[0] === 'settings' && e.key === '/') { e.preventDefault(); return $('pfq')?.focus() }
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); return ACT.newchat(e, {}) }
   if (e.key === '?') { e.preventDefault(); return ACT.shortcuts() }
   if (e.key.toLowerCase() === 'j') { e.preventDefault(); return ACT.nextup() }
@@ -735,9 +738,11 @@ setInterval(() => { if (S.ready && !document.hidden && all().some(t => ['running
 
 watch(); setInterval(watch, 20000)
 document.addEventListener('visibilitychange', () => { watch(); changed() })
+/** The first steps, on the program's own page. The public page has gone through them before it comes here. */
+function first1() { welcome({ done: repo => { if (repo) N.repo = repo; go(''); changed() } }) }
 arrive()
 connect()
-// The first time you open it, the colony builds the page in front of you. After that only when you ask.
+if (!globalThis.WHOLE && window.top === window && localStorage.met !== '1') { const w = setInterval(() => { if (!S.ready) return; clearInterval(w); if (S.settings.met !== true) first1() }, 60) }
 
 // Read far up in a conversation, one press leads back to its latest message.
 function feed1() { return document.getElementById('msgs') || document.getElementById('main') }

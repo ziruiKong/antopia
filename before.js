@@ -4,6 +4,9 @@ import { clock, dur, get, h, icon, many, md, now } from './core.js'
 import { S, changed, midnight, plat } from './store.js'
 import { ownWords, step, steps } from './run.js'
 import { inner } from './talk.js'
+import { oldOne } from './files.js'
+import { linked, shelf, webPics } from './made.js'
+import './shows.js'
 
 export const B1 = {}
 const whenDay = t => t >= midnight() ? 'Today' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -29,6 +32,8 @@ export function mine1(key, text, draw = x => x) {
   const long = text.length > 1400 || text.split('\n').length > 16, all = S.wide[key]
   return h`<div class="prose ${long && !all ? 'lng1' : ''}">${draw(text)}</div>${long ? h`<button class="link small" data-act="wide" data-id="${key}" data-was="">${all ? 'Show less' : 'Show all of it'}</button>` : ''}`
 }
+const files1 = (id, g) => { const t = oldOne(id), l = linked(t, g.said), a = (g.art || []).map(p => ({ path: 'earlier:/' + p.replace(/\\/g, '/') })), all = [...a, ...l.filter(x => !a.some(y => y.path.toLowerCase() === x.path.toLowerCase()))]; return all.length ? shelf(t, all, 24, 'b' + g.n) : '' }
+const only = g => g.art?.length ? ownWords(g.said).split('\n').filter(x => !g.art.includes(x.trim())).join('\n') : ownWords(g.said)
 function turn1(id, b, g) {
   const key = 'bt' + id + g.n, open = S.wide[key] ?? false, l = b.spans[g.n], final = l?.findLast(s => s.kind === 'model' && s.lane === 'main' && ownWords(s.text))
   if (open && !l && !b['w' + g.n]) { b['w' + g.n] = true; get(url(id, '&turn=' + g.n)).then(r => { b.spans[g.n] = r.spans; changed() }).catch(() => { b.spans[g.n] = [] }) }
@@ -36,7 +41,7 @@ function turn1(id, b, g) {
   return h`${g.auto ? '' : h`<div class="mine" data-k="bm${g.n}"><div class="me">${mine1('bl' + id + g.n, g.ask?.replace(/\\$/gm, '') || (g.pics ? '' : 'No words'))}${g.pics ? h`<p class="pic2 row small mute">${icon('image')}${many(g.pics, 'picture')}</p>` : ''}</div></div>`}
     ${g.tools ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="" aria-expanded="${open}">${icon('tasks')}<b>Worked</b><span class="mute num">${dur(g.secs)}</span>${open ? '' : h`<span class="cps">${caps.map(([w, n]) => h`<code>${w} ${n}</code>`)}</span>`}<span class="push mute num">${many(g.tools, 'action')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${!open ? '' : l ? h`<ol>${steps(t, l.filter(s => s !== final), l, false).map(x => step(t, x, inner))}</ol>` : h`<div class="hush"><i></i><i></i><i></i></div>`}</div></div></section>` : ''}
-    ${g.said ? h`<div class="saidit" data-k="bs${g.n}"><div class="it-says md">${md(ownWords(g.said))}</div></div>` : ''}`
+    ${g.said ? h`${webPics('old:' + id, g.sid, g.said, g.ask)}<div class="saidit" data-k="bs${g.n}"><div class="it-says md">${md(only(g), { id: 'old:' + id, span: g.sid })}</div></div>` : ''}${g.said || g.art?.length ? files1(id, g) : ''}`
 }
 /** Its turns, the last ones first to load and the earlier ones on request. */
 export function earlier(id, until) {
