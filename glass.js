@@ -115,7 +115,7 @@ export function glass(canvas, amount) {
     requestAnimationFrame(draw)
     if (document.hidden) return
     start ||= now; const gap = Math.min(60, now - last); last = now
-    const t = calm ? 8 : (now - start) / 1000 + 8, y = scrollY - OVER
+    const t = calm ? 8 : (now - start) / 1000 + 8, y = Math.min(scrollY - OVER, document.body.offsetHeight - h)
     // a computer that can't keep up gets fewer pixels, once or twice, never fewer ideas
     if (now - start > 1500 && gap > 24) { if (++slow > 50 && scale > 1.25) { scale = Math.max(1.25, scale * .85); slow = 0; size() } } else slow = Math.max(0, slow - .5)
     if (mouse.on) mouse.ty = mouse.cy + scrollY

@@ -1,6 +1,6 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
-import { glass } from './glass.js?v=1fc1f17d13'
-import { ants, walkers } from './ants.js?v=1fc1f17d13'
+import { glass } from './glass.js?v=c3f4a67e4c'
+import { ants, walkers } from './ants.js?v=e166b6f9e0'
 import { bar as head } from './bar.js?v=1fc1f17d13'
 import { list, tile } from './news.js?v=1fc1f17d13'
 import { off } from './noants.js?v=1fc1f17d13'
