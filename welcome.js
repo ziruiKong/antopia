@@ -74,7 +74,7 @@ const picture = () => h`<div class="wlwin" aria-hidden="true"><header><span>${NA
 /** The agents run on a computer, and a page on a phone has no way to it. */
 const PHONE = /iPhone|iPad|Android/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
 function connect() {
-  if (PHONE) return head('Open it on your computer', `${NAME} and your agents run there. A phone cannot reach them yet.`)
+  if (PHONE) return head('Open it on your computer', `${NAME} and your agents run there. To follow them from this phone, open Settings, Phone on the computer and scan the code.`)
   if (W.state === 'window') return h`${head('Choose Yes in the window', `It is open on your screen. ${W.left} s left.`)}${picture()}<button class="wlback" data-w="cancel">Cancel</button>`
   if (W.err === 'off' && !W.state) return h`${head(`Start ${NAME}`, 'It runs on this computer. You sign in after that.')}
     <a class="wlgo" href="antopia:start" data-w="start">${W.began ? h`<i class="spin"></i>Starting` : `Start ${NAME}`}</a>${W.late ? bad('It has not started yet.', `Open ${NAME} on this computer yourself, and this page goes on.`) : ''}`

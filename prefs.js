@@ -1,6 +1,6 @@
 // Settings: a page of its own with its own list at the left. Every row here is a switch of something that works.
-import { NAME, get, h, icon, now, post, resetTime, solid, toast } from './core.js'
-import { S, changed, modelName, usable, usual, mark } from './store.js'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js'
 import { H } from './herd.js'
 
 export const PF = { about: null, q: '', busy: false }
@@ -24,6 +24,14 @@ export const told = k => { try { return JSON.parse(localStorage.told || '{}')[k]
 const LOOKS = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Same as Windows']]
 const bar = (w, x) => { const p = Math.round(x?.used || 0); return h`<span class="pf9"><span>${w}</span><i><em style="width:${p}%" class="${p > 85 ? 'hi' : ''}"></em></i><b class="num">${p}%</b><small>${x?.reset > now() ? `until ${resetTime(x.reset)}` : ''}</small></span>` }
 
+/** The code as points; the three corners stay whole, since a camera looks for them first. */
+const code = rows => {
+  const n = rows.length, eye = (r, c) => (r < 7 || r > n - 8) && c < 7 || r < 7 && c > n - 8, dots = rows.flatMap((l, r) => [...l].map((v, c) => v === '1' && !eye(r, c) ? `M${c + .5},${r + .5}h0` : '')).join('')
+  const ring = ([x, y]) => `<rect x="${x + .5}" y="${y + .5}" width="6" height="6" rx="1.700" fill="none" stroke="#000"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".9"/>`
+  return raw(`<svg class="qr1" viewBox="-3 -3 ${n + 6} ${n + 6}" role="img" aria-label="Code for your phone"><path d="${dots}" stroke="#000" stroke-width=".92" stroke-linecap="round"/>${[[0, 0], [n - 7, 0], [0, n - 7]].map(ring).join('')}</svg>`)
+}
+let ticks
+taps.add(m => { if (m.type !== 'phone') return; if (m.phone.phones.length > (PF.had ?? 99)) { PF.qr = null; PF.had = 99; toast('Your phone is connected') } S.phone = m.phone; changed() })
 const near = a => a.state !== 'missing' || (st().off || []).includes(a.id)
 const SECTIONS = {
   profile: ['Profile', 'you', 'Your name, and the account your work is published under', () => [['', [
@@ -57,6 +65,12 @@ const SECTIONS = {
       S.voice.ready ? h`${btn('sayhear', 'Hear it', 'say1')}${btn('saydrop', 'Remove', '')}` : S.voice.say ? h`<i class="spin"></i>` : btn('sayget', 'Get it', 'dl1', h`data-id="-"`)),
     r('Listening', S.ear?.ready ? 'On this computer. It knows the names of your agents, projects and skills. The sound is not kept.' : S.ear?.say ? `${S.ear.say === 'Downloading' ? 'Getting it' : S.ear.say}, ${Math.round(S.ear.at * 100)}%` : S.ear?.bad || `Writes down what you say into the message box. Fetched once, ${Math.round((S.ear?.size || 0) / 1e6)} MB.`,
       S.ear?.ready ? btn('eardrop', 'Remove', '') : S.ear?.say ? h`<i class="spin"></i>` : btn('earget', 'Get it', 'dl1'))]]]],
+  phone: ['Phone', 'phone1', 'Answer, talk and start tasks from your phone, on the same Wi-Fi', () => { const p = S.phone || { phones: [] }, q = PF.qr, left = q ? Math.max(0, Math.ceil(q.until - now())) : 0
+    return [['', [
+      r('Let my phone connect', p.say || p.bad || (p.open ? `Open on ${p.at}` : 'Off. Turn it on only on a Wi-Fi you trust: what the phone shows crosses it readable.'), sw('phoneon', p.on)),
+      ...p.open ? [{ wide: true, name: left ? 'Point your phone’s camera at it' : 'Connect a phone', text: left ? 'If Windows asks whether Python may use the network, that is this door.' : '', ctl: left ? h`<div class="qr0">${code(q.rows)}<i style="--left:${left / q.lasts}"></i></div>` : btn('phoneqr', 'Show the code', '') }] : []]],
+      ['Your phones', p.phones.map(x => r(x.name, h`Last here ${since(x.seen, 'ago')}`, btn('phonedrop', 'Disconnect', '', h`data-id="${x.id}"`), h`<span class="pf5">${icon('phone1')}</span>`))]]
+  }],
   general: ['General', 'folder', 'This program and your projects', () => [['', [
     r('Start with Windows', 'Runs quietly in the background. The site’s Start button can open it too.', sw('startup', !!a1().startup, null, !('startup' in a1()))),
     r('New projects go to', st().home || `A folder named ${NAME} in your user folder. It changes when you choose another one for a new project.`, ''),
@@ -72,7 +86,7 @@ const SECTIONS = {
     ['This week', [r('Tasks', 'Started in the last seven days.', h`<b class="num pf11">${week().length}</b>`), r('Cost', 'Reported by the platforms, or worked out from their prices.', h`<b class="num pf11">$${week().reduce((x, t) => x + (t.cost || t.est || 0), 0).toFixed(2)}</b>`), r('By day and by agent', 'Who worked when, on what, and how it went.', h`<a class="btn" href="#/agents">Open Agents</a>`)]]]],
 }
 const week = () => Object.values(S.tasks).filter(t => t.phases[0][0] > now() - 7 * 86400)
-const GROUPS = [['Personal', ['profile', 'preferences', 'voice', 'notifications', 'privacy']], ['Workspace', ['general', 'agents', 'security', 'usage']]]
+const GROUPS = [['Personal', ['profile', 'preferences', 'voice', 'phone', 'notifications', 'privacy']], ['Workspace', ['general', 'agents', 'security', 'usage']]]
 export const isSection = k => k in SECTIONS
 
 const row = (x, i) => h`<div class="${x.wide ? 'pf4 wide' : 'pf4'}" data-k="${typeof x.name === 'string' ? x.name : i}">${x.lead || ''}<div class="pf3"><b>${x.name}</b>${x.text ? h`<small>${x.text}</small>` : ''}</div>${x.ctl ? h`<div class="pf2">${x.ctl}</div>` : ''}</div>`
@@ -106,6 +120,12 @@ export const PREF = {
   pfclear() { PF.q = '' },
   async pfagent(e, d) { const a = await post('useagent', { engine: d.v, on: e.target.checked }).catch(x => toast(x.message, true)); if (a) S.agents = a; changed() },
   async startup(e) { const on = e.target.checked; try { await post('startup', { on }); about(true) } catch (x) { toast(x.message, true); e.target.checked = !on } },
+  phoneon(e) { PF.qr = null; post('phone', { on: e.target.checked }).then(p => { S.phone = p; changed() }).catch(x => { toast(x.message, true); e.target.checked = false }) },
+  async phoneqr() {
+    PF.qr = await post('phone', { do: 'show' }).catch(x => toast(x.message, true)); PF.had = S.phone.phones.length; changed(); clearInterval(ticks)
+    ticks = setInterval(() => { if (!PF.qr || PF.qr.until < now()) { PF.qr = null; clearInterval(ticks) } changed() }, 1000)
+  },
+  phonedrop: (e, d) => post('phone', { do: 'drop', id: d.id }).then(p => { S.phone = p; changed() }).catch(x => toast(x.message, true)),
   told(e, d) { let o = {}; try { o = JSON.parse(localStorage.told || '{}') } catch { } localStorage.told = JSON.stringify({ ...o, [d.v]: e.target.checked }); changed() },
 }
 export const PREFIN = {
