@@ -1,12 +1,11 @@
 // Careers: a bundle of threads whose thick and thin parts are the bits of real protocol messages, and six roles.
 // The threads are drawn by the graphics card: the page only tells it the time and where the pointer is.
-import { h } from './core.js'
-import { antsign } from './sign.js'
-import { wordmark } from './logo.js'
-import { calm, fit, picture, play, ROLES } from './roles.js'
+import { h } from './core.js?v=a99a9d8ceb'
+import { wordmark } from './logo.js?v=a99a9d8ceb'
+import { calm, fit, picture, play, ROLES } from './roles.js?v=a99a9d8ceb'
 
 const $ = id => document.getElementById(id)
-$('logo').innerHTML = String(h`${antsign}${wordmark}`)
+$('logo').innerHTML = String(wordmark)
 // ---- the threads
 const NOTE = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}{"jsonrpc":"2.0","id":2,"method":"tools/list"}{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"shop/cart.py"}}}{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"def total(self):"}]}}'
 const BITS = [...new TextEncoder().encode(NOTE)].flatMap(b => [7, 6, 5, 4, 3, 2, 1, 0].map(i => b >> i & 1))

@@ -1,8 +1,8 @@
 // The preview of a page: a real window onto it. It scrolls inside, has the width of a computer or a phone, is swapped
 // without a flash when the agent changes it, and says what went wrong in it.
-import { h, icon, post, toast } from './core.js'
-import { K1 } from './deck.js'
-import { S, changed } from './store.js'
+import { h, icon, post, toast } from './core.js?v=a99a9d8ceb'
+import { K1 } from './deck.js?v=a99a9d8ceb'
+import { S, changed } from './store.js?v=a99a9d8ceb'
 
 export const PV = { mode: {}, shown: {}, at: {}, bump: {}, err: {}, off: {} }
 const MODES = [['auto', 'panel1', 'As wide as this panel'], ['desk', 'screen1', 'On a computer'], ['phone', 'phone1', 'On a phone']]

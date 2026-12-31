@@ -24,10 +24,9 @@ code,pre{font-family:var(--mono);font-variant-ligatures:none}code{font-size:.9em
 
 .antsvg{--p:light-dark(var(--a),color-mix(in srgb,var(--a) 62%,#fff));--q:light-dark(var(--g),color-mix(in srgb,var(--g) 80%,#fff));display:block;width:100%;height:100%;fill:none;stroke:var(--p);stroke-linecap:round}.antsvg .g{stroke:var(--q)}.antsvg path{stroke-width:.94}.antsvg .d1{stroke-width:.86}.antsvg .d2{opacity:.8;stroke-width:.72}.antsvg .d3{opacity:.32;stroke-width:.66}
 
-
 /* page */
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px)}.nav .in{display:flex;align-items:center;gap:20px;height:64px}
-.brand span{display:flex;align-items:center;gap:9px}.sign{width:32px;height:32px}.sign .antsvg{--a:var(--ink)!important;--g:var(--ink)!important}svg.word1{height:17px;width:auto;fill:currentColor}
+.brand span{display:flex;align-items:center;gap:9px}.sign{width:32px;height:32px}.sign .antsvg{--a:var(--ink)!important;--g:var(--ink)!important}.word1{display:block;flex:none;height:22px;width:auto;fill:currentColor}
 .nav nav{display:flex;gap:2px;margin:0 0 0 auto}.nav nav a{padding:7px 12px;border-radius:9px;font-size:14.5px;font-weight:560;color:var(--mute);text-decoration:none}.nav nav a:hover,.nav nav a[aria-current]{color:var(--ink)}
 .in{width:min(1320px,100% - 80px)}
 h1,h2,h3{font-family:var(--head);text-wrap:balance}h2+p{text-wrap:pretty}
@@ -41,7 +40,6 @@ h2{font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.036em;font
 .how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);margin-top:clamp(40px,5vw,72px)}.stage{grid-column:2;grid-row:1;position:sticky;top:64px;height:calc(100vh - 64px)}#flock{width:100%;height:100%;color:var(--ink);border:0 solid light-dark(#c3c6cf,#4a4b54);--dark:0}[data-theme=dark] #flock{--dark:1}
 .steps{grid-column:1;grid-row:1;padding-bottom:18vh}.steps>div{display:grid;align-content:center;min-height:38vh;max-width:430px;opacity:.28;transition:opacity .4s}.steps>.on{opacity:1}.steps>.st0{min-height:58vh;max-width:520px}.st0 h2{font-size:clamp(40px,5.2vw,74px)}.steps h3{font-size:clamp(28px,3vw,42px);line-height:1.08;letter-spacing:-.032em;font-weight:640}.steps p{margin-top:16px;font-size:18px;line-height:1.5;color:var(--mute)}
 
-
 /* the window: the product itself, drawn at its own size and scaled to fit */
 .win{position:relative;width:min(1080px,100% - 80px);overflow:hidden;border-radius:14px;background:#f2f2f2;aspect-ratio:var(--w)/var(--h);box-shadow:0 0 0 1px rgb(0 0 0/.12),0 40px 90px -30px rgb(0 0 0/.42)}
 .win iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;transition:opacity .5s var(--ease)}.win.on iframe{opacity:1}
@@ -49,15 +47,12 @@ h2{font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.036em;font
 
 .foot{margin-top:clamp(90px,11vw,150px)}.l4{height:420px;padding:0}.foot .in{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:30px 0 44px;font-size:14px;color:var(--mute)}#mark2{display:flex;align-items:center;gap:9px;color:var(--ink)}
 
-
 @media(max-width:560px){.nav .btn{display:none}.nav nav{margin-right:0}}@media(max-width:1080px){.scene,.scene.flip{grid-template-columns:minmax(0,1fr);gap:24px}.flip .say{order:0}.say{max-width:640px}.in{width:calc(100% - 48px)}.land .win{width:calc(100% - 48px)}}
 @media(max-width:900px){.how{display:block}.stage{top:64px;height:46vh;z-index:1;background:var(--bg)}.steps>div,.steps>.st0{min-height:52vh;max-width:none}}
 @media(max-width:640px){.in,.land .win{width:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-
-.sig{display:block;flex:none;width:42px;height:auto;fill:none;stroke-linecap:round;stroke-width:.96}.sig .s0,.sig .s1{stroke:#000}.sig .s2{stroke:#3d3d3d}.sig .s3{stroke:#a6a6a6}
 
 /* careers: a twelve-column sheet, two pictures, no boxes */
 .crs{overflow-x:clip}.crs .in{width:min(1320px,100% - 80px)}.crs .nav{position:absolute;inset:0 0 auto;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}

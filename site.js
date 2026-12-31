@@ -1,11 +1,9 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
-import { h } from './core.js'
-import { ant } from './ant.js'
-import { antsign } from './sign.js'
-import { wordmark } from './logo.js'
-import { dune } from './dune.js'
-import { flock, LAST } from './flock.js'
-import { frames } from './frames.js'
+import { ant } from './ant.js?v=a99a9d8ceb'
+import { wordmark } from './logo.js?v=a99a9d8ceb'
+import { dune } from './dune.js?v=a99a9d8ceb'
+import { flock, LAST } from './flock.js?v=a99a9d8ceb'
+import { frames } from './frames.js?v=a99a9d8ceb'
 
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)]
 for (const l of all('.land')) dune(l, l.dataset.look.split(',').map(Number))
@@ -23,6 +21,6 @@ flock($('flock'), () => {
 const near = new IntersectionObserver(l => { for (const e of l) e.target.classList.toggle('on', e.isIntersecting) }, { rootMargin: '-38% 0px -38%' })
 steps.forEach(s => near.observe(s))
 
-$('logo').innerHTML = $('mark2').innerHTML = String(h`${antsign}${wordmark}`)
+$('logo').innerHTML = $('mark2').innerHTML = String(wordmark)
 // Packed into one file (pack.py) there is no app to open and no second page.
 if (globalThis.TOURPAGE) document.querySelectorAll('.nav a.go, .nav nav').forEach(x => x.remove())

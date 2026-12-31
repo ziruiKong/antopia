@@ -1,12 +1,11 @@
 // Applying for a role: six steps on a page of their own. What is typed stays in this browser until it is sent.
-import { h } from './core.js'
-import { antsign } from './sign.js'
-import { wordmark } from './logo.js'
-import { calm, picture, ROLES } from './roles.js'
+import { h } from './core.js?v=a99a9d8ceb'
+import { wordmark } from './logo.js?v=a99a9d8ceb'
+import { calm, picture, ROLES } from './roles.js?v=a99a9d8ceb'
 
 const $ = id => document.getElementById(id), slug = s => s.toLowerCase().replaceAll(' ', '-'), KEEP = 'antopia.apply'
 const TO = document.querySelector('meta[name=apply]').content
-$('logo').innerHTML = String(h`${antsign}${wordmark}`)
+$('logo').innerHTML = String(wordmark)
 
 // One question for each role, next to the two that everyone answers.
 const ASK = [

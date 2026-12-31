@@ -1,6 +1,6 @@
 // What was done in a colony, day by day: who said yes, what it changed, and the way back.
-import { ago, clock, dur, h, icon, many, money, now } from './core.js'
-import { S, agent, changed, mark, mine } from './store.js'
+import { ago, clock, dur, h, icon, many, money, now } from './core.js?v=a99a9d8ceb'
+import { S, agent, changed, mark, mine } from './store.js?v=a99a9d8ceb'
 
 export const LG = { only: 'all', q: '', at: '' }
 const cost = t => t.cost || t.est

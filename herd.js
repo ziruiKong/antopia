@@ -1,10 +1,10 @@
 // The agents' own cursors, while they work and only then. Each one is where its agent is: on the desk whose
 // screen it writes to, on its row, its card, its place in the graph. It comes out of the place the work was
 // given from, moves with every step, and leaves when the work stops: with one press when it is done, quietly when it waits for you.
-import { S, all } from './store.js'
-import { tint } from './ant.js'
-import { money } from './core.js'
-import { brief } from './now.js'
+import { S, all } from './store.js?v=a99a9d8ceb'
+import { tint } from './ant.js?v=a99a9d8ceb'
+import { money } from './core.js?v=a99a9d8ceb'
+import { brief } from './now.js?v=a99a9d8ceb'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 export const H = { on: localStorage.cursors !== '0' }

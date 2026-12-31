@@ -1,19 +1,19 @@
 // The team's room: one channel per project where you and every agent write in turn, whatever
 // platform it runs on. Name someone with @ and it is theirs; name a platform with no work here and it starts.
-import { mic } from './mic.js'
-import { empty, fresh } from './void.js'
-import { grew, h, icon, now, plainly, toEnd } from './core.js'
-import { DID, RM, answering, line1, said, writing } from './room.js'
-import { plus } from './compose.js'
-import { FOLD } from './sigil.js'
-import { S, all, face, mark, plat, practice, usable } from './store.js'
-import { tree } from './tree.js'
-import { code, edited } from './floor.js'
-import { sigil } from './sigil.js'
-import { farSaid, together } from './share.js'
-import { projects } from './start.js'
-import { scoutFace, scoutName, scoutRoom, unreadScout } from './scout.js'
-import { U1, tray, uploading } from './attach.js'
+import { mic } from './mic.js?v=a99a9d8ceb'
+import { empty, fresh } from './void.js?v=a99a9d8ceb'
+import { grew, h, icon, now, plainly, toEnd } from './core.js?v=a99a9d8ceb'
+import { DID, RM, answering, line1, said, writing } from './room.js?v=a99a9d8ceb'
+import { plus } from './compose.js?v=a99a9d8ceb'
+import { FOLD } from './sigil.js?v=a99a9d8ceb'
+import { S, all, face, mark, plat, practice, usable } from './store.js?v=a99a9d8ceb'
+import { tree } from './tree.js?v=a99a9d8ceb'
+import { code, edited } from './floor.js?v=a99a9d8ceb'
+import { sigil } from './sigil.js?v=a99a9d8ceb'
+import { farSaid, together } from './share.js?v=a99a9d8ceb'
+import { projects } from './start.js?v=a99a9d8ceb'
+import { scoutFace, scoutName, scoutRoom, unreadScout } from './scout.js?v=a99a9d8ceb'
+import { U1, tray, uploading } from './attach.js?v=a99a9d8ceb'
 
 export const M = { repo: '', text: '', at: null, i: 0, sent: {} }
 const HERE = ['running', 'waiting', 'review', 'stopped']

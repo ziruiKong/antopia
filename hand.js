@@ -3,10 +3,10 @@
 //   LOOK   what only shows something else: goes ahead
 //   NEVER  what is yours alone: answers to requests, rules, sign-ins, merging, deleting
 //   the rest starts work or changes something: it stops at that button and asks you there
-import { post } from './core.js'
-import { taps, all } from './store.js'
-import { tint } from './ant.js'
-import { spent } from './herd.js'
+import { post } from './core.js?v=a99a9d8ceb'
+import { taps, all } from './store.js?v=a99a9d8ceb'
+import { tint } from './ant.js?v=a99a9d8ceb'
+import { spent } from './herd.js?v=a99a9d8ceb'
 
 const words = s => new Set(s.split(' '))
 const LOOK = words('teamsee scoutsee wide diff files sift newchat view slideto shut shuttab sktab skat skfold undo1 ovmonth ovspan ovpick ovday ovby ovopen gatespan gatesee gatecell gatemore flowspan flameto flamein flameby fhome fhmore fback ffwd fdir fopen fsel fview fsplit pastonly pastmore pastby apcat agview agsel days dayto moretabs toend openmade slide slidefull crewopen showeach earlier1 hmore lgat lgonly srcview scof tab more side fold foldall palette seefile see1 look dbat dbby dbrow dbmore mmonly mmfold openlink linkshow shpriv zoom1 play playfile serial slim beside rmshut dbadd2 skview')

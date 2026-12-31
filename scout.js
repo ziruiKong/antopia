@@ -1,14 +1,14 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers open from the head of the page. Both can be read and taken away, one by one.
-import { mic } from './mic.js'
-import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js'
-import { S, agent, changed, face, mark } from './store.js'
-import { plus } from './compose.js'
-import { attached, tray, U1, uploading } from './attach.js'
-import { projects } from './start.js'
-import { said } from './room.js'
-import { soon } from './clock.js'
-import { brand } from './brands.js'
+import { mic } from './mic.js?v=a99a9d8ceb'
+import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=a99a9d8ceb'
+import { S, agent, changed, face, mark } from './store.js?v=a99a9d8ceb'
+import { plus } from './compose.js?v=a99a9d8ceb'
+import { attached, tray, U1, uploading } from './attach.js?v=a99a9d8ceb'
+import { projects } from './start.js?v=a99a9d8ceb'
+import { said } from './room.js?v=a99a9d8ceb'
+import { soon } from './clock.js?v=a99a9d8ceb'
+import { brand } from './brands.js?v=a99a9d8ceb'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

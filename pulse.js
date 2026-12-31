@@ -1,7 +1,7 @@
 // The ant in the browser's tab shows what is going on, so you can see it from another tab: it is
 // orange when someone waits for you and green when something is finished.
-import { ant } from './ant.js'
-import { S, all } from './store.js'
+import { ant } from './ant.js?v=a99a9d8ceb'
+import { S, all } from './store.js?v=a99a9d8ceb'
 
 const N = 64, STEP = 3.7
 let dots = null, last = null, link = null

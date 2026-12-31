@@ -1,8 +1,8 @@
 // What fills an agent's context: the part of the conversation it reads again at every step.
 // The size at each step is what the platform reported. What lies between two steps is shared out
 // between the things that were added there, by their length.
-import { h, icon, many, now, unfold } from './core.js'
-import { S, plat } from './store.js'
+import { h, icon, many, now, unfold } from './core.js?v=a99a9d8ceb'
+import { S, plat } from './store.js?v=a99a9d8ceb'
 
 const WORD = { base: 'Instructions and task', you: 'Messages', model: 'Its own words', read: 'Read and searched', edit: 'Edits', run: 'Commands', sum: 'Summary' }
 const READS = /^(Read|Grep|Glob|LS|WebFetch|WebSearch|NotebookRead)$/, EDITS = /^(Edit|Write|MultiEdit|NotebookEdit)$/

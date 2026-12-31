@@ -1,5 +1,5 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js'
+import { h } from './core.js?v=a99a9d8ceb'
 
 const mac = /Mac/.test(navigator.platform), cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
 export const keys = s => h`<span class="keys" aria-hidden="true">${s.split(' ').map(k => h`<kbd data-key="${k.toLowerCase()}" class="${k.length > 1 ? 'wd' : ''}">${cap(k)}</kbd>`)}</span>`

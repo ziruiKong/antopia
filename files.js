@@ -1,14 +1,14 @@
 // The files of a task, beside the conversation: tabs, the path, the text, and the tree.
 // What the agent changed is marked, and lines you pick can go into your next message.
-import { get, h, icon, many, toast } from './core.js'
-import { designs } from './design.js'
-import { sizes } from './preview.js'
-import { S, changed } from './store.js'
-import { code } from './floor.js'
-import { look, openers, was } from './made.js'
-import { K1, asCode, isPage, readable } from './deck.js'
-import { cursors, edits, strike } from './write.js'
-import { empty } from './void.js'
+import { get, h, icon, many, toast } from './core.js?v=a99a9d8ceb'
+import { designs } from './design.js?v=a99a9d8ceb'
+import { sizes } from './preview.js?v=a99a9d8ceb'
+import { S, changed } from './store.js?v=a99a9d8ceb'
+import { code } from './floor.js?v=a99a9d8ceb'
+import { look, openers, was } from './made.js?v=a99a9d8ceb'
+import { K1, asCode, isPage, readable } from './deck.js?v=a99a9d8ceb'
+import { cursors, edits, strike } from './write.js?v=a99a9d8ceb'
+import { empty } from './void.js?v=a99a9d8ceb'
 
 const set = (k, v) => { localStorage[k] = v ? '1' : '' }
 export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, auto: false, talk: false, get out() { return this.on || this.auto }, no: new Set((localStorage.pvno || '').split(' ').filter(Boolean)), saw: {}, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
