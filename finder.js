@@ -1,8 +1,8 @@
 // Past sessions as a file manager: folders by project, inside them your conversations and the runs
 // they started. One click shows what a thing is, a second click opens it.
-import { ago, day, h, icon, many, now } from './core.js?v=84b3e4f361'
-import { S, agent, changed, mark, midnight } from './store.js?v=84b3e4f361'
-import { post, toast } from './core.js?v=84b3e4f361'
+import { ago, day, h, icon, many, now } from './core.js?v=1fc1f17d13'
+import { S, agent, changed, mark, midnight } from './store.js?v=1fc1f17d13'
+import { post, toast } from './core.js?v=1fc1f17d13'
 
 export const W = { more: [], drag: null, over: '', path: [], sel: null, back: [], fwd: [], list: localStorage.asList === '1' }
 const size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'

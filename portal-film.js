@@ -132,17 +132,6 @@ const FILM = {
     const p = S(.4, 1.5, t); if (p > 0 && p < 1) { const x = bw * Math.cos(p * Math.PI); g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; leaf(x); g.fill(); g.restore(); o.ink(); leaf(x); g.stroke(); if (Math.abs(x) > 12) lines(x, .7) }
     names.forEach((n, i) => { const y = h * (.18 + i * .32), a = 1.8 + i * .35, k = S(a, a + 1, t), x = mix(cx + bw / 2, w - 24, k), yy = mix(h / 2, y, k); o.mark(n, w - 9, y, 11 + 2 * Math.exp(-(((t - a - 1.05) / .15) ** 2)), mix(.35, 1, k * fade)); if (k > 0) { o.clear(x - 5, yy - 5, 11, 10, 1); (k < 1 ? o.red() : o.ink(fade)); o.box(x - 4, yy - 4.5, 9, 9, 1.2); o.bar(x - 2, yy - 2, 5, 1.2); o.bar(x - 2, yy + .8, 3.4, 1.2) } })
   } },
-  // six builds, all walking on the spot: heads, waists and tails differ
-  ants: { long: 12, draw(g, t, w, h, o) {
-    const B = [[4.2, 3.2, 5.6, 1], [2.6, 2.6, 4, 1], [3.4, 2.2, 7.6, 1], [3, 3.4, 4.6, 2], [4.8, 2.4, 4.2, 2], [2.8, 2, 6.2, 1]], n = 3
-    B.forEach(([head, chest, tail, waist], i) => {
-      const x = w * (.18 + (i % n) * .32), y = h * (i < n ? .29 : .77), s = .82, f = t * 7 + i * 1.7, red = Math.floor(t / 2) % 6 === i; red ? o.red() : o.ink()
-      g.save(); g.translate(x, y); g.scale(s, s); const E = (X, Y, a, b) => { g.beginPath(); g.ellipse(X, Y, a, b, 0, 0, TAU); g.fill() }
-      const bob = Math.sin(f) * .35; E(-chest - waist * 2.2 - tail, -.8 + bob, tail, tail * .68); for (let q = 0; q < waist; q++) E(-chest - 1 - q * 2.2, .3 + bob, 1.2, 1.3); E(0, bob, chest + .8, chest * .72); E(chest + head * .9, -1 + bob, head, head * .8)
-      g.lineWidth = 1.1; for (let q = -1; q <= 1; q++) for (const d of [0, 1]) { const a = Math.sin(f + q * 2.1 + d * Math.PI) * 1.8; g.beginPath(); g.moveTo(q * 1.6, 1 + bob); g.lineTo(q * 4.4 + a * .5, 3.2); g.lineTo(q * 5.4 + a, 7); g.stroke() }
-      const hx = chest + head * 1.5; for (const d of [0, 1]) { g.beginPath(); g.moveTo(hx, -2.4 + bob); g.lineTo(hx + 2.4, -5.6 + bob + d); g.lineTo(hx + 5.6, -5 + bob + d * 2 + Math.sin(f * .7 + d) * .7); g.stroke() } g.restore()
-    }); g.lineWidth = 1
-  } },
   // three branches flow into one line, one after another; the project gets its pieces in that order
   join: { long: 9, draw(g, t, w, h, o) {
     const fade = 1 - S(8.4, 8.9, t), names = ['claude', 'codex', 'deepseek'], my = Math.round(h / 2), nodes = [.40, .50, .60].map(k => w * k), s = 25, X = Math.round(w - s - 3) + .5, Y = Math.round(my - s / 2) + .5, order = [1, 0, 2]

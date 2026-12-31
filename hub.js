@@ -1,11 +1,11 @@
 // Your projects on GitHub, and their issues: press one and it opens here; tick some issues and agents start on all of them.
-import { ago, get, h, icon, md, post, toast } from './core.js?v=84b3e4f361'
-import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=84b3e4f361'
-import { sigil } from './sigil.js?v=84b3e4f361'
-import { github } from './github.js?v=84b3e4f361'
-import { projects } from './start.js?v=84b3e4f361'
-import { botsNow } from './bots.js?v=84b3e4f361'
-import { empty } from './void.js?v=84b3e4f361'
+import { ago, get, h, icon, md, post, toast } from './core.js?v=1fc1f17d13'
+import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=1fc1f17d13'
+import { sigil } from './sigil.js?v=1fc1f17d13'
+import { github } from './github.js?v=1fc1f17d13'
+import { projects } from './start.js?v=1fc1f17d13'
+import { botsNow } from './bots.js?v=1fc1f17d13'
+import { empty } from './void.js?v=1fc1f17d13'
 
 export const HB = { l: null, i: {}, q: '', bad: '', on: {}, open: '', who: '', busy: '' }
 const base = n => n.split('/')[1], when = t => t ? ago(Date.parse(t) / 1000) : ''

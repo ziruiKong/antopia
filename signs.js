@@ -1,5 +1,5 @@
 // The signs people and agents put on a line in the room, set in points like every other picture here.
-import { h } from './core.js?v=84b3e4f361'
+import { h } from './core.js?v=1fc1f17d13'
 const INK = 'light-dark(#26262a,#e8e8ec)'
 const PICS = {
   up: ['Good', { '#': '#f0a020' }, '....##...|....##...|...###...|...#.....|##.######|##.######|##.######|##.#####.|##.#####.'],

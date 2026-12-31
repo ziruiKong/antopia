@@ -1,9 +1,9 @@
 // Integrations: tools an agent can use while it works. A connection is written into the platform's own settings, by the platform's own command.
-import { empty } from './void.js?v=84b3e4f361'
-import { get, h, icon, many, post, toast } from './core.js?v=84b3e4f361'
-import { agent, changed, mark, usable } from './store.js?v=84b3e4f361'
-import { brand, known } from './brands.js?v=84b3e4f361'
-import { MAC } from './keys.js?v=84b3e4f361'
+import { empty } from './void.js?v=1fc1f17d13'
+import { get, h, icon, many, post, toast } from './core.js?v=1fc1f17d13'
+import { agent, changed, mark, usable } from './store.js?v=1fc1f17d13'
+import { brand, known } from './brands.js?v=1fc1f17d13'
+import { MAC } from './keys.js?v=1fc1f17d13'
 
 export const APPS = { d: null, busy: false, wait: new Set(), cat: '', doing: '', name: '', url: '', engine: '', sure: '', sign: new Set() }
 /** The list is there at once. Each platform then says what it has; that takes it some seconds, so they answer one by one. */

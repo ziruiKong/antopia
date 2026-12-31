@@ -1,8 +1,8 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=84b3e4f361'
-import { resting } from './calm.js?v=84b3e4f361'
+import { h } from './core.js?v=1fc1f17d13'
+import { resting } from './calm.js?v=1fc1f17d13'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
 float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}

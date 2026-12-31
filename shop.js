@@ -1,9 +1,9 @@
 // The front of the skill shop: one shown large, the kinds, the most liked, what is new, a shelf for each kind, and whose they are.
-import { get, h, icon, many } from './core.js?v=84b3e4f361'
-import { changed } from './store.js?v=84b3e4f361'
-import { KIND, emblem, kindOf } from './emblem.js?v=84b3e4f361'
-import { cover } from './cover.js?v=84b3e4f361'
-import { SK, kinds, link, mine, short, TICK } from './skills.js?v=84b3e4f361'
+import { get, h, icon, many } from './core.js?v=1fc1f17d13'
+import { changed } from './store.js?v=1fc1f17d13'
+import { KIND, emblem, kindOf } from './emblem.js?v=1fc1f17d13'
+import { cover } from './cover.js?v=1fc1f17d13'
+import { SK, kinds, link, mine, short, TICK } from './skills.js?v=1fc1f17d13'
 
 export const SHOP = { d: null, bad: '', at: 0, busy: false, all: '' }
 export async function stock(now) {

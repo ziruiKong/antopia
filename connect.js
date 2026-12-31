@@ -1,9 +1,9 @@
 // When an agent can't get somewhere, a card says what is missing and does as much of it as it may:
 // a sign-in, a key, an MCP server, Git. The line between the two joins once it works.
-import { h, icon, post, resetTime, toast } from './core.js?v=84b3e4f361'
-import { github } from './github.js?v=84b3e4f361'
-import { S, all, changed, mark, plat, taps, usable } from './store.js?v=84b3e4f361'
-import { tickd } from './core.js?v=84b3e4f361'
+import { h, icon, post, resetTime, toast } from './core.js?v=1fc1f17d13'
+import { github } from './github.js?v=1fc1f17d13'
+import { S, all, changed, mark, plat, taps, usable } from './store.js?v=1fc1f17d13'
+import { tickd } from './core.js?v=1fc1f17d13'
 
 const later = new Set(JSON.parse(localStorage.later || '[]')), key = x => (x.t?.repo || '') + '|' + x.need.kind + '|' + x.need.engine
 export const C = { off: new Set(), own: null, state: '', why: '' }

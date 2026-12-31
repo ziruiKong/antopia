@@ -1,7 +1,7 @@
 // What every platform used: a quiet line at the bottom of the window, and a page by day and by model. The counts come from
 // usage.py, which reads the platforms' own records on this computer.
-import { get, h, icon, now, resetTime, since } from './core.js?v=84b3e4f361'
-import { S, agent, changed, mark, modelName, usable } from './store.js?v=84b3e4f361'
+import { get, h, icon, now, resetTime, since } from './core.js?v=1fc1f17d13'
+import { S, agent, changed, mark, modelName, usable } from './store.js?v=1fc1f17d13'
 
 export const U = { d: null, days: 30, by: 'cost', at: 0, busy: false }
 const HUE = { codex: 1, claude: 2, antigravity: 3, gemini: 3, deepseek: 4, opencode: 5, copilot: 6, cursor: 7, kimi: 8 }

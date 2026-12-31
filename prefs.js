@@ -1,14 +1,14 @@
 // Settings: one line for one thing, its control at the right, no explanations. Every line is a switch of something that works.
-import { versionRow } from './update.js?v=84b3e4f361'
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=84b3e4f361'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=84b3e4f361'
-import { H } from './herd.js?v=84b3e4f361'
-import { naturals, voiced } from './voice.js?v=84b3e4f361'
-import { ATSTART, LIST, keys } from './keys.js?v=84b3e4f361'
-import { F } from './files.js?v=84b3e4f361'
-import { MICKEYS, mic } from './mic.js?v=84b3e4f361'
-import { commands } from './compose.js?v=84b3e4f361'
-import { botsNow } from './bots.js?v=84b3e4f361'
+import { versionRow } from './update.js?v=1fc1f17d13'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=1fc1f17d13'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=1fc1f17d13'
+import { H } from './herd.js?v=1fc1f17d13'
+import { naturals, voiced } from './voice.js?v=1fc1f17d13'
+import { ATSTART, LIST, keys } from './keys.js?v=1fc1f17d13'
+import { F } from './files.js?v=1fc1f17d13'
+import { MICKEYS, mic } from './mic.js?v=1fc1f17d13'
+import { commands } from './compose.js?v=1fc1f17d13'
+import { botsNow } from './bots.js?v=1fc1f17d13'
 
 export const PF = { about: null, q: '', busy: false, cm: null, ce: null, mics: null }
 /** A choice that belongs to this page alone. */

@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=84b3e4f361'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=84b3e4f361'
-import { ant, tint as hue1 } from './ant.js?v=84b3e4f361'
+import { genus } from './genus.js?v=1fc1f17d13'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=1fc1f17d13'
+import { ant, tint as hue1 } from './ant.js?v=1fc1f17d13'
 export { now }
 
 export const S = {

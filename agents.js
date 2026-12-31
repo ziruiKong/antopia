@@ -1,11 +1,11 @@
 // Every platform in one list, and the one you chosenAgent beside it: this app and that agent
 // on two tiles that come together when they are really connected.
-import { keys } from './keys.js?v=84b3e4f361'
-import { ago, badge, dur, h, icon, many, money } from './core.js?v=84b3e4f361'
-import { S, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=84b3e4f361'
-import { ant } from './ant.js?v=84b3e4f361'
-import { bots } from './bots.js?v=84b3e4f361'
-import { score } from './score.js?v=84b3e4f361'
+import { keys } from './keys.js?v=1fc1f17d13'
+import { ago, badge, dur, h, icon, many, money } from './core.js?v=1fc1f17d13'
+import { S, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=1fc1f17d13'
+import { ant } from './ant.js?v=1fc1f17d13'
+import { bots } from './bots.js?v=1fc1f17d13'
+import { score } from './score.js?v=1fc1f17d13'
 
 export const G1 = { sel: '', q: '', busy: '', done: '', t: 0, view: 'join' }
 /** Whose sign-in it runs on. Each has its own, so they need not share an email. */

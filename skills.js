@@ -1,10 +1,10 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
-import { apps } from './apps.js?v=84b3e4f361'
-import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=84b3e4f361'
-import { S, agent, changed, mark } from './store.js?v=84b3e4f361'
-import { isMade, shelf } from './made.js?v=84b3e4f361'
-import { KIND, emblem, emblems, kindOf } from './emblem.js?v=84b3e4f361'
-import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=84b3e4f361'
+import { apps } from './apps.js?v=1fc1f17d13'
+import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=1fc1f17d13'
+import { S, agent, changed, mark } from './store.js?v=1fc1f17d13'
+import { isMade, shelf } from './made.js?v=1fc1f17d13'
+import { KIND, emblem, emblems, kindOf } from './emblem.js?v=1fc1f17d13'
+import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=1fc1f17d13'
 
 export const SK = { tab: '', q: '', kind: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path

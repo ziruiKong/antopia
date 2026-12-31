@@ -1,14 +1,14 @@
 // The top bar: what you have open, as tabs. A task or a past session opens one; it stays until you close it.
-import { talk } from './sayit.js?v=84b3e4f361'
-import { newer } from './update.js?v=84b3e4f361'
-import { speaking } from './voice.js?v=84b3e4f361'
-import { h, icon, roll } from './core.js?v=84b3e4f361'
-import { E } from './around.js?v=84b3e4f361'
-import { S, face, mark, plat, queue } from './store.js?v=84b3e4f361'
-import { called, seek } from './trace.js?v=84b3e4f361'
-import { F } from './files.js?v=84b3e4f361'
-import { missing } from './connect.js?v=84b3e4f361'
-import { termGone, termName, termSign, shutTerm } from './term.js?v=84b3e4f361'
+import { talk } from './sayit.js?v=1fc1f17d13'
+import { newer } from './update.js?v=1fc1f17d13'
+import { speaking } from './voice.js?v=1fc1f17d13'
+import { h, icon, roll } from './core.js?v=1fc1f17d13'
+import { E } from './around.js?v=1fc1f17d13'
+import { S, face, mark, plat, queue } from './store.js?v=1fc1f17d13'
+import { called, seek } from './trace.js?v=1fc1f17d13'
+import { F } from './files.js?v=1fc1f17d13'
+import { missing } from './connect.js?v=1fc1f17d13'
+import { termGone, termName, termSign, shutTerm } from './term.js?v=1fc1f17d13'
 
 let open = []
 try { open = JSON.parse(localStorage.tabs || '[]') } catch { }

@@ -1,11 +1,11 @@
 // Who works for whom: whoever leads stands on top, those it handed work to hang below, and a line runs between them
 // while the work does. Every figure on a card is on record; what a platform does not say is left out.
-import { h, icon, many, plainly, raw, roll } from './core.js?v=84b3e4f361'
-import { S, all, changed, modelName, plat } from './store.js?v=84b3e4f361'
-import { build1, tint } from './ant.js?v=84b3e4f361'
-import { sigil } from './sigil.js?v=84b3e4f361'
-import { TOOLS, seated } from './graph.js?v=84b3e4f361'
-import { say } from './herd.js?v=84b3e4f361'
+import { h, icon, many, plainly, raw, roll } from './core.js?v=1fc1f17d13'
+import { S, all, changed, modelName, plat } from './store.js?v=1fc1f17d13'
+import { build1, tint } from './ant.js?v=1fc1f17d13'
+import { sigil } from './sigil.js?v=1fc1f17d13'
+import { TOOLS, seated } from './graph.js?v=1fc1f17d13'
+import { say } from './herd.js?v=1fc1f17d13'
 
 const TAG = { running: ['work', 'Working'], waiting: ['ask', 'Needs you'], review: ['ok', 'Done'], merged: ['ok', 'Merged'], failed: ['bad', 'Failed'], stopped: ['', 'Stopped'], queued: ['', 'Queued'], discarded: ['', 'Set aside'], idle: ['', 'Idle'] }
 const ORDER = ['running', 'waiting', 'review', 'failed', 'stopped', 'queued', 'merged']

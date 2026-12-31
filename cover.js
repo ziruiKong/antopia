@@ -1,6 +1,6 @@
 // A cover for each skill, printed in points: the pattern and its turn come from the name, the colour from its kind. The same name always gives the same picture.
-import { h } from './core.js?v=84b3e4f361'
-import { KIND, kindOf } from './emblem.js?v=84b3e4f361'
+import { h } from './core.js?v=1fc1f17d13'
+import { KIND, kindOf } from './emblem.js?v=1fc1f17d13'
 
 const seedOf = s => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a ^= a >>> 15; a = Math.imul(a, 2246822507); return (a ^ a >>> 13) >>> 0 }
 const rnd = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }

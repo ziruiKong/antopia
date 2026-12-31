@@ -1,5 +1,4 @@
 // The news, newest first. A new entry at the top appears on the front page (the first three) and on news.html by itself.
-import { off } from './noants.js?v=84b3e4f361'
 const HUB = 'https://github.com/ziruiKong/antopia/releases/latest'
 export const NEWS = [
   { id: 'windows', kind: 'Release', date: '2026-12-31', film: 'window', title: 'ANTOPIA 1.0 for Windows', sum: 'An installer, a window of its own, and updates with one press.',
@@ -13,15 +12,12 @@ export const NEWS = [
     text: [['They work by name.', 'An agent opens a program and uses its buttons and fields by what they are called, the way a screen reader does. The mouse stays yours, and the window may sit behind others.'], ['You see every step.', 'It shows on your desktop, with a Stop button beside it.'], ['Some doors stay shut.', 'Terminals, browsers, password stores and the settings of the computer are left out.']] },
   { id: 'skills', kind: 'Product', date: '2026-12-30', film: 'skills', title: 'One library of skills for every agent', sum: 'Read a skill, add it once, and every platform can use it.',
     text: [['A skill is a job, written down.', 'ANTOPIA finds them on GitHub. Nothing comes in by itself: you read one, then add it at the exact version you read.'], ['Kept once, used by all.', 'It stays on your computer and is offered to every agent, whatever its platform.'], ['Your tools join in.', 'More than sixty, such as Notion, Linear and Figma, can be connected as well. You sign in in your browser, and no password passes through ANTOPIA.']] },
-  { id: 'ants', kind: 'Design', date: '2026-12-30', film: 'ants', title: 'Thirty-two kinds of ant', sum: 'Every agent gets a name, a body and a trade.',
-    text: [['No two look alike.', 'Every agent is named after a real genus of ant, and the first thirty-two have a build of their own.'], ['The habits come along.', 'Atta, the leafcutter, builds. Messor, the harvester that sorts seeds underground, works with data.'], ['Work finds its ant.', 'A new task goes to a free ant of its kind first.']] },
 ]
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const meta = n => `<div class="meta"><span class="tag">${n.kind}</span><time datetime="${n.date}">${day(n.date)}</time></div>`
 const film = (n, big) => `<canvas data-dots="${n.film}"${big ? ' data-big' : ''} aria-hidden="true"></canvas>`
 export const tile = (n, size) => `<a class="tile ${size}" href="news#${n.id}" data-perch>${film(n, size !== 'w2')}<div><h3>${n.title}</h3><p>${n.sum}</p>${meta(n)}</div></a>`
-/** Without ants there is no story about them either. */
-export const list = () => off() ? NEWS.filter(n => n.id !== 'ants') : NEWS
+export const list = () => NEWS
 /** The front page of the news: the newest large, the others below it. */
 export const front = () => `<h1 data-quiet><b>News</b></h1><div class="tiles">${list().map((n, i, l) => tile(n, i ? i <= [0, 4, 2][(l.length - 1) % 3] ? 'w3' : 'w2' : 'lead')).join('')}</div>`
 /** One story, and what to read after it. */
