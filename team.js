@@ -12,6 +12,7 @@ import { code, edited } from './floor.js'
 import { sigil } from './sigil.js'
 import { farSaid, together } from './share.js'
 import { projects } from './start.js'
+import { scoutFace, scoutName, scoutRoom, unreadScout } from './scout.js'
 import { U1, tray, uploading } from './attach.js'
 
 export const M = { repo: '', text: '', at: null, i: 0, sent: {} }
@@ -28,7 +29,7 @@ export const roomRepo = () => rooms().some(([r]) => r === M.repo) ? M.repo : roo
 export function people(repo) {
   const ts = all().filter(t => t.repo === repo && HERE.includes(t.state)), demo = all().some(t => t.repo === repo && t.engine === 'demo')
   const free = demo ? [] : S.agents.filter(a => usable(a) && !ts.some(t => (t.plays || t.engine) === a.id))
-  return [...ts.map(t => ({ name: t.call, t, note: t.title })), ...(ts.length > 1 ? [{ name: 'all', note: 'Everyone at work here' }] : []), ...free.map(a => ({ name: a.name, a, note: 'Starts a new task with it' }))]
+  return [...ts.map(t => ({ name: t.call, t, note: t.title })), ...(ts.length > 1 ? [{ name: 'all', note: 'Everyone at work here' }] : []), ...free.map(a => ({ name: a.name, a, note: 'Starts a new task with it' })), ...(S.scout && !demo ? [{ name: scoutName(), s: true, note: 'Looks after all your projects' }] : [])]
 }
 const found = repo => { const q = M.at?.q.toLowerCase(); return q == null ? [] : people(repo).filter(p => p.name.toLowerCase().includes(q)).slice(0, 7) }
 export const picks = () => found(roomRepo())
@@ -39,6 +40,7 @@ function aim(repo) {
   const fresh = hit.filter(p => p.a), to = hit.filter(p => p.t)
   if (fresh.length) return `Starts a new task with ${fresh.map(p => p.name).join(' and ')}, on your account there`
   if (hit.some(p => p.name === 'all')) return 'Goes to everyone at work here'
+  if (hit.some(p => p.s) && !to.length) return `${scoutName()} answers here`
   if (to.length) return `Goes to ${to.map(p => p.name).join(', ')}`
   return !M.text.trim() ? '' : S.settings.auto?.talk === false ? 'Nobody is named, so everyone gets it as something to know' : ''
 }
@@ -62,8 +64,13 @@ function openers(repo, ts) {
     : demo || !a ? ['How is everyone getting on?'] : [`@${a.name} Read the project and tell me what you would fix first.`, `@${a.name} Which parts have no tests?`]
 }
 
+/** What the page shows: the standing assistant, one project's room, or its agents. */
+export const seen1 = () => { const v = localStorage.teamsee || (S.scout ? 'scout' : 'chat'); return v === 'scout' && !S.scout || v !== 'scout' && !roomRepo() ? S.scout ? 'scout' : 'chat' : v }
+const seg = room => h`<div class="glide seg tms2" role="group" aria-label="Show">${[...(S.scout ? [['scout', scoutName()]] : []), ...(room ? [['chat', 'Chat', 'chat'], ['tree', 'Agents', 'graph']] : [])].map(([v, w, ic]) => h`<button data-act="teamsee" data-v="${v}" aria-pressed="${seen1() === v}">${ic ? icon(ic) : icon('swarm')}${w}${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<b class="num scou5">${unreadScout()}</b>` : ''}</button>`)}</div>`
+
 export function team() {
   const repo = roomRepo()
+  if (seen1() === 'scout' && S.scout) return scoutRoom(repo ? seg(true) : '')
   if (!repo) return empty({ k: 'team', title: 'The room is empty', text: 'It opens with your first task.', act: fresh() })
   const list = rooms(), ids = projects().map(([r]) => r), name = list.find(([r]) => r === repo)[1]
   const ts = all().filter(t => t.repo === repo), l = [...S.room.filter(e => e.repo === repo), ...farSaid(repo)].sort((a, b) => a.t - b.t), on = ts.filter(t => HERE.includes(t.state)), next = ts.filter(t => t.state === 'queued')
@@ -85,9 +92,9 @@ export function team() {
   const P = found(repo), free = people(repo).filter(p => p.a), line = e => e ? `${e.from}: ${plainly(e.kind === 'join' ? `took on ${e.title || e.text}` : e.kind === 'hand' ? 'took over a task' : e.text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+ /gm, '').replace(/[`*]/g, '').replace(/\s+/g, ' ').slice(0, 120)}` : 'Nothing said yet'
   return h`<div class="tm1" data-k="team">
     <section class="tmc"><header><label class="sel tms1">${sigil(repo, ids, 20)}<select data-pick="room" aria-label="Project">${list.map(([r, n]) => { const e = S.room.findLast(e => e.repo === r); return h`<option value="${r}" data-sig="${r}" ${e ? h`data-note="${line(e)}"` : ''} ${r === repo ? 'selected' : ''}>${n}</option>` })}</select>${icon('down')}</label>${practice(ts.find(t => t.engine === 'demo'))}
-        <span class="push"></span>${on.length || ts.length ? h`<div class="glide seg tms2" role="group" aria-label="Show">${[['chat', 'Chat', 'chat'], ['tree', 'Agents', 'graph']].map(([v, w, ic]) => h`<button data-act="teamsee" data-v="${v}" aria-pressed="${(localStorage.teamsee || 'chat') === v}">${icon(ic)}${w}</button>`)}</div>` : ''}${together(repo)}</header>
-      ${localStorage.teamsee === 'tree' && ts.length ? h`<div class="tmtree" data-k="tmtree">${tree(repo)}</div>` : ''}<div class="msgs" id="msgs" ${localStorage.teamsee === 'tree' && ts.length ? 'hidden' : ''}><div>${rows.length ? rows : h`<div class="hello1"><div class="troop">${['Atta', 'Lasius', 'Formica'].map(call => face({ call, engine: S.agents.filter(usable)[['Atta', 'Lasius', 'Formica'].indexOf(call)]?.id || 'claude' }, true))}</div><h2>Say what this project should become</h2><p class="mute">Everyone who works here reads along. What they find out, ask and answer appears in between.</p><div>${openers(repo, on).map(x => h`<button data-act="roomfill" data-v="${x}">${said(x)}</button>`)}</div></div>`}${waits.map(t => writing(t))}${[S.typing?.[repo] || []].flat().filter(w => !waits.some(t => t.call === w.call)).map(w => writing(w))}</div></div>
-      <div class="compose dock1 tqbox" data-k="say">${toEnd()}<div class="newbox hb1 dk3">${P.length ? h`<div class="atl glass" data-k="atl">${P.map((p, i) => h`<button data-act="atname" data-v="${p.name}" data-k="${p.name}" ${i === M.i % P.length ? 'data-on' : ''}>${p.t ? plat(p.t).mark : p.a ? mark(p.a.id) : icon('swarm')}<b>${p.name}</b><span class="mute small cut">${p.note}</span></button>`)}</div>` : ''}<div class="hbw">${answering()}${tray('roommsg')}<textarea id="roommsg" data-files data-in="roommsg" rows="1" placeholder="Message the team" aria-label="Write to the team">${M.text}</textarea>
+        <span class="push"></span>${seg(on.length || ts.length)}${together(repo)}</header>
+      ${seen1() === 'tree' && ts.length ? h`<div class="tmtree" data-k="tmtree">${tree(repo)}</div>` : ''}<div class="msgs" id="msgs" ${seen1() === 'tree' && ts.length ? 'hidden' : ''}><div>${rows.length ? rows : h`<div class="hello1"><div class="troop">${['Atta', 'Lasius', 'Formica'].map(call => face({ call, engine: S.agents.filter(usable)[['Atta', 'Lasius', 'Formica'].indexOf(call)]?.id || 'claude' }, true))}</div><h2>Say what this project should become</h2><p class="mute">Everyone who works here reads along. What they find out, ask and answer appears in between.</p><div>${openers(repo, on).map(x => h`<button data-act="roomfill" data-v="${x}">${said(x)}</button>`)}</div></div>`}${waits.map(t => writing(t))}${[S.typing?.[repo] || []].flat().filter(w => !waits.some(t => t.call === w.call)).map(w => writing(w))}</div></div>
+      <div class="compose dock1 tqbox" data-k="say">${toEnd()}<div class="newbox hb1 dk3">${P.length ? h`<div class="atl glass" data-k="atl">${P.map((p, i) => h`<button data-act="atname" data-v="${p.name}" data-k="${p.name}" ${i === M.i % P.length ? 'data-on' : ''}>${p.t ? plat(p.t).mark : p.a ? mark(p.a.id) : p.s ? scoutFace() : icon('swarm')}<b>${p.name}</b><span class="mute small cut">${p.note}</span></button>`)}</div>` : ''}<div class="hbw">${answering()}${tray('roommsg')}<textarea id="roommsg" data-files data-in="roommsg" rows="1" placeholder="Message the team" aria-label="Write to the team">${M.text}</textarea>
         <div class="hb3">${plus('roommsg')}<span class="push row">${mic('roommsg')}<button type="button" class="btn go round" data-act="roomsend" aria-label="Send" title="Send, Enter" ${M.busy || uploading('roommsg') || !M.text.trim() && !U1.roommsg?.length ? 'disabled' : ''}>${icon('send')}</button></span></div></div>
         <div class="hbt"><span class="sel" title="${repo}">${FOLD}<span class="cut">${name}</span></span><label class="sel">${icon('chat')}<select data-pick="roomtalk" aria-label="Who answers"><option value="1" data-note="They answer you and each other, briefly, on a small model">Anyone may answer</option><option value="" data-note="The others only read along" ${S.settings.auto?.talk === false ? 'selected' : ''}>Only who I name</option></select>${icon('down')}</label><span class="push mute small cut">${aim(repo)}</span></div></div></div></section>
   </div>`

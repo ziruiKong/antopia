@@ -58,6 +58,7 @@ function take(m) {
   } else if (m.type === 'log') { S.log = [...S.log, m.entry].slice(-80); S.moved?.() }
   else if (m.type === 'notes') S.notes = m.notes
   else if (m.type === 'room') { const i = S.room.findIndex(e => e.id === m.entry.id); S.room = i < 0 ? [...S.room, m.entry].slice(-200) : S.room.with(i, m.entry) }
+  else if (m.type === 'scout') { const old = S.scout?.lines.at(-1); S.scout = m.scout; told1(old) }
   else if (m.type === 'typing') S.typing = { ...S.typing, [m.repo]: m.who }
   else if (m.type === 'swarm') { const i = S.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? S.swarms.push(m.swarm) : S.swarms[i] = m.swarm }
   else if (m.type === 'settings') S.settings = m.settings
@@ -67,6 +68,13 @@ function take(m) {
   else if (m.type === 'left') { S.room = S.room.filter(e => e.repo !== m.repo); S.notes = S.notes.filter(n => n.repo !== m.repo); S.swarms = S.swarms.filter(x => x.repo !== m.repo) }
   else if (m.type === 'gone') { delete S.tasks[m.id]; delete S.full[m.id] }
   for (const f of taps) f(m)
+}
+/** The standing assistant wrote while you were in another window. News of a task is told by the task itself. */
+function told1(old) {
+  const e = S.scout.lines.at(-1)
+  if (!e || e.id === old?.id || e.from !== 'scout' || e.news || !e.text || !document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
+  const n = new Notification(S.scout.name, { body: e.text.slice(0, 160), tag: 'scout' })
+  n.onclick = () => { window.focus(); localStorage.teamsee = 'scout'; location.hash = '#/team'; n.close() }
 }
 /** Something happened while you were in another window. Which of these you want to hear of is set in Settings. */
 function nudge(t, was) {
@@ -88,7 +96,7 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }

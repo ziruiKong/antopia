@@ -56,7 +56,9 @@ import { RM } from './room.js'
 import { bar, closeTab, more, swap, visit } from './tabs.js'
 import { aimTo } from './onto.js'
 import { paintScene, pickTurn } from './scene.js'
-import { M, name, picks, roomRepo, team, typed } from './team.js'
+import { M, name, picks, roomRepo, seen1, team, typed } from './team.js'
+import { pixel } from './pixel.js'
+import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js'
 import { LINK, connect as link } from './connect.js'
 import { H, herd, origin } from './herd.js'
 import './hand.js'
@@ -72,7 +74,7 @@ let route = [], pal = null
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['team', 'chat', 'Team'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database']]
+const NAV = [['team', 'chat', 'Scout'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database']]
 const GO = [...NAV, ['tools', 'link', 'Tools'], ['settings', 'gear', 'Settings']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
@@ -108,7 +110,7 @@ function draw() {
   fitRoad()
   herd()
   paintCard()
-  const chan = at === 'team' && S.room.length + '|' + roomRepo()
+  const chan = at === 'team' && (seen1() === 'scout' ? 'scout|' + (S.scout?.lines.at(-1)?.id || '') + !!S.scout?.busy : S.room.length + '|' + roomRepo())
   if (chan && R.chan !== chan) { const n = document.getElementById('msgs'); if (n) n.scrollTop = n.scrollHeight }
   R.chan = chan
   rolls()
@@ -127,15 +129,15 @@ function pane(q, at) {
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane"><div class="top1"><a class="brand" href="#/" aria-label="${NAME}">${antsign}${wordmark}</a></div>
-    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${solid(ic)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : ''}</a>`)}</nav>
+    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w0]) => [k, ic, k === 'team' ? scoutName() : w0]).map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${pixel(k === 'team' ? 'scout' : k)}<span>${w}</span>${k === 'agents' && S.agents.length ? h`<b class="small" title="Ready to work">${S.agents.filter(usable).length}</b>` : k === 'team' && at !== 'team' && S.scout && unreadScout() ? h`<b class="small" title="New from ${S.scout.name}">${unreadScout()}</b>` : ''}</a>`)}</nav>
     <div class="wd3"><div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}"><span>${w}</span></button>`)}</div><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
-      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${icon('log')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
-        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${icon('folder')}Projects</span><span class="num">${groups.size}</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
+      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${pixel('working')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
+        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${pixel('projects')}Projects</span><span class="num">${groups.size}</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
     return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()])}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
-    <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${solid('gear')}<span>Settings</span></a></div></aside>`
+    <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${pixel('settings')}<span>Settings</span></a></div></aside>`
 }
 onChange(() => { draw(); met(); looked() })
 S.told = told
@@ -514,6 +516,7 @@ const ACT = {
   cursors(e) { H.on = e.target.checked; localStorage.cursors = H.on ? '1' : '0'; changed() },
   swarmstop: (e, d) => run('swarmstop', { id: d.id }),
   async swarmshut(e, d) { if (await run('swarmshut', { id: d.id })) { S.swarms = S.swarms.filter(s => s.id !== d.id); changed() } },
+  ...scoutActs((n, b) => run(n, b), f => held(f)),
   // the team's room
   async roomsend() {
     const text = M.text.trim()
@@ -610,6 +613,7 @@ const IN = {
   shname: v => { V.name = v },
   shas: v => { V.as = v }, shurl: v => { V.url = v; changed() },
   agq() { G1.q = $('agq').value; changed() },
+  scoutmsg: v => { C2.text = v; changed() },
   roommsg() { typed($('roommsg')); changed() },
   flameq: v => { L.q = v; changed() },
   newtext: v => { const was = !N.text.trim(); N.text = v; if (was !== !v.trim()) changed() }, pastq, ffind: v => { F.q = v; changed() },
@@ -626,6 +630,8 @@ document.addEventListener('click', e => {
   if (V.on && !e.target.closest('.sh1')) { V.on = false; changed() }
   if (more.on && !e.target.closest('.ful2')) { more.on = false; changed() }
   if (P2.on && !e.target.closest('.pl2')) { P2.on = ''; changed() }
+  if (S.scout && e.target.closest('.nav a[href="#/team"]')) { localStorage.teamsee = 'scout'; changed() }
+  if (C2.on && !e.target.closest('.scou2')) { C2.on = ''; changed() }
   if (A.on && !e.target.closest('.ap1')) { A.on = false; changed() }
   if (F.tree && !e.target.closest('.fdrop')) { F.tree = false; changed() }
   if (APPS.sure && !e.target.closest('.igo')) { APPS.sure = ''; changed() }
@@ -641,6 +647,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', async e => {
   if (e.target.id === 'remember') { (S.keep ||= {})[e.target.dataset.key] = e.target.value; return changed() }
   const p = e.target.dataset.pick, v = e.target.value
+  if (p?.startsWith('scout')) return scoutPick(p, v, run)
   if (p === 'roomtalk') return run('settings', { auto: { talk: !!v } })
   if (p === 'room') { M.repo = v; M.text = ''; M.at = null; RM.re = null; delete U1.roommsg; const el = $('roommsg'); if (el) el.value = ''; return changed() }
   if (p?.startsWith('db')) return basePick(p, v, e.target.dataset)
@@ -729,7 +736,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; P2.on = ''; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { sheet1 = false; V.rm = null; P2.on = C2.on = ''; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()
@@ -737,6 +744,7 @@ document.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); name(e.target, l[M.i % l.length].name); return changed() }
     }
     if (e.key !== 'Enter' || e.isComposing) return
+    if (e.target.id === 'scoutmsg') { if (!e.shiftKey) { e.preventDefault(); ACT.scoutsend() } return }
     if (e.target.id === 'roommsg') { if (!e.shiftKey) { e.preventDefault(); ACT.roomsend() } return }
     const say = e.target.value.trim()
     if (e.target.dataset.to) { if (say) run('send', { task: e.target.dataset.to, text: say }, 'Sent').then(r => { if (r) e.target.value = '' }); return }
