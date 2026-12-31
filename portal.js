@@ -50,3 +50,6 @@ document.fonts?.ready.then(thumb)
 const turn = (i, now) => { mine(); show(i); scrollTo({ top: bar.getBoundingClientRect().top + scrollY - 84, behavior: now || calm ? 'instant' : 'smooth' }) }
 head(turn)
 const asked = new URLSearchParams(location.search).get('view'); if (/^[0-4]$/.test(asked || '')) document.fonts.ready.then(() => turn(+asked, true))
+
+// The belt of schools runs in a ring: copies follow the first, enough for the widest screen.
+{ const ring = document.querySelector('.belt ul'); for (let i = 0; i < 2; i++) { const again = ring.cloneNode(true); again.ariaHidden = 'true'; ring.after(again) } }
