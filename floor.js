@@ -1,16 +1,16 @@
 // The floor: every agent at its desk, what is on its screen this second, and what
 // they tell each other. You can answer, talk to one, talk to all, or move the work.
-import { clash, elsewhere } from './share.js?v=1b6b0837d3'
-import { gateWord } from './auto.js?v=1b6b0837d3'
-import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=1b6b0837d3'
-import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=1b6b0837d3'
-import { called } from './name.js?v=1b6b0837d3'
-import { emblems, walks } from './emblem.js?v=1b6b0837d3'
-import { ownWords } from './run.js?v=1b6b0837d3'
-import { holdText } from './home.js?v=1b6b0837d3'
-import { group, seats } from './swarm.js?v=1b6b0837d3'
-import { projects } from './start.js?v=1b6b0837d3'
-import { sigil } from './sigil.js?v=1b6b0837d3'
+import { clash, elsewhere } from './share.js?v=dd5ed42e60'
+import { gateWord } from './auto.js?v=dd5ed42e60'
+import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=dd5ed42e60'
+import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=dd5ed42e60'
+import { called } from './name.js?v=dd5ed42e60'
+import { emblems, walks } from './emblem.js?v=dd5ed42e60'
+import { ownWords } from './run.js?v=dd5ed42e60'
+import { holdText } from './home.js?v=dd5ed42e60'
+import { group, seats } from './swarm.js?v=dd5ed42e60'
+import { projects } from './start.js?v=dd5ed42e60'
+import { sigil } from './sigil.js?v=dd5ed42e60'
 
 // ---- what is on a screen
 const TOK = /(#.*$|\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(def|class|return|import|from|if|elif|else|for|in|not|and|or|const|let|var|function|async|await|export|with|as|try|except|raise|None|True|False|null|true|false)\b|\b(\d[\d_.]*)\b/g

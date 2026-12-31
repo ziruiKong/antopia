@@ -1,5 +1,5 @@
 // The line between the conversation and the details beside it: press it or pull it, and they slide away or come back.
-import { E } from './around.js?v=1b6b0837d3'
+import { E } from './around.js?v=dd5ed42e60'
 
 const root = document.documentElement, FAR = 70
 const full = () => innerWidth <= 1240 ? 300 : 336

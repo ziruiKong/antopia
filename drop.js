@@ -1,9 +1,9 @@
 // Every dropdown opens the same list, drawn here. The select itself stays in the page: it keeps
 // the value, the label and the focus, so screen readers and the code that listens to it are unchanged.
-import { WAY, esc, icon } from './core.js?v=1b6b0837d3'
-import { mark } from './store.js?v=1b6b0837d3'
-import { projects } from './start.js?v=1b6b0837d3'
-import { sigil } from './sigil.js?v=1b6b0837d3'
+import { WAY, esc, icon } from './core.js?v=dd5ed42e60'
+import { mark } from './store.js?v=dd5ed42e60'
+import { projects } from './start.js?v=dd5ed42e60'
+import { sigil } from './sigil.js?v=dd5ed42e60'
 
 // A frame round the field is for the keyboard; after a click it would only stay behind.
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.tap = '' }, true)

@@ -1,75 +1,76 @@
-import { scenes } from './scenes.js?v=1b6b0837d3'
-import { antcard } from './name.js?v=1b6b0837d3'
+import { scenes } from './scenes.js?v=dd5ed42e60'
+import { antcard } from './name.js?v=dd5ed42e60'
 // Routes, the frame around every page, and everything a click or key does.
-import { empty } from './void.js?v=1b6b0837d3'
-import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js?v=1b6b0837d3'
-import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js?v=1b6b0837d3'
-import { home } from './home.js?v=1b6b0837d3'
-import { E, look } from './around.js?v=1b6b0837d3'
-import { dash } from './dash.js?v=1b6b0837d3'
-import { fitRoad } from './road.js?v=1b6b0837d3'
-import { SHARE, V, removing } from './share.js?v=1b6b0837d3'
-import { GHACT, github, githubSheet } from './github.js?v=1b6b0837d3'
-import { Q1 } from './score.js?v=1b6b0837d3'
-import { V1 } from './made.js?v=1b6b0837d3'
-import { VIEW, fitView, viewMoved } from './view.js?v=1b6b0837d3'
-import { DECK } from './deck.js?v=1b6b0837d3'
-import { DESIGN, looked } from './design.js?v=1b6b0837d3'
-import { PVACT } from './preview.js?v=1b6b0837d3'
-import { T1, whenPick } from './clock.js?v=1b6b0837d3'
-import './edge.js?v=1b6b0837d3'
-import { LOSTACT, lost } from './lost.js?v=1b6b0837d3'
-import { VOICE, met, pace } from './voice.js?v=1b6b0837d3'
-import { MIC9 } from './mic.js?v=1b6b0837d3'
-import { Z1 } from './crew1.js?v=1b6b0837d3'
-import { ATTACH, U1, held, uploading, lift } from './attach.js?v=1b6b0837d3'
-import { rolls } from './affect.js?v=1b6b0837d3'
-import './drop.js?v=1b6b0837d3'
-import { wires } from './floor.js?v=1b6b0837d3'
-import { A } from './auto.js?v=1b6b0837d3'
-import { liquid } from './liquid.js?v=1b6b0837d3'
-import { R, isSeen, tabOf, task, viewKey } from './task.js?v=1b6b0837d3'
-import { T } from './trace.js?v=1b6b0837d3'
-import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=1b6b0837d3'
-import { P, chosen, plan } from './plan.js?v=1b6b0837d3'
-import { sigil } from './sigil.js?v=1b6b0837d3'
-import { wordmark } from './logo.js?v=1b6b0837d3'
-import './pulse.js?v=1b6b0837d3'
-import { keys, sheet } from './keys.js?v=1b6b0837d3'
-import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js?v=1b6b0837d3'
-import { LOGACT, LOGIN1 } from './log.js?v=1b6b0837d3'
-import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=1b6b0837d3'
-import { MEMACT, MEMIN, MM, memory } from './memory.js?v=1b6b0837d3'
-import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=1b6b0837d3'
-import { APPACT, APPIN, APPS, apps } from './apps.js?v=1b6b0837d3'
-import { welcome } from './welcome.js?v=1b6b0837d3'
-import { G1, agents, move, chosenAgent } from './agents.js?v=1b6b0837d3'
-import { W1, paintStream, streamAt } from './stream.js?v=1b6b0837d3'
-import { C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=1b6b0837d3'
-import { BEFORE, had, readOn } from './before.js?v=1b6b0837d3'
-import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=1b6b0837d3'
-import { P2, insert, save, sent } from './compose.js?v=1b6b0837d3'
-import { paintCard, watch } from './recap.js?v=1b6b0837d3'
-import { press as holdOn, release } from './hold.js?v=1b6b0837d3'
-import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=1b6b0837d3'
-import { RM } from './room.js?v=1b6b0837d3'
-import { bar, closeTab, more, swap, visit } from './tabs.js?v=1b6b0837d3'
-import { aimTo } from './onto.js?v=1b6b0837d3'
-import { paintScene, pickTurn } from './scene.js?v=1b6b0837d3'
-import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=1b6b0837d3'
-import { pixel } from './pixel.js?v=1b6b0837d3'
-import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=1b6b0837d3'
-import { LINK, connect as link } from './connect.js?v=1b6b0837d3'
-import { H, herd, origin } from './herd.js?v=1b6b0837d3'
-import './hand.js?v=1b6b0837d3'
-import { FINDER, finderKey, sessions } from './finder.js?v=1b6b0837d3'
-import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=1b6b0837d3'
-import { FLAME, L, paintFlame } from './flame.js?v=1b6b0837d3'
-import { Y, seek } from './replay.js?v=1b6b0837d3'
-import { ant } from './ant.js?v=1b6b0837d3'
+import { empty } from './void.js?v=dd5ed42e60'
+import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js?v=dd5ed42e60'
+import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js?v=dd5ed42e60'
+import { home } from './home.js?v=dd5ed42e60'
+import { E, look } from './around.js?v=dd5ed42e60'
+import { dash } from './dash.js?v=dd5ed42e60'
+import { fitRoad } from './road.js?v=dd5ed42e60'
+import { SHARE, V, removing } from './share.js?v=dd5ed42e60'
+import { GHACT, github, githubSheet } from './github.js?v=dd5ed42e60'
+import { Q1 } from './score.js?v=dd5ed42e60'
+import { V1 } from './made.js?v=dd5ed42e60'
+import { VIEW, fitView, viewMoved } from './view.js?v=dd5ed42e60'
+import { DECK } from './deck.js?v=dd5ed42e60'
+import { DESIGN, looked } from './design.js?v=dd5ed42e60'
+import { PVACT } from './preview.js?v=dd5ed42e60'
+import { T1, whenPick } from './clock.js?v=dd5ed42e60'
+import './edge.js?v=dd5ed42e60'
+import { LOSTACT, lost } from './lost.js?v=dd5ed42e60'
+import { VOICE, met, pace } from './voice.js?v=dd5ed42e60'
+import { MIC9 } from './mic.js?v=dd5ed42e60'
+import { Z1 } from './crew1.js?v=dd5ed42e60'
+import { ATTACH, U1, held, uploading, lift } from './attach.js?v=dd5ed42e60'
+import { rolls } from './affect.js?v=dd5ed42e60'
+import './drop.js?v=dd5ed42e60'
+import { wires } from './floor.js?v=dd5ed42e60'
+import { A } from './auto.js?v=dd5ed42e60'
+import { liquid } from './liquid.js?v=dd5ed42e60'
+import { R, isSeen, tabOf, task, viewKey } from './task.js?v=dd5ed42e60'
+import { T } from './trace.js?v=dd5ed42e60'
+import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=dd5ed42e60'
+import { P, chosen, plan } from './plan.js?v=dd5ed42e60'
+import { sigil } from './sigil.js?v=dd5ed42e60'
+import { wordmark } from './logo.js?v=dd5ed42e60'
+import { keys, sheet } from './keys.js?v=dd5ed42e60'
+import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js?v=dd5ed42e60'
+import { LOGACT, LOGIN1 } from './log.js?v=dd5ed42e60'
+import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=dd5ed42e60'
+import { MEMACT, MEMIN, MM, memory } from './memory.js?v=dd5ed42e60'
+import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=dd5ed42e60'
+import { APPACT, APPIN, APPS, apps } from './apps.js?v=dd5ed42e60'
+import { welcome } from './welcome.js?v=dd5ed42e60'
+import { G1, agents, move, chosenAgent } from './agents.js?v=dd5ed42e60'
+import { W1, paintStream, streamAt } from './stream.js?v=dd5ed42e60'
+import { C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=dd5ed42e60'
+import { BEFORE, had, readOn } from './before.js?v=dd5ed42e60'
+import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=dd5ed42e60'
+import { P2, insert, save, sent } from './compose.js?v=dd5ed42e60'
+import { paintCard, watch } from './recap.js?v=dd5ed42e60'
+import { press as holdOn, release } from './hold.js?v=dd5ed42e60'
+import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=dd5ed42e60'
+import { RM } from './room.js?v=dd5ed42e60'
+import { bar, closeTab, more, swap, visit } from './tabs.js?v=dd5ed42e60'
+import { aimTo } from './onto.js?v=dd5ed42e60'
+import { paintScene, pickTurn } from './scene.js?v=dd5ed42e60'
+import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=dd5ed42e60'
+import { pixel } from './pixel.js?v=dd5ed42e60'
+import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=dd5ed42e60'
+import { LINK, connect as link } from './connect.js?v=dd5ed42e60'
+import { H, herd, origin } from './herd.js?v=dd5ed42e60'
+import './hand.js?v=dd5ed42e60'
+import { FINDER, finderKey, sessions } from './finder.js?v=dd5ed42e60'
+import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=dd5ed42e60'
+import { FLAME, L, paintFlame } from './flame.js?v=dd5ed42e60'
+import { Y, seek } from './replay.js?v=dd5ed42e60'
+import { ant } from './ant.js?v=dd5ed42e60'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
 let route = [], pal = null
+const narrow = matchMedia('(max-width:860px)')
+let drawer = false
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
@@ -86,12 +87,12 @@ function draw() {
   if (asks?.length && !asks.some(p => p.id === S.focus)) { S.focus = S.chosen = asks[0].id; S.shownAt = now() }
   const old = at === 'traces' && route[1] && !route[2], chat = old || at === 'task' && tabOf(S.tasks[route[1]], route[2]) === 'talk', m = document.getElementById('main')
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
-  const slim = localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], _ = (F.talk = chat && !!mine, F.auto = chat && beside1(mine)), onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
+  const slim = narrow.matches ? !drawer : localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], _ = (F.talk = chat && !!mine, F.auto = chat && beside1(mine)), onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
   const page = () => !S.ready ? h`<div class="page"><p class="mute">Opening…</p></div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'profile') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = empty({ k: 'bad', title: 'This page could not be shown', text: 'The rest of the site still works.', act: h`<button class="vo6" data-act="reload" title="${e.message}">Reload</button>` }) }
-  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}<div class="frame">${bar(route, slim)}${lost()}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
+  patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'profile') : pane(q, at)}${narrow.matches && drawer ? h`<div class="veil" data-act="slim" data-k="veil"></div>` : ''}<div class="frame">${bar(route, slim)}${lost()}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
     <main class="main" id="main">${view}</main></div>${shown}</div></div></div>`)
   paintFile(mine || past)
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
@@ -201,6 +202,9 @@ async function arrive() {
   if (at === 'approvals' || !at) get('decisions').then(d => { S.decisions = d; changed() }).catch(e => toast(e.message, true))
   changed()
 }
+// In a narrow window the side menu lies over the page. It leaves when you have chosen something.
+addEventListener('hashchange', () => { drawer = false }, true)
+narrow.addEventListener('change', () => { drawer = false; changed() })
 addEventListener('hashchange', arrive)
 
 // ---- doing things
@@ -338,7 +342,7 @@ const ACT = {
   again(e, d) { const s = S.full[route[1]].spans.find(s => s.id === d.id), m = $('msg'); if (!m) return; m.value = s.text; m.focus(); m.dispatchEvent(new Event('input', { bubbles: true })) },
   rewind: (e, d) => run('rewind', { task: route[1], span: d.id }, 'The files are back. The conversation stays as it is'),
   // the top bar and the files
-  slim() { localStorage.slim = localStorage.slim === '1' ? '' : '1'; changed() },
+  slim() { if (narrow.matches) drawer = !drawer; else localStorage.slim = localStorage.slim === '1' ? '' : '1'; changed() },
   moretabs() { more.on = !more.on; changed() },
   shuttab(e, d) { const to = closeTab(+d.i, route); if (to) location.hash = to; changed() },
   reload() { location.reload() }, openmade: (e, d) => run('openmade', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), reveal: (e, d) => run('reveal', { ...(d.old ? { old: d.old } : { task: d.id }), path: d.path }), sheet: (e, d) => { V1.sheet[d.path] = +d.i; changed() }, agview: (e, d) => { G1.view = d.v; changed() }, scof: (e, d) => { Q1.of = d.id; changed() }, scdrill: (e, d) => { Q1.drill = d.v === '1'; changed() },
@@ -737,7 +741,7 @@ document.addEventListener('keydown', e => {
     else return
     return changed()
   }
-  if (e.key === 'Escape') { sheet1 = false; V.rm = null; P2.on = C2.on = ''; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
+  if (e.key === 'Escape') { drawer = sheet1 = false; V.rm = null; P2.on = C2.on = ''; V.on = A.on = C1.on = M.days = false; S.naming = null; S.hand = null; S.how = ''; N.mk = null; more.on = F.tree = false; P.menu = null; R.note = null; document.activeElement?.blur(); return changed() }
   if (e.target.matches('input[type=text],input[type=number],textarea,select')) {
     if (e.target.id === 'roommsg' && M.at && picks().length && !e.isComposing) {
       const l = picks()

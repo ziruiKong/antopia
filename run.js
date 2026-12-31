@@ -1,9 +1,9 @@
 // One run on one page: how far it is, what it cost, and its steps in the agent's own words.
 // The steps are read from the record, not from a promise: neighbouring actions of one kind are one step.
-import { dur, h, icon, money, now, plainly } from './core.js?v=1b6b0837d3'
-import { F } from './files.js?v=1b6b0837d3'
-import { S, desk, onPage, plat, spent, verdict } from './store.js?v=1b6b0837d3'
-import { E, around } from './around.js?v=1b6b0837d3'
+import { dur, h, icon, money, now, plainly } from './core.js?v=dd5ed42e60'
+import { F } from './files.js?v=dd5ed42e60'
+import { S, desk, onPage, plat, spent, verdict } from './store.js?v=dd5ed42e60'
+import { E, around } from './around.js?v=dd5ed42e60'
 
 const base = p => String(p).split(/[\\/]/).at(-1)
 const TEAMLINE = /^[\s>*-]*(TEAM NOTE|ASK[ \t]+[^:\n]{1,40}:|HELP[ \t]+[^:\n]{1,40}:|REPLY[ \t]+[^:\n]{1,40}:|PART[ \t]+[^:\n]{1,40}:|SHOW[ \t]+[^:\n]{1,160}:)[^\n]*$/gm

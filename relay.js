@@ -1,10 +1,10 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { empty } from './void.js?v=1b6b0837d3'
-import { h, icon, many, plainly, ticks, unfold } from './core.js?v=1b6b0837d3'
-import { S, all, mine, bill, face, mark, plat } from './store.js?v=1b6b0837d3'
-import { proofs, source } from './team.js?v=1b6b0837d3'
-import { sw } from './graph.js?v=1b6b0837d3'
+import { h, icon, plainly, ticks, unfold } from './core.js?v=dd5ed42e60'
+import { S, all, mine, bill, face, mark, plat } from './store.js?v=dd5ed42e60'
+import { proofs, source } from './team.js?v=dd5ed42e60'
+import { sw } from './graph.js?v=dd5ed42e60'
+import { solids } from './solid.js?v=dd5ed42e60'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')
 const cut = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1) + '…' : s
@@ -29,16 +29,20 @@ const ICON = { run: h`<i class="ring run"></i>`, ok: h`<i class="dot merged"></i
 
 export function relay() {
   const s = sw(), last = mine().at(-1), ts = mine().filter(t => (s ? s.tasks.some(x => x.id === t.id) : t.repo === last?.repo) && t.state !== 'discarded').slice(-8), P = pairs(ts)
-  return h`<div class="relay" data-k="relay"><div class="lane"><svg id="rsvg" data-own aria-hidden="true"></svg>
-    <div class="rcards">${ts.map(card)}</div>
-    ${P.length ? h`<div class="rcols">${P.map(col)}</div>` : S.old ? empty({ k: 'relay', part: true, title: 'One agent did all of this', text: 'What an agent gives to its helpers, and what comes back, shows up here.' }) : empty({ k: 'relay', part: true, title: 'Nothing has been passed on yet', text: 'Questions, findings and finished parts that go from one agent to another show up here.' })}</div></div>`
+  const said = P.length ? '' : S.old ? ['One agent did all of this', 'What an agent gives to its helpers, and what comes back, shows up here.'] : ['Nothing has been passed on yet', 'What one agent gives to another shows up here.']
+  return h`<section class="void part relay" data-k="relay"><canvas id="field" class="fld scene9" data-home data-own data-k="fld" aria-hidden="true"></canvas>
+    <div class="lane hole ${P.length ? 'deep1' : ''}"><svg id="rsvg" data-own aria-hidden="true"></svg>
+    <div class="rcards">${ts.map(stand)}</div>
+    ${P.length ? h`<div class="rcols">${P.map(col)}</div>` : h`<div class="vo1"><h2>${said[0]}</h2><p>${said[1]}</p></div>`}</div></section>`
 }
-function card(t) {
+/** One agent, standing in the picture. Its mark is a solid thing made of points; the rest is only words. */
+function stand(t) {
   const next = all().filter(o => o.state === 'queued' && o.after.includes(t.id)), d = t.doing
-  const on = { running: ['info', 'Working'], waiting: ['warn', 'Needs you'], review: ['ok', 'In review'], over: ['ok', 'Finished'], failed: ['err', 'Failed'] }[t.state] || ['', { queued: 'Not started', merged: 'Merged', stopped: 'Paused' }[t.state]]
-  return h`<a class="rc ${t.state}" data-k="${t.id}" data-r="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="row"><span class="lg">${plat(t).mark}</span><span class="nm2"><b>${t.call}</b><small>${plat(t).name.replace(' (practice)', '')}</small></span>${bill(t) ? h`<span class="num small mute">${bill(t)}</span>` : ''}<span class="bdg s ${on[0]}">${t.state === 'running' ? h`<i class="ring run"></i>` : ''}${on[1]}</span></span>
+  const on = { running: 'Working', waiting: 'Needs you', review: 'Waits for you', over: 'Finished', failed: 'Failed', queued: 'Not started', merged: 'Merged', stopped: 'Paused' }[t.state] || ''
+  return h`<a class="rc ${t.state}" data-k="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1" data-r="${t.id}"><canvas class="sol1" data-own data-k="s${t.id}" data-id="${plat(t).id}" data-word="${plat(t).name.slice(0, 2)}" data-st="${t.state}" aria-hidden="true"></canvas></span>
+    <b class="rc3">${t.call}</b><span class="rc4"><em>${on}</em>${bill(t) ? h`<span class="num">${bill(t)}</span>` : ''}</span>
     <p class="two">${t.title}</p>
-    <span class="slot1 cut">${t.state === 'running' && d ? h`${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<b class="cut">${cut(d.label || 'Thinking', 40)}</b>` : next.length ? h`<span class="mute">Up next</span>${face(next[0])}<b class="cut">${next[0].title}</b>${next.length > 1 ? `+${next.length - 1}` : ''}` : h`<span class="mute">${{ queued: 'Waits for its turn', over: t.helper ? 'Handed its result back' : many(t.steps, 'step') + ' in all', review: 'Waits for you', merged: 'Ready for a task', waiting: 'Stopped until you answer' }[t.state] || 'Ready for a task'}</span>`}</span></a>`
+    ${t.state === 'running' && d ? h`<span class="rc5">${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<span class="cut">${cut(d.label || 'Thinking', 40)}</span></span>` : next.length ? h`<span class="rc5">Next ${face(next[0])}<span class="cut">${next[0].title}</span>${next.length > 1 ? `+${next.length - 1}` : ''}</span>` : ''}</a>`
 }
 const who = k => { const t = S.tasks[k]; if (t) return h`${plat(t).mark}${t.call}`; const a = S.agents.find(a => a.name === k.slice(2)); return h`${mark(a?.id || k.slice(2))}${k.slice(2)}` }
 function col(p) {
@@ -51,6 +55,7 @@ function col(p) {
 let sig = '', born = {}
 /** Cards and columns are joined by lines that leave a card at its foot and enter a column at its head. */
 export function paintRelay() {
+  solids()
   const svg = document.getElementById('rsvg')
   if (!svg) { sig = ''; born = {}; return }
   const lane = svg.parentElement, o = lane.getBoundingClientRect(), cards = {}

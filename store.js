@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=1b6b0837d3'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=1b6b0837d3'
-import { ant } from './ant.js?v=1b6b0837d3'
+import { genus } from './genus.js?v=dd5ed42e60'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=dd5ed42e60'
+import { ant } from './ant.js?v=dd5ed42e60'
 export { now }
 
 export const S = {
@@ -164,8 +164,8 @@ export const usual = id => S.settings.usual?.[id] || ''
 export const models = (a, sel) => [['', usual(a.id) ? modelName(usual(a.id)) : 'Default model'], ...a.models.filter(m => m !== usual(a.id)).map(m => [m, modelName(m)])].map(([v, n]) => h`<option value="${v}" ${v === (sel === usual(a.id) ? '' : sel) ? 'selected' : ''}>${n}</option>`)
 export const agent = id => S.agents.find(a => a.id === id) || { id, name: id === 'demo' ? 'Practice agent' : id, state: 'missing', models: [] }
 export const usable = a => a.state === 'ready' || a.state === 'installed'
-const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
-const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
+export const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
+export const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
 /** The platform's own logo; the names and logos belong to their owners. */
 export const mark = (id, off) => LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
 const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', local: '#2f8f6b', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }

@@ -1,8 +1,9 @@
 // What happened while you were away, and a card with an agent's state when you point at its logo.
-import { badge, dur, grew, h, icon, many, now, patch } from './core.js?v=1b6b0837d3'
-import { S, STATE, face, plat, queue, spent, mine } from './store.js?v=1b6b0837d3'
-import { doing, next as ask } from './home.js?v=1b6b0837d3'
-import { brief } from './now.js?v=1b6b0837d3'
+import { badge, dur, grew, h, icon, many, now, patch, since } from './core.js?v=dd5ed42e60'
+import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=dd5ed42e60'
+import { md } from './mdown.js?v=dd5ed42e60'
+import { doing, next as ask } from './home.js?v=dd5ed42e60'
+import { brief } from './now.js?v=dd5ed42e60'
 
 const GONE = 600
 const NOW = { review: ['ok', 'Finished'], waiting: ['warn', 'Needs you'], failed: ['err', 'Failed'], merged: ['ok', 'Merged'], running: ['info', 'Working'], stopped: ['', 'Stopped'], discarded: ['', 'Discarded'], queued: ['', 'Queued'] }
@@ -80,13 +81,22 @@ function show(el) {
   paintCard(); card.showPopover(); place()
 }
 /** While it is open it keeps up with the agent. */
+/** Finished work, said briefly: who, what came out, and the one thing to do. */
+function finished({ t, key, at }, more) {
+  const add = t.changed.reduce((a, f) => a + f.add, 0), del = t.changed.reduce((a, f) => a + f.del, 0), [c, v] = verdict(t.verdict, t.changed.length)
+  return h`<section class="next fin2" data-k="fin2"><header>${plat(t).mark}<b>${t.call}</b><span>finished ${since(at, 'ago')}</span></header>
+    <div class="prose md">${md(t.final)}</div>
+    ${t.changed.length ? h`<p class="fin3">${many(t.changed.length, 'file')}${add + del ? h` ${grew(add, del)}` : ''}<span class="${c}">${v}</span></p>` : ''}
+    ${t.clash.map(c => h`<p class="fin3">Also changed by ${c.call}: ${c.paths.join(', ')}</p>`)}
+    <footer><a href="#/task/${t.id}/review">${t.changed.length ? 'Review the change' : 'Read the answer'}</a>${more ? h`<button data-act="skip" data-key="${key}">Later</button>` : ''}</footer></section>`
+}
 export function paintCard() {
   if (!on) return
   const x = wants(on), t = x?.t || S.tasks[on.dataset.ant]
   if (!t || !on.isConnected && isOpen()) return shut()
   // It can be answered here, without going to its page.
   card.toggleAttribute('data-ask', !!x)
-  if (x) { drawn = ''; if (!card.querySelector('.next')) card.innerHTML = ''; const n = queue().length; patch(card, ask(x, on.dataset.ant === '*' ? n - 1 : 0)); return isOpen() ? place() : null }
+  if (x) { drawn = ''; if (!card.querySelector('.next')) card.innerHTML = ''; const n = queue().length; const more = on.dataset.ant === '*' ? n - 1 : 0; patch(card, x.kind === 'review' ? finished(x, more) : ask(x, more)); return isOpen() ? place() : null }
   const n = k => t.changed.reduce((a, f) => a + f[k], 0), told = S.notes.filter(x => x.task === t.id && x.kind === 'learned').length, read = S.notes.filter(x => x.read.includes(t.id)).length, busy = ['running', 'waiting'].includes(t.state)
   const s = String(h`<div class="row">${face(t, true)}<div style="flex:1;min-width:0"><b class="cut block">${t.call}</b><span class="mute small cut block">${plat(t).name}${t.model ? `, ${t.model}` : ''}</span></div><span class="push">${badge(...(NOW[t.state] || ['', t.state]))}</span></div><p>${t.title}</p>${t.doing && busy ? h`<p class="mute small cut">${brief(t)}</p>` : ''}
     <dl><div><dt>At work</dt><dd>${dur(spent(t, 'running'))}</dd></div><div><dt>Changed</dt><dd>${t.changed.length ? grew(n('add'), n('del')) : 'Nothing'}</dd></div><div><dt>Told the team</dt><dd>${told}</dd></div><div><dt>Learned</dt><dd>${read}</dd></div></dl>

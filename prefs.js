@@ -1,7 +1,7 @@
 // Settings: a page of its own with its own list at the left. Every row here is a switch of something that works.
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=1b6b0837d3'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=1b6b0837d3'
-import { H } from './herd.js?v=1b6b0837d3'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=dd5ed42e60'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=dd5ed42e60'
+import { H } from './herd.js?v=dd5ed42e60'
 
 export const PF = { about: null, q: '', busy: false }
 /** What only the program knows: read when Settings opens. */

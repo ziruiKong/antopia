@@ -1,6 +1,6 @@
 // One task, told by about three thousand dots. As you scroll they leave one picture and settle into the next:
 // a single ant, three agents, their talk, the one that stops for you, the check, and three lines that end in one.
-import { points } from './ant.js?v=1b6b0837d3'
+import { points } from './ant.js?v=dd5ed42e60'
 
 const N = 3200, TAU = Math.PI * 2, WHO = ['Atta', 'Lasius', 'Messor'], HUE = [['#d6401a', '#f0764f'], ['#1d5fe6', '#7aa5ff'], ['#c98208', '#f0ad2e']]
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), rnd = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }

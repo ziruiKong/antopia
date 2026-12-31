@@ -1,5 +1,5 @@
 // The signs at the left of every page, drawn in dots like the ant beside the name: nine by nine, # is a dot, o a faint one.
-import { raw } from './core.js?v=1b6b0837d3'
+import { raw } from './core.js?v=dd5ed42e60'
 const SIGN = {
   scout: ['.##...##.', '.##...##.', '.###.###.', '#########', '####.####', '#..#.#..#', '#..#.#..#', '####.####', '.##...##.'],
   approvals: ['....#....', '.#######.', '#.......#', '#.....#.#', '#....#..#', '#.#.#...#', '.#.#...#.', '..#...#..', '...###...'],

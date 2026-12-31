@@ -1,10 +1,10 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=1b6b0837d3'
-import { NAME, get, h, icon, patch, post } from './core.js?v=1b6b0837d3'
-import { S, mark, usable } from './store.js?v=1b6b0837d3'
-import { wordmark } from './logo.js?v=1b6b0837d3'
-import { sheet } from './printout.js?v=1b6b0837d3'
+import { copyCode, letters } from './github.js?v=dd5ed42e60'
+import { NAME, get, h, icon, patch, post } from './core.js?v=dd5ed42e60'
+import { S, mark, usable } from './store.js?v=dd5ed42e60'
+import { wordmark } from './logo.js?v=dd5ed42e60'
+import { sheet } from './printout.js?v=dd5ed42e60'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }

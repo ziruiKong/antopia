@@ -1,11 +1,11 @@
 // What is said in the team's room, drawn as a conversation: yours at the right, theirs at the left with a face, what they
 // answer above it, signs under it, and who is typing at the foot.
-import { brief1, clock, dur, h, icon, now, plainly, ticks } from './core.js?v=1b6b0837d3'
-import { S, all, face, plat } from './store.js?v=1b6b0837d3'
-import { avatar, mePic } from './share.js?v=1b6b0837d3'
-import { attached } from './attach.js?v=1b6b0837d3'
-import { proofs, source } from './team.js?v=1b6b0837d3'
-import { SIGNS, signName, signPic } from './signs.js?v=1b6b0837d3'
+import { brief1, clock, dur, h, icon, now, plainly, ticks } from './core.js?v=dd5ed42e60'
+import { S, all, face, plat } from './store.js?v=dd5ed42e60'
+import { avatar, mePic } from './share.js?v=dd5ed42e60'
+import { attached } from './attach.js?v=dd5ed42e60'
+import { proofs, source } from './team.js?v=dd5ed42e60'
+import { SIGNS, signName, signPic } from './signs.js?v=dd5ed42e60'
 
 export const RM = { re: null, pick: '' }
 export const DID = { join: 'took on', done: 'finished', hand: 'took over' }
