@@ -1,11 +1,11 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=efb9eed693'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=efb9eed693'
-import { ant } from './ant.js?v=efb9eed693'
+import { genus } from './genus.js?v=bcac9351b3'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=bcac9351b3'
+import { ant } from './ant.js?v=bcac9351b3'
 export { now }
 
 export const S = {
-  ready: false, lost: false, tasks: {}, settings: { limit: 0, repos: [] }, agents: [], swarms: [], log: [], notes: [], room: [], saw: {}, told: {}, hand: null, wide: {},
+  ready: false, lost: false, tasks: {}, settings: { limit: 0, repos: [] }, agents: [], bots: [], swarms: [], log: [], notes: [], room: [], saw: {}, told: {}, hand: null, wide: {},
   full: {}, diff: {}, decisions: null, sessions: null, sess: {},
   skip: [], focus: null, shownAt: 0,
 }
@@ -49,6 +49,9 @@ function take(m) {
       if (print(was) !== print(m.task)) refreshDiff(m.task.id)
     }
     if (was) nudge(m.task, was)
+  } else if (m.type === 'now') {
+    if (S.tasks[m.task]) S.tasks[m.task].now = m.now
+    if (S.full[m.task]) S.full[m.task].now = m.now
   } else if (m.type === 'span') {
     const f = S.full[m.task]
     if (f) {
@@ -57,6 +60,8 @@ function take(m) {
     }
   } else if (m.type === 'log') { S.log = [...S.log, m.entry].slice(-80); S.moved?.() }
   else if (m.type === 'notes') S.notes = m.notes
+  else if (m.type === 'bots') S.bots = m.bots
+  else if (m.type === 'terms') S.terms = m.terms
   else if (m.type === 'room') { const i = S.room.findIndex(e => e.id === m.entry.id); S.room = i < 0 ? [...S.room, m.entry].slice(-200) : S.room.with(i, m.entry) }
   else if (m.type === 'scout') { const old = S.scout?.lines.at(-1); S.scout = m.scout; told1(old) }
   else if (m.type === 'typing') S.typing = { ...S.typing, [m.repo]: m.who }
@@ -96,7 +101,7 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, update: d.update || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
+    Object.assign(S, { bots: d.bots || [], terms: d.terms, crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, update: d.update || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }
@@ -167,10 +172,10 @@ export const usable = a => a.state === 'ready' || a.state === 'installed'
 export const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
 export const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
 /** The platform's own logo; the names and logos belong to their owners. */
-export const mark = (id, off) => LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
+export const mark = (id, off) => String(id).startsWith('bot:') ? h`<span class="mk antmk ${off ? 'off' : ''}">${ant(S.bots.find(b => 'bot:' + b.id === id)?.name || 'Atta', 17)}</span>` : LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
 const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', local: '#2f8f6b', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }
 /** Who does a task. Small, it is the platform's logo; large, it is the ant itself, carrying that logo. */
-export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" data-who="${t.call}" data-on="${plat(t).name}" role="img" aria-label="${genus(t.call)}, on ${plat(t).name}">${ant(t.call)}<span class="on1">${plat(t).mark}</span></span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${plat(t).mark}</span>`
+export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" data-who="${t.call}" data-on="${t.bot ? '' : plat(t).name}" role="img" aria-label="${genus(t.call)}">${ant(t.bot ? t.call.replace(/ \d+$/, '') : t.call)}${t.bot ? '' : h`<span class="on1">${plat(t).mark}</span>`}</span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${t.bot ? mark('bot:' + t.bot) : plat(t).mark}</span>`
 /** How an agent is called in a sentence: its platform, then its own name, since two can share a platform. */
 export const nm = t => `${agent(t.plays || t.engine).name} (${t.call})`
 /** The platform an agent runs on. In practice a script plays one, and it says so. */

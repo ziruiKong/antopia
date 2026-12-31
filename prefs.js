@@ -1,10 +1,10 @@
 // Settings: one line for one thing, its control at the right, no explanations. Every line is a switch of something that works.
-import { versionRow } from './update.js?v=efb9eed693'
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=efb9eed693'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=efb9eed693'
-import { H } from './herd.js?v=efb9eed693'
-import { naturals, voiced } from './voice.js?v=efb9eed693'
-import { ATSTART, LIST, keys } from './keys.js?v=efb9eed693'
+import { versionRow } from './update.js?v=bcac9351b3'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=bcac9351b3'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=bcac9351b3'
+import { H } from './herd.js?v=bcac9351b3'
+import { naturals, voiced } from './voice.js?v=bcac9351b3'
+import { ATSTART, LIST, keys } from './keys.js?v=bcac9351b3'
 
 export const PF = { about: null, q: '', busy: false }
 /** What only the program knows: read when Settings opens. */

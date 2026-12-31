@@ -15,7 +15,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--base);color:var(--ink);font:13.5px/1.5 var(--sans);letter-spacing:-.003em;-webkit-font-smoothing:antialiased}
+body{background:var(--base);color:var(--ink);font:13.5px/1.5 var(--sans);letter-spacing:-.003em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0;font-weight:inherit;font-size:inherit}
 h1{font:600 27px/1.25 var(--head);letter-spacing:-.022em;text-wrap:balance}
 h2{font:600 14.5px/1.4 var(--head);letter-spacing:-.006em}
@@ -68,7 +68,7 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .seek{display:flex;align-items:center;gap:9px;height:32px;padding:0 9px 0 12px;border-radius:99px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);transition:box-shadow .25s,color .25s}.seek:hover{box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink)}.seek kbd{margin-left:auto}.seek .i{width:14px;height:14px}
 
 .main{height:100%;overflow:auto;position:relative}
-.page{max-width:1440px;margin:0 auto;padding:84px 34px 64px}.page.slim{max-width:860px}
+.page{--page-pad:32px;max-width:1440px;margin:0 auto;padding:84px var(--page-pad) 64px}.page.slim{max-width:860px}
 .top{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px}.top p{margin-top:5px;color:var(--mute)}
 
 /* who does the work */

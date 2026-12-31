@@ -1,8 +1,8 @@
 // The line between the conversation and the details beside it: press it or pull it, and they slide away or come back.
-import { E } from './around.js?v=efb9eed693'
+import { E } from './around.js?v=bcac9351b3'
 
 const root = document.documentElement, FAR = 70
-const full = () => innerWidth <= 1240 ? 300 : 336
+const full = () => 292
 let pull = null
 /** The light on the line follows the pointer. */
 document.addEventListener('pointermove', e => {

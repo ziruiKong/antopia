@@ -3,21 +3,21 @@
 //   LOOK   what only shows something else: goes ahead
 //   NEVER  what is yours alone: answers to requests, rules, sign-ins, merging, deleting
 //   the rest starts work or changes something: it stops at that button and asks you there
-import { post } from './core.js?v=efb9eed693'
-import { S, taps, all } from './store.js?v=efb9eed693'
-import { tint } from './ant.js?v=efb9eed693'
-import { spent } from './herd.js?v=efb9eed693'
+import { post } from './core.js?v=bcac9351b3'
+import { S, taps, all } from './store.js?v=bcac9351b3'
+import { tint } from './ant.js?v=bcac9351b3'
+import { spent } from './herd.js?v=bcac9351b3'
 
 const words = s => new Set(s.split(' '))
 const LOOK = words('teamsee scoutsee wide diff files sift newchat view slideto shut shuttab sktab skat skfold undo1 ovmonth ovspan ovpick ovday ovby ovopen gatespan gatesee gatecell gatemore flowspan flameto flamein flameby fhome fhmore fback ffwd fdir fopen fsel fview fsplit pastonly pastmore pastby apcat agview agsel days dayto moretabs toend openmade slide slidefull crewopen showeach earlier1 hmore lgat lgonly srcview scof tab more side fold foldall palette seefile see1 look dbat dbby dbrow dbmore mmonly mmfold openlink linkshow shpriv zoom1 play playfile serial slim beside rmshut dbadd2 skview')
-const NEVER = words('scoutoffer talk scouton scoutdrop scoutforget phoneon phoneqr phonedrop allow mic eardrop aloneon apmode lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appflip appown progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
+const NEVER = words('termopen termtask termagain termfocus botask botdrop botforget botuse scoutoffer talk scouton scoutdrop scoutforget phoneon phoneqr phonedrop allow mic eardrop aloneon apmode lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appflip appown progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
 const TYPE = words('agq apq dbq ffind find flameq lgq mmq palq pastq pfq skq prompt newtext title roommsg scoutmsg dbask dbname dbcols mkname mmtext')
 const FREE = words('engine model repo gaterepo goto1 dbwho dbonly mmto towho tomodel room mate replay way')
 const page = Math.random().toString(36).slice(2), quiet = matchMedia('(prefers-reduced-motion: reduce)')
 const wait = ms => new Promise(r => setTimeout(r, document.hidden ? Math.min(ms, 60) : ms))
 
 // ---- what can be pressed, and what it is called
-const OWN = '.hnd1,[data-hold],.dec3,.asks,.dec1'
+const OWN = '.term,.hnd1,[data-hold],.dec3,.asks,.dec1'
 const seen = el => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && el.checkVisibility?.({ checkOpacity: false, checkVisibilityCSS: true }) !== false && !el.closest('[inert],[aria-hidden=true]') }
 const flat = s => (s || '').replace(/\s+/g, ' ').trim()
 const nameOf = el => flat(el.getAttribute('aria-label') || el.placeholder || (el.matches('input,select,textarea') ? flat(el.labels?.[0]?.innerText) : '') || el.innerText || el.title || el.getAttribute('aria-labelledby') && document.getElementById(el.getAttribute('aria-labelledby'))?.innerText || el.dataset?.act || '').slice(0, 70)
@@ -45,7 +45,7 @@ export const seeing = () => tell()
 const NOTE = { look: '', ask: ' (asks the person first)', never: ' (only the person)' }
 function tell() {
   const l = parts(), main = document.querySelector('#app main') || document.querySelector('#app')
-  const val = x => x.el.matches('select') ? ` = "${flat(x.el.selectedOptions[0]?.text)}", one of ${[...x.el.options].slice(0, 12).map(o => `"${flat(o.text)}"`).join(', ')}` : x.el.value && x.kind === 'Field' ? ` = "${flat(x.el.value).slice(0, 200)}"` : ''
+  const val = x => x.level === 'never' ? '' : x.el.matches('select') ? ` = "${flat(x.el.selectedOptions[0]?.text)}", one of ${[...x.el.options].slice(0, 12).map(o => `"${flat(o.text)}"`).join(', ')}` : x.el.value && x.kind === 'Field' ? ` = "${flat(x.el.value).slice(0, 200)}"` : ''
   return `The page is at ${location.hash.replace(/^#\//, '') || 'home'}.\n\nCan be pressed:\n${l.slice(0, 150).map(x => `${x.kind} "${x.name}${x.at ? '@' + x.at : ''}"${x.at && x.in ? ` in "${x.in}"` : ''}${val(x)}${NOTE[x.level]}`).join('\n')}${l.length > 150 ? `\nand ${l.length - 150} more` : ''}\n\nIt says:\n${(main.innerText || '').replace(/\n{2,}/g, '\n').slice(0, 5000)}`
 }
 function pick(name) {

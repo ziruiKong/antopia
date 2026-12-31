@@ -1,14 +1,14 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers have a page beside it. Both can be read and taken away, one by one.
-import { mic } from './mic.js?v=efb9eed693'
-import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=efb9eed693'
-import { S, agent, changed, face, mark } from './store.js?v=efb9eed693'
-import { plus } from './compose.js?v=efb9eed693'
-import { attached, tray, U1, uploading, lift } from './attach.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { said } from './room.js?v=efb9eed693'
-import { soon } from './clock.js?v=efb9eed693'
-import { brand } from './brands.js?v=efb9eed693'
+import { mic } from './mic.js?v=bcac9351b3'
+import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=bcac9351b3'
+import { S, agent, changed, face, mark } from './store.js?v=bcac9351b3'
+import { plus } from './compose.js?v=bcac9351b3'
+import { attached, tray, U1, uploading, lift } from './attach.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { said } from './room.js?v=bcac9351b3'
+import { soon } from './clock.js?v=bcac9351b3'
+import { brand } from './brands.js?v=bcac9351b3'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

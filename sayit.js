@@ -1,13 +1,13 @@
 // The button that is on every page: say what you want. The assistant (scout.py) works this page, gives a job to an agent,
 // has something done on the computer itself, or just answers, in a sentence that is also spoken. Here it also brings up
 // what it offers by itself, with a yes and a no.
-import { h, icon, post, toast } from './core.js?v=efb9eed693'
-import { S, changed, taps } from './store.js?v=efb9eed693'
-import { MIC9, STOP, drop, finish, hearing, level, listen } from './mic.js?v=efb9eed693'
-import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=efb9eed693'
-import { seeing } from './hand.js?v=efb9eed693'
+import { h, icon, post, toast } from './core.js?v=bcac9351b3'
+import { S, changed, taps } from './store.js?v=bcac9351b3'
+import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=bcac9351b3'
+import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=bcac9351b3'
+import { seeing } from './hand.js?v=bcac9351b3'
 
-const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null }
+const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null, write: false, held: false }
 let box, away = 0, down = 0, turn = 0
 const zh = s => /[\u3400-\u9fff]/.test(s), can = () => S.scout?.can?.length && S.ear
 export const talk = () => can() ? h`<button type="button" class="tool talk0 ${T.on ? 'on' : ''}" data-talk data-k="talk" aria-pressed="${T.on}" aria-label="Say what you want" data-keys="V">${icon('mic')}</button>` : ''
@@ -16,16 +16,18 @@ function stage() {
   if (box) return box
   box = Object.assign(document.createElement('div'), { className: 'talk1', hidden: true })
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Talk to ANTOPIA')
-  box.innerHTML = `<canvas class="talk4" aria-hidden="true"></canvas><textarea id="talkbox" rows="1" aria-label="What you said"></textarea><p class="talk2" role="status"></p><div class="talk3"></div>`
+  box.innerHTML = `<canvas class="talk4" aria-hidden="true"></canvas><textarea id="talkbox" rows="1" placeholder="Speak or type" aria-label="What you want"></textarea><p class="talk2" role="status"></p><div class="talk3"></div><div class="talk5"><span></span><button type="button" class="mic9" data-do="mic"></button><button type="button" class="btn go round" data-do="send" aria-label="Send" title="Send, Enter">${icon('send')}</button></div>`
   document.body.append(box)
   const field = box.querySelector('textarea')
-  field.addEventListener('input', () => { fit(field); if (!hearing()) face() })
+  field.addEventListener('input', () => { fit(field); face() })
   field.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); if (hearing()) finish(); else send(field.value) } if (e.key === 'Escape') shut() })
   box.addEventListener('click', e => {
     e.stopPropagation()
     const b = e.target.closest('button[data-do]'); if (!b) return
     if (b.dataset.do === 'get') { MIC9.earget(); T.get = true; return face() }
     if (b.dataset.do === 'stop') return halt()
+    if (b.dataset.do === 'mic') return hearing() === 'talkbox' ? MIC9.micstop() : start()
+    if (b.dataset.do === 'send') return hearing() === 'talkbox' ? finish() : send(field.value)
     answer(b.dataset.do === 'yes')
   })
   return box
@@ -55,24 +57,31 @@ function wave(t) {
   }
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const fit = el => { el.classList.toggle('none', !el.value); if (!el.value) return el.style.height = ''; el.style.height = 'auto'; el.style.height = Math.min(120, el.scrollHeight) + 'px' }
+const fit = el => { if (!el.value) return el.style.height = ''; el.style.height = 'auto'; el.style.height = Math.min(120, el.scrollHeight) + 'px' }
 /** What the small sheet shows now: what it hears, what it thinks about, or what it answered. */
 function face() {
   const b = stage(), hears = hearing() === 'talkbox', e = S.ear, line = b.querySelector('.talk2'), row = b.querySelector('.talk3'), field = b.querySelector('textarea'), get = !e?.ready && !T.offer && !T.text
   b.dataset.st = T.busy ? 'busy' : hears ? 'hears' : T.says ? 'speaks' : T.wakes ? 'busy' : 'said'
-  field.hidden = !!T.offer || get || !!T.text && !T.busy && !hears; field.readOnly = T.busy
+  field.hidden = !!T.offer || get || !!T.text && !T.busy && !T.write; field.readOnly = T.busy
   running ||= requestAnimationFrame(wave)
   line.textContent = T.busy ? T.text : get ? e?.bad || (e?.say ? e.say === 'Downloading' ? `Getting it, ${Math.round(e.at * 100)}%` : e.say : 'Listening needs a small model on this computer. After that it works without the internet.') : T.text
   const z = T.offer && zh(T.text)
   row.innerHTML = String(T.offer ? h`<button type="button" class="btn go" data-do="yes">${z ? '好，帮我做' : 'Yes, do it'}</button><button type="button" class="btn" data-do="no">${z ? '先不用' : 'Not now'}</button>` : get && !e?.say ? h`<button type="button" class="btn go" data-do="get">Get it, ${Math.round((e?.size || 0) / 1e6)} MB</button>`
     : T.busy ? h`<button type="button" class="btn" data-do="stop">Stop</button>` : T.job && S.tasks[T.job] ? h`<a class="lk" href="#/task/${T.job}/talk">${S.tasks[T.job].title}${icon('right')}</a>` : '')
+  const foot = b.querySelector('.talk5'), m = foot.querySelector('[data-do=mic]')
+  foot.hidden = field.hidden || T.busy
+  foot.querySelector('span').textContent = T.held && hears ? 'Let go to start' : ''
+  m.classList.toggle('on', hears); m.innerHTML = String(icon(hears ? 'stop' : 'mic')); m.title = hears ? 'Stop listening' : 'Speak'; m.setAttribute('aria-label', m.title)
+  foot.querySelector('[data-do=send]').disabled = !field.value.trim()
   requestAnimationFrame(() => fit(field))
 }
 function open() { clearTimeout(away); stage().hidden = false; if (!T.on) { T.on = true; inTalk(true); changed() } face() }
-function shut() { clearTimeout(away); turn++; drop(); if (T.p || T.says) hush(); T.p = null; T.live = T.says = false; if (box) { box.hidden = true; box.querySelector('textarea').value = '' } if (T.on) { Object.assign(T, { on: false, text: '', offer: null, job: '' }); inTalk(false); changed() } }
+function shut() { clearTimeout(away); turn++; drop(); if (T.p || T.says) hush(); T.p = null; T.live = T.says = T.held = false; if (box) box.hidden = true; if (T.on) { Object.assign(T, { on: false, text: '', offer: null, job: '' }); inTalk(false); changed() } }
 const later = s => { clearTimeout(away); away = setTimeout(() => box.matches(':hover,:focus-within') && box.querySelector('textarea').value ? later(8) : shut(), s * 1000) }
+/** Words that were not sent yet are still there, and it goes on after them. */
 async function start() {
-  wake(); hush(); Object.assign(T, { text: '', offer: null, job: '', says: false, live: false, p: null }); stage().querySelector('textarea').value = ''; open()
+  wake(); hush(); Object.assign(T, { text: '', offer: null, job: '', says: false, live: false, p: null, write: true }); open()
+  const f = box.querySelector('textarea'); f.setSelectionRange(f.value.length, f.value.length)
   if (S.ear.ready) { T.wakes = true; face(); await listen('talkbox'); T.wakes = false; if (!T.on) return drop(); face(); if (!hearing()) later(12) }
 }
 /** A plain "open the settings" needs no model: it is there at once. */
@@ -83,23 +92,24 @@ function place(text) {
 }
 /** You stopped talking, let go or pressed Enter. */
 async function send(text) {
-  text = text.trim()
+  text = text.trim(); T.held = false
   if (!text) return shut()
   if (STOP.test(text)) return halt()
   T.said = text; const mine = ++turn, field = box.querySelector('textarea'), to = place(text)
   if (to) { location.hash = '#/' + to[0]; return replied({ text: zh(text) ? '好，打开了。' : 'Here it is.' }) }
   const key = T.key = Math.random().toString(36).slice(2)
-  Object.assign(T, { busy: true, live: true, p: null, says: false, text: '', offer: null, job: '', sent: S.scout.lines.at(-1)?.id || '' }); open()
+  Object.assign(T, { busy: true, live: true, write: false, p: null, says: false, text: '', offer: null, job: '', sent: S.scout.lines.at(-1)?.id || '' }); open()
   try { await post('scout', { do: 'say', text, page: seeing(), aloud: true, key }) }
   catch (e) { if (mine !== turn) return; Object.assign(T, { busy: false, text: e.message }); face(); return later(10) }
   setTimeout(() => { if (mine === turn && T.busy) { Object.assign(T, { busy: false, text: zh(text) ? '这次太久没有回音，请再说一次。' : 'No answer came this time. Say it again.' }); face(); later(10) } }, 240000)
   field.blur()
 }
+const clear = () => { if (box) box.querySelector('textarea').value = '' }
 function halt() {
-  hush(); drop(); turn++
+  hush(); drop(); turn++; clear()
   post('scout', { do: 'stop' }).catch(() => { })
   if (S.tasks[T.job] && ['queued', 'running', 'waiting'].includes(S.tasks[T.job].state)) post('stop', { task: T.job }).catch(x => toast(x.message, true))
-  Object.assign(T, { busy: false, live: false, p: null, says: false, text: 'Stopped', offer: null }); if (box && !box.hidden) { face(); later(2) }
+  Object.assign(T, { busy: false, live: false, write: false, p: null, says: false, text: 'Stopped', offer: null }); if (box && !box.hidden) { face(); later(2) }
 }
 async function answer(yes) {
   const id = T.offer, mine = ++turn
@@ -111,22 +121,22 @@ async function answer(yes) {
 /** Its answer is shown, spoken, and when it asks something back it listens again. */
 async function replied(e) {
   const mine = ++turn
-  Object.assign(T, { busy: false, live: false, p: null, text: e.text || (e.acts?.some(a => a.bad) ? e.acts.find(a => a.bad).bad : 'Done'), job: e.acts?.findLast(a => a.task)?.task || '' }); box.querySelector('textarea').value = ''; open()
+  Object.assign(T, { busy: false, live: false, write: false, p: null, text: e.text || (e.acts?.some(a => a.bad) ? e.acts.find(a => a.bad).bad : 'Done'), job: e.acts?.findLast(a => a.task)?.task || '' }); box.querySelector('textarea').value = ''; open()
   T.says = canSay(); face(); await sayNow(T.text).catch(() => { }); await spoken1(); T.says = false
   if (mine !== turn) return
   face(); after(mine)
 }
-function offered(e) { if (T.on || hearing() || document.hidden) return; turn++; Object.assign(T, { offer: e.id, text: e.text, job: '', busy: false }); open(); box.querySelector('textarea').value = ''; inTalk(false); later(45) }
+function offered(e) { if (T.on || hearing() || document.hidden) return; turn++; Object.assign(T, { offer: e.id, text: e.text, job: '', busy: false }); open(); inTalk(false); later(45) }
 
 /** It speaks while it thinks: every piece is shown and said as it comes. */
 function piece(t) {
   clearTimeout(away)
   if (!T.p) { T.p = canSay() ? speaker('news') : { push() { }, end: async () => { } }; T.text = ''; T.says = canSay() }
-  T.busy = false; T.text = (T.text + (T.text && !zh(T.text.at(-1)) && !/[，。！？；：]$/.test(T.text) ? ' ' : '') + t).trim(); T.p.push(t); face()
+  T.busy = T.write = false; clear(); T.text = (T.text + (T.text && !zh(T.text.at(-1)) && !/[，。！？；：]$/.test(T.text) ? ' ' : '') + t).trim(); T.p.push(t); face()
 }
 /** Everything was said that comes now. With `more`, it is looking for the rest. */
 async function ended(e) {
-  const mine = turn, p = T.p, bad = e.acts?.find(a => a.bad)?.bad; T.p = null
+  const mine = turn, p = T.p, bad = e.acts?.find(a => a.bad)?.bad; T.p = null; clear()
   T.job = e.acts?.findLast(a => a.task)?.task || T.job
   if (!e.more) { T.live = false; if (bad || !T.text) T.text = bad || (e.text || (zh(T.said || '') ? '好了。' : 'Done.')) }
   T.busy = !!e.more && !p; face()
@@ -137,7 +147,9 @@ async function ended(e) {
   face(); after(mine)
 }
 async function after(mine) {
-  if (/[?？]\s*$/.test(T.text) && S.ear?.ready) { await listen('talkbox'); if (mine !== turn) return; if (hearing()) { T.text = ''; return face() } }
+  // Said while the button was held: the microphone waits for the word stop, as it does for the message box.
+  if (T.byvoice && T.job && ['queued', 'running'].includes(S.tasks[T.job]?.state)) { T.byvoice = false; guard(T.job) }
+  else if (/[?？]\s*$/.test(T.text) && S.ear?.ready) { await listen('talkbox', true); if (mine !== turn) return; if (hearing()) { T.write = true; return face() } }
   inTalk(false); later(9)
 }
 let woke = -1e6
@@ -147,7 +159,7 @@ addEventListener('pointerover', e => { if (e.target.closest?.('[data-talk]') && 
 let last = null
 taps.add(m => {
   if (m.type === 'ear') { if (T.on && !hearing()) { face(); if (m.ear?.ready && T.get) { T.get = false; start() } } return }
-  if (m.type === 'mic') { if (T.on) { if (m.sent != null) send(m.sent); else if (m.empty) shut(); else face() } return }
+  if (m.type === 'mic') { if (T.on) { if (m.sent != null) send(m.sent); else if (m.empty) shut(); else { face(); if (!hearing()) box.querySelector('textarea').focus() } } return }
   if (m.type === 'talk') { if (T.on && T.live && m.key === T.key) piece(m.text); return }
   if (m.type !== 'scout') return
   const l = m.scout.lines, e = l.at(-1), was = last; last = e?.id || '-'
@@ -156,16 +168,19 @@ taps.add(m => {
   if (T.busy) { const i = l.findIndex(x => x.id === T.sent), x = l.slice(i + 1).find(x => x.from === 'scout' && !x.news && !x.goal && !x.more); if (x && !m.scout.busy) return replied(x); if (T.on && !m.scout.busy && l.slice(i + 1).some(x => x.from === 'you')) setTimeout(() => { if (T.busy && !S.scout.busy) { Object.assign(T, { busy: false, text: 'Done' }); face(); later(4) } }, 1500); return }
   if (e.offer && e.offer.said == null && e.id !== was) offered(e)
 })
-// A press listens until you pause; held, it listens until you let go. Pressed again, it sends at once or stops.
+// The same as in the message box: a press writes down what you say until you press again, and Enter or the arrow sends it.
+// Held, it listens until you let go and then does it.
 addEventListener('pointerdown', e => {
-  if (e.button !== 0 || !e.target.closest?.('[data-talk]')) { if (T.on && !T.busy && !T.live && !e.target.closest?.('.talk1,.hnd1')) shut(); return }
+  if (e.button !== 0 || !e.target.closest?.('[data-talk]')) { if (T.on && !T.busy && !T.live && !e.target.closest?.('.talk1,.hnd1') && !(hearing() === 'talkbox' && box.querySelector('textarea').value)) shut(); return }
   e.preventDefault(); down = 0
   if (T.busy) return halt()
-  if (hearing() === 'talkbox') return finish()
+  if (hearing() === 'talkbox') return MIC9.micstop()
   if (T.on && !T.offer && !S.ear.ready) return shut()
   down = performance.now(); start()
+  const mine = down; setTimeout(() => { if (down === mine && T.on) { T.held = true; face() } }, HOLD)
 })
-addEventListener('pointerup', () => { if (down && performance.now() - down > 450 && hearing() === 'talkbox') finish(); down = 0 })
+addEventListener('pointerup', () => { if (down && performance.now() - down > HOLD && hearing() === 'talkbox') { T.byvoice = true; finish() } else if (T.held) { T.held = false; face() } down = 0 })
+addEventListener('pointercancel', () => { down = 0; T.held = false })
 /** The key V does what a press does. */
-export const talkKey = () => { if (!can()) return; if (T.busy) halt(); else if (hearing() === 'talkbox') finish(); else start() }
+export const talkKey = () => { if (!can()) return; if (T.busy) halt(); else if (hearing() === 'talkbox') MIC9.micstop(); else start() }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-talk]'); if (b && e.detail === 0) talkKey() })

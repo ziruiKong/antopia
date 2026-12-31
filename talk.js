@@ -1,23 +1,26 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=efb9eed693'
-import { noted } from './design.js?v=efb9eed693'
-import { S, all, mark, plat, queue, verdict } from './store.js?v=efb9eed693'
-import { next } from './home.js?v=efb9eed693'
-import { edited, lines } from './floor.js?v=efb9eed693'
-import { R, broke } from './task.js?v=efb9eed693'
-import { F } from './files.js?v=efb9eed693'
-import { isPage } from './deck.js?v=efb9eed693'
-import { attached } from './attach.js?v=efb9eed693'
-import { shown, writer } from './crew1.js?v=efb9eed693'
-import { art, isMade, linked, shelf, webPics } from './made.js?v=efb9eed693'
-import './shows.js?v=efb9eed693'
-import { ownWords, step, steps } from './run.js?v=efb9eed693'
-import { E, around } from './around.js?v=efb9eed693'
-import { earlier, joint, mine1 } from './before.js?v=efb9eed693'
-import { looking, passedOn, remark } from './visit.js?v=efb9eed693'
-import { SAYS, cell, opened, pill } from './skills.js?v=efb9eed693'
-import { listen } from './voice.js?v=efb9eed693'
-import { live as working, using, waits } from './now.js?v=efb9eed693'
+import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=bcac9351b3'
+import { noted } from './design.js?v=bcac9351b3'
+import { S, all, mark, plat, queue, verdict } from './store.js?v=bcac9351b3'
+import { next } from './home.js?v=bcac9351b3'
+import { edited, lines } from './floor.js?v=bcac9351b3'
+import { making } from './peek.js?v=bcac9351b3'
+import { course } from './course.js?v=bcac9351b3'
+import { R, broke } from './task.js?v=bcac9351b3'
+import { F, sort } from './files.js?v=bcac9351b3'
+import { isPage } from './deck.js?v=bcac9351b3'
+import { attached } from './attach.js?v=bcac9351b3'
+import { shown, writer } from './crew1.js?v=bcac9351b3'
+import { art, isMade, linked, shelf, webPics } from './made.js?v=bcac9351b3'
+import './shows.js?v=bcac9351b3'
+import { ownWords, steps } from './run.js?v=bcac9351b3'
+import { E, around } from './around.js?v=bcac9351b3'
+import { earlier, joint, mine1 } from './before.js?v=bcac9351b3'
+import { looking, passedOn, remark } from './visit.js?v=bcac9351b3'
+import { SAYS, cell, opened, pill } from './skills.js?v=bcac9351b3'
+import { listen } from './voice.js?v=bcac9351b3'
+import { lanes } from './lanes.js?v=bcac9351b3'
+import { live as working, using, waits } from './now.js?v=bcac9351b3'
 
 const NAME = { WebFetch: ['globe', 'Open page'], WebSearch: ['search', 'Search web'], Bash: ['terminal', 'Run'], PowerShell: ['terminal', 'Run'] }
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
@@ -63,13 +66,13 @@ function turn(t, f, g, last, live, tail, news) {
   const own = SAYS.exec(g.said1 || (g.first ? t.prompt : ''))?.[1].toLowerCase(), sk = opened(t, g.l, g.first, g.said1).filter(x => x !== own?.replace(/[^a-z0-9]+/g, '-'))
   return h`${g.top}${news ? h`<div class="news1" data-k="new" title="Came while you were away, since ${clock(news)}"><span><i></i>New<small>since ${clock(news)}</small></span></div>` : ''}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
     ${sk.length ? h`<p class="skps" data-k="sk${g.id}">${sk.map(pill)}</p>` : ''}
-    ${n ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : ''}<b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span><span class="num tn5">${many(n, 'step')}</span>${icon('down')}</button>
-      <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<ol>${ss.map(x => step(t, x, inner))}</ol>` : ''}</div></div></section>` : ''}
+    ${n ? h`<section class="tn1 cz ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : ''}<b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span><span class="num tn5">${many(n, 'step')}</span>${icon('down')}</button>
+      <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? course(t, ss, inner, busy) : ''}</div></div></section>` : ''}
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
     ${art(t, g.l, g.id)}
     ${g.q ? h`<p class="ask1" data-k="q${g.q.id}">${g.q.label}</p>` : ''}
     ${last && !live ? shelf(t, F.auto ? t.changed.filter(x => !isPage(x.path)) : t.changed) : ''}
-    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header>${icon('file')}<h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="btn quiet" href="#/task/${t.id}/review">Compare</a><button class="btn go" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">Keep in project</button>` : h`<a class="btn go" href="#/task/${t.id}/review">Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path) || F.auto && isPage(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}"><span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
+    ${files.length ? h`<section class="rub fnl1" data-k="fin"><header><h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<code class="push ${vc}">${vw}</code>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="cz9" href="#/task/${t.id}/review">${icon('eye')}Compare</a><button class="cz9" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">${icon('check')}Keep</button>` : h`<a class="cz9" href="#/task/${t.id}/review">${icon('eye')}Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path) || F.auto && isPage(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${sort(x.path)}<span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
       : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}
     ${g.v.map(s => remark(s, t))}${last ? looking(t) : ''}`
 }
@@ -124,7 +127,7 @@ export function talk(t, f) {
   const x = queue().find(x => x.t.id === t.id && x.p), open = t.state !== 'queued'
   return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note), g === news && i ? from : 0))}
     ${x ? h`<div class="solo" data-k="ask" style="--hue:var(--focus)">${next(x, 0, true)}</div>` : ''}
-    ${t.state === 'running' ? working(t) : ''}${later.length ? h`${later}${waits(t)}` : ''}${broke(t)}</div>
+    ${lanes(t)}${t.state === 'running' ? h`${making(t)}${working(t)}` : ''}${later.length ? h`${later}${waits(t)}` : ''}${broke(t)}</div>
     ${around(t, f)}</div>
     ${open ? writer(t) : ''}`
 }

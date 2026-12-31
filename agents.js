@@ -1,11 +1,11 @@
 // Every platform in one list, and the one you chosenAgent beside it: this app and that agent
 // on two tiles that come together when they are really connected.
-import { keys } from './keys.js?v=efb9eed693'
-import { ago, badge, dur, h, icon, many, money } from './core.js?v=efb9eed693'
-import { S, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=efb9eed693'
-import { ant } from './ant.js?v=efb9eed693'
-import { crew } from './name.js?v=efb9eed693'
-import { score } from './score.js?v=efb9eed693'
+import { keys } from './keys.js?v=bcac9351b3'
+import { ago, badge, dur, h, icon, many, money } from './core.js?v=bcac9351b3'
+import { S, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=bcac9351b3'
+import { ant } from './ant.js?v=bcac9351b3'
+import { bots } from './bots.js?v=bcac9351b3'
+import { score } from './score.js?v=bcac9351b3'
 
 export const G1 = { sel: '', q: '', busy: '', done: '', t: 0, view: 'join' }
 /** Whose sign-in it runs on. Each has its own, so they need not share an email. */
@@ -48,8 +48,8 @@ function pair(a) {
 
 export function agents() {
   const on = S.agents.filter(usable), a = chosenAgent()
-  return h`<div class="page wide ${G1.view === 'join' ? 'agx' : ''}"><header class="bar1"><h1 class="sr">Agents</h1><div class="glide seg" role="group" aria-label="View">${[['join', 'Connections'], ['names', 'Bot'], ['score', 'Performance']].map(([k, w]) => h`<button data-act="agview" data-v="${k}" aria-pressed="${G1.view === k}">${w}</button>`)}</div>${G1.view === 'score' ? '' : G1.view === 'names' ? h`${S.settings.names?.length ? h`<button class="tool wide1 push" data-act="resetnames">${icon('undo')}Back to the ants</button>` : ''}<label class="bq ${S.settings.names?.length ? '' : 'push'}">${icon('plus')}<input type="text" id="addname" placeholder="Add a name" maxlength="24" autocomplete="off" aria-label="Add a name"></label>` : h`<label class="bq push">${icon('search')}<input type="text" id="agq" data-in="agq" placeholder="Search agents" autocomplete="off" value="${G1.q}" aria-label="Search agents"></label><button class="btn" data-act="recheck" ${G1.busy ? 'disabled' : ''}>Check again</button>`}</header>
-    ${G1.view === 'score' ? score() : G1.view === 'names' ? crew() : h`<section class="ag1">
+  return h`<div class="page wide ${G1.view === 'join' ? 'agx' : ''}"><header class="bar1"><h1 class="sr">Agents</h1><div class="glide seg" role="group" aria-label="View">${[['join', 'Connections'], ['names', 'Bot'], ['score', 'Performance']].map(([k, w]) => h`<button data-act="agview" data-v="${k}" aria-pressed="${G1.view === k}">${w}</button>`)}</div>${G1.view === 'score' ? '' : G1.view === 'names' ? '' : h`<label class="bq push">${icon('search')}<input type="text" id="agq" data-in="agq" placeholder="Search agents" autocomplete="off" value="${G1.q}" aria-label="Search agents"></label><button class="btn" data-act="recheck" ${G1.busy ? 'disabled' : ''}>Check again</button>`}</header>
+    ${G1.view === 'score' ? score() : G1.view === 'names' ? bots() : h`<section class="ag1">
       <div class="ag2" role="listbox" aria-label="Agents">${groups().map(([w, l]) => h`<div data-k="${w}"><h3>${w}</h3>${l.map(x => h`<button role="option" data-act="agsel" data-id="${x.id}" data-k="${x.id}" aria-selected="${x.id === a?.id}"><span class="agl">${mark(x.id)}</span><span><b class="cut">${x.name}</b><small class="cut">${by(x)}</small></span></button>`)}</div>`)}${a ? '' : h`<p class="mute small" style="padding:14px">No agent has that name.</p>`}</div>
       <div class="agp">${a ? pair(a) : ''}</div>
       <footer class="small mute">Each uses its own account<span class="push">${keys('↑ ↓')}Move</span><span>${keys('Enter')}${a && usable(a) ? 'New chat' : 'Connect'}</span></footer></section>`}</div>`

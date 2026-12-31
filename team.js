@@ -1,18 +1,18 @@
 // The team's room: one channel per project where you and every agent write in turn, whatever
 // platform it runs on. Name someone with @ and it is theirs; name a platform with no work here and it starts.
-import { mic } from './mic.js?v=efb9eed693'
-import { empty, fresh } from './void.js?v=efb9eed693'
-import { grew, h, icon, now, plainly, toEnd } from './core.js?v=efb9eed693'
-import { DID, RM, answering, line1, said, writing } from './room.js?v=efb9eed693'
-import { plus } from './compose.js?v=efb9eed693'
-import { S, all, face, mark, plat, practice, usable } from './store.js?v=efb9eed693'
-import { tree } from './tree.js?v=efb9eed693'
-import { code, edited } from './floor.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
-import { farSaid, together } from './share.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { scoutFace, scoutKeeps, scoutName, scoutRoom, unreadScout } from './scout.js?v=efb9eed693'
-import { U1, tray, uploading } from './attach.js?v=efb9eed693'
+import { mic } from './mic.js?v=bcac9351b3'
+import { empty, fresh } from './void.js?v=bcac9351b3'
+import { grew, h, icon, now, plainly, toEnd } from './core.js?v=bcac9351b3'
+import { DID, RM, answering, line1, said, writing } from './room.js?v=bcac9351b3'
+import { plus } from './compose.js?v=bcac9351b3'
+import { S, all, face, mark, plat, practice, usable } from './store.js?v=bcac9351b3'
+import { tree } from './tree.js?v=bcac9351b3'
+import { code, edited } from './floor.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
+import { farSaid, together } from './share.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { scoutFace, scoutKeeps, scoutName, scoutRoom, unreadScout } from './scout.js?v=bcac9351b3'
+import { U1, tray, uploading } from './attach.js?v=bcac9351b3'
 
 export const M = { repo: '', text: '', at: null, i: 0, sent: {} }
 const HERE = ['running', 'waiting', 'review', 'stopped']
@@ -65,10 +65,10 @@ function openers(repo, ts) {
 
 /** What the page shows: the standing assistant, what it keeps, one project's room, or its agents. */
 export const seen1 = () => { const v = localStorage.teamsee || (S.scout ? 'scout' : 'chat'); return ['scout', 'goals'].includes(v) && !S.scout || ['chat', 'tree'].includes(v) && !roomRepo() ? S.scout ? 'scout' : 'chat' : v }
-/** The pages that belong to Scout, in a small list at the side of this page only. */
+/** The pages that belong to Scout, as tabs at the top of this page only. */
 function side() {
-  const r = roomRepo(), l = [...(S.scout ? [['scout', scoutName(), icon('eye')]] : []), ...(r ? [['chat', 'Group chat', icon('chat')]] : []), ...(r && all().some(t => t.repo === r) ? [['tree', 'Colony', icon('swarm')]] : []), ...(S.scout ? [['goals', 'Goals', icon('check')]] : [])]
-  return l.length < 2 ? '' : h`<nav class="tmn" aria-label="${scoutName()}">${l.map(([v, w, ic]) => h`<button type="button" data-act="teamsee" data-v="${v}" title="${w}" ${seen1() === v ? h`aria-current="page"` : ''}>${ic}<span>${w}</span>${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<i class="tmn1" title="New from ${scoutName()}"></i>` : ''}</button>`)}</nav>`
+  const r = roomRepo(), l = [...(S.scout ? [['scout', scoutName()]] : []), ...(r ? [['chat', 'Group chat']] : []), ...(r && all().some(t => t.repo === r) ? [['tree', 'Colony']] : []), ...(S.scout ? [['goals', 'Goals']] : [])]
+  return l.length < 2 ? '' : h`<nav class="glide under tmn" aria-label="${scoutName()}">${l.map(([v, w]) => h`<button type="button" data-act="teamsee" data-v="${v}" ${seen1() === v ? h`aria-current="page"` : ''}>${w}${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<i class="tmn1" title="New from ${scoutName()}"></i>` : ''}</button>`)}</nav>`
 }
 export const team = () => h`<div class="tmf" data-k="tmf">${side()}<div class="tmrm">${room1()}</div></div>`
 

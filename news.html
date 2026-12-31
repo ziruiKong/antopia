@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>News from ANTOPIA</title>
+<meta name="description" content="Releases and new features of ANTOPIA.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="portal.css?v=bcac9351b3">
+</head>
+<body>
+<canvas id="glass" aria-hidden="true"></canvas>
+<a class="skip" href="#stories">Skip to content</a>
+<header class="nav"><div class="bar">
+  <nav aria-label="Pages">
+    <a class="chip" href="news">News</a></nav>
+  <a class="brand" data-quiet href="./#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
+  <div class="end"><a class="chip" href="careers">Careers</a><a class="chip dark" href="./#get">Download</a>
+    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="careers">Careers</a></span></span></div>
+</div></header>
+
+<main class="in newsroom" id="stories" tabindex="-1">
+</main>
+<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="./#how">How it works</a><a href="./#agents">Agents</a><a href="./#faq">Questions</a><a href="careers">Careers</a></nav></footer>
+<script type="module">
+import { glass } from './glass.js?v=bcac9351b3'
+import { cards } from './portal-film.js?v=bcac9351b3'
+import { bar } from './bar.js?v=bcac9351b3'
+import { NEWS, front, story } from './news.js?v=bcac9351b3'
+const main = document.getElementById('stories')
+// news.html is the front page of the news, news.html#scout is that story
+function open(first) {
+  if (location.hash === '#stories') return
+  const n = NEWS.find(n => '#' + n.id === location.hash); main.innerHTML = n ? story(n) : front(); document.title = n ? `${n.title} | ANTOPIA` : 'News from ANTOPIA'
+  cards([...main.querySelectorAll('[data-dots]')]); if (!first) { scrollTo({ top: 0, behavior: 'instant' }); main.focus({ preventScroll: true }) }
+}
+history.scrollRestoration = 'manual'; open(true); addEventListener('hashchange', () => open())
+bar(); glass(document.getElementById('glass'), () => .34)
+</script>
+</body>
+</html>

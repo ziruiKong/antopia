@@ -1,6 +1,7 @@
 // Shown while a picture is being made: a field of points in which one scene turns into the next.
 // Every scene answers one question for a point: how large is it now, and where between the scene's
 // two colours does it lie. The change from one scene to the next runs across the field as a wave.
+import { paced, resting } from './calm.js?v=bcac9351b3'
 const { sin, cos, abs, hypot, atan2, min, max, floor, sqrt, PI, exp } = Math
 const fr = x => x - floor(x), cl = x => x < 0 ? 0 : x > 1 ? 1 : x, st = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }
 const rnd = (x, y) => fr(sin(x * 127.1 + y * 311.7) * 43758.5453)
@@ -299,18 +300,35 @@ const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
 for (const s of [...S, ...MAKE, PASS]) s.hue = s.hue.map(rgb)
 const TURN = 1.5
 
-/** Many thousand round points in one stroke: place, size and colour of each. Null where the browser can't. */
+/** Many thousand round points in one stroke. The card holds two pictures of them, each point one colour and one weight, and
+    glides between the two by itself; it also makes room for the box, the pointer and the waves. Null where the browser can't. */
 function points(el) {
-  const g = el.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true })
+  const g = el.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' })
   if (!g) return null
   const part = (kind, s) => { const o = g.createShader(kind); g.shaderSource(o, s); g.compileShader(o); return o }, P = g.createProgram()
-  g.attachShader(P, part(g.VERTEX_SHADER, 'attribute vec3 p;attribute vec4 c;uniform vec3 s;varying vec4 k;varying float r;void main(){gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);r=p.z*s.z;gl_PointSize=r*2.+2.;k=c;}'))
+  g.attachShader(P, part(g.VERTEX_SHADER, `attribute vec2 p;attribute vec4 a,b;uniform vec3 s;uniform vec4 hole;uniform vec2 m;uniform vec4 wave;uniform vec3 base;uniform float f,gap;varying vec4 k;varying float r;
+    void main(){vec2 q=p,o=p-m;float far=length(max(max(hole.xy-p,p-hole.zw),0.)),v=mix(a.a,b.a,f),l=length(o);vec3 c=mix(a.rgb,b.rgb,f);
+    if(l<90.){float e=(1.-l/90.)*(1.-l/90.);q+=o/(l+1.)*e*7.;v=max(v,e*.25);}
+    for(int i=0;i<4;i++){float w=wave[i],e=abs(far-w*420.);if(w>0.&&e<46.)v+=(1.-e/46.)*.3*(1.-w/1.5);}
+    v=min(1.,v);float edge=smoothstep(14.,210.,far),on=step(.03,v),h=far<14.?0.:mix(.09*edge,edge*(.16+.42*v),on),y=dot(c,vec3(.3,.59,.11));
+    r=(h<.012?0.:mix(.55,.55+gap*.34*pow(max(v,.001),.8),on))*s.z;k=vec4(mix(base,mix(vec3(y),c,.66),on),h<.012?0.:h);
+    gl_Position=h<.012?vec4(9.):vec4(q.x/s.x*2.-1.,1.-q.y/s.y*2.,0.,1.);gl_PointSize=r*2.+2.;}`))
   g.attachShader(P, part(g.FRAGMENT_SHADER, 'precision mediump float;varying vec4 k;varying float r;void main(){float d=length(gl_PointCoord-.5)*(r*2.+2.);gl_FragColor=vec4(k.rgb*k.a,k.a)*clamp(r-d+.5,0.,1.);}'))
   g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return null
-  g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
-  const at = (n, size, off) => { const l = g.getAttribLocation(P, n); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, size, g.FLOAT, false, 28, off) }, s = g.getUniformLocation(P, 's')
-  at('p', 3, 0); at('c', 4, 12)
-  return (F, n, W, H, ratio) => { g.viewport(0, 0, el.width, el.height); g.uniform3f(s, W, H, ratio); g.clear(g.COLOR_BUFFER_BIT); g.bufferData(g.ARRAY_BUFFER, F.subarray(0, n * 7), g.STREAM_DRAW); g.drawArrays(g.POINTS, 0, n) }
+  g.useProgram(P); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
+  const U = n => g.getUniformLocation(P, n), u = Object.fromEntries(['s', 'hole', 'm', 'wave', 'base', 'f', 'gap'].map(n => [n, U(n)])), L = n => { const l = g.getAttribLocation(P, n); g.enableVertexAttribArray(l); return l }, at = [L('p'), L('a'), L('b')]
+  const place = g.createBuffer(); let two = [g.createBuffer(), g.createBuffer()], n = 0
+  const put = (i, D) => { g.bindBuffer(g.ARRAY_BUFFER, two[i]); g.bufferData(g.ARRAY_BUFFER, D, g.DYNAMIC_DRAW) }
+  return {
+    lay(xy) { n = xy.length / 2; g.bindBuffer(g.ARRAY_BUFFER, place); g.bufferData(g.ARRAY_BUFFER, xy, g.STATIC_DRAW) }, put, next(D) { two = [two[1], two[0]]; put(1, D) },
+    draw(o) {
+      g.viewport(0, 0, el.width, el.height); g.clear(g.COLOR_BUFFER_BIT)
+      g.bindBuffer(g.ARRAY_BUFFER, place); g.vertexAttribPointer(at[0], 2, g.FLOAT, false, 0, 0)
+      for (const i of [0, 1]) { g.bindBuffer(g.ARRAY_BUFFER, two[i]); g.vertexAttribPointer(at[i + 1], 4, g.UNSIGNED_BYTE, true, 0, 0) }
+      g.uniform3f(u.s, o.W, o.H, o.ratio); g.uniform4fv(u.hole, o.hole || [-9e3, -9e3, -9e3, -9e3]); g.uniform2f(u.m, o.mx, o.my); g.uniform4fv(u.wave, o.waves); g.uniform3fv(u.base, o.base); g.uniform1f(u.f, o.f); g.uniform1f(u.gap, o.step)
+      g.drawArrays(g.POINTS, 0, n)
+    },
+  }
 }
 
 function start(el) {
@@ -337,8 +355,8 @@ function start(el) {
   function draw(now) {
     if (!el.isConnected) return
     if (!still) requestAnimationFrame(draw)
-    if (document.hidden || now - last < (home ? 28 : 15)) return
-    last = now
+    if (now - last < (home ? 28 : 15) || resting() && W) return
+    last = now; paced(now)
     if (el.clientWidth !== W || el.clientHeight !== H || (devicePixelRatio || 1) !== ratio || el.width !== Math.round(W * ratio)) size()
     if (!W) return
     if (home) space()
@@ -381,58 +399,53 @@ function start(el) {
   requestAnimationFrame(draw)
 }
 /** The same scenes behind the box where work is given: many small points in quiet colours. A picture is worked out a slice at a
-    time, some ten a second, and what you see glides from one to the next. That is what keeps it even and leaves the page free. */
-function backdrop(el, paint) {
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, STAY = 9, GAP = 100, k0 = s => ({ v: new Float32Array(s), c: new Float32Array(s), z: new Float32Array(s) })
-  let W = 0, H = 0, w = 0, h = 0, step = 6, ratio = 1, F, base = [0, 0, 0], keys = null, t0 = performance.now(), last = 0, mx = -9e3, my = -9e3, hole = null, waves = []
-  const key = at => { const e = max(0, at - t0) / 1000, round = floor(e / STAY); return { at, t: e + 1.2, round, s: S[(round + first) % S.length], o: S[(round + first + S.length - 1) % S.length], turn: round > 0 && e - round * STAY < TURN + .3, done: 0, a: k0(w * h), b: k0(w * h) } }
-  function slice(q, s, B, from, to) {
-    const k = 2.1 / min(w, h * 1.25); if (hole) Z = [((hole[0] + hole[2]) / 2 / step - w / 2) * k, ((hole[1] + hole[3]) / 2 / step - h / 2) * k, (hole[2] - hole[0]) / 2 / step * k, (hole[3] - hole[1]) / 2 / step * k]
-    for (let j = floor(h * from), i = j * w; j < floor(h * to); j++) for (let n = 0; n < w; n++, i++) { s.at((n - w / 2 + .5) * k, (j - h / 2 + .5) * k, q.t, w / h); B.v[i] = V; B.c[i] = C }
+    time, some five a second, and the graphics card glides from one to the next. That is what keeps it even and leaves the page free. */
+function backdrop(el, card) {
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, STAY = 9, GAP = 190
+  let W = 0, H = 0, w = 0, h = 0, step = 6, ratio = 1, base = [0, 0, 0], keys = null, t0 = performance.now(), last = 0, mx = -9e3, my = -9e3, hole = null, waves = []
+  const key = at => { const e = max(0, at - t0) / 1000, round = floor(e / STAY), turn = round > 0 && e - round * STAY < TURN * 1.6; return { at, t: e + 1.2, round, s: S[(round + first) % S.length], o: S[(round + first + S.length - 1) % S.length], turn, m: (e - round * STAY) / TURN, done: 0, D: new Uint8Array(w * h * 4) } }
+  function slice(q, from, to) {
+    const k = 2.1 / min(w, h * 1.25), D = q.D, A_ = w / h, way = q.round % 3, [A, B] = q.s.hue, [E, F] = q.o.hue, hide = hole && [hole[0] / step + 2, hole[1] / step + 2, hole[2] / step - 3, hole[3] / step - 3]
+    if (hole) Z = [((hole[0] + hole[2]) / 2 / step - w / 2) * k, ((hole[1] + hole[3]) / 2 / step - h / 2) * k, (hole[2] - hole[0]) / 2 / step * k, (hole[3] - hole[1]) / 2 / step * k]
+    for (let j = floor(h * from), i = j * w * 4; j < floor(h * to); j++) for (let n = 0; n < w; n++, i += 4) {
+      if (hide && n > hide[0] && n < hide[2] && j > hide[1] && j < hide[3]) { D[i + 3] = 0; continue }       // behind the box nothing is seen
+      const X = (n - w / 2 + .5) * k, Y = (j - h / 2 + .5) * k
+      q.s.at(X, Y, q.t, A_); let v = V, c = C, r = A[0] + (B[0] - A[0]) * c, g = A[1] + (B[1] - A[1]) * c, b = A[2] + (B[2] - A[2]) * c
+      if (q.turn) {
+        const u = n / w - .5, e = j / h - .5, d = way === 0 ? hypot(u, e) * 1.4 : way === 1 ? (u + e + 1) / 2 : abs(u) + rnd(n, 3) * .3, m = st(0, .3, q.m - d * 1.1)
+        q.o.at(X, Y, q.t, A_); c = C; v = V * (1 - m) + v * m + m * (1 - m) * .64
+        r = (E[0] + (F[0] - E[0]) * c) * (1 - m) + r * m; g = (E[1] + (F[1] - E[1]) * c) * (1 - m) + g * m; b = (E[2] + (F[2] - E[2]) * c) * (1 - m) + b * m
+      }
+      D[i] = r; D[i + 1] = g; D[i + 2] = b; D[i + 3] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255
+    }
   }
-  const work = (q, to) => { if (to <= q.done) return; slice(q, q.s, q.a, q.done, to); if (q.turn) slice(q, q.o, q.b, q.done, to); q.done = to }
-  const begin = now => { keys = [key(now - GAP), key(now), key(now + GAP)]; work(keys[0], 1); work(keys[1], 1) }
+  const work = (q, to) => { if (to > q.done) { slice(q, q.done, to); q.done = to } }
+  const begin = now => { keys = [key(now - GAP), key(now), key(now + GAP)]; work(keys[0], 1); work(keys[1], 1); card.put(0, keys[0].D); card.put(1, keys[1].D) }
   function place() {
     const box = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), up = document.querySelector('.hb2')?.getBoundingClientRect()
     hole = b ? [b.left - box.left, (up?.top ?? b.top) - box.top, b.right - box.left, b.bottom - box.top + 46] : null
   }
   function size(now) {
     W = el.clientWidth; H = el.clientHeight; ratio = devicePixelRatio || 1; step = W > 700 ? 6 : 5; w = max(8, floor(W / step)); h = max(8, floor(H / step))
-    el.width = Math.round(W * ratio); el.height = Math.round(H * ratio); F = new Float32Array(w * h * 7); base = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(x => x / 255)
-    if (W) { place(); begin(now) }
+    el.width = Math.round(W * ratio); el.height = Math.round(H * ratio); base = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(x => x / 255)
+    const ox = (W - w * step) / 2 + step / 2, oy = (H - h * step) / 2 + step / 2, xy = new Float32Array(w * h * 2)
+    for (let j = 0, i = 0; j < h; j++) for (let n = 0; n < w; n++) { xy[i++] = ox + n * step; xy[i++] = oy + j * step }
+    card.lay(xy); if (W) { place(); begin(now) }
   }
   document.addEventListener('input', e => { if (e.target.id === 'newtext' && performance.now() - (waves.at(-1) || 0) > 170) waves.push(performance.now()) })
   addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top }, { passive: true })
   function draw(now) {
     if (!el.isConnected) return
     if (!still) requestAnimationFrame(draw)
-    if (document.hidden || now - last < 28) return
-    last = now
+    if (now - last < 28 || resting() && W && el.clientWidth === W && el.clientHeight === H) return
+    last = now; paced(now)
     if (el.clientWidth !== W || el.clientHeight !== H || (devicePixelRatio || 1) !== ratio) size(now)
     if (!W) return
-    place(); waves = waves.filter(z => now - z < 1500)
+    place(); waves = waves.filter(z => now - z < 1500).slice(-4)
     if (now - keys[1].at > 3 * GAP) begin(now)
-    while (now >= keys[1].at + GAP) { work(keys[2], 1); keys = [keys[1], keys[2], key(keys[2].at + GAP)] }
-    const f = (now - keys[1].at) / GAP; work(keys[2], min(1, f * 1.25 + .2))
-    const q = keys[1], p = keys[0].round === q.round ? keys[0] : q, [A, B] = q.s.hue, [D, E] = q.o.hue, m0 = still || !q.turn ? 2 : ((max(0, now - GAP - t0) / 1000) % STAY) / TURN, way = q.round % 3
-    const ox = (W - w * step) / 2 + step / 2, oy = (H - h * step) / 2 + step / 2; let N = 0
-    for (let j = 0, i = 0; j < h; j++) for (let n = 0; n < w; n++, i++) {
-      let x = ox + n * step, y = oy + j * step, far = 400
-      if (hole) { far = hypot(max(hole[0] - x, 0, x - hole[2]), max(hole[1] - y, 0, y - hole[3])); if (far < 14) continue }
-      let v = p.a.v[i] + (q.a.v[i] - p.a.v[i]) * f, c = p.a.c[i] + (q.a.c[i] - p.a.c[i]) * f, R = A[0] + (B[0] - A[0]) * c, G = A[1] + (B[1] - A[1]) * c, L = A[2] + (B[2] - A[2]) * c
-      if (q.turn && m0 < 1.6) {
-        const u = n / w - .5, e = j / h - .5, d = way === 0 ? hypot(u, e) * 1.4 : way === 1 ? (u + e + 1) / 2 : abs(u) + rnd(n, 3) * .3, m = st(0, .3, m0 - d * 1.1), k = q.b.c[i], y1 = m * (1 - m) * 4
-        v = q.b.v[i] * (1 - m) + v * m + y1 * .16; R = (D[0] + (E[0] - D[0]) * k) * (1 - m) + R * m; G = (D[1] + (E[1] - D[1]) * k) * (1 - m) + G * m; L = (D[2] + (E[2] - D[2]) * k) * (1 - m) + L * m
-      }
-      const dx = x - mx, dy = y - my, d = dx * dx + dy * dy
-      if (d < 8100) { const e = (1 - sqrt(d) / 90) ** 2, l = sqrt(d) + 1; x += dx / l * e * 7; y += dy / l * e * 7; v = max(v, e * .25) }
-      for (const z of waves) { const s = (now - z) / 1000, e = abs(far - s * 420); if (e < 46) v += (1 - e / 46) * .3 * (1 - s / 1.5) }
-      v = min(1, v)
-      const edge = st(14, 210, far), o = N++ * 7, g = R * .3 + G * .59 + L * .11, s = .66, l = v < .03 ? 0 : 1, a = l ? edge * (.16 + .42 * v) : .09 * edge
-      if (a < .012) { N--; continue }
-      F[o] = x; F[o + 1] = y; F[o + 2] = l ? .55 + step * .34 * v ** .8 : .55; F[o + 3] = l ? (g + (R - g) * s) / 255 : base[0]; F[o + 4] = l ? (g + (G - g) * s) / 255 : base[1]; F[o + 5] = l ? (g + (L - g) * s) / 255 : base[2]; F[o + 6] = a
-    }
-    paint(F, N, W, H, ratio)
+    while (now >= keys[1].at + GAP) { work(keys[2], 1); card.next(keys[2].D); const old = keys[0]; keys = [keys[1], keys[2], { ...key(keys[2].at + GAP), D: old.D }] }
+    const f = (now - keys[1].at) / GAP; work(keys[2], min(1, f * 1.1 + .1))
+    card.draw({ W, H, ratio, hole, mx, my, base, f, step, waves: [0, 1, 2, 3].map(i => waves[i] ? (now - waves[i]) / 1000 : 0) })
   }
   el.jump = s => { t0 = performance.now() - s * 1000; keys = null; W = 0 }
   requestAnimationFrame(draw)

@@ -18,7 +18,7 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=efb9eed693'
+export { md } from './mdown.js?v=bcac9351b3'
 
 // ---- patch: change only what differs, so focus, scroll and typed text survive
 const keyOf = n => n.nodeType === 1 ? n.dataset.k || n.id || '' : ''
@@ -114,6 +114,9 @@ export const ticks = text => String(text).split('`').map((x, i) => i % 2 ? h`<co
 export const badge = (tone, text, live) => h`<span class="bdg ${tone}">${live ? h`<i class="live"></i>` : ''}${text}</span>`
 /** Work in progress. Its label rolls to the next thing being done (see affect.js). */
 export const loader = text => h`<span class="think" data-k="think"><svg viewBox="0 0 16 16" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => h`<line x1="8" y1="1.75" x2="8" y2="4.75" transform="rotate(${i * 45} 8 8)" style="animation-delay:${(i - 8) * 100}ms"/>`)}</svg><span class="tl2" data-own data-say="${text}"></span></span>`
+const RINGS = Array.from({ length: 121 }, (_, i) => [i % 11 - 5, Math.floor(i / 11) - 5]).reduce((l, [x, y]) => { const r = Math.round(Math.hypot(x, y)); if (r < 6) l[r] = (l[r] || '') + `M${x * 8 + 48} ${y * 8 + 48}h0`; return l }, [])
+/** While something is fetched: rings of points that swell one after the other. It shows only when there is a wait worth showing. */
+export const waits = () => raw(`<div class="ld0" data-k="ld0" role="status" aria-label="Loading"><svg viewBox="0 0 96 96" aria-hidden="true">${RINGS.map((d, i) => `<path d="${d}" style="animation-delay:${i * 130}ms"/>`).join('')}</svg></div>`)
 /** A dot whose check, or cross, draws itself. */
 export const tickd = ok => h`<svg class="okd ${ok ? '' : 'no'}" viewBox="0 0 16 16" role="img" aria-label="${ok ? 'Done' : 'Failed'}"><circle cx="8" cy="8" r="7"/><path pathLength="1" d="${ok ? 'M5 8.3l2.1 2 4-4.3' : 'M8 4.6v4M8 11v.1'}"/></svg>`
 /** The one way to see more of something: a whole row to press, with how much is left. */
@@ -132,7 +135,7 @@ const P = {
   prompt: '<rect x="2.2" y="3.2" width="11.6" height="9.6" rx="2.2"/><path d="M5 6.4 6.8 8 5 9.600M8.400 9.800h2.600"/>',
   colony: '<circle cx="8" cy="4.700" r="2.500"/><circle cx="4.300" cy="11.200" r="2.500"/><circle cx="11.700" cy="11.200" r="2.500"/>',
   plan: '<path d="M4 3v10M4 5h5M4 11h5"/><circle cx="11" cy="5" r="1.6"/><circle cx="11" cy="11" r="1.6"/>',
-  trace: '<path d="M2.5 4h6M5.5 8h7M8.5 12h5"/>',
+  trace: '<path d="M2.5 4h5M5 8h6M8.5 12h5"/>',
   study: '<path d="M3 13V8M8 13V3M13 13V6"/>',
   github: '<path style="fill:currentColor;stroke:none" d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.55-.17-.55-.38 0-.27.010-1.130.010-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.080-.2.360-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.090-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.560-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.550-.51 1.070-.46.210-1.610.550-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.010-.27.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.15.450-.55.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/>',
   write: '<path d="M13.300 8.300v3.700a1.500 1.500 0 0 1-1.500 1.500H4a1.500 1.500 0 0 1-1.500-1.500V4.200A1.500 1.500 0 0 1 4 2.700h3.700M6.600 9.400l.4-2 5.200-5.200a1.130 1.130 0 0 1 1.600 1.600L8.600 9z"/>',
@@ -142,7 +145,7 @@ const P = {
   filter: '<path d="M2.500 4h11M4.700 8h6.600M6.700 12h2.600"/>', save: '<path d="M8 2.800v7M5.200 7.200L8 10l2.800-2.800M3 12.900h10"/>',
   warn: '<path d="M8 2.5l6 10.5H2zM8 6.5v3M8 11.3v.2"/>', ask: '<path d="M6 6a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M8 11.6v.2"/>',
   lock: '<rect x="4" y="7" width="8" height="6" rx="1.5"/><path d="M5.8 7V5.2a2.2 2.2 0 0 1 4.4 0V7"/>',
-  eye: '<path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/>', wrap: '<path d="M2.5 4h11M2.5 8h8.4a2.1 2.1 0 0 1 0 4.2H8.6M10 10.4l-1.7 1.8L10 14M2.5 12.2h3"/>', tree: '<path d="M3 2.8v8.4a1 1 0 0 0 1 1h4M3 6h5"/><rect x="8.5" y="4.3" width="4.8" height="3.4" rx=".9"/><rect x="8.5" y="10.4" width="4.8" height="3.4" rx=".9"/>', panel: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M9.6 3v10"/>', side: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M6.2 3v10"/>', gate: '<path d="M8 2.3l4.8 1.8v3.6c0 3-2 5-4.8 6-2.8-1-4.8-3-4.8-6V4.1z"/><path d="M5.9 8l1.5 1.5 2.8-3"/>', undo: '<path d="M5.5 4L3 6.5 5.5 9M3.2 6.5h6a3.3 3.3 0 0 1 0 6.6H7"/>', send: '<path d="M8 2h.01M6 4h.01M8 4h.01M10 4h.01M4 6h.01M8 6h.01M12 6h.01M2 8h.01M8 8h.01M14 8h.01M8 10h.01M8 12h.01M8 14h.01" stroke-width="1.75" stroke-linecap="round"/>', copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M10.5 3.2H4.6a1.6 1.6 0 0 0-1.6 1.6v5.7"/>', pen: '<path d="M10.6 3.2l2.2 2.2L6 12.2l-2.9.7.7-2.9z"/>', star: '<path d="M4 3h8v10l-4-2.8L4 13z"/>',
+  eye: '<path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/>', wrap: '<path d="M2.5 4h11M2.5 8h8.4a2.1 2.1 0 0 1 0 4.2H8.6M10 10.4l-1.7 1.8L10 14M2.5 12.2h3"/>', tree: '<path d="M3 2.8v8.4a1 1 0 0 0 1 1h4M3 6h5"/><rect x="8.5" y="4.3" width="4.8" height="3.4" rx=".9"/><rect x="8.5" y="10.4" width="4.8" height="3.4" rx=".9"/>', panel: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M10 3v10"/>', side: '<rect x="2.3" y="3" width="11.4" height="10" rx="1.8"/><path d="M6 3v10"/>', gate: '<path d="M8 2.3l4.8 1.8v3.6c0 3-2 5-4.8 6-2.8-1-4.8-3-4.8-6V4.1z"/><path d="M5.9 8l1.5 1.5 2.8-3"/>', undo: '<path d="M5.5 4L3 6.5 5.5 9M3.2 6.5h6a3.3 3.3 0 0 1 0 6.6H7"/>', send: '<path d="M8 2h.01M6 4h.01M8 4h.01M10 4h.01M4 6h.01M8 6h.01M12 6h.01M2 8h.01M8 8h.01M14 8h.01M8 10h.01M8 12h.01M8 14h.01" stroke-width="1.75" stroke-linecap="round"/>', copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M10.5 3.2H4.6a1.6 1.6 0 0 0-1.6 1.6v5.7"/>', pen: '<path d="M10.6 3.2l2.2 2.2L6 12.2l-2.9.7.7-2.9z"/>', star: '<path d="M4 3h8v10l-4-2.8L4 13z"/>',
   play: '<path d="M5 3.500v9l7.500-4.500z"/>',
   fold1: '<rect x="2.200" y="3" width="11.600" height="10" rx="1.800"/><path d="M9.800 3v10M5 6.200L6.800 8 5 9.800"/>', slim1: '<rect x="2.200" y="3" width="11.600" height="10" rx="1.800"/><path d="M9.800 3v10M6.800 6.200L5 8l1.800 1.800"/>',
   reply: '<path d="M6.500 3.500 2.500 7.300l4 3.800M2.800 7.300h6.400c2.600 0 4.300 1.700 4.300 4.900"/>',
@@ -154,7 +157,7 @@ const P = {
   file: '<path d="M4.5 2.5h4.5l3 3v8h-7.5zM9 2.5v3h3"/>', skill: '<path d="M8 4.200C6.600 3.100 4.700 2.800 2.500 3v9.200c2.200-.2 4.100.1 5.500 1.200 1.400-1.100 3.300-1.400 5.500-1.200V3c-2.200-.2-4.100.1-5.500 1.200zM8 4.200v9.200"/>', terminal: '<path d="M3 5l3 3-3 3M8 11.5h5"/>',
   model: '<path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>', sub: '<path d="M4 3v5a3 3 0 0 0 3 3h5M10 9l2 2-2 2"/>',
   globe: '<circle cx="8" cy="8" r="5.6"/><path d="M2.600 8h10.800M8 2.400c2 1.700 2.700 3.600 2.700 5.600s-.7 3.900-2.700 5.600c-2-1.700-2.700-3.600-2.700-5.600s.7-3.900 2.700-5.600"/>',
-  mic: '<rect x="5.900" y="2.200" width="4.200" height="7" rx="2.100"/><path d="M3.700 7.700a4.300 4.300 0 008.600 0M8 12v2"/>', search: '<circle cx="7" cy="7" r="3.8"/><path d="M10 10l3.2 3.2"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
+  mic: '<rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.75 7.75a4.25 4.25 0 0 0 8.5 0M8 12v2"/>', search: '<circle cx="6.75" cy="6.75" r="4"/><path d="M9.6 9.6l3.65 3.65"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
   list: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>',
   flow: '<path d="M2.5 8h3.5c2.5 0 2.5-4 5-4h2.5M6 8c2.5 0 2.5 4 5 4h2.5"/><circle cx="13" cy="4" r=".6"/><circle cx="13" cy="12" r=".6"/>',
   log: '<path d="M2 8h2.6l1.7-4.4L9.4 12l1.7-4H14"/>',
@@ -178,7 +181,7 @@ const P = {
   plug: '<path d="M6 2.5v3M10 2.5v3M4.5 5.5h7v2a3.5 3.5 0 0 1-7 0zM8 11v2.5"/>',
   cost: '<circle cx="8" cy="8" r="5.700"/><path d="M9.900 6.200C9.500 5.500 8.800 5.200 8 5.200c-1.100 0-1.900.5-1.900 1.400 0 2 3.900.9 3.900 2.900 0 .9-.9 1.400-2 1.400-.9 0-1.700-.4-2.100-1.100M8 4v8"/>',
   at: '<circle cx="8" cy="8" r="2.500"/><path d="M10.500 5.500v3.300a1.800 1.800 0 0 0 3.500 0V8a6 6 0 1 0-2.300 4.700"/>', slash: '<rect x="2.300" y="2.300" width="11.400" height="11.400" rx="3"/><path d="M9.700 5.200L6.300 10.800"/>', full: '<path d="M6 2.800H2.800V6M10 2.800h3.200V6M6 13.200H2.800V10M10 13.200h3.200V10"/>',
-  image: '<rect x="2.5" y="3" width="11" height="10" rx="1.8"/><circle cx="5.8" cy="6.2" r="1"/><path d="M3 11.500l3.200-3 2.300 2 2-1.800 2.700 2.500"/>', clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', folder: '<path d="M2.5 4.5h4l1.2 1.5h5.8v6.5h-11z"/>',
+  image: '<rect x="2.5" y="3" width="11" height="10" rx="1.8"/><circle cx="5.8" cy="6.2" r="1"/><path d="M3 11.500l3.200-3 2.300 2 2-1.800 2.700 2.500"/>', clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', folder: '<path d="M2 5a1 1 0 0 1 1-1h3.2L8 6h5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>',
 }
 export const icon = n => new Html(`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${P[n] || ''}</svg>`)
 

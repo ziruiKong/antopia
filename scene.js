@@ -1,13 +1,13 @@
 // An old conversation through the same eyes as a colony: its agent and the helpers it sent out,
 // drawn by the very views a project has. While one is drawn, it stands in for the project's own tasks.
-import { empty } from './void.js?v=efb9eed693'
-import { day, dur, get, h, icon, many, plainly, raw, unfold } from './core.js?v=efb9eed693'
-import { S, agent, changed, mark, usable } from './store.js?v=efb9eed693'
-import { desks1 } from './floor.js?v=efb9eed693'
-import { graph, paintGraph, send } from './graph.js?v=efb9eed693'
-import { paintTree } from './tree.js?v=efb9eed693'
-import { relay, paintRelay } from './relay.js?v=efb9eed693'
-import { replay, paintReplay, Y } from './replay.js?v=efb9eed693'
+import { empty } from './void.js?v=bcac9351b3'
+import { day, dur, get, h, icon, many, plainly, raw, unfold, waits } from './core.js?v=bcac9351b3'
+import { S, agent, changed, mark, usable } from './store.js?v=bcac9351b3'
+import { desks1 } from './floor.js?v=bcac9351b3'
+import { graph, paintGraph, send } from './graph.js?v=bcac9351b3'
+import { paintTree } from './tree.js?v=bcac9351b3'
+import { relay, paintRelay } from './relay.js?v=bcac9351b3'
+import { replay, paintReplay, Y } from './replay.js?v=bcac9351b3'
 
 export const OLDV = [['', 'chat', 'Conversation'], ['files', 'file', 'Files'], ['live', 'log', 'Live'], ['graph', 'graph', 'Graph'], ['handoffs', 'relay', 'Handoffs'], ['replay', 'play', 'Replay']]
 export const SCENES = ['live', 'graph', 'handoffs', 'replay']
@@ -52,7 +52,7 @@ export function scene1(id, v) {
   const page = String(within(d.r, draw, v === 'replay' && turns.length > 1 ? which(id, turns, n) : '')).replace(/#\/task\/(o\d+)[^"]*/g, (_, o) => { const t = d.r.tasks.find(t => t.id === o); return `#/traces/${encodeURIComponent(id)}${t?.turn != null ? '/' + t.turn : ''}` }).replace(/ data-ant="o\d+"/g, '')
   return h`<div class="rise scn1" data-k="${v}${n ?? ''}">${raw(page)}</div>`
 }
-const hush = () => h`<div class="hush" data-k="hush"><i></i><i></i><i></i></div>`
+const hush = waits
 const line = (t, n = 90) => (t.label.replace(/\[image[^\]]*\]/gi, ' ').replace(/\\(?=\s|$)/g, '').replace(/\s+/g, ' ').trim() || 'A picture').slice(0, n)
 /** One agent and you: what you gave it, how long it was at it, and what it gave back. The next one can go to another agent. */
 const said1 = s => plainly(s).replace(/^::?[a-z-]+\{.*?\}\s*/gim, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\([^)]*$/, '$1').replace(/[*`#>]+/g, '').replace(/ - /g, '  ').replace(/\s+/g, ' ').trim()

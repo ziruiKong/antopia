@@ -1,12 +1,12 @@
 // A conversation held earlier, drawn like any other: your words, what it did, its answer. The same turns
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
-import { clock, dur, get, h, icon, many, md, now, unfold } from './core.js?v=efb9eed693'
-import { S, changed, mark, midnight, plat } from './store.js?v=efb9eed693'
-import { ownWords, step, steps } from './run.js?v=efb9eed693'
-import { inner } from './talk.js?v=efb9eed693'
-import { oldOne } from './files.js?v=efb9eed693'
-import { linked, shelf, webPics } from './made.js?v=efb9eed693'
-import './shows.js?v=efb9eed693'
+import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=bcac9351b3'
+import { S, changed, mark, midnight, plat } from './store.js?v=bcac9351b3'
+import { ownWords, step, steps } from './run.js?v=bcac9351b3'
+import { inner } from './talk.js?v=bcac9351b3'
+import { oldOne } from './files.js?v=bcac9351b3'
+import { linked, shelf, webPics } from './made.js?v=bcac9351b3'
+import './shows.js?v=bcac9351b3'
 
 export const B1 = {}
 const whenDay = t => t >= midnight() ? 'Today' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -21,8 +21,26 @@ async function load(id, until, end) {
     const r = await get(url(id, `&talk=1${until ? '&until=' + until : ''}${end != null ? '&end=' + end : ''}`))
     b.l = end != null ? [...r.turns, ...b.l] : r.turns
     b.left = r.left; b.cut = r.cut; b.t = now(); b.error = ''
+    if (r.part && !b.part) { b.part = true; whole(id, until) }
   } catch (e) { b.error = e.message }
   b.busy = false
+}
+/** A long one shows its last turns at once. Then all of it is read, and what you opened stays open and in its place. */
+async function whole(id, until) {
+  const b = B1[key1(id, until)]
+  try {
+    const r = await get(url(id, `&talk=1&whole=1${until ? '&until=' + until : ''}`)), end = b.l.at(-1), same = r.turns.find(g => g.t0 === end?.t0), spans = {}
+    if (same) for (const g of b.l) {
+      const n = g.n + same.n - end.n, was = 'bt' + id + g.n
+      if (b.spans[g.n]) spans[n] = b.spans[g.n]
+      if (S.wide[was] != null) { S.wide['bt' + id + n] = S.wide[was]; if (n !== g.n) delete S.wide[was] }
+    }
+    for (const k in b) if (/^w\d/.test(k)) delete b[k]
+    Object.assign(b, { l: r.turns, left: r.left, cut: r.cut, spans, t: now(), part: false })
+  } catch { b.part = false; b.cut = true }
+  const m = document.getElementById('main'), low = m && m.scrollHeight - m.scrollTop
+  changed()
+  if (m) requestAnimationFrame(() => requestAnimationFrame(() => { m.scrollTop = m.scrollHeight - low }))
 }
 /** Read it again when you come back to it: it may have gone on elsewhere. */
 export async function readOn(id) { const b = B1[key1(id)]; if (!b || b.error || now() - b.t > 20 && b.l?.length <= 12) { await load(id); changed() } }
@@ -36,7 +54,7 @@ const files1 = (id, g) => { const t = oldOne(id), l = linked(t, g.said), a = (g.
 const only = g => g.art?.length ? ownWords(g.said).split('\n').filter(x => !g.art.includes(x.trim())).join('\n') : ownWords(g.said)
 function turn1(id, b, g) {
   const key = 'bt' + id + g.n, open = S.wide[key] ?? false, l = b.spans[g.n], final = l?.findLast(s => s.kind === 'model' && s.lane === 'main' && ownWords(s.text))
-  if (open && !l && !b['w' + g.n]) { b['w' + g.n] = true; get(url(id, '&turn=' + g.n)).then(r => { b.spans[g.n] = r.spans; changed() }).catch(() => { b.spans[g.n] = [] }) }
+  if (open && !l && !b['w' + g.n]) { b['w' + g.n] = true; const part = !!b.part; get(url(id, '&turn=' + g.n + (part ? '&part=1' : ''))).then(r => { if (part === !!b.part) b.spans[g.n] = r.spans; changed() }).catch(() => { b.spans[g.n] = [] }) }
   const t = { id: 'b' + id, state: 'merged', changed: [], pending: [] }
   return h`${g.auto ? '' : h`<div class="mine" data-k="bm${g.n}"><div class="me">${mine1('bl' + id + g.n, g.ask?.replace(/\\$/gm, '') || (g.pics ? '' : 'No words'))}${g.pics ? h`<p class="pic2 row small mute">${icon('image')}${many(g.pics, 'picture')}</p>` : ''}</div></div>`}
     ${g.tools ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="" aria-expanded="${open}"><b>Worked</b><span class="num">${dur(g.secs)}</span><span class="num tn5">${many(g.tools, 'action')}</span>${icon('down')}</button>
@@ -48,9 +66,9 @@ export function earlier(id, until) {
   const b = B1[key1(id, until)]
   if (!b) { queueMicrotask(async () => { await load(id, until); changed() }) }
   if (b?.error) return h`<p class="hnd1" data-k="bx"><span>The earlier conversation can't be read. ${b.error}</span></p>`
-  if (!b?.l) return h`<div class="hush" data-k="bh"><i></i><i></i><i></i></div>`
+  if (!b?.l) return waits()
   let d = ''
-  return h`${b.left ? h`<button class="cap1 frm1" data-k="bmore" data-act="earlier1" data-id="${id}" data-until="${until || ''}" ${b.busy ? 'disabled' : ''}>${b.busy ? h`<i class="spin"></i>` : icon('up')}${many(b.left, 'earlier turn')}</button>` : b.cut ? h`<p class="hnd1" data-k="bcut"><span>This one is very long, so only its end is read</span></p>` : ''}${b.l.map(g => {
+  return h`${b.part ? h`<button class="cap1 frm1" data-k="bmore" disabled><i class="spin"></i>Earlier turns</button>` : b.left ? h`<button class="cap1 frm1" data-k="bmore" data-act="earlier1" data-id="${id}" data-until="${until || ''}" ${b.busy ? 'disabled' : ''}>${b.busy ? h`<i class="spin"></i>` : icon('up')}${many(b.left, 'earlier turn')}</button>` : b.cut ? h`<p class="hnd1" data-k="bcut"><span>This one is very long, so only its end is read</span></p>` : ''}${b.l.map(g => {
     const w = whenDay(g.t0), new_ = w !== d; d = w
     return h`${new_ ? h`<div class="hnd1 jn1" data-k="bd${g.n}"><span>${w}</span></div>` : ''}${turn1(id, b, g)}`
   })}`

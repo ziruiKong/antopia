@@ -1,26 +1,26 @@
+import { pixel } from './pixel.js?v=bcac9351b3'
 // The colony: what needs you now, what everyone has been doing, all the work.
-import { tree } from './tree.js?v=efb9eed693'
-import { activity } from './view.js?v=efb9eed693'
-import { parting, showing } from './crew1.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
-import { mergeAll } from './auto.js?v=efb9eed693'
-import { onto } from './onto.js?v=efb9eed693'
-import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=efb9eed693'
-import { brief } from './now.js?v=efb9eed693'
-import { floor, headline } from './floor.js?v=efb9eed693'
-import { recap } from './recap.js?v=efb9eed693'
-import { road } from './road.js?v=efb9eed693'
-import { together } from './share.js?v=efb9eed693'
-import { graph, sw } from './graph.js?v=efb9eed693'
-import { relay } from './relay.js?v=efb9eed693'
-import { replay } from './replay.js?v=efb9eed693'
-import { scripted } from './skills.js?v=efb9eed693'
-import { stream } from './stream.js?v=efb9eed693'
-import { group } from './swarm.js?v=efb9eed693'
-import { proof, stops, threads, where } from './flow.js?v=efb9eed693'
-import { hint } from './keys.js?v=efb9eed693'
-import { S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=efb9eed693'
+import { tree } from './tree.js?v=bcac9351b3'
+import { activity } from './view.js?v=bcac9351b3'
+import { parting, showing } from './crew1.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
+import { onto } from './onto.js?v=bcac9351b3'
+import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=bcac9351b3'
+import { brief } from './now.js?v=bcac9351b3'
+import { floor, states } from './floor.js?v=bcac9351b3'
+import { recap } from './recap.js?v=bcac9351b3'
+import { road } from './road.js?v=bcac9351b3'
+import { together } from './share.js?v=bcac9351b3'
+import { graph, sw } from './graph.js?v=bcac9351b3'
+import { relay } from './relay.js?v=bcac9351b3'
+import { replay } from './replay.js?v=bcac9351b3'
+import { scripted } from './skills.js?v=bcac9351b3'
+import { stream } from './stream.js?v=bcac9351b3'
+import { group } from './swarm.js?v=bcac9351b3'
+import { proof, stops, threads, where } from './flow.js?v=bcac9351b3'
+import { hint } from './keys.js?v=bcac9351b3'
+import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=bcac9351b3'
 
 export function home() {
   const page = pages()
@@ -32,7 +32,7 @@ function pages() {
   if (!tasks.length && !sw() && !S.settings.repos.includes(S.scope)) return empty()
   const now_ = current(), away = S.scope && now_.cur && now_.cur.t.repo !== S.scope, cur = away ? null : now_.cur, rest = away ? [] : now_.rest
   const see = localStorage.see, view = !tasks.length && see !== 'graph' ? 'live' : [...VIEWS, ...TASKS].some(v => v[0] === see) ? see : 'live', inTasks = TASKS.some(v => v[0] === view), w = view === 'flow' && where()
-  const head = h`<header class="bar1">${where1()}<div class="glide under vw1" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}" title="${name}">${icon(ic)}<span>${name}</span></button>`)}</div><span class="push row">${headline(false)}${mergeAll()}${together(S.scope)}</span></header>
+  const head = h`<header class="bar1">${where1()}<div class="glide under vw1" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}" title="${name}">${pixel(k)}<span>${name}</span></button>`)}</div><span class="push row">${states()}${together(S.scope)}</span></header>
     ${inTasks ? h`<div class="glide seg kinds" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}">${icon(ic)}${name}</button>`)}</div>${figures(tasks)}${sieve(tasks)}` : ''}`, show = inTasks ? kept(tasks) : tasks
   if (view === 'live') return h`<div class="page wide">${head}${recap()}<div class="rise" data-k="v-live">${floor()}</div></div>`
   if (view === 'activity') return h`<div class="page wide">${head}<div class="rise" data-k="v-activity">${activity()}</div></div>`
@@ -49,7 +49,7 @@ function where1() {
   const ps = projects(), ids = ps.map(([p]) => p), now1 = S.scope || mine().at(-1)?.repo || ''
   if (!now1) return ''
   const shown = ps.filter(([p]) => p === now1 || S.settings.repos.includes(p) || all().some(t => t.repo === p))
-  return h`<div class="where1"><label class="sel">${sigil(now1, ids, 18)}<select data-pick="colony" aria-label="Project">${shown.map(([p, n]) => h`<option value="${p}" data-sig="${p}" ${p === now1 ? 'selected' : ''}>${n}</option>`)}<option value="+" data-cut data-ic="plus">Open a folder…</option><option value="-" data-ic="trash">Remove this project…</option></select>${icon('down')}</label>${practice(mine().find(t => t.engine === 'demo'))}</div>`
+  return h`<div class="where1"><label class="sel" title="${mine().some(t => t.engine === 'demo') ? PRAC : ''}">${sigil(now1, ids, 18)}<select data-pick="colony" aria-label="Project">${shown.map(([p, n]) => h`<option value="${p}" data-sig="${p}" ${p === now1 ? 'selected' : ''}>${n}</option>`)}<option value="+" data-cut data-ic="plus">Open a folder…</option><option value="-" data-ic="trash">Remove this project…</option></select>${icon('down')}</label></div>`
 }
 const VIEWS = [['live', 'log', 'Live'], ['graph', 'graph', 'Graph'], ['relay', 'relay', 'Handoffs'], ['replay', 'play', 'Replay'], ['plan', 'tasks', 'Tasks'], ['activity', 'dots', 'Activity'], ['flow', 'flow', 'Flow']]
 const TASKS = [['plan', 'plan', 'Plan'], ['list', 'list', 'List'], ['board', 'board', 'Board'], ['time', 'trace', 'Roadmap']]

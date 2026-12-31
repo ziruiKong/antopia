@@ -1,16 +1,16 @@
 // The floor: every agent at its desk, what is on its screen this second, and what
 // they tell each other. You can answer, talk to one, talk to all, or move the work.
-import { clash, elsewhere } from './share.js?v=efb9eed693'
-import { gateWord } from './auto.js?v=efb9eed693'
-import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=efb9eed693'
-import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=efb9eed693'
-import { called } from './name.js?v=efb9eed693'
-import { emblems, walks } from './emblem.js?v=efb9eed693'
-import { ownWords } from './run.js?v=efb9eed693'
-import { holdText } from './home.js?v=efb9eed693'
-import { group, seats } from './swarm.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
+import { clash, elsewhere } from './share.js?v=bcac9351b3'
+import { gateWord, passed as checked } from './auto.js?v=bcac9351b3'
+import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=bcac9351b3'
+import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=bcac9351b3'
+import { called } from './name.js?v=bcac9351b3'
+import { emblems, walks } from './emblem.js?v=bcac9351b3'
+import { ownWords } from './run.js?v=bcac9351b3'
+import { holdText } from './home.js?v=bcac9351b3'
+import { group, seats } from './swarm.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
 
 // ---- what is on a screen
 const TOK = /(#.*$|\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(def|class|return|import|from|if|elif|else|for|in|not|and|or|const|let|var|function|async|await|export|with|as|try|except|raise|None|True|False|null|true|false)\b|\b(\d[\d_.]*)\b/g
@@ -189,10 +189,13 @@ export function floor() {
 }
 /** The agents of an old conversation, each with the last thing it did. */
 export const desks1 = () => h`<div class="hall solo1"><div class="floor"><div class="desks">${mine().map(desk)}</div></div></div>`
-export function headline(bare) {
-  const of = f => mine().filter(f).length, run = of(t => t.state === 'running'), wait = of(t => t.state === 'waiting'), rev = of(t => t.state === 'review' && !handed(t)), q = of(t => t.state === 'queued')
-  const chip = (k, n, w) => n ? h`<button data-act="see1" data-v="${k}" data-k="${k}" class="${k}"><span>${w}</span><b class="num">${n}</b></button>` : ''
-  return h`${bare ? '' : h`<div class="pulse1">${chip('waiting', wait, 'To answer')}${chip('review', rev, 'To review')}${chip('running', run, 'Working')}${chip('queued', q, 'Up next')}${wait + run + rev + q ? '' : h`<span class="mute">Nobody is at work</span>`}</div>`}`
+/** What the agents of this project are doing, in one button: it shows what matters most, the rest is in its list. */
+export function states() {
+  const of = f => mine().filter(f).length, ok = checked().length
+  const l = [['waiting', 'red', 'To answer', of(t => t.state === 'waiting')], ['review', 'green', 'To review', of(t => t.state === 'review' && !handed(t))], ['running', 'yellow', 'Working', of(t => t.state === 'running')], ['queued', 'off', 'Up next', of(t => t.state === 'queued')]].filter(x => x[3])
+  if (!l.length) return ''
+  const [, c, w, n] = l[0]
+  return h`<label class="sel sts" data-k="states"><i class="lamp ${c}"></i><select data-pick="states" aria-label="What the agents are doing"><option value="" hidden selected>${w} ${n}</option>${l.map(([k, c, w, n]) => h`<option value="${k}" data-lamp="${c}" data-num="${n}">${w}</option>`)}${ok ? h`<option value="merge" data-cut data-ic="check" data-num="${ok}">Merge what is checked</option>` : ''}</select>${icon('down')}</label>`
 }
 
 // ---- a line from desk to desk while one speaks to another

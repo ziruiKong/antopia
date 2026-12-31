@@ -1,8 +1,8 @@
 // One run as a flame graph: who worked, inside that what the model did and which tools ran,
 // as wide as they took in time, in words or in money. Press a block to go into it.
-import { count, dur, h, icon, money, now, plainly } from './core.js?v=efb9eed693'
-import { changed, plat } from './store.js?v=efb9eed693'
-import { ant } from './ant.js?v=efb9eed693'
+import { count, dur, h, icon, money, now, plainly } from './core.js?v=bcac9351b3'
+import { changed, plat } from './store.js?v=bcac9351b3'
+import { ant } from './ant.js?v=bcac9351b3'
 
 export const L = { by: 'time', at: null, q: '', run: '' }
 const H = 27

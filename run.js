@@ -1,18 +1,18 @@
 // One run on one page: how far it is, what it cost, and its steps in the agent's own words.
 // The steps are read from the record, not from a promise: neighbouring actions of one kind are one step.
-import { dur, h, icon, money, now, plainly } from './core.js?v=efb9eed693'
-import { F } from './files.js?v=efb9eed693'
-import { S, desk, onPage, plat, spent, verdict } from './store.js?v=efb9eed693'
-import { E, around } from './around.js?v=efb9eed693'
+import { dur, h, icon, md, money, now, plainly } from './core.js?v=bcac9351b3'
+import { F } from './files.js?v=bcac9351b3'
+import { S, desk, onPage, plat, spent, verdict } from './store.js?v=bcac9351b3'
+import { E, around } from './around.js?v=bcac9351b3'
 
 const base = p => String(p).split(/[\\/]/).at(-1)
-const TEAMLINE = /^[\s>*-]*(TEAM NOTE|ASK[ \t]+[^:\n]{1,40}:|HELP[ \t]+[^:\n]{1,40}:|REPLY[ \t]+[^:\n]{1,40}:|PART[ \t]+[^:\n]{1,40}:|SHOW[ \t]+[^:\n]{1,160}:)[^\n]*$/gm
+const TEAMLINE = /^[\s>*-]*(TEAM NOTE|ASK[ \t]+[^:\n]{1,40}:|HELP[ \t]+[^:\n]{1,40}:|REPLY[ \t]+[^:\n]{1,40}:|PART[ \t]+[^:\n]{1,40}:|SHOW[ \t]+[^:\n]{1,160}:|REMEMBER)[^\n]*$/gm
 /** Its words without the lines meant for colleagues; those are steps of their own. */
 export const ownWords = s => String(s || '').replace(TEAMLINE, '').trim()
-const first = s => { const p = plainly(ownWords(s)).replace(/[`*]/g, '').split(/(?<=[.!?:])\s+|\n+/).filter(Boolean); return (/:$/.test(p[0] || '') && p[1] ? p[1].replace(/^[-•]\s*/, '') : p[0] || '').slice(0, 110) }
+const first = s => { const p = plainly(ownWords(s)).replace(/[`*]/g, '').replace(/^\s*(?:\d+[.)]|[-•])\s+/gm, '').split(/(?<=[.!?:])\s+|\n+/).filter(Boolean); return (/:$/.test(p[0] || '') && p[1] ? p[1].replace(/^[-•]\s*/, '') : p[0] || '').slice(0, 110) }
 const KIND = { Read: 'look', Grep: 'look', Glob: 'look', Agent: 'help', Task: 'help', Edit: 'edit', MultiEdit: 'edit', Write: 'edit', Check: 'test', Bash: 'run', PowerShell: 'run', Picture: 'draw' }
 const NOTE = { brief: 'brief', ask: 'team', reply: 'team', none: 'team', help: 'team', part: 'team', answer: '', show: '' }
-const kindOf = s => s.kind === 'note' ? NOTE[s.name] ?? 'note' : s.kind === 'wait' || s.name === 'AskUserQuestion' ? 'you' : s.kind !== 'tool' ? '' : KIND[s.name] === 'run' && s.label.startsWith('desk ') ? 'desk' : KIND[s.name] === 'run' && /^page (see|go|act)\b/.test(s.label) ? 'page' : KIND[s.name] === 'run' && /^web (see|go|act)\b/.test(s.label) ? 'web' : KIND[s.name] === 'run' && /\b(test|pytest|unittest|jest|vitest)\b/.test(s.label) ? 'test' : KIND[s.name] || 'other'
+const kindOf = s => s.kind === 'note' ? NOTE[s.name] ?? 'note' : s.kind === 'wait' || s.name === 'AskUserQuestion' ? 'you' : s.kind !== 'tool' ? '' : KIND[s.name] === 'run' && s.label.startsWith('desk ') ? 'desk' : KIND[s.name] === 'run' && /^page (see|go|act)\b/.test(s.label) ? 'page' : KIND[s.name] === 'run' && /^web (see|go|act)\b/.test(s.label) ? 'web' : KIND[s.name] === 'run' && (s.check === 'test' || /(^|[;&|]\s*)(npm (run )?test|pytest|jest|vitest|cargo test|go test)\b|-m (unittest|pytest)\b/.test(s.label)) ? 'test' : KIND[s.name] || 'other'
 const uniq = l => [...new Set(l)]
 function title(g) {
   const f = uniq(g.l.map(s => base(s.label))), last = g.l.at(-1)
@@ -35,7 +35,7 @@ export function steps(t, spans, whole = spans, live = ['running', 'waiting'].inc
     const asks = x => /^(AskUserQuestion|question)$/.test(x.name)
     if (g && g.k === 'you' && k === 'you' && !said && asks(s) && g.l.length === 1 && asks(g.l[0]) && g.l[0].kind !== s.kind) g.l.push(s)
     else if (g && g.k === k && !said && !['help', 'note', 'team', 'you', 'brief'].includes(k)) g.l.push(s)
-    else { out.push({ k, l: [s], said: said ? first(said.text) : '', id: s.id }); said = null }
+    else { out.push({ k, l: [s], said: said ? first(said.text) : '', words: said, id: s.id }); said = null }
     if (k === 'help') out.at(-1).in = whole.filter(x => x.lane === s.id && x.kind === 'tool')
   }
   drop()
@@ -54,10 +54,11 @@ const SIGN = { look: 'search', edit: 'file', test: 'check', run: 'terminal', des
 /** What a step did, short enough for a capsule. */
 const caps = g => { const n = g.k === 'you' ? 1 : (g.in || g.l).length; return CODE[g.k] ? h`<code>${CODE[g.k]}${n > 1 ? ` ×${n}` : ''}</code>` : '' }
 /** One step: how it stands, what it is, why, and behind a fold what it used. `inner` draws one use. */
-export function step(t, g, inner) {
+export function step(t, g, inner, peek) {
   const id = 'ru' + t.id + g.id, open = S.wide[id], all = g.in || g.l, ask = g.on && t.state === 'waiting', el = (g.t1 ?? now()) - g.t0
   const whole = g.k === 'say' && ownWords(g.l[0].text).replace(/[`*]/g, '').length <= g.title.length + 1
-  return h`<li class="${g.on ? ask ? 'ask' : 'on' : g.bad ? 'bad' : g.k === 'say' ? 'say' : 'ok'}" data-k="${g.id}"><span class="rui">${g.on ? ask ? icon('ask') : h`<i class="spin"></i>` : g.k === 'say' ? '' : icon(g.bad ? 'x' : 'check')}</span><button data-act="wide" data-id="${id}" aria-expanded="${!!open}" ${whole ? 'disabled' : ''}><span><b class="cut">${g.title}</b>${g.k === 'say' ? '' : h`<small><span class="cut">${g.said || ''}</span>${caps(g)}</small>`}</span><span class="num mute">${el >= .1 ? dur(el) : ''}</span>${whole ? h`<span class="nod"></span>` : icon('down')}</button>
+  if (peek && g.k === 'say') return h`<li class="say said2" data-k="${g.id}"><span class="rui"></span><div class="md">${md(ownWords(g.l[0].text))}</div></li>`
+  return h`<li class="${g.on ? ask ? 'ask' : 'on' : g.bad ? 'bad' : g.k === 'say' ? 'say' : 'ok'}" data-k="${g.id}"><span class="rui">${g.on ? ask ? icon('ask') : h`<i class="spin"></i>` : g.k === 'say' ? '' : icon(g.bad ? 'x' : 'check')}</span><button data-act="wide" data-id="${id}" aria-expanded="${!!open}" ${whole ? 'disabled' : ''}><span><b class="cut">${g.title}</b>${g.k === 'say' ? '' : h`<small><span class="cut">${g.said || ''}</span>${caps(g)}</small>`}</span><span class="num mute">${el >= .1 ? dur(el) : ''}</span>${whole ? h`<span class="nod"></span>` : icon('down')}</button>${peek && !open ? peek(t, g, all) : ''}
     <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? inner(g, all) : ''}</div></div></li>`
 }
 /** What a run of steps came to, as capsules. */

@@ -1,8 +1,8 @@
 // The first page: say what should happen. Nothing else is on it.
-import { h } from './core.js?v=efb9eed693'
-import { all } from './store.js?v=efb9eed693'
-import { hero } from './start.js?v=efb9eed693'
-import { wordmark } from './logo.js?v=efb9eed693'
+import { h } from './core.js?v=bcac9351b3'
+import { all } from './store.js?v=bcac9351b3'
+import { hero } from './start.js?v=bcac9351b3'
+import { wordmark } from './logo.js?v=bcac9351b3'
 
 export const dash = () => h`<div class="page dash"><canvas id="field" class="fld scene9" data-home data-own data-k="fld" aria-hidden="true"></canvas><div class="hb2">${wordmark}</div>${hero()}
   ${all().length ? '' : h`<p class="hb5 mute"><button class="link" data-act="practice">Practise first</button> with scripted agents. It costs nothing.</p>`}</div>`

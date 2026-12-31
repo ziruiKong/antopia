@@ -2,8 +2,8 @@
 // them lit. Its build follows the genus it is named after, drawn a little stronger than life so
 // that no two look alike: head, jaws, waist, back end, legs and its two colours are its own.
 // A name of your own gets a build and colours of its own too, the same every time.
-import { h, raw } from './core.js?v=efb9eed693'
-import { genus } from './genus.js?v=efb9eed693'
+import { h, raw } from './core.js?v=bcac9351b3'
+import { genus } from './genus.js?v=bcac9351b3'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {

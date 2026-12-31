@@ -1,8 +1,8 @@
 // One goal played back: what each agent was doing at every moment, and what
 // they sent each other. The line above and the messages below share one clock.
-import { empty } from './void.js?v=efb9eed693'
-import { h, icon, many, now, plainly } from './core.js?v=efb9eed693'
-import { S, agent, face, mine, openTask, tint } from './store.js?v=efb9eed693'
+import { empty } from './void.js?v=bcac9351b3'
+import { h, icon, many, now, plainly } from './core.js?v=bcac9351b3'
+import { S, agent, face, mine, openTask, tint } from './store.js?v=bcac9351b3'
 
 export const Y = { at: null, goal: null, play: null, w: 0 }
 const LANE = 62, GAP = 5, ASKED = new Set()
@@ -121,7 +121,7 @@ export function replay() {
   })
   const G = goals()
   return h`<section class="rp1" id="rp">
-    <header>${S.old?.pick || h`<b class="cut" title="${G.find(g => g[0] === id)?.[1]}">${cut(G.find(g => g[0] === id)?.[1], 110)}</b>`}${G.length > 1 ? h`<label class="sel small mute">${`${G.findIndex(g => g[0] === id) + 1} of ${G.length}`}<select data-pick="replay" aria-label="Which goal">${G.map(([g, w]) => h`<option value="${g}" ${g === id ? 'selected' : ''}>${cut(w, 80)}</option>`)}</select>${icon('down')}</label>` : ''}<span class="push row small mute num"><span class="nob"><b>${tools}</b> ${tools === 1 ? 'tool call' : 'tool calls'}</span>${Y.at != null && live ? h`<button class="link" data-act="rplive">Back to now</button>` : ''}<button class="btn small" data-act="rpplay">${icon(Y.play ? 'pause' : 'play')}${Y.play ? 'Pause' : 'Play'}</button></span></header>
+    <header>${S.old?.pick || (G.length > 1 ? h`<label class="sel rpw" title="${G.find(g => g[0] === id)?.[1]}"><b class="cut">${G.find(g => g[0] === id)?.[1]}</b><span class="small mute num">${G.findIndex(g => g[0] === id) + 1} of ${G.length}</span><select data-pick="replay" aria-label="Which goal">${G.map(([g, w]) => h`<option value="${g}" ${g === id ? 'selected' : ''}>${cut(w, 80)}</option>`)}</select>${icon('down')}</label>` : h`<b class="cut" title="${G.find(g => g[0] === id)?.[1]}">${G.find(g => g[0] === id)?.[1]}</b>`)}<span class="push row small mute num"><span class="nob"><b>${tools}</b> ${tools === 1 ? 'tool call' : 'tool calls'}</span>${Y.at != null && live ? h`<button class="link" data-act="rplive">Back to now</button>` : ''}<button class="btn small" data-act="rpplay">${icon(Y.play ? 'pause' : 'play')}${Y.play ? 'Pause' : 'Play'}</button></span></header>
     <div class="rp2"><div class="rpn"><div class="rpy" style="height:${LANE}px"><span class="youp">${icon('you')}</span><b>You</b></div>${lanes.map(l => h`<a href="#/task/${l.t.id}/trace" data-k="${l.t.id}" style="height:${LANE}px">${face(l.t)}<span><b>${l.t.call}</b><small class="cut ${l.busy ? 'on' : ''}" style="--b:${tint(l.t)}">${l.word}</small></span></a>`)}</div>
       <div class="rpc" id="rpc" role="slider" tabindex="0" aria-label="Moment shown" aria-valuemin="0" aria-valuemax="${Math.round(end)}" aria-valuenow="${Math.round(at)}" aria-valuetext="${mmss(real - from)}" style="height:${H + 26}px">
         <svg width="${W}" height="${H}" aria-hidden="true">${Array.from({ length: Math.floor(full / tick) }, (_, i) => h`<path class="rpg" d="M${((i + 1) * tick / full * W).toFixed(1)} 0V${H - 8}"/>`)}${[0, ...ts].map((_, i) => h`<path class="rpb" d="M0 ${(i + 1) * LANE - 6}H${W}"/>`)}${lanes.map(l => l.svg)}</svg>${lanes.map(l => l.tags)}

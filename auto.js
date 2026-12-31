@@ -1,6 +1,6 @@
 // What runs by itself after an agent finishes, and what it did for one task.
-import { h, icon, many } from './core.js?v=efb9eed693'
-import { S, agent, handed, mine, mark, verdict } from './store.js?v=efb9eed693'
+import { h, icon, many } from './core.js?v=bcac9351b3'
+import { S, agent, handed, mine, mark, verdict } from './store.js?v=bcac9351b3'
 
 export const A = { on: false, ask: null }       // ask: which of the two you are looking at, when it is not the one that is on
 const START = { fix: true, cross: false, merge: false, visit: true, talk: true, alone: false }
@@ -22,7 +22,6 @@ export function autopilot(small) {
         ${all ? h`<button type="button" class="btn apb" data-act="apmode" data-v="">Take it back</button>` : h`<button type="button" class="btn hold apb" data-hold="1" data-act="aloneon">Hold to hand over</button>`}</div>`
       : h`<div class="ap0" data-k="aprows">${ROWS.map(([k, w, d, tip]) => h`<label data-k="${k}" aria-description="${tip}"><b>${w}</b><input type="checkbox" class="switch" data-act="apset" data-v="${k}" ${on(k) ? 'checked' : ''} ${k === 'cross' && s.merge ? 'disabled title="Merging needs it"' : ''}></label>`)}<button type="button" class="ap5" data-k="alone" data-act="apmode" data-v="1"><span><b>Hands off</b><small>Runs to the end without you</small></span><canvas class="scene9" data-own data-only="pass"></canvas></button></div>`}</div>` : ''}</span>`
 }
-export const mergeAll = () => { const n = passed().length; return n ? h`<button class="btn mg1" data-k="mergeall" data-act="mergechecked" aria-label="Merge ${n} checked ${n === 1 ? 'task' : 'tasks'}" title="${n === 1 ? 'One task is' : n + ' tasks are'} checked. Each is tested once more on top of the others">Merge<span>${n}</span></button>` : '' }
 
 /** The way one task went through the gate, and why it stops with you. */
 export function gate(t) {

@@ -1,9 +1,9 @@
 // Every dropdown opens the same list, drawn here. The select itself stays in the page: it keeps
 // the value, the label and the focus, so screen readers and the code that listens to it are unchanged.
-import { WAY, esc, icon } from './core.js?v=efb9eed693'
-import { mark } from './store.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
+import { WAY, esc, icon } from './core.js?v=bcac9351b3'
+import { mark } from './store.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
 
 // A frame round the field is for the keyboard; after a click it would only stay behind.
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.tap = '' }, true)
@@ -30,7 +30,7 @@ function open(el) {
   box = document.createElement('div')
   const ids = projects().map(([p]) => p)
   box.className = 'drop'; box.setAttribute('aria-hidden', 'true')
-  box.innerHTML = `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.selected ? TICK : ''}</div>`).join('')}</div>`
+  box.innerHTML = `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.lamp ? `<i class="lamp ${o.dataset.lamp}"></i>` : o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.dataset.num ? `<b class="num">${esc(o.dataset.num)}</b>` : ''}${o.selected ? TICK : ''}</div>`).join('')}</div>`
   document.body.append(box)
   box.popover = 'manual'; box.showPopover()             // above a card that lies over the page
   const r = (el.closest('.sel') || el).getBoundingClientRect()

@@ -1,20 +1,20 @@
 // One task: what it claims beside what was recorded, then the change itself.
-import { empty, fresh } from './void.js?v=efb9eed693'
-import { glyph } from './dots.js?v=efb9eed693'
-import { fileList, filesPage } from './shown.js?v=efb9eed693'
-import { hint } from './keys.js?v=efb9eed693'
-import { head } from './head.js?v=efb9eed693'
-import { run } from './run.js?v=efb9eed693'
-import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold } from './core.js?v=efb9eed693'
-import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=efb9eed693'
-import { gate } from './auto.js?v=efb9eed693'
-import { code, hand } from './floor.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
-import { isMade, look } from './made.js?v=efb9eed693'
-import { text } from './files.js?v=efb9eed693'
-import { talk } from './talk.js?v=efb9eed693'
-import { waterfall } from './trace.js?v=efb9eed693'
+import { empty, fresh } from './void.js?v=bcac9351b3'
+import { glyph } from './dots.js?v=bcac9351b3'
+import { fileList, filesPage } from './shown.js?v=bcac9351b3'
+import { hint } from './keys.js?v=bcac9351b3'
+import { head } from './head.js?v=bcac9351b3'
+import { run } from './run.js?v=bcac9351b3'
+import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold, waits } from './core.js?v=bcac9351b3'
+import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=bcac9351b3'
+import { gate } from './auto.js?v=bcac9351b3'
+import { code, hand } from './floor.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
+import { isMade, look } from './made.js?v=bcac9351b3'
+import { text } from './files.js?v=bcac9351b3'
+import { talk } from './talk.js?v=bcac9351b3'
+import { waterfall } from './trace.js?v=bcac9351b3'
 
 export const R = { shut: {}, note: null }
 
@@ -37,7 +37,7 @@ export function task(id, tab) {
     ${tab === 'files' ? '' : gate(t)}
     ${attempts(t, tab)}
     ${t.state === 'queued' ? inLine(t) : h`
-    ${!f ? h`<p class="mute">Loading…</p>` : tab === 'trace' ? h`${sinceSeen(t, f)}${waterfall(f.spans, ['running', 'waiting'].includes(t.state), t)}` : tab === 'run' ? run(t, f) : tab === 'talk' ? talk(t, f) : tab === 'files' ? filesPage(t) : review(t, f, d)}`}
+    ${!f ? waits() : tab === 'trace' ? h`${sinceSeen(t, f)}${waterfall(f.spans, ['running', 'waiting'].includes(t.state), t)}` : tab === 'run' ? run(t, f) : tab === 'talk' ? talk(t, f) : tab === 'files' ? filesPage(t) : review(t, f, d)}`}
   </div>`
 }
 

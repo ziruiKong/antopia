@@ -1,7 +1,8 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=efb9eed693'
+import { h } from './core.js?v=bcac9351b3'
+import { resting } from './calm.js?v=bcac9351b3'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
 float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -107,7 +108,7 @@ export const walks = (id, c) => h`<canvas class="em1" data-em="${ANT[id] ? id : 
 export const emblem = (kind, how = '', off) => h`<canvas class="em1 ${how}" data-em="${kind}" ${off ? 'data-off' : ''} aria-hidden="true"></canvas>`
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), dark = matchMedia('(prefers-color-scheme:dark)'), mem = new WeakMap(), made = {}
-let gl, cv, raf = 0, last = 0, fresh = 0, none = false
+let still = 0, gl, cv, raf = 0, last = 0, fresh = 0, none = false
 const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'
 /** Asks for a program; it is built beside the page, and there once it is ready. */
 function program(id, frag) {
@@ -153,7 +154,7 @@ const min2 = Math.min
 function tick(now) {
   raf = 0
   const all = document.querySelectorAll('canvas[data-em]'); if (!all.length || none) return
-  if (now - last > 30) { last = now; fresh = 0; if (!gl) start(); if (gl) for (const el of all) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) paint(el, r, now / 1000) } }
+  if (now - last > 30 && !(resting() && still === all.length)) { still = all.length; last = now; fresh = 0; if (!gl) start(); if (gl) for (const el of all) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) paint(el, r, now / 1000) } }
   raf = requestAnimationFrame(tick)
 }
 /** Called whenever the page is drawn. */

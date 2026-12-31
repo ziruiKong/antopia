@@ -1,9 +1,9 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
-import { apps } from './apps.js?v=efb9eed693'
-import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=efb9eed693'
-import { S, agent, changed, mark } from './store.js?v=efb9eed693'
-import { isMade, shelf } from './made.js?v=efb9eed693'
-import { KIND, emblem, emblems, kindOf } from './emblem.js?v=efb9eed693'
+import { apps } from './apps.js?v=bcac9351b3'
+import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=bcac9351b3'
+import { S, agent, changed, mark } from './store.js?v=bcac9351b3'
+import { isMade, shelf } from './made.js?v=bcac9351b3'
+import { KIND, emblem, emblems, kindOf } from './emblem.js?v=bcac9351b3'
 
 export const SK = { tab: '', q: '', kind: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path, short = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n)

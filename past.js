@@ -1,16 +1,16 @@
 // One past session. Above: what it used, and every turn as a bar in the order it happened.
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
-import { empty } from './void.js?v=efb9eed693'
-import { fileList, filesPage } from './shown.js?v=efb9eed693'
-import { oldOne } from './files.js?v=efb9eed693'
-import { ago, count, day, dur, h, icon, many, md, money, now, unfold } from './core.js?v=efb9eed693'
-import { S, changed, mark, usable } from './store.js?v=efb9eed693'
-import { called, seek, waterfall } from './trace.js?v=efb9eed693'
-import { head } from './head.js?v=efb9eed693'
-import { earlier } from './before.js?v=efb9eed693'
-import { handTo } from './floor.js?v=efb9eed693'
-import { N, aim1, goBox, unaim } from './start.js?v=efb9eed693'
-import { OLDV, scene1 } from './scene.js?v=efb9eed693'
+import { empty } from './void.js?v=bcac9351b3'
+import { fileList, filesPage } from './shown.js?v=bcac9351b3'
+import { oldOne } from './files.js?v=bcac9351b3'
+import { ago, count, day, dur, h, icon, many, md, money, now, unfold, waits } from './core.js?v=bcac9351b3'
+import { S, changed, mark, usable } from './store.js?v=bcac9351b3'
+import { called, seek, waterfall } from './trace.js?v=bcac9351b3'
+import { head } from './head.js?v=bcac9351b3'
+import { earlier } from './before.js?v=bcac9351b3'
+import { handTo } from './floor.js?v=bcac9351b3'
+import { N, aim1, goBox, unaim } from './start.js?v=bcac9351b3'
+import { OLDV, scene1 } from './scene.js?v=bcac9351b3'
 
 const homeOf = id => (S.sessions || []).find(f => f.chats.some(c => c.id === id) || [...f.jobs, ...f.chats.flatMap(c => c.jobs)].some(j => j.people.some(p => p.runs.some(r => r.id === id))))
 /** The same views as a project has, one row of them under the name. */
@@ -67,7 +67,7 @@ function reading(id, v) {
 export function session(id, n) {
   if (typeof n !== 'number') return reading(id, n)
   const s = S.sess[id], info = seek(id), [name] = called(info)
-  if (!s) return h`<div class="page"><div class="calm"><b>Reading the session…</b>${info ? `${size(info.size)} on disk. Large ones take a few seconds.` : ''}</div></div>`
+  if (!s) return h`<div class="page">${waits()}</div>`
   if (s.error) return empty({ k: id, title: 'This session can’t be read', text: s.error })
   const ts = s.turns
   if (!ts.length) return empty({ k: id, title: 'Nothing was asked here', text: 'This session holds no messages.' })

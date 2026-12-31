@@ -1,173 +1,88 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ANTOPIA</title>
-<meta name="claude:search" content="The front page of ANTOPIA, a tool for running several coding agents on one project. Live windows of the interface show a colony page, a team chat, an approvals console, a finished task and a replay, and can be tried out. White page with grey dot-matrix dunes and walking ants. Also known as a landing page, product tour or website for a multi-agent coding dashboard.">
-<meta name="description" content="Run Claude Code, Codex and DeepSeek on one project at once, watch them work, and decide what gets in.">
+<title>ANTOPIA: put a colony to work</title>
+<meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="token" content="">
-<meta name="product" content="ANTOPIA">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=efb9eed693">
-<link rel="modulepreload" href="tour.js?v=efb9eed693">
-<link rel="modulepreload" href="sample.js?v=efb9eed693">
-<link rel="modulepreload" href="main.js?v=efb9eed693">
-<link rel="modulepreload" href="own.js?v=efb9eed693">
-<link rel="modulepreload" href="calm.js?v=efb9eed693">
-<link rel="modulepreload" href="scenes.js?v=efb9eed693">
-<link rel="modulepreload" href="name.js?v=efb9eed693">
-<link rel="modulepreload" href="void.js?v=efb9eed693">
-<link rel="modulepreload" href="core.js?v=efb9eed693">
-<link rel="modulepreload" href="store.js?v=efb9eed693">
-<link rel="modulepreload" href="home.js?v=efb9eed693">
-<link rel="modulepreload" href="around.js?v=efb9eed693">
-<link rel="modulepreload" href="dash.js?v=efb9eed693">
-<link rel="modulepreload" href="road.js?v=efb9eed693">
-<link rel="modulepreload" href="share.js?v=efb9eed693">
-<link rel="modulepreload" href="github.js?v=efb9eed693">
-<link rel="modulepreload" href="score.js?v=efb9eed693">
-<link rel="modulepreload" href="made.js?v=efb9eed693">
-<link rel="modulepreload" href="view.js?v=efb9eed693">
-<link rel="modulepreload" href="deck.js?v=efb9eed693">
-<link rel="modulepreload" href="design.js?v=efb9eed693">
-<link rel="modulepreload" href="preview.js?v=efb9eed693">
-<link rel="modulepreload" href="clock.js?v=efb9eed693">
-<link rel="modulepreload" href="edge.js?v=efb9eed693">
-<link rel="modulepreload" href="lost.js?v=efb9eed693">
-<link rel="modulepreload" href="voice.js?v=efb9eed693">
-<link rel="modulepreload" href="noise.js?v=efb9eed693">
-<link rel="modulepreload" href="mic.js?v=efb9eed693">
-<link rel="modulepreload" href="sayit.js?v=efb9eed693">
-<link rel="modulepreload" href="update.js?v=efb9eed693">
-<link rel="modulepreload" href="crew1.js?v=efb9eed693">
-<link rel="modulepreload" href="attach.js?v=efb9eed693">
-<link rel="modulepreload" href="affect.js?v=efb9eed693">
-<link rel="modulepreload" href="drop.js?v=efb9eed693">
-<link rel="modulepreload" href="floor.js?v=efb9eed693">
-<link rel="modulepreload" href="auto.js?v=efb9eed693">
-<link rel="modulepreload" href="liquid.js?v=efb9eed693">
-<link rel="modulepreload" href="task.js?v=efb9eed693">
-<link rel="modulepreload" href="trace.js?v=efb9eed693">
-<link rel="modulepreload" href="past.js?v=efb9eed693">
-<link rel="modulepreload" href="plan.js?v=efb9eed693">
-<link rel="modulepreload" href="sigil.js?v=efb9eed693">
-<link rel="modulepreload" href="keys.js?v=efb9eed693">
-<link rel="modulepreload" href="prefs.js?v=efb9eed693">
-<link rel="modulepreload" href="log.js?v=efb9eed693">
-<link rel="modulepreload" href="base.js?v=efb9eed693">
-<link rel="modulepreload" href="memory.js?v=efb9eed693">
-<link rel="modulepreload" href="skills.js?v=efb9eed693">
-<link rel="modulepreload" href="apps.js?v=efb9eed693">
-<link rel="modulepreload" href="welcome.js?v=efb9eed693">
-<link rel="modulepreload" href="opening.js?v=efb9eed693">
-<link rel="modulepreload" href="agents.js?v=efb9eed693">
-<link rel="modulepreload" href="stream.js?v=efb9eed693">
-<link rel="modulepreload" href="start.js?v=efb9eed693">
-<link rel="modulepreload" href="before.js?v=efb9eed693">
-<link rel="modulepreload" href="gate.js?v=efb9eed693">
-<link rel="modulepreload" href="compose.js?v=efb9eed693">
-<link rel="modulepreload" href="recap.js?v=efb9eed693">
-<link rel="modulepreload" href="hold.js?v=efb9eed693">
-<link rel="modulepreload" href="files.js?v=efb9eed693">
-<link rel="modulepreload" href="room.js?v=efb9eed693">
-<link rel="modulepreload" href="tabs.js?v=efb9eed693">
-<link rel="modulepreload" href="onto.js?v=efb9eed693">
-<link rel="modulepreload" href="scene.js?v=efb9eed693">
-<link rel="modulepreload" href="team.js?v=efb9eed693">
-<link rel="modulepreload" href="pixel.js?v=efb9eed693">
-<link rel="modulepreload" href="scout.js?v=efb9eed693">
-<link rel="modulepreload" href="connect.js?v=efb9eed693">
-<link rel="modulepreload" href="herd.js?v=efb9eed693">
-<link rel="modulepreload" href="hand.js?v=efb9eed693">
-<link rel="modulepreload" href="finder.js?v=efb9eed693">
-<link rel="modulepreload" href="hist.js?v=efb9eed693">
-<link rel="modulepreload" href="flame.js?v=efb9eed693">
-<link rel="modulepreload" href="replay.js?v=efb9eed693">
-<link rel="modulepreload" href="ant.js?v=efb9eed693">
-<link rel="modulepreload" href="genus.js?v=efb9eed693">
-<link rel="modulepreload" href="lore.js?v=efb9eed693">
-<link rel="modulepreload" href="mdown.js?v=efb9eed693">
-<link rel="modulepreload" href="tree.js?v=efb9eed693">
-<link rel="modulepreload" href="now.js?v=efb9eed693">
-<link rel="modulepreload" href="graph.js?v=efb9eed693">
-<link rel="modulepreload" href="relay.js?v=efb9eed693">
-<link rel="modulepreload" href="swarm.js?v=efb9eed693">
-<link rel="modulepreload" href="flow.js?v=efb9eed693">
-<link rel="modulepreload" href="ctx.js?v=efb9eed693">
-<link rel="modulepreload" href="logo.js?v=efb9eed693">
-<link rel="modulepreload" href="dots.js?v=efb9eed693">
-<link rel="modulepreload" href="run.js?v=efb9eed693">
-<link rel="modulepreload" href="weather.js?v=efb9eed693">
-<link rel="modulepreload" href="sounds.js?v=efb9eed693">
-<link rel="modulepreload" href="emblem.js?v=efb9eed693">
-<link rel="modulepreload" href="shown.js?v=efb9eed693">
-<link rel="modulepreload" href="head.js?v=efb9eed693">
-<link rel="modulepreload" href="talk.js?v=efb9eed693">
-<link rel="modulepreload" href="brands.js?v=efb9eed693">
-<link rel="modulepreload" href="field.js?v=efb9eed693">
-<link rel="modulepreload" href="shows.js?v=efb9eed693">
-<link rel="modulepreload" href="write.js?v=efb9eed693">
-<link rel="modulepreload" href="signs.js?v=efb9eed693">
-<link rel="modulepreload" href="loom.js?v=efb9eed693">
-<link rel="modulepreload" href="visit.js?v=efb9eed693">
-<link rel="preload" href="tour.json" as="fetch" crossorigin>
-<script>if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash)</script>
+<link rel="stylesheet" href="portal.css?v=bcac9351b3">
 </head>
 <body>
+<canvas id="glass" aria-hidden="true"></canvas>
 <a class="skip" href="#top">Skip to content</a>
-<header class="nav"><div class="in">
-  <a class="brand" href="#top" aria-label="ANTOPIA, top of the page"><span id="logo"></span></a>
-  <nav aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="careers">Careers</a></nav>
-  <a class="btn get" href="#get">Download</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="win" viewBox="0 0 18 18"><path fill="currentColor" d="M0 0h8.5v8.5H0zM9.5 0H18v8.5H9.5zM0 9.5h8.5V18H0zM9.5 9.5H18V18H9.5z"/></symbol>
+  <symbol id="mac" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></symbol></svg>
+<header class="nav"><div class="bar">
+  <nav aria-label="Pages">
+    <a class="chip" href="news">News</a></nav>
+  <a class="brand" data-quiet href="#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
+  <div class="end"><a class="chip" href="careers">Careers</a><a class="chip dark" href="#get">Download</a>
+    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="careers">Careers</a></span></span></div>
 </div></header>
 
 <main id="top">
 <section class="hero">
-  <h1 class="unseen">ANTOPIA: several coding agents on one project</h1>
-  <div class="land" data-look=".78,.80,.085,0,6"><div class="win" data-tour="after=19&go=in" data-size="1360/800" data-title="The colony page, with three agents at work"></div></div>
+  <h1 data-quiet><b>Put a colony <br>to work.</b></h1>
+  <div class="row">
+  <div class="acts"><a class="pill" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-Setup.exe"><svg><use href="#win"/></svg>Download for Windows</a><!-- When the Mac file is out: <a class="pill" href="..."><svg><use href="#mac"/></svg>Download for Mac</a> --><span class="soft wait" data-quiet><svg><use href="#mac"/></svg>Coming to Mac</span></div>
+  <div class="tabs" role="tablist" aria-label="What it does" data-perch><i class="drop" aria-hidden="true"></i>
+    <button role="tab" data-go="after=19&go=in" data-title="The colony page, with agents at work">Work side by side</button>
+    <button role="tab" data-go="at=2&go=team" data-title="The team page, where agents ask each other">Talk it over</button>
+    <button role="tab" data-go="at=2&go=approvals" data-title="The approvals page">Ask you first</button>
+    <button role="tab" data-go="at=3&go=task/{add coupons}/talk" data-title="A finished task and its conversation">Check the work</button>
+    <button role="tab" data-go="at=9&go=in&see=replay" data-title="The replay of a finished run">Replay it all</button>
+  </div></div>
+  <div class="laptop"><div class="lid" data-perch><i class="cam" aria-hidden="true"></i><div class="win" id="window" role="tabpanel"></div></div><div class="base" aria-hidden="true"><i></i></div></div>
+  <div class="land" data-land="0" aria-hidden="true"></div>
+</section>
+
+<section class="agents in" id="agents">
+  <h2 data-quiet>Bring the agents you have</h2>
+  <ul class="logos" id="logos"></ul>
 </section>
 
 <section class="how in" id="how">
-  <div class="stage"><canvas id="flock" aria-hidden="true"></canvas></div>
-  <div class="steps">
-    <div class="st0"><h2>How a task gets done</h2><p>You describe it once.</p></div>
-    <div><h3>It is split up</h3><p>Each part goes to the agent that suits it, and every agent works in its own copy of the project.</p></div>
-    <div><h3>They talk</h3><p>Whoever is about to change something shared asks the one who depends on it. No one waits for you to pass a message on.</p></div>
-    <div><h3>One stops for you</h3><p>A real decision comes to you as a question with answers to choose from. The others go on.</p></div>
-    <div><h3>Another one checks</h3><p>An agent from a different platform reads the work, and the tests run again after the last change.</p></div>
-    <div><h3>It comes together</h3><p>Parts are merged one at a time, in an order that keeps the project working. A merge can be undone.</p></div>
+  <h2 data-quiet>You say it once</h2>
+  <div class="cards">
+    <article data-perch class="w3"><canvas data-dots="split"></canvas><p><b>It is split up.</b> Each part goes to the agent that suits it, in its own copy of the project.</p></article>
+    <article data-perch class="w3"><canvas data-dots="talk"></canvas><p><b>They talk.</b> Whoever is about to change something shared asks the one who depends on it.</p></article>
+    <article data-perch class="w2"><canvas data-dots="ask"></canvas><p><b>One stops for you.</b> A real decision comes to you as a question. The others go on.</p></article>
+    <article data-perch class="w2"><canvas data-dots="check"></canvas><p><b>Another one checks.</b> An agent from a different platform reads the work, and the tests run again.</p></article>
+    <article data-perch class="w2"><canvas data-dots="join"></canvas><p><b>It comes together.</b> One part at a time, in an order that keeps the project working.</p></article>
   </div>
 </section>
 
-<section class="scene in" id="team">
-  <div class="say"><h2>They ask each other first</h2><p>One room for all of them, whichever company they come from. Read along, or name someone and step in.</p></div>
-  <div class="win" data-tour="at=2&go=team" data-size="1120/740" data-title="The team page"></div>
+<section class="gate in" id="gate">
+  <div class="say"><h2 data-quiet>Nothing gets in until you say so.</h2>
+    <div class="acts"><button class="pill" id="merge" aria-pressed="false">Merge</button><span id="state" role="status">2 parts are waiting</span></div></div>
+  <div class="tray" data-perch><canvas id="tray" aria-hidden="true"></canvas></div>
 </section>
 
-<section class="scene in flip" id="approvals">
-  <div class="say"><h2>You are asked when it matters</h2><p>Work inside an agent’s own copy goes ahead. Whatever sends, installs or leaves that copy waits for you. Every answer is on the record, with how long it took.</p></div>
-  <div class="win" data-tour="at=2&go=approvals" data-size="1120/740" data-title="The approvals page"></div>
+<section class="news in" id="news">
+  <div class="top"><h2 data-quiet>News</h2><a class="chip" href="news">All news</a></div>
+  <div class="tiles" id="newest"></div>
 </section>
 
-<section class="scene in" id="proof">
-  <div class="say"><h2>What it says, beside what happened</h2><p>“All tests pass” is worth little if the code changed afterwards. Here the last edit broke a rule, the tests ran again by themselves, and the work went back before it reached you.</p></div>
-  <div class="win" data-tour="at=3&go=task/{add coupons}/talk" data-size="1120/740" data-title="A finished task and its conversation"></div>
+<section class="faq in" id="faq">
+  <h2 data-quiet>Questions</h2>
+  <div class="list" data-perch>
+    <details name="q"><summary>What do I need?</summary><p>A Windows computer, Git, and at least one agent you are signed in to, such as Claude Code or Codex. ANTOPIA uses the sign-ins you already have and has no account of its own. DeepSeek needs an API key of yours.</p></details>
+    <details name="q"><summary>Where does my project go?</summary><p>It stays on your computer, and so does ANTOPIA. Your agents talk to their own providers, just as they do without it.</p></details>
+    <details name="q"><summary>What does it cost?</summary><p>Your agents use your own plans and keys. The practice project costs nothing: its agents are scripts.</p></details>
+    <details name="q"><summary>What can an agent do without asking?</summary><p>Work inside its own copy: read, edit, run the project’s tests. Whatever sends, installs or leaves that copy waits for you.</p></details>
+    <details name="q"><summary>Why does Windows warn me?</summary><p>The installer is not signed yet, so Windows doesn’t know who made it.</p></details>
+  </div>
 </section>
 
-<section class="scene in flip" id="replay">
-  <div class="say"><h2>Go back to any moment</h2><p>Every step of every agent is on the record. Play the run, or drag along it.</p></div>
-  <div class="win" data-tour="at=9&go=in&see=replay" data-size="1120/740" data-title="The replay of a finished run"></div>
+<section class="get" id="get">
+  <h2 data-quiet>Open, Sesame!</h2>
+  <div class="acts"><a class="pill" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-Setup.exe"><svg><use href="#win"/></svg>Download for Windows<small>300 MB</small></a></div>
+  <div class="land" data-land="1.2" aria-hidden="true"></div>
 </section>
 </main>
-<section class="get0 in" id="get">
-  <img src="carry.webp" width="1760" height="860" alt="Ants carry red sesame seeds into a window, where they make up a picture of an ant">
-  <div><h2>Open, Sesame!</h2>
-    <a class="btn get" id="getit" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-Setup.exe"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M0 0h8.5v8.5H0zM9.5 0H18v8.5H9.5zM0 9.5h8.5V18H0zM9.5 9.5H18V18H9.5z"/></svg>Download for Windows</a>
-    <small>300 MB. Not signed yet, so Windows may ask.</small></div>
-</section>
-
-<footer class="foot"><div class="land l4" data-look=".72,.74,.13,1.2,8"></div><div class="in"><span id="mark2"></span></div></footer>
-<script type="module" src="site.js?v=efb9eed693"></script>
+<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#agents">Agents</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
+<script type="module" src="portal.js?v=bcac9351b3"></script>
 </body>
 </html>

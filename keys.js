@@ -1,5 +1,5 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js?v=efb9eed693'
+import { h } from './core.js?v=bcac9351b3'
 
 export const MAC = /Mac/.test(navigator.platform), ATSTART = MAC ? 'Open when you sign in' : 'Start with Windows'
 const mac = MAC, cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
@@ -9,7 +9,7 @@ export const hint = (s, on) => h`<span class="kh1" aria-hidden="true">${on ? h`<
 export const LIST = [
   ['Anywhere', [['New chat', 'N'], ['What waits for you', 'J'], ['Say what you want', 'V'], ['Go to anything', 'Ctrl K'], ['Hide the sidebar', 'Ctrl B'], ['All shortcuts', '?']]],
   ['A request that waits for you', [['Allow', 'A'], ['Deny', 'D'], ['Later', 'S'], ['Open the task', 'O'], ['Pick an answer', '1 2 3']]],
-  ['On a task', [['Files', 'Ctrl J'], ['Send', 'Enter'], ['New line', 'Shift Enter']]],
+  ['On a task', [['Terminal', 'Ctrl `'], ['Files', 'Ctrl J'], ['Send', 'Enter'], ['New line', 'Shift Enter']]],
   ['Past sessions', [['Move', '← ↑ ↓ →'], ['Open', 'Enter'], ['Back', 'Backspace']]],
 ]
 export const sheet = () => h`<div class="scrim" data-act="shut"><div class="pal glass ksh" role="dialog" aria-label="Keyboard shortcuts"><h2>Keyboard shortcuts</h2><div>${LIST.map(([w, l]) => h`<section><h3>${w}</h3>${l.map(([a, k]) => h`<p><span>${a}</span>${keys(k)}</p>`)}</section>`)}</div></div></div>`

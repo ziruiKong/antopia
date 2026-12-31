@@ -1,11 +1,11 @@
 // Approvals as a console: how long agents waited for each answer, who asked and how risky it was,
 // what may pass without you, and every answer in a log. The parts filter each other.
-import { empty } from './void.js?v=efb9eed693'
-import { badge, clock, day, dur, h, icon, now } from './core.js?v=efb9eed693'
-import { S, agent, all, mark, median, midnight, queue } from './store.js?v=efb9eed693'
-import { projects } from './start.js?v=efb9eed693'
-import { sigil } from './sigil.js?v=efb9eed693'
-import { dots, field, figure, mini } from './dots.js?v=efb9eed693'
+import { empty } from './void.js?v=bcac9351b3'
+import { badge, clock, day, dur, h, icon, now, waits } from './core.js?v=bcac9351b3'
+import { S, agent, all, mark, median, midnight, queue } from './store.js?v=bcac9351b3'
+import { projects } from './start.js?v=bcac9351b3'
+import { sigil } from './sigil.js?v=bcac9351b3'
+import { dots, field, figure, mini } from './dots.js?v=bcac9351b3'
 
 export const G = { only: 'all', span: 'all', repo: '', cell: '', hit: null, pin: 0, max: 60, w: 900 }
 export const lowOnes = () => queue().filter(x => x.kind === 'permission' && x.p.risk?.level === 'low')
@@ -39,7 +39,11 @@ function chart(rows) {
   const asked = l.filter(r => r.via !== 'rule').map(r => r.waited_s), m = median(asked), hit = l.findIndex(r => r.t === G.pin)
   const marks = []
   l.forEach((r, i) => { const k = day(r.t), p = l[i - 1]; if (!p || day(p.t) !== k || (i - (marks.at(-1)?.i ?? -99)) * step > 120) marks.push({ i, w: p && day(p.t) === k || r.t >= midnight() ? clock(r.t) : k }) })
-  const ok = marks.filter((a, i) => !i || (a.i - marks[i - 1].i) * step > 46)
+  const ok = []
+  for (const a of marks) {
+    const previous = ok.at(-1)
+    if (!previous || (a.i - previous.i) * step >= (a.w.length + previous.w.length) * 3.5 + 8) ok.push(a)
+  }
   // One answer as its columns of points.
   const stack = (r, i, dim) => { const rule = r.via === 'rule', v = rule ? 1 : r.waited_s || 1, k = Math.max(1, Math.min(3, Math.floor(step / 7.6))), p = 7.4, n = rule ? 1 : Math.max(1, Math.round((H - PAD[3] - y(v)) / p)); return Array.from({ length: rule ? 1 : k }, (_, c) => ({ x: x(i) + (rule ? 0 : c - (k - 1) / 2) * p, n, tone: (rule ? 'usual' : riskOf(r) === 'high' || r.choice === 'deny' ? 'bad' : 'rev') + (dim ? ' dim' : '') })) }
   now1 = { l, x, stack }
@@ -104,9 +108,9 @@ export function gate() {
       <div class="glide seg" role="group" aria-label="Period">${[['day', 'Today'], ['week', '7 days'], ['all', 'All']].map(([k, w]) => h`<button data-act="gatespan" data-v="${k}" aria-pressed="${G.span === k}">${w}</button>`)}</div>
       ${G.cell ? h`<button class="gch add" data-act="gatecell" data-v="${G.cell}">${mark(G.cell.split('|')[0])}${RISK.find(r => r[0] === G.cell.split('|')[1])[1]}${icon('x')}</button>` : ''}
       <span class="push row">${low.length > 1 ? h`<button class="btn go" data-act="allowlow">Allow ${low.length} low-risk</button>` : ''}</span></header>
-    ${!raw ? h`<p class="mute">Loading…</p>` : !raw.length ? empty({ k: 'gate', part: true, title: 'No answers yet', text: 'The first request from an agent starts the record.' }) : h`<section class="ga1">
+    ${!raw ? waits() : !raw.length ? empty({ k: 'gate', part: true, title: 'No answers yet', text: 'The first request from an agent starts the record.' }) : h`<section class="ga1">
       <dl class="ga2">${stat('Answers', rows.length, up(into).map(n => ({ n, tone: 'rev' })))}${stat('By rule', `${per(ruled)}%`, share(ruled, 'rev'), `${ruled} passed without you`)}${stat('Median wait', dur(median(waits)) || '0s', up(wide).map((n, i) => ({ n, tone: i === mid ? 'rev' : 'rest' })), 'All waits, from one second to the longest')}${stat('Longest wait', dur(Math.max(0, ...waits)) || '0s', Array.from({ length: N }, (_, i) => ({ n: long[i] == null ? 0 : Math.max(1, Math.round((lg(long[i]) + 1) / N * 5)), tone: i ? 'rest' : 'rev' })), 'The longest waits, side by side')}${stat('Denied', deny, share(deny, 'bad'), `${per(deny)}% of all`)}</dl>
-      <div class="ga3"><div><h2>Time each agent waited<span class="gkey"><i></i>You answered<i class="high"></i>High risk or denied<i class="by"></i>By rule${asked.length > 2 ? h`<i class="mid"></i>Median` : ''}</span></h2>${rows.length ? chart(rows) : h`<p class="mute" style="padding:30px 0">Nothing in this period.</p>`}</div><div><h2>Platform and risk</h2>${matrix()}</div></div></section>
+      <div class="ga3"><div><h2>Time each agent waited<span class="gkey"><span><i></i>You answered</span><span><i class="high"></i>High risk or denied</span><span><i class="by"></i>By rule</span>${asked.length > 2 ? h`<span><i class="mid"></i>Median</span>` : ''}</span></h2>${rows.length ? chart(rows) : h`<p class="mute" style="padding:30px 0">Nothing in this period.</p>`}</div><div><h2>Platform and risk</h2>${matrix()}</div></div></section>
     <section class="ga1"><h2 class="ga9">Passes without asking</h2>${rules(ps.filter(([p]) => !G.repo || p === G.repo))}</section>
     <section class="ga1 glog"><header><h2>Log</h2><div class="glide seg">${[['all', 'All'], ['asked', 'You'], ['rule', 'By rule'], ['denied', 'Denied'], ['reviews', 'Reviews']].map(([k, w]) => h`<button data-act="gatesee" data-v="${k}" aria-pressed="${G.only === k}">${w}</button>`)}</div><span class="push mute num">${list.length}</span></header>
       <div class="glr gh1"><span>Time</span><span>Agent</span><span>Request</span><span>Risk</span><span>Answer</span><span>Waited</span></div>

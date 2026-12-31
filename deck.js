@@ -1,9 +1,9 @@
 // Slides, documents, PDFs and pages, drawn here from what the file says. Sizes are shares of the slide's
 // width, so a thumbnail and a full screen are the same drawing. Close to the original, not the same.
-import { h, icon, loader, many } from './core.js?v=efb9eed693'
-import { md } from './mdown.js?v=efb9eed693'
-import { page2 } from './preview.js?v=efb9eed693'
-import { changed } from './store.js?v=efb9eed693'
+import { h, icon, loader, many } from './core.js?v=bcac9351b3'
+import { md } from './mdown.js?v=bcac9351b3'
+import { page2 } from './preview.js?v=bcac9351b3'
+import { changed } from './store.js?v=bcac9351b3'
 
 export const K1 = { at: {}, src: {}, size: {}, full: {} }
 const u = n => (+n || 0) + 'cqw'
