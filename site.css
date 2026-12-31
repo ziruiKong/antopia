@@ -96,3 +96,5 @@ h2{font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.036em;font
 .nav nav a{white-space:nowrap}
 @media(max-width:1000px){.get0{display:flex;flex-direction:column;gap:34px}.get0 img{order:1}.get0>div{position:static;width:auto}}
 @media(max-width:560px){.nav nav a.go{display:none}}
+/* The page's own scrollbar: a plain red block, no arrows, no track. */
+html::-webkit-scrollbar{width:10px;background:var(--bg)}html::-webkit-scrollbar-button{display:none}html::-webkit-scrollbar-track,html::-webkit-scrollbar-corner{background:var(--bg)}html::-webkit-scrollbar-thumb{min-height:56px;background:#e0142d}html::-webkit-scrollbar-thumb:hover{background:#b90f24}html::-webkit-scrollbar-thumb:active{background:#1b1916}@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#e0142d var(--bg)}}
