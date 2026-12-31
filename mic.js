@@ -1,14 +1,14 @@
 // Speaking instead of typing. The words appear in the message box while you talk; a model on this computer writes them (ear.py).
-import { h, post, raw, toast } from './core.js?v=57a86d63bd'
-import { S, changed, taps } from './store.js?v=57a86d63bd'
-import { hush } from './voice.js?v=57a86d63bd'
+import { h, post, raw, toast } from './core.js?v=84b3e4f361'
+import { S, changed, taps } from './store.js?v=84b3e4f361'
+import { hush } from './voice.js?v=84b3e4f361'
 
 export const HOLD = 320
 export const STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i
 const TALK = 'talkbox'         // the sheet of the button on every page (sayit.js)
 
 const RATE = 16000, M = { on: '', ask: '', level: [] }
-let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = '', press = 0, held = false, go = false, eat = 0, still = 0, said1 = false
+let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = '', press = 0, held = false, go = false, eat = 0, still = 0, said1 = false, floor = .004, bits = []
 const MIC = raw('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg>')
 
 /** The button in every message box. The first press says what it takes, if listening is not here yet. */
@@ -23,6 +23,8 @@ export function mic(field) {
   return h`<button type="button" class="mic9" data-k="mic" data-act="mic" data-v="${field}" aria-label="Speak" title="Press to dictate. Hold to say it and have it done">${MIC}</button>`
 }
 const glue = (a, b) => !a || !b || /[\s\u3000-\u9fff\uff00-\uffef]$/.test(a) || /^[\s\u3000-\u9fff\uff00-\uffef,.!?;:]/.test(b) ? a + b : a + ' ' + b
+/** Two pieces with a pause between them: in Chinese that is a comma, if nothing else was heard there. */
+const join = (a, b) => /[\u3400-\u9fff]$/.test(a) && /^[\u3400-\u9fffA-Za-z0-9]/.test(b) ? a + '，' + b : glue(a, b)
 function show(field) {
   const el = document.getElementById(field)
   if (!el) return end()
@@ -31,7 +33,7 @@ function show(field) {
     const i = el.selectionStart ?? el.value.length        // you typed in between: go on from there
     before = el.value.slice(0, i); after = el.value.slice(i); done = ''
   }
-  const text = glue(before, glue(done, live))
+  const text = glue(before, join(done, live))
   if (text + after === el.value) return
   el.value = last = text + after
   el.setSelectionRange(text.length, text.length); el.dispatchEvent(new Event('input', { bubbles: true })); el.scrollTop = el.scrollHeight
@@ -39,21 +41,40 @@ function show(field) {
 const pack = l => { const n = l.reduce((a, x) => a + x.length, 0), b = new Int16Array(n); let i = 0; for (const x of l) { b.set(x, i); i += x.length } return b }
 function b64(a) { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }
 const hear = async l => (await post('hear', { sound: b64(pack(l)), ...(task ? { task } : {}) })).text
+/** A piece that is complete: without the noises between the words, or as an order. */
+const heard = l => post('hear', { sound: b64(pack(l)), last: true, ...(task ? { task } : {}) })
+function order(d, field) {
+  live = ''
+  if (d === 'line') { bits.push(done); done = done.trimEnd() + '\n' } else if (d === 'undo') done = bits.pop() ?? ''
+  else if (d === 'clear') { bits = []; done = before = after = '' } else if (d === 'send') { go = true; M.wait = field; end() }
+}
 /** One piece at a time: what is finished first, otherwise what has been said so far. */
 async function work(field) {
   if (busy) return
   busy = true
   try {
     for (let seen = 0; queue.length || M.on === field;) {
-      if (queue.length) { const l = queue.shift(), t = await hear(l); live = ''; done = glue(done, t); seen = 0; show(field); live = '' }
+      if (queue.length) { const r = await heard(queue.shift()), t = r.text; live = ''; if (r.do) order(r.do, field); else if (t) { bits.push(done); done = join(done, t) } seen = 0; show(field); live = '' }
       else if (spoke && size - seen > RATE * .35 || size < seen) { seen = size; const t = await hear([...cur]); if (!queue.length) { live = t; show(field) } }
       else await new Promise(r => setTimeout(r, 80))
     }
   } catch (e) { toast(e.message, true); end(true); go = false }
+  await tidied(field)
   busy = false
   M.wait = ''
   if (go) { go = false; carry(field) } else if (field === TALK) tap({ type: 'mic' })
   changed()
+}
+/** If you chose that: what you said is written the way you would have typed it. One press brings your own words back. */
+async function tidied(field) {
+  const said = done.trim(), el = document.getElementById(field)
+  if (!S.settings.ear?.tidy || field === TALK || said.length < 12 || !el || el.value !== last) return
+  M.wait = field; changed()
+  const r = await post('tidy', { text: said }).catch(e => { toast(e.message, true) })
+  if (!r?.text || r.text === said || el.value !== last) return
+  const put = t => { el.value = last = glue(before, t) + after; el.dispatchEvent(new Event('input', { bubbles: true })) }, was = done
+  done = r.text; put(done)
+  if (!go) toast('Tidied up', false, ['Undo', () => { if (el.isConnected && el.value === last) put(was) }])
 }
 /** You let go: what you said is sent, the way Enter sends it. "Stop" stops the agent instead. */
 async function carry(field) {
@@ -92,10 +113,12 @@ function took(f) {
   for (let i = 0; i < n; i++) { const p = i * k, q = p | 0, v = f[q] + ((f[q + 1] ?? f[q]) - f[q]) * (p - q); sum += v * v; a[i] = Math.max(-1, Math.min(1, v)) * 32767 }
   const loud = Math.sqrt(sum / n); M.level.push(loud); if (M.level.length > 13) M.level.shift(); paint()
   cur.push(a); size += n
-  if (loud > .011) { spoke = said1 = true; quiet = still = 0 } else { quiet += n / RATE; still += n / RATE }
+  // What the room sounds like when nobody speaks is learnt, so that a quiet microphone and a loud room both work.
+  floor = loud < floor ? floor * .7 + loud * .3 : Math.min(.02, floor * 1.004 + .000002)
+  if (loud > Math.min(.03, Math.max(.0045, floor * 2.6))) { spoke = said1 = true; quiet = still = 0 } else { quiet += n / RATE; still += n / RATE }
   if (M.self && !said1 && still > 9) return tap({ type: 'mic', empty: true })       // it began to listen by itself, and nobody spoke
   if (!spoke && size > RATE * .6) while (size > RATE * .4) size -= cur.shift().length      // silence before the first word is not worth keeping
-  if (spoke && (quiet > .75 || size > RATE * 14)) cut()
+  if (spoke && (quiet > (+localStorage.micpause || .75) || size > RATE * 14)) cut()
 }
 /** What it hears, as points. */
 function paint() {
@@ -107,7 +130,7 @@ function paint() {
 const shut = () => { node?.disconnect(); stream?.getTracks().forEach(t => t.stop()); ctx?.close(); ctx = stream = node = null }
 /** The microphone, or a word on why there is none. */
 async function open1() {
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(localStorage.micdev ? { deviceId: { ideal: localStorage.micdev } } : {}), channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
   catch (e) { toast(e.name === 'NotFoundError' ? 'No microphone was found' : 'The browser may not use the microphone. Allow it next to the address, then press again', true); return false }
   while (busy) await new Promise(r => setTimeout(r, 60))
   ctx = new AudioContext({ sampleRate: RATE }); await ctx.resume()
@@ -134,7 +157,7 @@ async function begin(field, hold, self) {
   if (!el || !await open1()) return
   if (hold && !held) return shut()              // you had let go before it could listen
   const i = el.selectionStart ?? el.value.length
-  before = el.value.slice(0, i); after = el.value.slice(i); last = el.value; done = live = ''; task = el.dataset.task || ''
+  before = el.value.slice(0, i); after = el.value.slice(i); last = el.value; done = live = ''; bits = []; task = el.dataset.task || ''; if (S.settings.ear?.tidy && field !== TALK) post('tidy', { text: '' }).catch(() => { })
   still = 0; said1 = false; M.self = self; M.on = field; changed(); el.focus(); post('hear', { sound: '' }).catch(() => { }); work(field)
 }
 // The model takes a moment to wake, so it is woken when the pointer comes near.
@@ -153,6 +176,26 @@ function letGo(sent) {
   held = false; eat = performance.now()
   if (M.on) { go = sent; M.wait = sent ? M.on : ''; end(!sent) } else changed()
 }
+/** A key of your choice does the same from anywhere on the page: a tap to dictate, held to say it and have it done. */
+export const MICKEYS = [['', 'None'], ['ControlRight', 'Right Ctrl'], ['AltRight', 'Right Alt'], ['F2', 'F2'], ['F9', 'F9']]
+const mickey = () => localStorage.mickey ?? 'ControlRight'
+let keyed = 0
+const near1 = () => { const l = [...document.querySelectorAll('.mic9[data-act="mic"]')].filter(b => b.offsetParent), a = document.activeElement?.id; return (l.find(b => b.dataset.v === a) || l.find(b => b.dataset.v !== TALK))?.dataset.v }
+addEventListener('keydown', e => {
+  if (e.code !== mickey()) { if (keyed) { clearTimeout(press); press = 0; keyed = 0; if (held) { held = false; end(true) } } return }
+  if (e.repeat || !S.ear?.ready) return
+  if (e.code.startsWith('F')) e.preventDefault()
+  const f = M.on || near1(); if (!f) return
+  keyed = performance.now()
+  if (!M.on) press = setTimeout(() => { held = true; begin(f, true) }, HOLD)
+}, true)
+addEventListener('keyup', e => {
+  if (e.code !== mickey() || !keyed) return
+  e.preventDefault(); keyed = 0
+  if (held) return letGo(true)
+  clearTimeout(press); press = 0
+  if (M.on) end(); else { const f = near1(); if (f) begin(f) }
+}, true)
 addEventListener('pointerup', () => letGo(true))
 addEventListener('pointercancel', () => letGo(false))
 addEventListener('blur', () => letGo(false))

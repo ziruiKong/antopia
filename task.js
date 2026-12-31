@@ -1,20 +1,20 @@
 // One task: what it claims beside what was recorded, then the change itself.
-import { empty, fresh } from './void.js?v=57a86d63bd'
-import { glyph } from './dots.js?v=57a86d63bd'
-import { fileList, filesPage } from './shown.js?v=57a86d63bd'
-import { hint } from './keys.js?v=57a86d63bd'
-import { head } from './head.js?v=57a86d63bd'
-import { run } from './run.js?v=57a86d63bd'
-import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold, waits } from './core.js?v=57a86d63bd'
-import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=57a86d63bd'
-import { gate } from './auto.js?v=57a86d63bd'
-import { code, hand } from './floor.js?v=57a86d63bd'
-import { projects } from './start.js?v=57a86d63bd'
-import { sigil } from './sigil.js?v=57a86d63bd'
-import { isMade, look } from './made.js?v=57a86d63bd'
-import { text } from './files.js?v=57a86d63bd'
-import { talk } from './talk.js?v=57a86d63bd'
-import { waterfall } from './trace.js?v=57a86d63bd'
+import { empty, fresh } from './void.js?v=84b3e4f361'
+import { glyph } from './dots.js?v=84b3e4f361'
+import { fileList, filesPage } from './shown.js?v=84b3e4f361'
+import { hint } from './keys.js?v=84b3e4f361'
+import { head } from './head.js?v=84b3e4f361'
+import { run } from './run.js?v=84b3e4f361'
+import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold, waits } from './core.js?v=84b3e4f361'
+import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=84b3e4f361'
+import { gate } from './auto.js?v=84b3e4f361'
+import { code, hand } from './floor.js?v=84b3e4f361'
+import { projects } from './start.js?v=84b3e4f361'
+import { sigil } from './sigil.js?v=84b3e4f361'
+import { isMade, look } from './made.js?v=84b3e4f361'
+import { text } from './files.js?v=84b3e4f361'
+import { talk } from './talk.js?v=84b3e4f361'
+import { waterfall } from './trace.js?v=84b3e4f361'
 
 export const R = { shut: {}, note: null }
 
@@ -28,10 +28,10 @@ export function task(id, tab) {
   const closed = ['merged', 'discarded'].includes(t.state)
   return h`<div class="page" data-k="task${id}">
     ${head({ k: id, title: t.title, who: face(t, true), state: h`<span class="sta1 ${t.pending.length ? 'waiting' : t.undone ? 'discarded' : t.state}">${t.undone ? icon('undo') : sign(t)}${t.resume_at ? `Goes on at ${resetTime(t.resume_at)}` : t.pending.length ? 'Needs you' : t.undone ? 'Merge undone' : STATE[t.state]}</span>`,
-      facts: [S.tasks[t.lead] && h`<a href="#/task/${t.lead}/talk" title="Takes a part of this task">${icon('up1')}<span class="cut">${S.tasks[t.lead].title}</span></a>`, of(t), t.engine === 'demo' && !/practice/i.test(t.repo_name) && practice(t)],
+      facts: [S.tasks[t.lead] && h`<a href="#/task/${t.lead}/talk" title="This task is one part of it">${icon('up1')}<span class="cut">Part of ${S.tasks[t.lead].title}</span></a>`, S.tasks[t.aside] && h`<a href="#/task/${t.aside}/talk" title="You left that conversation for this one">${icon('aside')}<span class="cut">Side chat of ${S.tasks[t.aside].title}</span></a>`, of(t), t.engine === 'demo' && !/practice/i.test(t.repo_name) && practice(t)],
       time: !closed && t.state !== 'queued' ? dur(spent(t, 'running')) : '',
       tabs: t.state === 'queued' ? '' : [['talk', 'chat', 'Conversation'], ['run', 'tasks', 'Run'], ['files', 'file', 'Files'], ['review', 'eye', 'Review'], ['trace', 'trace', 'Trace']].map(([k, ic, w]) => h`<button aria-pressed="${tab === k}" data-act="tab" data-id="${id}" data-v="${k}">${icon(ic)}${w}${k === 'files' && fileList(t).length ? h`<small class="num">${fileList(t).length}</small>` : ''}</button>`),
-      acts: h`${hand(t, true)}${t.state === 'running' && tab !== 'talk' ? h`<button class="hib" data-act="stop" data-id="${id}" data-tip="Stop" aria-label="Stop">${icon('stop')}</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}" data-quiet="1">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="hib" data-act="undo" data-id="${id}" data-tip="Undo the merge" aria-label="Undo the merge">${icon('undo')}</button>` : ''}` })}
+      acts: h`${backTo(t)}${S.terms && !t.lead && t.state !== 'queued' ? h`<button class="hib" data-act="asidenew" data-id="${id}" data-tip="Side chat" aria-label="New side chat">${icon('aside')}</button>` : ''}${hand(t, true)}${t.state === 'running' && tab !== 'talk' ? h`<button class="hib" data-act="stop" data-id="${id}" data-tip="Stop" aria-label="Stop">${icon('stop')}</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}" data-quiet="1">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="hib" data-act="undo" data-id="${id}" data-tip="Undo the merge" aria-label="Undo the merge">${icon('undo')}</button>` : ''}` })}
     ${t.state === 'waiting' && tab !== 'talk' ? h`<div class="banner">${icon('lock')}<span style="flex:1">${t.call} has been stopped for ${since(t.pending[0]?.t || now())}.</span><a class="btn" href="#/" data-act="focus" data-key="${t.pending[0]?.id}">Answer</a></div>` : ''}
     ${tab === 'talk' ? '' : broke(t)}
     ${tab === 'files' ? '' : gate(t)}
@@ -40,6 +40,9 @@ export function task(id, tab) {
     ${!f ? waits() : tab === 'trace' ? h`${sinceSeen(t, f)}${waterfall(f.spans, ['running', 'waiting'].includes(t.state), t)}` : tab === 'run' ? run(t, f) : tab === 'talk' ? talk(t, f) : tab === 'files' ? filesPage(t) : review(t, f, d)}`}
   </div>`
 }
+
+/** A side chat ends with its result back where it began. */
+const backTo = t => { const up = S.tasks[t.aside]; return !up || ['merged', 'discarded'].includes(up.state) || !['review', 'stopped', 'failed'].includes(t.state) ? '' : h`<button class="btn ${t.brought ? 'quiet' : 'go'}" data-act="asideback" data-id="${t.id}" title="Its answer and files go to ${up.title}">${t.brought ? 'Bring back again' : 'Bring back'}</button>` }
 
 /** Work that stopped short: the same broken trail of points as when the connection is lost, with the way on in its gap. */
 export function broke(t) {
@@ -172,11 +175,12 @@ function decide(t, f, ev, files) {
   if (S.clash?.id === t.id) return h`<div class="decide clash" data-k="clash" role="alert"><p><b>${S.clash.files.join(', ')}</b> changed on ${t.base_branch} too. Your project was not touched.</p><button class="btn go" data-act="settle" data-id="${t.id}">Let ${t.call} settle it</button><button class="btn" data-act="noclash">Not now</button></div>`
   const bad = ev.verdict === 'failed'
   if (!files.length) return h`<div class="decide"><button class="btn go" data-act="discard" data-id="${t.id}" data-quiet="1">Close task</button><a class="btn" href="#/task/${t.id}/talk">Reply</a></div>`
-  return h`<div class="decide" data-k="decide">
-    ${bad || n ? h`<button class="btn go" data-act="back" data-id="${t.id}">Send back with ${[bad && 'the failure', n && many(n, 'note')].filter(Boolean).join(' and ')}</button>` : ''}
-    <button class="btn ${bad || n ? '' : 'go'} ${sure ? '' : 'hold'}" data-act="merge" data-id="${t.id}" data-hold="${sure ? '' : 1}">${sure ? `Merge into ${t.base_branch}` : 'Hold to merge without proof'}</button>
-    ${bad || n ? '' : h`<button class="btn" data-act="back" data-id="${t.id}">Send back</button>`}
-    ${t.engine === 'demo' || !thinker('', t.engine) ? '' : h`<button class="btn quiet" data-act="second" data-id="${t.id}" ${R.second === t.id ? 'disabled' : ''}>${R.second === t.id ? 'Reviewing…' : 'Get a second opinion'}</button>`}
-    <span class="mute small">${read < files.length ? `${many(files.length - read, 'file')} not marked as read` : 'You have read every file'}</span>
-    <button class="btn quiet danger hold push" data-act="discard" data-id="${t.id}" data-hold="1" title="Hold the button. The work is closed and leaves the project untouched">Hold to discard</button></div>`
+  const back = bad || n, up = S.tasks[t.aside], side = up && !['merged', 'discarded'].includes(up.state)
+  return h`<div class="decide dcd" data-k="decide">
+    <button class="dc1 hold" data-act="discard" data-id="${t.id}" data-hold="1" data-tip="Hold to discard. The project stays as it is">Discard</button>
+    <span class="dc2" data-tip="${read < files.length ? `${many(files.length - read, 'file')} not marked as read` : 'You have read every file'}"><i style="--p:${Math.round(read / files.length * 100)}%"></i>${read} of ${files.length} read</span>
+    ${t.engine === 'demo' || !thinker('', t.engine) ? '' : h`<button class="dc1" data-act="second" data-id="${t.id}" ${R.second === t.id ? 'disabled' : ''}>${R.second === t.id ? 'Reviewing…' : 'Second opinion'}</button>`}
+    ${back ? '' : h`<button class="dc1" data-act="back" data-id="${t.id}">Send back</button>`}
+    ${side ? '' : h`<button class="${back ? 'dc1' : 'dc3'} ${sure ? '' : 'hold'}" data-act="merge" data-id="${t.id}" data-hold="${sure ? '' : 1}" data-tip="${sure ? `Into ${t.base_branch}` : 'No test shows that it works. Hold to merge all the same'}">${sure ? 'Merge' : 'Merge unproven'}</button>`}
+    ${back ? h`<button class="dc3" data-act="back" data-id="${t.id}" data-tip="With ${[bad && 'the failure', n && many(n, 'note')].filter(Boolean).join(' and ')}">Send back</button>` : side ? h`<button class="dc3" data-act="asideback" data-id="${t.id}" data-tip="To ${up.title}">Bring back</button>` : ''}</div>`
 }

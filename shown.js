@@ -1,7 +1,7 @@
 // Everything a conversation or a task made: the list on the left, and on the right the one you picked, drawn at once.
-import { count, grew, h, icon } from './core.js?v=57a86d63bd'
-import { WORD, isMade, thumbs, what } from './made.js?v=57a86d63bd'
-import { F, body1, sort, text, tools1, tree } from './files.js?v=57a86d63bd'
+import { count, grew, h, icon } from './core.js?v=84b3e4f361'
+import { WORD, isMade, thumbs, what } from './made.js?v=84b3e4f361'
+import { F, body1, sort, text, tools1, tree } from './files.js?v=84b3e4f361'
 
 const base = p => p.slice(p.lastIndexOf('/') + 1), ext = p => base(p).includes('.') ? base(p).split('.').pop().toLowerCase() : ''
 /** What this task changed, then what the conversation before it made. */

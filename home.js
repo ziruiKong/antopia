@@ -1,26 +1,26 @@
-import { pixel } from './pixel.js?v=57a86d63bd'
+import { sign } from './viewsigns.js?v=84b3e4f361'
 // The colony: what needs you now, what everyone has been doing, all the work.
-import { tree } from './tree.js?v=57a86d63bd'
-import { activity } from './view.js?v=57a86d63bd'
-import { parting, showing } from './crew1.js?v=57a86d63bd'
-import { projects } from './start.js?v=57a86d63bd'
-import { sigil } from './sigil.js?v=57a86d63bd'
-import { onto } from './onto.js?v=57a86d63bd'
-import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=57a86d63bd'
-import { brief } from './now.js?v=57a86d63bd'
-import { floor, states } from './floor.js?v=57a86d63bd'
-import { recap } from './recap.js?v=57a86d63bd'
-import { road } from './road.js?v=57a86d63bd'
-import { together } from './share.js?v=57a86d63bd'
-import { graph, sw } from './graph.js?v=57a86d63bd'
-import { relay } from './relay.js?v=57a86d63bd'
-import { replay } from './replay.js?v=57a86d63bd'
-import { scripted } from './skills.js?v=57a86d63bd'
-import { stream } from './stream.js?v=57a86d63bd'
-import { group } from './swarm.js?v=57a86d63bd'
-import { proof, stops, threads, where } from './flow.js?v=57a86d63bd'
-import { hint } from './keys.js?v=57a86d63bd'
-import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=57a86d63bd'
+import { tree } from './tree.js?v=84b3e4f361'
+import { activity } from './view.js?v=84b3e4f361'
+import { parting, showing } from './crew1.js?v=84b3e4f361'
+import { projects } from './start.js?v=84b3e4f361'
+import { sigil } from './sigil.js?v=84b3e4f361'
+import { onto } from './onto.js?v=84b3e4f361'
+import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=84b3e4f361'
+import { brief } from './now.js?v=84b3e4f361'
+import { floor, states } from './floor.js?v=84b3e4f361'
+import { recap } from './recap.js?v=84b3e4f361'
+import { road } from './road.js?v=84b3e4f361'
+import { together } from './share.js?v=84b3e4f361'
+import { graph, sw } from './graph.js?v=84b3e4f361'
+import { relay } from './relay.js?v=84b3e4f361'
+import { replay } from './replay.js?v=84b3e4f361'
+import { scripted } from './skills.js?v=84b3e4f361'
+import { stream } from './stream.js?v=84b3e4f361'
+import { group } from './swarm.js?v=84b3e4f361'
+import { proof, stops, threads, where } from './flow.js?v=84b3e4f361'
+import { hint } from './keys.js?v=84b3e4f361'
+import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=84b3e4f361'
 
 export function home() {
   const page = pages()
@@ -32,7 +32,7 @@ function pages() {
   if (!tasks.length && !sw() && !S.settings.repos.includes(S.scope)) return empty()
   const now_ = current(), away = S.scope && now_.cur && now_.cur.t.repo !== S.scope, cur = away ? null : now_.cur, rest = away ? [] : now_.rest
   const see = localStorage.see, view = !tasks.length && see !== 'graph' ? 'live' : [...VIEWS, ...TASKS].some(v => v[0] === see) ? see : 'live', inTasks = TASKS.some(v => v[0] === view), w = view === 'flow' && where()
-  const head = h`<header class="bar1">${where1()}<div class="glide under vw1" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}" title="${name}">${pixel(k)}<span>${name}</span></button>`)}</div><span class="push row">${states()}${together(S.scope)}</span></header>
+  const head = h`<header class="bar1">${where1()}<div class="glide under vw1" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}" title="${name}">${sign(k)}<span>${name}</span></button>`)}</div><span class="push row">${states()}${together(S.scope)}</span></header>
     ${inTasks ? h`<div class="glide seg kinds" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}">${icon(ic)}${name}</button>`)}</div>${figures(tasks)}${sieve(tasks)}` : ''}`, show = inTasks ? kept(tasks) : tasks
   if (view === 'live') return h`<div class="page wide">${head}${recap()}<div class="rise" data-k="v-live">${floor()}</div></div>`
   if (view === 'activity') return h`<div class="page wide">${head}<div class="rise" data-k="v-activity">${activity()}</div></div>`

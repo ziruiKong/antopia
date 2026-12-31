@@ -1,11 +1,11 @@
 // How a turn went, as it goes: its own words, and between them one line for each stretch of small steps, the pictures it
 // looked at, a command that took long on a line of its own. What is under way is laid open; the rest opens on a press.
-import { dur, grew, h, icon, md, now } from './core.js?v=57a86d63bd'
-import { S } from './store.js?v=57a86d63bd'
-import { edited } from './floor.js?v=57a86d63bd'
-import { ownWords } from './run.js?v=57a86d63bd'
-import { peek } from './peek.js?v=57a86d63bd'
-import { GONE } from './made.js?v=57a86d63bd'
+import { dur, grew, h, icon, md, now } from './core.js?v=84b3e4f361'
+import { S } from './store.js?v=84b3e4f361'
+import { edited } from './floor.js?v=84b3e4f361'
+import { ownWords } from './run.js?v=84b3e4f361'
+import { peek } from './peek.js?v=84b3e4f361'
+import { GONE } from './made.js?v=84b3e4f361'
 
 const WHO = { help: 'swarm', team: 'chat', you: 'ask', brief: 'file', note: 'star', desk: 'eye' }
 const LONG = 20, PIC = /\.(png|jpe?g|gif|webp|svg)$/i
@@ -45,7 +45,7 @@ export function course(t, ss, inner, busy) {
     const sign = on ? h`<i class="spin"></i>` : icon(p.k === 'one' ? WHO[g.k] || 'check' : p.k === 'long' ? bad ? 'x' : 'check' : bad ? 'x' : { look: 'search', edit: 'pen', test: 'check', run: 'terminal', web: 'globe', page: 'globe', draw: 'image' }[p.l.at(-1).k] || 'plug')
     const name = p.k === 'one' ? h`<span class="cut">${g.title}${g.said && g.said !== g.title ? h`<small>${g.said}</small>` : ''}</span>` : p.k === 'long' ? h`<span class="cut" title="${g.l[0].label}">${g.said || g.l[0].why || g.l[0].label.split('\n')[0]}</span>` : h`<span class="cut">${words(p.l)}</span>${add + del ? grew(add, del) : ''}`
     return h`<div class="cz3 ${on ? 'on' : ''} ${bad ? 'bad' : ''} ${p.k === 'long' ? 'long' : ''}" data-k="${p.id}"><button data-act="wide" data-id="${id}" aria-expanded="${!!open}">${sign}${name}${icon('right')}<span class="num cz4">${p.k === 'long' && !on ? `${bad ? 'Failed' : 'Done'} · ${dur(el)}` : el >= 1 ? dur(el) : ''}</span></button>
-      ${pics.length ? h`<div class="cz5" data-k="pics">${pics.map(s => h`<button data-act="${s.pic ? 'zoompic' : 'file'}" data-id="${t.id}" data-path="${s.label}" data-k="${s.id}" aria-label="Open ${base(s.label)}"><img src="${s.pic ? `/api/att?id=${s.pic.id}` : `/api/picture?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(s.label)}`}" alt="" loading="lazy" data-pic="${t.id + s.label}"></button>`)}</div>` : ''}
+      ${pics.length ? h`<div class="cz5" data-k="pics">${pics.map(s => { const at = s.pic ? `/api/upload?id=${s.pic.id}` : `/api/picture?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(s.label)}`; return h`<a href="${at}" target="_blank" data-k="${s.id}" title="${base(s.label)}"><img src="${at}" alt="${base(s.label)}" loading="lazy" data-pic="${t.id + s.label}"></a>` })}</div>` : ''}
       ${!open && (on || busy && i === l.length - 1 || g.k === 'help') ? peek(t, g, g.in || g.l) : ''}
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? p.l.map(x => inner(x, x.in || x.l)) : ''}</div></div></div>`
   })}</div>`

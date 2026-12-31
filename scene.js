@@ -1,13 +1,13 @@
 // An old conversation through the same eyes as a colony: its agent and the helpers it sent out,
 // drawn by the very views a project has. While one is drawn, it stands in for the project's own tasks.
-import { empty } from './void.js?v=57a86d63bd'
-import { day, dur, get, h, icon, many, plainly, raw, unfold, waits } from './core.js?v=57a86d63bd'
-import { S, agent, changed, mark, usable } from './store.js?v=57a86d63bd'
-import { desks1 } from './floor.js?v=57a86d63bd'
-import { graph, paintGraph, send } from './graph.js?v=57a86d63bd'
-import { paintTree } from './tree.js?v=57a86d63bd'
-import { relay, paintRelay } from './relay.js?v=57a86d63bd'
-import { replay, paintReplay, Y } from './replay.js?v=57a86d63bd'
+import { empty } from './void.js?v=84b3e4f361'
+import { day, dur, get, h, icon, many, plainly, raw, unfold, waits } from './core.js?v=84b3e4f361'
+import { S, agent, changed, mark, usable } from './store.js?v=84b3e4f361'
+import { desks1 } from './floor.js?v=84b3e4f361'
+import { graph, paintGraph, send } from './graph.js?v=84b3e4f361'
+import { paintTree } from './tree.js?v=84b3e4f361'
+import { relay, paintRelay } from './relay.js?v=84b3e4f361'
+import { replay, paintReplay, Y } from './replay.js?v=84b3e4f361'
 
 export const OLDV = [['', 'chat', 'Conversation'], ['files', 'file', 'Files'], ['live', 'log', 'Live'], ['graph', 'graph', 'Graph'], ['handoffs', 'relay', 'Handoffs'], ['replay', 'play', 'Replay']]
 export const SCENES = ['live', 'graph', 'handoffs', 'replay']

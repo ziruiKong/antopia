@@ -1,11 +1,11 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
-import { glass } from './glass.js?v=57a86d63bd'
-import { ants, walkers } from './ants.js?v=57a86d63bd'
-import { bar as head } from './bar.js?v=57a86d63bd'
-import { list, tile } from './news.js?v=57a86d63bd'
-import { off } from './noants.js?v=57a86d63bd'
-import { tray } from './portal-scenes.js?v=57a86d63bd'
-import { cards } from './portal-film.js?v=57a86d63bd'
+import { glass } from './glass.js?v=84b3e4f361'
+import { ants, walkers } from './ants.js?v=84b3e4f361'
+import { bar as head } from './bar.js?v=84b3e4f361'
+import { list, tile } from './news.js?v=84b3e4f361'
+import { off } from './noants.js?v=84b3e4f361'
+import { tray } from './portal-scenes.js?v=84b3e4f361'
+import { cards } from './portal-film.js?v=84b3e4f361'
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 $('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('')
 $('logos').innerHTML = [['claude', 'Claude Code'], ['codex', 'Codex'], ['deepseek', 'DeepSeek'], ['gemini', 'Gemini'], ['cursor', 'Cursor'], ['copilot', 'Copilot'], ['grok', 'Grok'], ['kimi', 'Kimi'], ['qwen', 'Qwen'], ['opencode', 'OpenCode'], ['antigravity', 'Antigravity'], ['vibe', 'Mistral Vibe'], ['goose', 'goose']].map(([f, n]) => `<li><img src="logos/${f}.svg" alt="" width="23" height="23">${n}</li>`).join('')

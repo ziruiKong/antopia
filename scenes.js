@@ -1,7 +1,7 @@
 // Shown while a picture is being made: a field of points in which one scene turns into the next.
 // Every scene answers one question for a point: how large is it now, and where between the scene's
 // two colours does it lie. The change from one scene to the next runs across the field as a wave.
-import { paced, resting } from './calm.js?v=57a86d63bd'
+import { paced, resting } from './calm.js?v=84b3e4f361'
 const { sin, cos, abs, hypot, atan2, min, max, floor, sqrt, PI, exp } = Math
 const fr = x => x - floor(x), cl = x => x < 0 ? 0 : x > 1 ? 1 : x, st = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }
 const rnd = (x, y) => fr(sin(x * 127.1 + y * 311.7) * 43758.5453)

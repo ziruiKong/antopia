@@ -1,5 +1,5 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js?v=57a86d63bd'
+import { h } from './core.js?v=84b3e4f361'
 
 export const MAC = /Mac/.test(navigator.platform), ATSTART = MAC ? 'Open when you sign in' : 'Start with Windows'
 const mac = MAC, cap = k => mac ? { Ctrl: '⌘' }[k] || k : k

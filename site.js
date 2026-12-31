@@ -1,9 +1,9 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
-import { ant } from './ant.js?v=57a86d63bd'
-import { wordmark } from './logo.js?v=57a86d63bd'
-import { dune } from './dune.js?v=57a86d63bd'
-import { flock, LAST } from './flock.js?v=57a86d63bd'
-import { frames } from './frames.js?v=57a86d63bd'
+import { ant } from './ant.js?v=84b3e4f361'
+import { wordmark } from './logo.js?v=84b3e4f361'
+import { dune } from './dune.js?v=84b3e4f361'
+import { flock, LAST } from './flock.js?v=84b3e4f361'
+import { frames } from './frames.js?v=84b3e4f361'
 
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)]
 for (const l of all('.land')) dune(l, l.dataset.look.split(',').map(Number))

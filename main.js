@@ -1,79 +1,81 @@
-import './own.js?v=57a86d63bd'
-import { sends } from './calm.js?v=57a86d63bd'
-import { scenes } from './scenes.js?v=57a86d63bd'
-import { antcard } from './name.js?v=57a86d63bd'
+import './own.js?v=84b3e4f361'
+import { sends } from './calm.js?v=84b3e4f361'
+import { scenes } from './scenes.js?v=84b3e4f361'
+import { antcard } from './name.js?v=84b3e4f361'
 // Routes, the frame around every page, and everything a click or key does.
-import { empty } from './void.js?v=57a86d63bd'
-import { NAME, day, get, h, icon, now, patch, post, toast, solid, waits } from './core.js?v=57a86d63bd'
-import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, lamp, taskLamp, thinker, usable, colonyOf, renew } from './store.js?v=57a86d63bd'
-import { home } from './home.js?v=57a86d63bd'
-import { E, envfold, look } from './around.js?v=57a86d63bd'
-import { dash } from './dash.js?v=57a86d63bd'
-import { fitRoad } from './road.js?v=57a86d63bd'
-import { SHARE, V, removing } from './share.js?v=57a86d63bd'
-import { TERMACT, TM, openTerm, term, termAt } from './term.js?v=57a86d63bd'
-import { GHACT, github, githubSheet } from './github.js?v=57a86d63bd'
-import { Q1 } from './score.js?v=57a86d63bd'
-import { V1 } from './made.js?v=57a86d63bd'
-import { VIEW, fitView, viewMoved } from './view.js?v=57a86d63bd'
-import { DECK } from './deck.js?v=57a86d63bd'
-import { DESIGN, looked } from './design.js?v=57a86d63bd'
-import { PVACT } from './preview.js?v=57a86d63bd'
-import { T1, whenPick } from './clock.js?v=57a86d63bd'
-import './edge.js?v=57a86d63bd'
-import { LOSTACT, lost } from './lost.js?v=57a86d63bd'
-import { VOICE, met, pace, sayoften, voiced } from './voice.js?v=57a86d63bd'
-import { NOISE, noise } from './noise.js?v=57a86d63bd'
-import { MIC9 } from './mic.js?v=57a86d63bd'
-import { talkKey } from './sayit.js?v=57a86d63bd'
-import { UPDATE, fresh, newer, updated } from './update.js?v=57a86d63bd'
-import { Z1 } from './crew1.js?v=57a86d63bd'
-import { ATTACH, U1, held, uploading, lift } from './attach.js?v=57a86d63bd'
-import { rolls } from './affect.js?v=57a86d63bd'
-import './drop.js?v=57a86d63bd'
-import { wires } from './floor.js?v=57a86d63bd'
-import { A } from './auto.js?v=57a86d63bd'
-import { liquid } from './liquid.js?v=57a86d63bd'
-import { R, isSeen, tabOf, task, viewKey } from './task.js?v=57a86d63bd'
-import { T } from './trace.js?v=57a86d63bd'
-import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=57a86d63bd'
-import { P, chosen, plan } from './plan.js?v=57a86d63bd'
-import { sigil } from './sigil.js?v=57a86d63bd'
-import { keys, sheet } from './keys.js?v=57a86d63bd'
-import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js?v=57a86d63bd'
-import { LOGACT, LOGIN1 } from './log.js?v=57a86d63bd'
-import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=57a86d63bd'
-import { MEMACT, MEMIN, MM, memory } from './memory.js?v=57a86d63bd'
-import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=57a86d63bd'
-import { APPACT, APPIN, APPS, apps } from './apps.js?v=57a86d63bd'
-import { welcome } from './welcome.js?v=57a86d63bd'
-import { everyday } from './opening.js?v=57a86d63bd'
+import { empty } from './void.js?v=84b3e4f361'
+import { NAME, day, get, h, icon, now, patch, post, toast, solid, waits } from './core.js?v=84b3e4f361'
+import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, lamp, taskLamp, thinker, usable, colonyOf, renew } from './store.js?v=84b3e4f361'
+import { home } from './home.js?v=84b3e4f361'
+import { E, envfold, look } from './around.js?v=84b3e4f361'
+import { dash } from './dash.js?v=84b3e4f361'
+import { fitRoad } from './road.js?v=84b3e4f361'
+import { SHARE, V, removing } from './share.js?v=84b3e4f361'
+import { emptySigns } from './emptysign.js?v=84b3e4f361'
+import { HB, HUBACT, hub } from './hub.js?v=84b3e4f361'
+import { USAGE, strip, usagePage } from './usage.js?v=84b3e4f361'
+import { TERMACT, TM, openTerm, term, termAt } from './term.js?v=84b3e4f361'
+import { GHACT, github, githubSheet } from './github.js?v=84b3e4f361'
+import { Q1 } from './score.js?v=84b3e4f361'
+import { V1 } from './made.js?v=84b3e4f361'
+import { VIEW, fitView, viewMoved } from './view.js?v=84b3e4f361'
+import { DECK } from './deck.js?v=84b3e4f361'
+import { DESIGN, looked } from './design.js?v=84b3e4f361'
+import { PVACT } from './preview.js?v=84b3e4f361'
+import { T1, whenPick } from './clock.js?v=84b3e4f361'
+import './edge.js?v=84b3e4f361'
+import { LOSTACT, lost } from './lost.js?v=84b3e4f361'
+import { VOICE, met, pace, sayoften, voiced } from './voice.js?v=84b3e4f361'
+import { NOISE, noise } from './noise.js?v=84b3e4f361'
+import { MIC9 } from './mic.js?v=84b3e4f361'
+import { talkKey } from './sayit.js?v=84b3e4f361'
+import { UPDATE, fresh, newer, updated } from './update.js?v=84b3e4f361'
+import { Z1 } from './crew1.js?v=84b3e4f361'
+import { ATTACH, U1, held, uploading, lift } from './attach.js?v=84b3e4f361'
+import { rolls } from './affect.js?v=84b3e4f361'
+import './drop.js?v=84b3e4f361'
+import { wires } from './floor.js?v=84b3e4f361'
+import { A } from './auto.js?v=84b3e4f361'
+import { liquid } from './liquid.js?v=84b3e4f361'
+import { R, isSeen, tabOf, task, viewKey } from './task.js?v=84b3e4f361'
+import { T } from './trace.js?v=84b3e4f361'
+import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=84b3e4f361'
+import { P, chosen, plan } from './plan.js?v=84b3e4f361'
+import { sigil } from './sigil.js?v=84b3e4f361'
+import { keys, sheet } from './keys.js?v=84b3e4f361'
+import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told, setLocal } from './prefs.js?v=84b3e4f361'
+import { LOGACT, LOGIN1 } from './log.js?v=84b3e4f361'
+import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=84b3e4f361'
+import { MEMACT, MEMIN, MM, memory } from './memory.js?v=84b3e4f361'
+import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=84b3e4f361'
+import { APPACT, APPIN, APPS, apps } from './apps.js?v=84b3e4f361'
+import { welcome } from './welcome.js?v=84b3e4f361'
+import { everyday } from './opening.js?v=84b3e4f361'
 everyday()
-import { G1, agents, move, chosenAgent } from './agents.js?v=57a86d63bd'
-import { B1 } from './bots.js?v=57a86d63bd'
-import { W1, paintStream, streamAt } from './stream.js?v=57a86d63bd'
-import { C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=57a86d63bd'
-import { BEFORE, had, readOn } from './before.js?v=57a86d63bd'
-import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=57a86d63bd'
-import { P2, insert, save, sent } from './compose.js?v=57a86d63bd'
-import { paintCard, watch } from './recap.js?v=57a86d63bd'
-import { press as holdOn, release } from './hold.js?v=57a86d63bd'
-import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=57a86d63bd'
-import { RM } from './room.js?v=57a86d63bd'
-import { bar, closeTab, more, swap, visit } from './tabs.js?v=57a86d63bd'
-import { aimTo } from './onto.js?v=57a86d63bd'
-import { paintScene, pickTurn } from './scene.js?v=57a86d63bd'
-import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=57a86d63bd'
-import { pixel } from './pixel.js?v=57a86d63bd'
-import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=57a86d63bd'
-import { LINK, connect as link } from './connect.js?v=57a86d63bd'
-import { H, herd, origin } from './herd.js?v=57a86d63bd'
-import './hand.js?v=57a86d63bd'
-import { FINDER, finderKey, sessions } from './finder.js?v=57a86d63bd'
-import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=57a86d63bd'
-import { FLAME, L, paintFlame } from './flame.js?v=57a86d63bd'
-import { Y, seek } from './replay.js?v=57a86d63bd'
-import { ant } from './ant.js?v=57a86d63bd'
+import { G1, agents, move, chosenAgent } from './agents.js?v=84b3e4f361'
+import { B1 } from './bots.js?v=84b3e4f361'
+import { W1, paintStream, streamAt } from './stream.js?v=84b3e4f361'
+import { inTerm, C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=84b3e4f361'
+import { BEFORE, had, readOn } from './before.js?v=84b3e4f361'
+import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=84b3e4f361'
+import { P2, insert, save, sent } from './compose.js?v=84b3e4f361'
+import { paintCard, watch } from './recap.js?v=84b3e4f361'
+import { press as holdOn, release } from './hold.js?v=84b3e4f361'
+import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=84b3e4f361'
+import { RM } from './room.js?v=84b3e4f361'
+import { bar, closeTab, more, swap, visit } from './tabs.js?v=84b3e4f361'
+import { aimTo } from './onto.js?v=84b3e4f361'
+import { paintScene, pickTurn } from './scene.js?v=84b3e4f361'
+import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=84b3e4f361'
+import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=84b3e4f361'
+import { LINK, connect as link } from './connect.js?v=84b3e4f361'
+import { H, herd, origin } from './herd.js?v=84b3e4f361'
+import './hand.js?v=84b3e4f361'
+import { FINDER, finderKey, sessions } from './finder.js?v=84b3e4f361'
+import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=84b3e4f361'
+import { FLAME, L, paintFlame } from './flame.js?v=84b3e4f361'
+import { Y, seek } from './replay.js?v=84b3e4f361'
+import { ant } from './ant.js?v=84b3e4f361'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
 let route = [], pal = null
@@ -82,7 +84,9 @@ let drawer = false
 
 // ---- frame
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
-const NAV = [['team', 'chat', 'Scout'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database']]
+const NAV = [['team', 'chat', 'Scout'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['memory', 'memory', 'Pheromones'], ['skills', 'skill', 'Skills'], ['data', 'base', 'Database'], ['github', 'fork', 'GitHub']]
+/** The flat line signs of the side menu. */
+const FLAT = { team: 'glass', approvals: 'gate', agents: 'plug', memory: 'drop', skills: 'skill', data: 'base', github: 'fork' }
 const GO = [...NAV, ['tools', 'link', 'Tools'], ['settings', 'gear', 'Settings']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
@@ -97,11 +101,11 @@ function draw() {
   const end = chat && (R.end !== route[1] || m && m.scrollHeight - m.scrollTop - m.clientHeight < 90)
   const slim = narrow.matches ? !drawer : localStorage.slim === '1', mine = at === 'task' && S.tasks[route[1]], _ = (F.talk = chat && !!mine, F.auto = chat && beside1(mine)), onFiles = route[2] === 'files' && (at === 'task' || at === 'traces'), past = onFiles && at === 'traces' || old && F.tabs['old:' + route[1]]?.length ? oldOne(route[1]) : null, shown = onFiles ? '' : mine && mine.state !== 'queued' ? files(mine) : past ? files(past) : ''
   // A page that can't be drawn says so, and leaves the rest of the frame working.
-  const page = () => !S.ready ? h`<div class="page">${waits()}</div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'term' && S.terms ? term(route[1]) : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? prefs(isSection(route[1]) ? route[1] : 'general') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
+  const page = () => !S.ready ? h`<div class="page">${waits()}</div>` : at === 'task' ? task(route[1], route[2]) : at === 'plan' && P.plan ? plan() : at === 'agents' ? agents() : at === 'team' ? team() : at === 'term' && S.terms ? term(route[1]) : at === 'approvals' ? gate() : at === 'memory' ? memory() : at === 'skills' ? skills(route) : at === 'data' ? base_() : at === 'github' && S.terms ? hub(route) : at === 'tools' ? route[1] ? apps(route) : skills(route) : at === 'settings' ? route[1] === 'usage' && S.terms ? usagePage() : prefs(isSection(route[1]) ? route[1] : 'general') : at === 'traces' ? route[1] ? session(route[1], /^\d+$/.test(route[2]) ? +route[2] : route[2]) : sessions() : at === '' || at === 'plan' ? dash() : home()
   let view
   try { view = page() } catch (e) { console.error(e); view = empty({ k: 'bad', title: 'This page could not be shown', text: 'The rest of the site still works.', act: h`<button class="vo6" data-act="reload" title="${e.message}">Reload</button>` }) }
   patch(app, h`<div class="shell ${slim ? 'slim' : ''}">${at === 'settings' && S.ready ? prefPane(isSection(route[1]) ? route[1] : 'general') : pane(q, at)}${narrow.matches && drawer ? h`<div class="veil" data-act="slim" data-k="veil"></div>` : ''}<div class="frame">${bar(route, slim)}${lost()}<div class="work2 ${shown ? 'with' : ''}"><div class="sheet">
-    <main class="main" id="main">${view}</main></div>${shown}</div></div></div>`)
+    <main class="main" id="main">${view}</main></div>${shown}</div>${strip()}</div></div>`)
   termAt(at === 'term' && S.ready ? route[1] : '')
   paintFile(mine || past)
   if (mine && ['talk', 'run'].includes(tabOf(mine, route[2])) && !shown) look(mine.id)
@@ -128,7 +132,7 @@ function draw() {
 }
 /** The mark above what is new fades once you have had it on screen for a moment. */
 const eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { eye.unobserve(x.target); setTimeout(() => { x.target.dataset.liveSeen = '1' }, 5000) } }, { threshold: 1 })
-function unread() { scenes(); const n = document.querySelector('.news1'); if (n && !n.watched) { n.watched = true; eye.observe(n) } }
+function unread() { scenes(); emptySigns(); const n = document.querySelector('.news1'); if (n && !n.watched) { n.watched = true; eye.observe(n) } }
 function navLamp(k, at, ts) {
   if (k === 'approvals') { const n = ts.reduce((s, t) => s + t.pending.length, 0); return n ? lamp('red', n === 1 ? 'One request waits for you' : n + ' requests wait for you') : '' }
   if (k === 'team' && S.scout) return S.scout.busy ? lamp('yellow', 'Writing') : at !== 'team' && unreadScout() ? lamp('green', 'New from ' + S.scout.name) : ''
@@ -138,21 +142,21 @@ function navLamp(k, at, ts) {
 /** On every page: where you can go, who is at work, and every project with its tasks. */
 function pane(q, at) {
   const ts = all(), done = localStorage.side === 'done', shut = t => ['merged', 'discarded'].includes(t.state), recent = l => l.sort((a, b) => b.phases.at(-1)[0] - a.phases.at(-1)[0])
-  const line = t => h`<a class="it" data-k="n${t.id}" title="${t.call}: ${t.title}" href="#/task/${t.id}" ${at === 'task' && route[1] === t.id ? h`aria-current="true"` : ''}>${face(t)}<span class="cut ${shut(t) || t.state === 'queued' ? 'mute' : ''}">${t.title}</span>${taskLamp(t)}</a>`
+  const line = t => h`<a class="it" data-k="n${t.id}" title="${t.lead ? 'Part of ' + (S.tasks[t.lead]?.title || 'a task') : t.aside ? 'Side chat of ' + (S.tasks[t.aside]?.title || 'a task') : t.call}: ${t.title}" href="#/task/${t.id}" ${at === 'task' && route[1] === t.id ? h`aria-current="true"` : ''}>${t.aside ? h`<span class="face">${icon('aside')}</span>` : face(t)}<span class="cut ${shut(t) || t.state === 'queued' ? 'mute' : ''}">${t.title}</span>${taskLamp(t)}</a>`
   const live = ts.filter(t => ['running', 'waiting'].includes(t.state)), rest = recent(ts.filter(t => !shut(t) && !live.includes(t))), now_ = [...live.sort((a, b) => (b.state === 'waiting') - (a.state === 'waiting')), ...rest], open = S.wide.working ?? true, above = open ? new Set(now_.slice(0, 12)) : new Set()
-  const tree = l => { const in_ = new Set(l.map(t => t.id)), sub = t => l.filter(k => k.lead === t.id && k !== t); return l.filter(t => !in_.has(t.lead) || t.lead === t.id).map(t => sub(t).length ? h`<div data-k="t${t.id}">${line(t)}<div class="kids1">${sub(t).map(k => h`<div data-k="k${k.id}">${line(k)}</div>`)}</div></div>` : line(t)) }
+  const tree = l => { const in_ = new Set(l.map(t => t.id)), up = k => in_.has(k.lead) ? k.lead : k.aside, sub = t => l.filter(k => up(k) === t.id && k !== t).sort((a, b) => !!a.aside - !!b.aside); return l.filter(t => !in_.has(up(t)) || up(t) === t.id).map(t => sub(t).length ? h`<div data-k="t${t.id}">${line(t)}<div class="kids1">${sub(t).map(k => h`<div data-k="k${k.id}" ${k.aside ? h`class="sidec"` : ''}>${line(k)}</div>`)}</div></div>` : line(t)) }
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane nologo">
-    <nav class="glide nav" aria-label="Main">${NAV.map(([k, ic, w0]) => [k, ic, k === 'team' ? scoutName() : w0]).map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${pixel(k === 'team' ? 'scout' : k)}<span>${w}</span>${k === 'team' && fresh() ? '' : navLamp(k, at, ts)}</a>`)}${newer(true)}</nav>
-    <div class="wd3"><div class="glide seg wd2" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}"><span>${w}</span></button>`)}</div><a class="new2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
+    <div class="sd0"><div class="sd1" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${w}</button>`)}</div><a class="sd2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
+    <nav class="glide nav" aria-label="Main">${NAV.filter(x => x[0] !== 'github' || S.terms).map(([k, ic, w0]) => [k, ic, k === 'team' ? scoutName() : w0]).map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${solid(FLAT[k])}<span>${w}</span>${k === 'team' && fresh() ? '' : navLamp(k, at, ts)}</a>`)}${newer(true)}</nav>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
-      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${pixel('working')}Working</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
-        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${pixel('projects')}Projects</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
+      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${solid('pulse')}Working</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
+        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${solid('folder')}Projects</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
     return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it px8" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()], 14)}<span class="cut">${name}</span>${hot ? lamp(every.some(t => t.pending.length || t.state === 'failed') ? 'red' : 'green', (hot === 1 ? 'One task here waits' : hot + ' tasks here wait') + ' for you') : every.some(t => t.state === 'running') ? lamp('yellow', 'Working') : ''}</a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
-    <div class="foot"><a class="ic" href="#/settings/general" aria-label="Settings">${pixel('settings')}<span>Settings</span></a>${noise()}</div></aside>`
+    <div class="foot"><a class="ic" href="#/settings/general" aria-label="Settings">${solid('sliders')}<span>Settings</span></a>${noise()}</div></aside>`
 }
 onChange(() => { draw(); met(); looked() })
 S.told = told
@@ -221,6 +225,9 @@ async function arrive() {
 addEventListener('hashchange', () => { drawer = false }, true)
 narrow.addEventListener('change', () => { drawer = false; changed() })
 addEventListener('hashchange', arrive)
+// Where you begin: what you chose in Settings, when the address names no page.
+if (localStorage.openat && location.hash.length < 3) { const to = localStorage.openat === 'last' ? localStorage.lastat : localStorage.openat; if (to) history.replaceState(null, '', to) }
+addEventListener('hashchange', () => { if (!/^#\/settings/.test(location.hash)) localStorage.lastat = location.hash })
 
 // ---- doing things
 const $ = id => document.getElementById(id)
@@ -461,6 +468,9 @@ const ACT = {
     go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60)
   },
   sktry(e, d) { const x = SK.list.find(s => s.id === d.id); unaim(); N.from = null; PICK.newtext = x.name; go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60) },
+  /** A question of its own beside a conversation: it knows all that was said there, and leaves it as it is. */
+  asidenew(e, d) { const t = S.tasks[d.id]; unaim(); Object.assign(N, { repo: t.repo, text: '', from: { id: 'aside:' + t.id, aside: t.id, title: t.title, by: t.engine }, engine: t.engine, model: '', split: false, many: false, swarm: false }); way1(''); go(''); changed(); setTimeout(() => $('newtext')?.focus(), 60) },
+  async asideback(e, d) { const r = await run('back', { task: d.id }); if (r) go(`task/${r.to}/talk`) },
   unfrom() { N.from = null; changed(); $('newtext')?.focus() },
   envfold: (e, d) => envfold(d.v),
   env() { E.on = F.out || !E.on; localStorage.around = E.on ? '1' : '0'; if (F.out) panel1(S.tasks[route[1]]); E.at = 0; changed() },
@@ -472,6 +482,13 @@ const ACT = {
     N.engine = d.id; N.model = ''; changed(); $('newtext')?.focus()
   },
   async newgo() {
+    if (inTerm()) {
+      if (!N.repo) return toast('Choose a project first', true)
+      if (held('newtext').length) return toast('Files go with a chat. Take them out, or choose Chat', true)
+      const a = who(), say = N.text.trim()
+      if (await openTerm({ what: a.bot ? chosen().id : a.id, repo: N.repo, model: a.bot ? '' : N.model, say })) { N.text = ''; localStorage.who = a.id }
+      return
+    }
     origin($('newbox'))
     const own = N.text.trim() || (held('newtext').length ? 'See the attached files.' : ''), text = own && spoken('newtext', own), a = who()
     if (!text) return $('newtext').focus()
@@ -480,7 +497,7 @@ const ACT = {
     const files = held('newtext'), back = lift('newtext', v => { N.text = v })
     N.busy = true; changed()
     if (!await begun()) { N.busy = false; return back() }
-    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: files, goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], bot: N.many ? '' : a.bot || '', engine: N.many ? crewList()[0] : a.bot ? 'claude' : a.id, model: N.many || a.bot ? '' : N.model, tries: N.many ? crewList() : null })
+    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: !N.from?.aside && N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: files, goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], bot: N.many ? '' : a.bot || '', engine: N.many ? crewList()[0] : a.bot ? 'claude' : a.id, model: N.many || a.bot ? '' : N.model, tries: N.many ? crewList() : null })
     N.busy = false
     if (!r) return back()
     { delete PICK.newtext; sent(text); if (!N.many) { localStorage.who = a.id; if (!a.bot) localStorage.engine = a.id } if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
@@ -495,7 +512,7 @@ const ACT = {
     if (N.busy || !usable(a)) return
     N.busy = true; changed()
     if (!await begun()) { N.busy = false; return changed() }
-    const r = await run('clock', { do: 'add', repo: N.repo, title: (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, engine: a.bot ? chosen().id : a.id, model: N.model, every: T1.every, at: T1.at, day: T1.day - 1 })
+    const r = await run('clock', { do: 'add', repo: N.repo, title: (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, engine: a.id, model: a.bot ? '' : N.model, every: T1.every, at: T1.at, day: T1.day - 1 })
     N.busy = false
     if (r) { delete PICK.newtext; sent(text); N.text = ''; T1.every = ''; const el = $('newtext'); if (el) el.value = '' }
     changed()
@@ -532,7 +549,7 @@ const ACT = {
   },
   async swarmdemo() { origin($('newbox')); const r = await run('swarm', { demo: true }); if (r) { localStorage.see = 'live'; go(colonyOf(r.repo)); changed() } },
   sift: (e, d) => { if (d.p) S.byPlat = S.byPlat === d.p ? '' : d.p; else { S.only = S.only === d.v ? '' : d.v; if (!d.v) S.byPlat = '' } changed() },
-  ...TERMACT, ...GHACT, pflogin: () => github(() => about(true)), ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
+  ...HUBACT, ...USAGE, ...TERMACT, ...GHACT, pflogin: () => github(() => about(true)), ...BEFORE, ...HIST, ...VIEW, ...ATTACH, ...SHARE, ...FINDER, ...PAST, ...FLAME, flamein: (e, d) => FLAME.flamein(e, d, id => { T.sel = id }),
   cursors(e) { H.on = e.target.checked; localStorage.cursors = H.on ? '1' : '0'; changed() },
   swarmstop: (e, d) => run('swarmstop', { id: d.id }),
   async swarmshut(e, d) { if (await run('swarmshut', { id: d.id })) { S.swarms = S.swarms.filter(s => s.id !== d.id); changed() } },
@@ -637,6 +654,7 @@ const ACT = {
   useagent(e, d) { N.engine = d.id; N.model = ''; ACT.newchat(e, {}) },
 }
 const IN = {
+  hubq: v => { HB.q = v; changed() },
   mkname: v => { N.mk = v },
   shname: v => { V.name = v },
   shas: v => { V.as = v }, shurl: v => { V.url = v; changed() },
@@ -688,6 +706,9 @@ document.addEventListener('change', async e => {
   if (p?.startsWith('when') || 'when' in e.target.dataset) { whenPick(p || 'at', v); return changed() }
   if (p === 'pace') return pace(v)
   if (p === 'termrepo') { TM.repo = v; return changed() }
+  if (p === 'local') return setLocal(e.target.dataset.id, v)
+  if (p?.startsWith('set:')) return run('settings', { [p.slice(4)]: p === 'set:cap' ? +v : v })
+  if (p === 'effort') return run('settings', { effort: { [e.target.dataset.id]: v } })
   if (p === 'sendkey') { localStorage.sendkey = v; return changed() }
   if (p === 'voiced' && v.startsWith('edge:') && localStorage.edgevoice !== '1') { PF.ask = 'edge'; PF.want = v; return changed() }
   if (p === 'voiced') return voiced(v)
@@ -695,6 +716,7 @@ document.addEventListener('change', async e => {
   if (p === 'model') N.model = v
   else if (p === 'engine') { N.engine = v; N.model = '' }
   else if (p === 'way') way1(v)
+  else if (p === 'newin') { localStorage.newin = v; changed() }
   else if (p === 'openin' && v.startsWith('term:')) { e.target.value = localStorage.editor || 'folder'; const [, what, goon] = v.split(':'); openTerm({ what, task: e.target.dataset.id, goon: !!goon }) }
   else if (p === 'openin') { if (v !== 'folder') localStorage.editor = v; run('openin', { task: e.target.dataset.id, with: v }) }
   else if (p === 'colony' && v === '-') { e.target.value = S.scope; SHARE.rmopen(null, { repo: S.scope }) }
@@ -702,6 +724,9 @@ document.addEventListener('change', async e => {
   else if (p === 'colony') go(colonyOf(v))
   else if (p === 'states') { e.target.selectedIndex = 0; return v === 'merge' ? run('mergechecked') : ACT.see1(e, { v }) }
   else if (p === 'replay') { Y.goal = v; Y.at = null; Y.play = null }
+  else if (p === 'hubrepo') { HB.q = ''; go('github/issues/' + encodeURIComponent(v)) }
+  else if (p === 'hubwho') { HB.who = v; changed() }
+  else if (p === 'repo' && v === '#') { e.target.value = N.repo; go('github') }
   else if (p === 'repo' && v === '*') { e.target.value = N.repo; return ACT.mkproj() }
   else if (p === 'repo' && v !== '+') { N.repo = v; if (e.target.selectedOptions[0]?.dataset.raw) (N.raw ||= {})[v] = 1 }
   else if (p === 'repo') { e.target.value = N.repo; const i = await run('pick'); if (i?.ok) N.repo = i.path; else if (i && i.why !== 'cancelled') { if (i.path && i.why !== 'missing') { N.repo = i.path; (N.raw ||= {})[i.path] = 1 } else toast('That folder does not exist', true) } }

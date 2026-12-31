@@ -1,8 +1,8 @@
 // Answers read aloud by the voice on this computer (voice.py). The next sentence is made while one is heard.
-import { h, icon, now, post, toast } from './core.js?v=57a86d63bd'
-import { S, changed, taps } from './store.js?v=57a86d63bd'
-import { ownWords } from './run.js?v=57a86d63bd'
-import { duck } from './noise.js?v=57a86d63bd'
+import { h, icon, now, post, toast } from './core.js?v=84b3e4f361'
+import { S, changed, taps } from './store.js?v=84b3e4f361'
+import { ownWords } from './run.js?v=84b3e4f361'
+import { duck } from './noise.js?v=84b3e4f361'
 
 const V = { id: '', on: false, ask: '', then: null, n: 0 }
 let ctx, line = Promise.resolve(), nodes = []

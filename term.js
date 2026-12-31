@@ -1,7 +1,7 @@
 // Terminals: a shell or an agent's own program, as in any terminal, in the folder of a project or a task. Each is a tab.
-import { h, icon, post, toast } from './core.js?v=57a86d63bd'
-import { S, changed, mark, usable } from './store.js?v=57a86d63bd'
-import { Screen, VT } from './vt.js?v=57a86d63bd'
+import { h, icon, post, toast } from './core.js?v=84b3e4f361'
+import { S, changed, mark, usable } from './store.js?v=84b3e4f361'
+import { Screen, VT } from './vt.js?v=84b3e4f361'
 
 export const TM = { repo: '', list: null }
 const live = new Map()          // id → { vt, at, es, ended }: what each has written, kept while the page is open
@@ -43,6 +43,7 @@ function fit() {
   clearTimeout(sizing); sizing = setTimeout(() => post('term', { do: 'size', id: on, cols, rows }).catch(() => { }), 60)
 }
 const seen = new ResizeObserver(fit)
+addEventListener('vtsize', fit)
 /** Called after every drawing of the page: joins the screen to the terminal the page is at, or lets go. */
 export function termAt(id) {
   const box = el()

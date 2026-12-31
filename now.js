@@ -1,5 +1,5 @@
 // What an agent does this moment, in plain words. One place for the conversation, the lists and the label at its pointer.
-import { h, loader, dur, now } from './core.js?v=57a86d63bd'
+import { h, loader, dur, now } from './core.js?v=84b3e4f361'
 
 const base = p => String(p || '').split(/[\\/]/).at(-1).slice(0, 48)
 const page = u => { try { const x = new URL(u), p = decodeURIComponent(x.pathname).split('/').filter(Boolean).at(-1); return x.hostname.replace(/^www\./, '') + (p ? ` · ${p.replace(/_/g, ' ')}` : '') } catch { return String(u || '') } }

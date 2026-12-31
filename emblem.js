@@ -1,8 +1,8 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=57a86d63bd'
-import { resting } from './calm.js?v=57a86d63bd'
+import { h } from './core.js?v=84b3e4f361'
+import { resting } from './calm.js?v=84b3e4f361'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
 float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -158,6 +158,7 @@ function tick(now) {
   raf = requestAnimationFrame(tick)
 }
 /** Called whenever the page is drawn. */
-export function emblems() { if (!raf) raf = requestAnimationFrame(tick) }
+addEventListener('scroll', () => { still = 0 }, { capture: true, passive: true })     // what comes into view is drawn, even while the page rests
+export function emblems() { still = 0; if (!raf) raf = requestAnimationFrame(tick) }
 /** Built in a quiet moment, so that the page of skills opens with its pictures. */
 setTimeout(() => (globalThis.requestIdleCallback || setTimeout)(() => { if (!gl && !none) start(); if (gl) { program('print', PRINT); const l = Object.keys(THING), next = () => { const k = l.shift(); if (k && gl) { program(k, shape(k)); setTimeout(next, 90) } }; next() } }), 1500)

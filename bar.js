@@ -1,5 +1,5 @@
-import { WORD } from './word.js?v=57a86d63bd'
-import './noants.js?v=57a86d63bd'
+import { WORD } from './word.js?v=84b3e4f361'
+import './noants.js?v=84b3e4f361'
 const all = s => [...document.querySelectorAll(s)]
 /** The bar of every page. */
 export function bar() {

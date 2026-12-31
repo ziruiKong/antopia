@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=57a86d63bd'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=57a86d63bd'
-import { ant } from './ant.js?v=57a86d63bd'
+import { genus } from './genus.js?v=84b3e4f361'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=84b3e4f361'
+import { ant, tint as hue1 } from './ant.js?v=84b3e4f361'
 export { now }
 
 export const S = {
@@ -83,9 +83,10 @@ function told1(old) {
 }
 /** Something happened while you were in another window. Which of these you want to hear of is set in Settings. */
 function nudge(t, was) {
-  if (!document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
   const [k, w] = t.state === 'waiting' && was.pending.length < t.pending.length ? ['ask', 'is waiting for you'] : t.state === was.state ? (t.remarks || 0) > (was.remarks || 0) ? ['visit', 'got a remark from another agent'] : [] : t.state === 'review' ? ['done', 'is ready for review'] : ['failed', 'stopped'].includes(t.state) ? ['fail', t.state === 'failed' ? 'ran into an error' : 'was stopped'] : []
   if (!k || S.told && !S.told(k)) return
+  if (document.hidden || k !== 'visit') S.ding?.()
+  if (!document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
   const n = new Notification(`${t.call} ${w}`, { body: t.title, tag: t.id })
   n.onclick = () => { window.focus(); location.hash = '#/task/' + t.id; n.close() }
 }
@@ -164,7 +165,7 @@ export const midnight = () => new Date().setHours(0, 0, 0, 0) / 1000
 
 // ---- who can do the work
 /** A model's code as a name: gpt-6.2-sol is GPT-6.2 Sol. */
-export const modelName = m => m.replace(/\[.*$/, '').replace(/^gpt-([\d.]+)-?/i, 'GPT-$1 ').replace(/^deepseek-/i, 'DeepSeek ').replace(/^claude-/, '').replace(/-/g, ' ').replace(/(^| )([a-z])/g, (_, a, b) => a + b.toUpperCase()).trim()
+export const modelName = m => m.replace(/\[.*$/, '').replace(/^gpt-([\d.]+)-?/i, 'GPT-$1 ').replace(/^deepseek-/i, 'DeepSeek ').replace(/^claude-/, '').replace(/^([a-z]+)-(\d+)-(\d+)$/, '$1 $2.$3').replace(/-/g, ' ').replace(/(^| )([a-z])/g, (_, a, b) => a + b.toUpperCase()).trim()
 export const usual = id => S.settings.usual?.[id] || ''
 export const models = (a, sel) => [['', usual(a.id) ? modelName(usual(a.id)) : 'Default model'], ...a.models.filter(m => m !== usual(a.id)).map(m => [m, modelName(m)])].map(([v, n]) => h`<option value="${v}" ${v === (sel === usual(a.id) ? '' : sel) ? 'selected' : ''}>${n}</option>`)
 export const agent = id => S.agents.find(a => a.id === id) || { id, name: id === 'demo' ? 'Practice agent' : id, state: 'missing', models: [] }
@@ -172,7 +173,11 @@ export const usable = a => a.state === 'ready' || a.state === 'installed'
 export const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
 export const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
 /** The platform's own logo; the names and logos belong to their owners. */
-export const mark = (id, off) => String(id).startsWith('bot:') ? h`<span class="mk antmk ${off ? 'off' : ''}">${ant(S.bots.find(b => 'bot:' + b.id === id)?.name || 'Atta', 17)}</span>` : LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
+/** A bot where there is only room for a sign: a small ant, set point by point so that it stays clear. */
+const TINY = ['..x.....x..', '...x...x...', '....xxx....', 'x...xxx...x', '.xx..x..xx.', '...xxxxx...', '.xx..x..xx.', 'x...xxx...x', '...xxxxx...', '...xxxxx...', '....xxx....']
+const DOTS1 = TINY.flatMap((r, y) => [...r].map((c, x) => c === 'x' ? `M${x + .04} ${y + .5}a.46.46 0 1 0 .92 0a.46.46 0 1 0-.92 0` : '')).join('')
+const small1 = name => h`<svg class="bot9" viewBox="0 0 11 11" aria-hidden="true"><path d="${DOTS1}" fill="${hue1(name)}"/></svg>`
+export const mark = (id, off) => String(id).startsWith('bot:') ? h`<span class="mk antmk ${off ? 'off' : ''}">${small1(S.bots.find(b => 'bot:' + b.id === id)?.name || 'Atta')}</span>` : LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
 const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', local: '#2f8f6b', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }
 /** Who does a task. Small, it is the platform's logo; large, it is the ant itself, carrying that logo. */
 export const face = (t, big) => big ? h`<span class="ant ${t.state || ''}" style="--b:${TINT[plat(t).id] || '#8a8f98'}" data-who="${t.call}" data-on="${t.bot ? '' : plat(t).name}" role="img" aria-label="${genus(t.call)}">${ant(t.bot ? t.call.replace(/ \d+$/, '') : t.call)}${t.bot ? '' : h`<span class="on1">${plat(t).mark}</span>`}</span>` : h`<span class="face" ${t.id ? h`data-ant="${t.id}"` : h`title="${plat(t).name}, ${t.call}"`}>${t.bot ? mark('bot:' + t.bot) : plat(t).mark}</span>`

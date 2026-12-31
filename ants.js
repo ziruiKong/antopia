@@ -1,7 +1,7 @@
 // Now and then a very small ant comes up behind an edge, walks a little way, stops to feel about, and goes down again. One at a time.
 // Seen from the side, with a round head and short legs: friendly, and nothing like a spider.
-import { ROWS, wave } from './glass.js?v=57a86d63bd'
-import { off } from './noants.js?v=57a86d63bd'
+import { ROWS, wave } from './glass.js?v=84b3e4f361'
+import { off } from './noants.js?v=84b3e4f361'
 const W = 34, H = 22
 /** Facing right, feet at 0, 0; about 16 long. */
 function ant(c, t, walk, seed, look) {

@@ -1,7 +1,7 @@
 // Writing to an agent: @ finds a file, / a skill or a ready-made request, arrow up what you sent before.
-import { get, h, icon, toast, raw } from './core.js?v=57a86d63bd'
-import { PICK, have, lift, says, spoken } from './skills.js?v=57a86d63bd'
-import { changed } from './store.js?v=57a86d63bd'
+import { get, h, icon, post, toast, raw } from './core.js?v=84b3e4f361'
+import { PICK, have, lift, says, spoken } from './skills.js?v=84b3e4f361'
+import { S, changed } from './store.js?v=84b3e4f361'
 
 const READY = [
   ['Run the tests', 'Run the whole test suite after your last edit, and tell me exactly what passed and what failed.'],
@@ -22,6 +22,9 @@ box.setAttribute('role', 'listbox')
 document.body.append(box)
 let field = null, items = [], at = 0, from = 0, back = -1
 const files = {}
+/** Your own commands and the project's: files, read again when they may have changed. */
+const CM = {}
+export async function commands(repo, now) { const c = CM[repo || '']; if (!S.terms) return []; if (!now && c && Date.now() - c.at < 4000) return c.l; const l = await get('commands' + (repo ? '?repo=' + encodeURIComponent(repo) : '')).catch(() => get('commands').catch(() => [])); CM[repo || ''] = { l, at: Date.now() }; return l }
 
 function shut() { box.hidden = true; items = []; field = null }
 function show() {
@@ -54,14 +57,14 @@ async function front(el) {
   items = l.map(x => ({ ...x, front: true })); l.length ? show() : (shut(), toast('No skills yet. Find some on the Skills page'))
 }
 async function look(el) {
-  const head = el.value.slice(0, el.selectionStart), f = head.match(/(?:^|\s)@([\w./-]*)$/), s = head.match(/^\/([\w .-]{0,40})$/)
+  const head = el.value.slice(0, el.selectionStart), f = head.match(/(?:^|\s)@([\w./-]*)$/), s = head.match(/^\/([\w .:-]{0,40})$/)
   if (!f && !s) return shut()
   field = el; at = 0
   if (s) {
     from = 0
-    const q = s[1].toLowerCase(), own = load('prompts'), sk = await skilled(q)
+    const q = s[1].toLowerCase(), own = load('prompts'), [sk, cm] = await Promise.all([skilled(q), commands(el.dataset.repo)])
     if (field !== el || !el.value.startsWith('/')) return
-    items = [...sk, ...[...own.map(([n, t]) => ({ name: n, text: t, own: true })), ...READY.map(([n, t]) => ({ name: n, text: t }))].filter(x => x.name.toLowerCase().includes(q)).map(x => ({ ...x, icon: x.own ? 'star' : 'list', more: x.text.replace(/\s+/g, ' ').slice(0, 90) }))]
+    items = [...cm.filter(x => x.name.toLowerCase().includes(q)).map(x => ({ icon: 'slash', name: '/' + x.name, more: [x.hint, x.about].filter(Boolean).join('  '), text: '/' + x.name + ' ' })), ...sk, ...[...own.map(([n, t]) => ({ name: n, text: t, own: true })), ...READY.map(([n, t]) => ({ name: n, text: t }))].filter(x => x.name.toLowerCase().includes(q)).map(x => ({ ...x, icon: x.own ? 'star' : 'list', more: x.text.replace(/\s+/g, ' ').slice(0, 90) }))]
     return items.length ? show() : shut()
   }
   const repo = el.dataset.repo, q = f[1].toLowerCase()
@@ -93,6 +96,7 @@ document.addEventListener('input', e => {
 }, true)
 const ours = el => el?.matches?.('textarea[data-repo]')
 document.addEventListener('input', e => { if (ours(e.target)) { back = -1; look(e.target) } })
+addEventListener('hashchange', () => { if (!field?.isConnected || document.activeElement !== field) shut() })
 document.addEventListener('focusout', e => { if (e.target === field) setTimeout(() => { if (document.activeElement !== field) shut() }, 120) })
 box.addEventListener('pointerdown', e => {
   e.preventDefault()
@@ -130,8 +134,9 @@ export function insert(id, v) {
   else el.setRangeText((el.selectionStart && !/\s/.test(el.value[el.selectionStart - 1]) ? ' ' : '') + v, el.selectionStart, el.selectionEnd, 'end')
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
-export function save(text) {
-  const name = text.split('\n')[0].slice(0, 40)
+export async function save(text) {
+  const name = text.split('\n')[0].slice(0, 40), slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  if (S.terms && slug) try { const r = await post('command', { name: slug, text }); return toast(`Kept as /${r.name}`) } catch { }
   keep('prompts', [[name, text], ...load('prompts').filter(p => p[0] !== name)].slice(0, 30))
   toast('Kept. Type / in an empty message to use it again')
 }

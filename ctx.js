@@ -1,8 +1,8 @@
 // What fills an agent's context: the part of the conversation it reads again at every step.
 // The size at each step is what the platform reported. What lies between two steps is shared out
 // between the things that were added there, by their length.
-import { h, icon, many, now, unfold } from './core.js?v=57a86d63bd'
-import { S, plat } from './store.js?v=57a86d63bd'
+import { h, icon, many, now, unfold } from './core.js?v=84b3e4f361'
+import { S, plat } from './store.js?v=84b3e4f361'
 
 const WORD = { base: 'Instructions and task', you: 'Messages', model: 'Its own words', read: 'Read and searched', edit: 'Edits', run: 'Commands', sum: 'Summary' }
 const READS = /^(Read|Grep|Glob|LS|WebFetch|WebSearch|NotebookRead)$/, EDITS = /^(Edit|Write|MultiEdit|NotebookEdit)$/
@@ -40,9 +40,9 @@ export function context(t, f) {
   const sum = l.reduce((a, x) => a + x.n, 0), full = t.window, part = full ? sum / full : 0, key = 'cx' + t.id, open = S.wide[key], all = S.wide[key + 'a'], over = ['merged', 'discarded'].includes(t.state)
   const kinds = Object.keys(WORD).map(k => [k, l.filter(x => x.k === k).reduce((a, x) => a + x.n, 0)]).filter(x => x[1]), big = [...l].filter(x => x.k !== 'base').sort((a, b) => b.n - a.n), can = ['claude', 'deepseek', 'codex', 'demo'].includes(t.engine) && !over
   const idle = ['review', 'stopped', 'failed'].includes(t.state), pct = part < .01 ? '<1' : Math.round(part * 100)
-  return h`<div class="cx1" data-k="cx"><button class="ev3" data-act="wide" data-id="${key}" data-was="" aria-expanded="${!!open}" title="${full ? `${sum.toLocaleString('en')} of ${full.toLocaleString('en')} tokens` : `${sum.toLocaleString('en')} tokens. ${plat(t).name} doesn't say how many fit`}">${icon('model')}<span>Context</span>
-      <span class="ev4 cx2">${t.compacting ? h`<i class="cx7"></i>` : kinds.map(([k, n]) => h`<i class="cx-${k}" data-k="${k}" style="width:${(n / (open || !full ? sum : full) * 100).toFixed(2)}%"></i>`)}</span><b class="num">${fresh ? '' : full ? pct + '%' : size(sum)}</b></button>
-    <div class="foldy" ${open ? 'data-open' : ''}><div>${!open ? '' : h`<div class="cx3">${full ? h`<p class="cx4"><b class="num">${size(sum)}</b><span class="mute num">of ${size(full)}</span><span class="push mute num">${size(Math.max(0, full - sum))} left</span></p>` : ''}
+  return h`<div class="sb-context" data-k="cx"><button class="sb-stat" data-act="wide" data-id="${key}" data-was="" aria-expanded="${!!open}" title="${full ? `${sum.toLocaleString('en')} of ${full.toLocaleString('en')} tokens` : `${sum.toLocaleString('en')} tokens. ${plat(t).name} doesn't say how many fit`}"><b class="num cut">${fresh ? '–' : full ? pct + '%' : size(sum)}</b><span>Context ${icon('down')}</span></button>
+    <div class="foldy" ${open ? 'data-open' : ''}><div>${!open ? '' : h`<div class="cx3">${full ? h`<p class="cx4"><b class="num">${size(sum)}</b><span class="mute num">of ${size(full)}</span><span class="sb-end num">${size(Math.max(0, full - sum))} left</span></p>` : ''}
+      <span class="sb-meter sb-context-meter" aria-hidden="true">${kinds.map(([k, n]) => h`<i class="cx-${k}" data-k="${k}" style="width:${(n / sum * 100).toFixed(2)}%"></i>`)}</span>
       ${fresh ? h`<p class="mute small">Room was made. The new size shows with its next message.</p>` : ''}
       <ul>${kinds.map(([k, n]) => h`<li data-k="${k}"><i class="cx-${k}"></i><span>${WORD[k]}</span><b class="num">${size(n)}</b></li>`)}</ul>
       ${big.length > 1 ? h`<p class="cx5 mute">What takes the most</p><ul>${big.slice(0, all ? 40 : 4).map(x => h`<li data-k="${x.id + x.k}"><i class="cx-${x.k}"></i><a class="cut" href="#/task/${t.id}/trace" title="${x.label}">${x.label}</a><b class="num">${size(x.n)}</b></li>`)}</ul>${big.length > 4 ? h`${unfold(key + 'a', all, big.length - 4)}` : ''}` : ''}

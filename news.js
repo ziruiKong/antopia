@@ -1,5 +1,5 @@
 // The news, newest first. A new entry at the top appears on the front page (the first three) and on news.html by itself.
-import { off } from './noants.js?v=57a86d63bd'
+import { off } from './noants.js?v=84b3e4f361'
 const HUB = 'https://github.com/ziruiKong/antopia/releases/latest'
 export const NEWS = [
   { id: 'windows', kind: 'Release', date: '2026-12-31', film: 'window', title: 'ANTOPIA 1.0 for Windows', sum: 'An installer, a window of its own, and updates with one press.',
