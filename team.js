@@ -1,19 +1,18 @@
 // The team's room: one channel per project where you and every agent write in turn, whatever
 // platform it runs on. Name someone with @ and it is theirs; name a platform with no work here and it starts.
-import { mic } from './mic.js?v=dd5ed42e60'
-import { empty, fresh } from './void.js?v=dd5ed42e60'
-import { grew, h, icon, now, plainly, toEnd } from './core.js?v=dd5ed42e60'
-import { DID, RM, answering, line1, said, writing } from './room.js?v=dd5ed42e60'
-import { plus } from './compose.js?v=dd5ed42e60'
-import { FOLD } from './sigil.js?v=dd5ed42e60'
-import { S, all, face, mark, plat, practice, usable } from './store.js?v=dd5ed42e60'
-import { tree } from './tree.js?v=dd5ed42e60'
-import { code, edited } from './floor.js?v=dd5ed42e60'
-import { sigil } from './sigil.js?v=dd5ed42e60'
-import { farSaid, together } from './share.js?v=dd5ed42e60'
-import { projects } from './start.js?v=dd5ed42e60'
-import { scoutFace, scoutName, scoutRoom, unreadScout } from './scout.js?v=dd5ed42e60'
-import { U1, tray, uploading } from './attach.js?v=dd5ed42e60'
+import { mic } from './mic.js?v=1afda2896a'
+import { empty, fresh } from './void.js?v=1afda2896a'
+import { grew, h, icon, now, plainly, toEnd } from './core.js?v=1afda2896a'
+import { DID, RM, answering, line1, said, writing } from './room.js?v=1afda2896a'
+import { plus } from './compose.js?v=1afda2896a'
+import { S, all, face, mark, plat, practice, usable } from './store.js?v=1afda2896a'
+import { tree } from './tree.js?v=1afda2896a'
+import { code, edited } from './floor.js?v=1afda2896a'
+import { sigil } from './sigil.js?v=1afda2896a'
+import { farSaid, together } from './share.js?v=1afda2896a'
+import { projects } from './start.js?v=1afda2896a'
+import { scoutFace, scoutKeeps, scoutName, scoutRoom, unreadScout } from './scout.js?v=1afda2896a'
+import { U1, tray, uploading } from './attach.js?v=1afda2896a'
 
 export const M = { repo: '', text: '', at: null, i: 0, sent: {} }
 const HERE = ['running', 'waiting', 'review', 'stopped']
@@ -64,13 +63,19 @@ function openers(repo, ts) {
     : demo || !a ? ['How is everyone getting on?'] : [`@${a.name} Read the project and tell me what you would fix first.`, `@${a.name} Which parts have no tests?`]
 }
 
-/** What the page shows: the standing assistant, one project's room, or its agents. */
-export const seen1 = () => { const v = localStorage.teamsee || (S.scout ? 'scout' : 'chat'); return v === 'scout' && !S.scout || v !== 'scout' && !roomRepo() ? S.scout ? 'scout' : 'chat' : v }
-const seg = room => h`<div class="glide under tms2" role="group" aria-label="Show">${[...(S.scout ? [['scout', scoutName()]] : []), ...(room ? [['chat', 'Chat'], ['tree', 'Agents']] : [])].map(([v, w]) => h`<button data-act="teamsee" data-v="${v}" aria-pressed="${seen1() === v}">${w}${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<b class="num scou5">${unreadScout()}</b>` : ''}</button>`)}</div>`
+/** What the page shows: the standing assistant, what it keeps, one project's room, or its agents. */
+export const seen1 = () => { const v = localStorage.teamsee || (S.scout ? 'scout' : 'chat'); return ['scout', 'goals'].includes(v) && !S.scout || ['chat', 'tree'].includes(v) && !roomRepo() ? S.scout ? 'scout' : 'chat' : v }
+/** The pages that belong to Scout, in a small list at the side of this page only. */
+function side() {
+  const r = roomRepo(), l = [...(S.scout ? [['scout', scoutName(), icon('eye')]] : []), ...(r ? [['chat', 'Group chat', icon('chat')]] : []), ...(r && all().some(t => t.repo === r) ? [['tree', 'Colony', icon('swarm')]] : []), ...(S.scout ? [['goals', 'Goals', icon('check')]] : [])]
+  return l.length < 2 ? '' : h`<nav class="tmn" aria-label="${scoutName()}">${l.map(([v, w, ic]) => h`<button type="button" data-act="teamsee" data-v="${v}" title="${w}" ${seen1() === v ? h`aria-current="page"` : ''}>${ic}<span>${w}</span>${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<i class="tmn1" title="New from ${scoutName()}"></i>` : ''}</button>`)}</nav>`
+}
+export const team = () => h`<div class="tmf" data-k="tmf">${side()}<div class="tmrm">${room1()}</div></div>`
 
-export function team() {
+function room1() {
   const repo = roomRepo()
-  if (seen1() === 'scout' && S.scout) return scoutRoom(repo ? seg(true) : '')
+  if (seen1() === 'scout' && S.scout) return scoutRoom()
+  if (seen1() === 'goals' && S.scout) return scoutKeeps()
   if (!repo) return empty({ k: 'team', title: 'The room is empty', text: 'It opens with your first task.', act: fresh() })
   const list = rooms(), ids = projects().map(([r]) => r), name = list.find(([r]) => r === repo)[1]
   const ts = all().filter(t => t.repo === repo), l = [...S.room.filter(e => e.repo === repo), ...farSaid(repo)].sort((a, b) => a.t - b.t), on = ts.filter(t => HERE.includes(t.state)), next = ts.filter(t => t.state === 'queued')
@@ -90,13 +95,13 @@ export function team() {
   const asks = on.filter(t => t.state === 'waiting').length
   const waits = on.filter(t => l.some(e => e.kind === 'you' && e.tos?.includes(t.id) && now() - e.t < 600 && !l.some(r => r.from_id === t.id && r.kind === 'say' && r.t > e.t)))
   const P = found(repo), free = people(repo).filter(p => p.a), line = e => e ? `${e.from}: ${plainly(e.kind === 'join' ? `took on ${e.title || e.text}` : e.kind === 'hand' ? 'took over a task' : e.text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+ /gm, '').replace(/[`*]/g, '').replace(/\s+/g, ' ').slice(0, 120)}` : 'Nothing said yet'
+  const which = h`<label class="sel">${sigil(repo, ids, 16)}<select data-pick="room" aria-label="Project">${list.map(([r, n]) => { const e = S.room.findLast(e => e.repo === r); return h`<option value="${r}" data-sig="${r}" ${e ? h`data-note="${line(e)}"` : ''} ${r === repo ? 'selected' : ''}>${n}</option>` })}</select>${icon('down')}</label>`
   return h`<div class="tm1" data-k="team">
-    <section class="tmc"><header><label class="sel tms1">${sigil(repo, ids, 20)}<select data-pick="room" aria-label="Project">${list.map(([r, n]) => { const e = S.room.findLast(e => e.repo === r); return h`<option value="${r}" data-sig="${r}" ${e ? h`data-note="${line(e)}"` : ''} ${r === repo ? 'selected' : ''}>${n}</option>` })}</select>${icon('down')}</label>${practice(ts.find(t => t.engine === 'demo'))}
-        <span class="push"></span>${seg(on.length || ts.length)}${together(repo)}</header>
-      ${seen1() === 'tree' && ts.length ? h`<div class="tmtree" data-k="tmtree">${tree(repo)}</div>` : ''}<div class="msgs" id="msgs" ${seen1() === 'tree' && ts.length ? 'hidden' : ''}><div>${rows.length ? rows : h`<div class="hello1"><div class="troop">${['Atta', 'Lasius', 'Formica'].map(call => face({ call, engine: S.agents.filter(usable)[['Atta', 'Lasius', 'Formica'].indexOf(call)]?.id || 'claude' }, true))}</div><h2>Say what this project should become</h2><p class="mute">Everyone who works here reads along. What they find out, ask and answer appears in between.</p><div>${openers(repo, on).map(x => h`<button data-act="roomfill" data-v="${x}">${said(x)}</button>`)}</div></div>`}${waits.map(t => writing(t))}${[S.typing?.[repo] || []].flat().filter(w => !waits.some(t => t.call === w.call)).map(w => writing(w))}</div></div>
+    <section class="tmc">
+      ${seen1() === 'tree' && ts.length ? h`<div class="tmtree" data-k="tmtree">${tree(repo)}</div>${list.length > 1 ? h`<div class="hbt tmw">${which}</div>` : ''}` : ''}<div class="msgs" id="msgs" ${seen1() === 'tree' && ts.length ? 'hidden' : ''}><div>${rows.length ? rows : h`<div class="hello1"><div class="troop">${['Atta', 'Lasius', 'Formica'].map(call => face({ call, engine: S.agents.filter(usable)[['Atta', 'Lasius', 'Formica'].indexOf(call)]?.id || 'claude' }, true))}</div><h2>Say what this project should become</h2><p class="mute">Everyone who works here reads along. What they find out, ask and answer appears in between.</p><div>${openers(repo, on).map(x => h`<button data-act="roomfill" data-v="${x}">${said(x)}</button>`)}</div></div>`}${waits.map(t => writing(t))}${[S.typing?.[repo] || []].flat().filter(w => !waits.some(t => t.call === w.call)).map(w => writing(w))}</div></div>
       <div class="compose dock1 tqbox" data-k="say">${toEnd()}<div class="newbox hb1 dk3">${P.length ? h`<div class="atl glass" data-k="atl">${P.map((p, i) => h`<button data-act="atname" data-v="${p.name}" data-k="${p.name}" ${i === M.i % P.length ? 'data-on' : ''}>${p.t ? plat(p.t).mark : p.a ? mark(p.a.id) : p.s ? scoutFace() : icon('swarm')}<b>${p.name}</b><span class="mute small cut">${p.note}</span></button>`)}</div>` : ''}<div class="hbw">${answering()}${tray('roommsg')}<textarea id="roommsg" data-files data-in="roommsg" rows="1" placeholder="Message the team" aria-label="Write to the team">${M.text}</textarea>
         <div class="hb3">${plus('roommsg')}<span class="push row">${mic('roommsg')}<button type="button" class="btn go round" data-act="roomsend" aria-label="Send" title="Send, Enter" ${M.busy || uploading('roommsg') || !M.text.trim() && !U1.roommsg?.length ? 'disabled' : ''}>${icon('send')}</button></span></div></div>
-        <div class="hbt"><span class="sel" title="${repo}">${FOLD}<span class="cut">${name}</span></span><label class="sel">${icon('chat')}<select data-pick="roomtalk" aria-label="Who answers"><option value="1" data-note="They answer you and each other, briefly, on a small model">Anyone may answer</option><option value="" data-note="The others only read along" ${S.settings.auto?.talk === false ? 'selected' : ''}>Only who I name</option></select>${icon('down')}</label><span class="push mute small cut">${aim(repo)}</span></div></div></div></section>
+        <div class="hbt">${which}<label class="sel">${icon('chat')}<select data-pick="roomtalk" aria-label="Who answers"><option value="1" data-note="They answer you and each other, briefly, on a small model">Anyone may answer</option><option value="" data-note="The others only read along" ${S.settings.auto?.talk === false ? 'selected' : ''}>Only who I name</option></select>${icon('down')}</label><span class="push"></span>${together(repo)}<span class="mute small cut">${aim(repo)}</span></div></div></div></section>
   </div>`
 }
 /** Follow the @ being typed. */

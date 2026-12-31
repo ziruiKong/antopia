@@ -1,11 +1,14 @@
 // Speaking instead of typing. The words appear in the message box while you talk; a model on this computer writes them (ear.py).
-import { h, post, raw, toast } from './core.js?v=dd5ed42e60'
-import { S, changed, taps } from './store.js?v=dd5ed42e60'
+import { h, post, raw, toast } from './core.js?v=1afda2896a'
+import { S, changed, taps } from './store.js?v=1afda2896a'
+import { hush } from './voice.js?v=1afda2896a'
 
-const HOLD = 320, STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i
+const HOLD = 320
+export const STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i
+const TALK = 'talkbox'         // the sheet of the button on every page (sayit.js): it is sent when you pause
 
 const RATE = 16000, M = { on: '', ask: '', level: [] }
-let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = '', press = 0, held = false, go = false, eat = 0
+let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = '', press = 0, held = false, go = false, eat = 0, still = 0, said1 = false
 const MIC = raw('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg>')
 
 /** The button in every message box. The first press says what it takes, if listening is not here yet. */
@@ -55,10 +58,11 @@ async function work(field) {
 /** You let go: what you said is sent, the way Enter sends it. "Stop" stops the agent instead. */
 async function carry(field) {
   const el = document.getElementById(field), said = done.trim(), id = el?.dataset.task
+  if (field === TALK) return tap({ type: 'mic', sent: el?.value || '' })
   if (!said) return toast('I heard nothing. Hold the microphone while you speak', true)
   if (id && STOP.test(said)) { el.value = before + after; el.dispatchEvent(new Event('input', { bubbles: true })); return halt(id) }
   const was = location.hash
-  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: localStorage.sendkey === 'ctrl', bubbles: true, cancelable: true }))
   for (let i = 0; i < 40 && !id && location.hash === was; i++) await new Promise(r => setTimeout(r, 150))
   const tid = id || (location.hash !== was && /^#\/task\/(\w+)/.exec(location.hash)?.[1])
   if (tid) guard(tid)
@@ -88,7 +92,8 @@ function took(f) {
   for (let i = 0; i < n; i++) { const p = i * k, q = p | 0, v = f[q] + ((f[q + 1] ?? f[q]) - f[q]) * (p - q); sum += v * v; a[i] = Math.max(-1, Math.min(1, v)) * 32767 }
   const loud = Math.sqrt(sum / n); M.level.push(loud); if (M.level.length > 13) M.level.shift(); paint()
   cur.push(a); size += n
-  if (loud > .011) { spoke = true; quiet = 0 } else quiet += n / RATE
+  if (loud > .011) { spoke = said1 = true; quiet = still = 0 } else { quiet += n / RATE; still += n / RATE }
+  if (M.on === TALK && still > (said1 ? 1 : 9)) { said1 ? finish() : tap({ type: 'mic', empty: true }); return }
   if (!spoke && size > RATE * .6) while (size > RATE * .4) size -= cur.shift().length      // silence before the first word is not worth keeping
   if (spoke && (quiet > .75 || size > RATE * 14)) cut()
 }
@@ -117,14 +122,20 @@ function end(drop) {
   if (drop) { queue = []; cur = []; size = 0; spoke = false } else cut()
   changed()
 }
+const tap = m => { for (const f of taps) f(m) }
+export const listen = field => begin(field), hearing = () => M.on, level = () => M.on || M.guard ? M.level.at(-1) || 0 : 0
+/** What was said so far is written down and sent. */
+export function finish() { if (!M.on) return; go = true; M.wait = M.on; end() }
+export const drop = () => { if (M.on === TALK) end(true) }
 async function begin(field, hold) {
+  hush()
   if (M.guard) off()
   end(); const el = document.getElementById(field)
   if (!el || !await open1()) return
   if (hold && !held) return shut()              // you had let go before it could listen
   const i = el.selectionStart ?? el.value.length
   before = el.value.slice(0, i); after = el.value.slice(i); last = el.value; done = live = ''; task = el.dataset.task || ''
-  M.on = field; changed(); el.focus(); post('hear', { sound: '' }).catch(() => { }); work(field)
+  still = 0; said1 = false; M.on = field; changed(); el.focus(); post('hear', { sound: '' }).catch(() => { }); work(field)
 }
 // The model takes a moment to wake, so it is woken when the pointer comes near.
 let woken = 0

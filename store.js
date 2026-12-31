@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=dd5ed42e60'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=dd5ed42e60'
-import { ant } from './ant.js?v=dd5ed42e60'
+import { genus } from './genus.js?v=1afda2896a'
+import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=1afda2896a'
+import { ant } from './ant.js?v=1afda2896a'
 export { now }
 
 export const S = {
@@ -96,7 +96,7 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
+    Object.assign(S, { crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, update: d.update || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }
@@ -186,6 +186,12 @@ export function thinker(first, not) {
 export const STATE = {
   queued: 'Queued', running: 'Working', waiting: 'Waiting for you', review: 'Ready for review',
   failed: 'Failed', stopped: 'Stopped', merged: 'Merged', over: 'Finished', discarded: 'Discarded',
+}
+/** The one sign at the right edge of the sidebar: red waits for you, yellow goes on, green is new or done. Nothing to say, no light. */
+export const lamp = (c, title) => c ? h`<i class="lamp ${c}" role="img" aria-label="${title}" title="${title}"></i>` : ''
+export function taskLamp(t) {
+  const st = t.pending.length ? 'waiting' : t.state
+  return lamp({ waiting: 'red', failed: 'red', running: 'yellow', review: 'green' }[st], { waiting: 'Waits for your answer', failed: 'Failed', running: 'Working', review: 'Finished, ready for you' }[st])
 }
 /** The state of a task in one small flat sign; the same everywhere a row ends with it. */
 export function sign(t) {

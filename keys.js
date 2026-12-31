@@ -1,12 +1,12 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js?v=dd5ed42e60'
+import { h } from './core.js?v=1afda2896a'
 
 const mac = /Mac/.test(navigator.platform), cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
 export const keys = s => h`<span class="keys" aria-hidden="true">${s.split(' ').map(k => h`<kbd data-key="${k.toLowerCase()}" class="${k.length > 1 ? 'wd' : ''}">${cap(k)}</kbd>`)}</span>`
 /** The key of a button, written quietly inside it. */
 export const hint = (s, on) => h`<span class="kh1" aria-hidden="true">${on ? h`<svg class="i" viewBox="0 0 16 16"><path d="M3 8h10M9.200 4.200L13 8l-3.800 3.800"/></svg>` : ''}${s.split(' ').map(k => h`<b>${cap(k)}</b>`)}</span>`
 export const LIST = [
-  ['Anywhere', [['New chat', 'N'], ['What waits for you', 'J'], ['Go to anything', 'Ctrl K'], ['Hide the sidebar', 'Ctrl B'], ['All shortcuts', '?']]],
+  ['Anywhere', [['New chat', 'N'], ['What waits for you', 'J'], ['Say what you want', 'V'], ['Go to anything', 'Ctrl K'], ['Hide the sidebar', 'Ctrl B'], ['All shortcuts', '?']]],
   ['A request that waits for you', [['Allow', 'A'], ['Deny', 'D'], ['Later', 'S'], ['Open the task', 'O'], ['Pick an answer', '1 2 3']]],
   ['On a task', [['Files', 'Ctrl J'], ['Send', 'Enter'], ['New line', 'Shift Enter']]],
   ['Past sessions', [['Move', '← ↑ ↓ →'], ['Open', 'Enter'], ['Back', 'Backspace']]],

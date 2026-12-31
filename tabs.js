@@ -1,11 +1,13 @@
 // The top bar: what you have open, as tabs. A task or a past session opens one; it stays until you close it.
-import { speaking } from './voice.js?v=dd5ed42e60'
-import { h, icon, roll } from './core.js?v=dd5ed42e60'
-import { E } from './around.js?v=dd5ed42e60'
-import { S, face, mark, plat, queue } from './store.js?v=dd5ed42e60'
-import { called, seek } from './trace.js?v=dd5ed42e60'
-import { F } from './files.js?v=dd5ed42e60'
-import { missing } from './connect.js?v=dd5ed42e60'
+import { talk } from './sayit.js?v=1afda2896a'
+import { newer } from './update.js?v=1afda2896a'
+import { speaking } from './voice.js?v=1afda2896a'
+import { h, icon, roll } from './core.js?v=1afda2896a'
+import { E } from './around.js?v=1afda2896a'
+import { S, face, mark, plat, queue } from './store.js?v=1afda2896a'
+import { called, seek } from './trace.js?v=1afda2896a'
+import { F } from './files.js?v=1afda2896a'
+import { missing } from './connect.js?v=1afda2896a'
 
 let open = []
 try { open = JSON.parse(localStorage.tabs || '[]') } catch { }
@@ -54,7 +56,7 @@ export function bar(route, slim) {
     if (info && o.name !== name) { o.name = name; keep() }
     return h`<span class="tab" data-k="${o.at}${o.id}" ${on ? 'data-on' : ''}><a href="${o.hash}" title="${name}" ${on ? h`aria-current="page"` : ''}>${k ? face(k) : info ? mark(info.by) : icon('trace')}<span class="cut">${name}</span>${k?.pending.length ? h`<i class="dot waiting"></i>` : k?.state === 'running' ? h`<i class="spin"></i>` : ''}</a><button class="x" data-act="shuttab" data-i="${i}" aria-label="Close ${name}">${icon('x')}</button></span>`
   })}${list(route)}<button class="tool" data-act="newchat" aria-label="New chat" data-keys="N">${icon('plus')}</button></nav>
-    <div class="row push" style="gap:4px;flex:none">${speaking()}${missing() || q.length ? h`<span class="nds">${missing() ? h`<button data-act="linkshow" data-k="l">${icon('plug')}Not connected</button>` : ''}${q.length ? h`<button data-act="nextup" data-ant="*" data-k="n" class="up1 ${q.some(x => x.kind !== 'review') ? 'hot' : ''}" aria-label="${q.length} waiting for you. Go to the one that has waited longest"><span class="up2" aria-hidden="true">${[...new Map(q.map(x => [x.t.id, x.t])).values()].slice(0, 3).map(t => h`<i data-k="${t.id}">${mark(plat(t).id)}</i>`)}</span><span>${q[0].kind === 'review' ? 'Review' : q[0].kind === 'question' ? 'Answer' : q[0].kind === 'permission' ? 'Allow' : 'Decide'}</span>${q.length > 1 ? h`<b class="num">${roll(q.length)}</b>` : ''}${icon('right')}</button>` : ''}</span>` : ''}
-      <button class="tool" data-act="palette" aria-label="Search" data-keys="Ctrl K">${icon('search')}</button>
+    <div class="row push" style="gap:4px;flex:none">${speaking()}${newer()}${missing() || q.length ? h`<span class="nds">${missing() ? h`<button data-act="linkshow" data-k="l">${icon('plug')}Not connected</button>` : ''}${q.length ? h`<button data-act="nextup" data-ant="*" data-k="n" class="up1 ${q.some(x => x.kind !== 'review') ? 'hot' : ''}" aria-label="${q.length} waiting for you. Go to the one that has waited longest"><span class="up2" aria-hidden="true">${[...new Map(q.map(x => [x.t.id, x.t])).values()].slice(0, 3).map(t => h`<i data-k="${t.id}">${mark(plat(t).id)}</i>`)}</span><span>${q[0].kind === 'review' ? 'Review' : q[0].kind === 'question' ? 'Answer' : q[0].kind === 'permission' ? 'Allow' : 'Decide'}</span>${q.length > 1 ? h`<b class="num">${roll(q.length)}</b>` : ''}${icon('right')}</button>` : ''}</span>` : ''}
+      ${talk()}<button class="tool" data-act="palette" aria-label="Search" data-keys="Ctrl K">${icon('search')}</button>
       ${t && t.state !== 'queued' ? h`<button class="tool" data-act="files" data-v="on" aria-pressed="${F.out}" aria-label="Files" data-keys="Ctrl J">${icon('panel')}</button>` : ''}</div></header>`
 }

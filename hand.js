@@ -3,14 +3,14 @@
 //   LOOK   what only shows something else: goes ahead
 //   NEVER  what is yours alone: answers to requests, rules, sign-ins, merging, deleting
 //   the rest starts work or changes something: it stops at that button and asks you there
-import { post } from './core.js?v=dd5ed42e60'
-import { taps, all } from './store.js?v=dd5ed42e60'
-import { tint } from './ant.js?v=dd5ed42e60'
-import { spent } from './herd.js?v=dd5ed42e60'
+import { post } from './core.js?v=1afda2896a'
+import { S, taps, all } from './store.js?v=1afda2896a'
+import { tint } from './ant.js?v=1afda2896a'
+import { spent } from './herd.js?v=1afda2896a'
 
 const words = s => new Set(s.split(' '))
 const LOOK = words('teamsee scoutsee wide diff files sift newchat view slideto shut shuttab sktab skat skfold undo1 ovmonth ovspan ovpick ovday ovby ovopen gatespan gatesee gatecell gatemore flowspan flameto flamein flameby fhome fhmore fback ffwd fdir fopen fsel fview fsplit pastonly pastmore pastby apcat agview agsel days dayto moretabs toend openmade slide slidefull crewopen showeach earlier1 hmore lgat lgonly srcview scof tab more side fold foldall palette seefile see1 look dbat dbby dbrow dbmore mmonly mmfold openlink linkshow shpriv zoom1 play playfile serial slim beside rmshut dbadd2 skview')
-const NEVER = words('scouton scoutdrop scoutforget phoneon phoneqr phonedrop allow mic eardrop aloneon apmode lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appflip appown progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
+const NEVER = words('scoutoffer talk scouton scoutdrop scoutforget phoneon phoneqr phonedrop allow mic eardrop aloneon apmode lowallow deny always allowlow pick picknone choose keep rule unrule easy force merge mmat mergechecked undo discard forget drop rewind reveal publish evcopy sktrust skdrop appsign appdrop appflip appown progadd progdrop startup forgetsite account shlogin ghshut ghnew ghgo ghlogin dbdrop dbcut mmdrop rmgo useagent joinit engine send0 stop swarmstop handover0 instead partsall partsgo partsno partskip pflimit env terminal openin copyfile')
 const TYPE = words('agq apq dbq ffind find flameq lgq mmq palq pastq pfq skq prompt newtext title roommsg scoutmsg dbask dbname dbcols mkname mmtext')
 const FREE = words('engine model repo gaterepo goto1 dbwho dbonly mmto towho tomodel room mate replay way')
 const page = Math.random().toString(36).slice(2), quiet = matchMedia('(prefers-reduced-motion: reduce)')
@@ -26,7 +26,7 @@ const kind = el => el.matches('select') ? 'Choice' : el.matches('input[type=chec
 /** Everything on the page an agent could name, in reading order. The lists at the side stay out: the names of your chats, with other AIs too, are none of its business; `level` says what happens when it does. */
 function parts() {
   const l = [...document.querySelectorAll('#app a[href],#app button,#app input,#app textarea,#app select,#app summary,#app [data-act],#app [contenteditable=true]')]
-    .filter(el => seen(el) && (!el.closest('.pane') || el.closest('.nav') || el.matches('a[href="#/settings"]')) && !(el.dataset.act && el.querySelector('button,a') && !el.matches('button,a')))
+    .filter(el => seen(el) && (!el.closest('.pane') || el.closest('.nav') || el.matches('a[href^="#/settings"]')) && !(el.dataset.act && el.querySelector('button,a') && !el.matches('button,a')))
   const n = {}, out = l.map(el => ({ el, name: nameOf(el), kind: kind(el), level: level(el) })).filter(x => x.name)
   for (const x of out) { const k = x.name.toLowerCase(); (n[k] ||= []).push(x) }
   for (const k in n) if (n[k].length > 1) n[k].forEach((x, i) => { x.at = i + 1; x.in = around(x.el) })
@@ -40,6 +40,8 @@ function level(el) {
   const a = el.closest('[data-act]')?.dataset.act
   return !a ? el.matches('a,summary') ? 'look' : 'ask' : NEVER.has(a) ? 'never' : LOOK.has(a) ? 'look' : 'ask'
 }
+/** The page in words, for the assistant you speak to. */
+export const seeing = () => tell()
 const NOTE = { look: '', ask: ' (asks the person first)', never: ' (only the person)' }
 function tell() {
   const l = parts(), main = document.querySelector('#app main') || document.querySelector('#app')
@@ -70,7 +72,7 @@ function stage() {
   box.innerHTML = `<i class="hnd0"></i><canvas></canvas><i class="hnd2"></i><span class="hnd3">${svg}</span><span class="hndl"><span class="ctag"><span><b></b><i></i></span><small></small></span></span><div class="hnd4" role="status">${svg}<b></b><span></span><button type="button" class="no" aria-label="Stop"><i></i>Stop</button></div><div class="hnd5" role="group" hidden><button type="button" class="yes">Allow</button><button type="button" class="no">Stop</button></div>`
   document.body.append(box); trail = box.querySelector('canvas'); ring = box.querySelector('.hnd2'); ant = box.querySelector('.hnd3'); tag = box.querySelector('.hndl'); bar = box.querySelector('.hnd4'); pair = box.querySelector('.hnd5')
   // Only a real press counts, never one made by a script.
-  box.addEventListener('click', e => { e.stopPropagation(); if (!e.isTrusted) return; if (e.target.closest('.yes')) answer?.(true); else if (e.target.closest('.no')) { stopped = true; answer?.(false); if (!busy) halted.add(task); say('stopped'); if (!busy) away = setTimeout(() => box.classList.remove('on'), 1400) } })
+  box.addEventListener('click', e => { e.stopPropagation(); if (!e.isTrusted) return; if (e.target.closest('.yes')) answer?.(true); else if (e.target.closest('.no')) { stopped = true; answer?.(false); if (!busy) { if (task === 'scout') post('scout', { do: 'stop' }).catch(() => { }); else halted.add(task) } say('stopped'); if (!busy) away = setTimeout(() => box.classList.remove('on'), 1400) } })
 }
 let who = ''
 /** Who is at work and on what, in the strip at the top; `ask` is the control it wants to press, and the answer is given right there. */
@@ -137,7 +139,8 @@ async function one(s) {
   const what = `${DOES[s.verb]} ${x.name}`
   say(what); await point(x.el)
   if (stopped) return
-  if (x.level === 'ask') {
+  // You said it yourself, and with hands off nothing of this kind is asked twice.
+  if (x.level === 'ask' && !(task === 'scout' && S.settings.auto?.alone)) {
     say(`wants to ${WANTS[s.verb]} ${x.name}`, x.el)
     const timer = setInterval(() => { if (x.el.isConnected) { round(x.el); beside(x.el) } }, 250), yes = await Promise.race([new Promise(r => { answer = r }), new Promise(r => setTimeout(() => r(null), 70000))])
     clearInterval(timer); answer = null
@@ -195,9 +198,12 @@ async function work(m) {
 }
 taps.add(async m => {
   if (m.type !== 'hand') return
-  if (document.hidden) await new Promise(r => setTimeout(r, 900))       // a page you are looking at comes first
+  // The page you look at comes first, and of several the one you are in.
+  if (document.hidden) await new Promise(r => setTimeout(r, 900)); else if (!document.hasFocus()) await new Promise(r => setTimeout(r, 250))
   const { yours } = await post('handtake', { id: m.id, page }).catch(() => ({}))
   if (yours) await post('handdone', { id: m.id, page, ...await work(m) }).catch(() => {})
 })
+// What the assistant does for you ends when it has answered.
+taps.add(m => { if (m.type === 'scout' && task === 'scout' && box && !busy && !m.scout.busy) { clearTimeout(away); away = setTimeout(() => box.classList.remove('on'), 500) } })
 // Its yes ends with the task it was given for; so does what is shown.
 taps.add(m => { if (m.type === 'task' && box && m.task?.call === who && !['running', 'waiting'].includes(m.task.state)) { clearTimeout(away); away = setTimeout(() => box.classList.remove('on'), 1500) } })

@@ -1,7 +1,7 @@
 // Where the written lines went: from each platform, past the tests, to where they ended.
 // Every row of dots belongs to one task; bright dots move while its agent works.
-import { h, icon, many, now } from './core.js?v=dd5ed42e60'
-import { mark, midnight, mine, plat, tint } from './store.js?v=dd5ed42e60'
+import { h, icon, many, now } from './core.js?v=1afda2896a'
+import { mark, midnight, mine, plat, tint } from './store.js?v=1afda2896a'
 
 export const W1 = { span: 'all', hit: null }
 const P = 7, SPANS = [['day', 'Today'], ['week', '7 days'], ['all', 'All']]

@@ -2,8 +2,8 @@
 // them lit. Its build follows the genus it is named after, drawn a little stronger than life so
 // that no two look alike: head, jaws, waist, back end, legs and its two colours are its own.
 // A name of your own gets a build and colours of its own too, the same every time.
-import { h, raw } from './core.js?v=dd5ed42e60'
-import { genus } from './genus.js?v=dd5ed42e60'
+import { h, raw } from './core.js?v=1afda2896a'
+import { genus } from './genus.js?v=1afda2896a'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {
@@ -41,7 +41,7 @@ const BUILD = {
   daceton: { head: [8.6, 7, 'tri'], mid: [2.4, 5.6], back: [4.6, 5.6, 'ring'], legs: [14, 'wide'], jaw: 5, feel: 'elbow', spines: 4, nodes: 2, hue: ['#b58900', '#5f7a12'] },
 }
 const HUES = [['#0f7fb8', '#5cc4ea'], ['#b3420e', '#f2a65a'], ['#417505', '#9ed13c'], ['#8a2be2', '#d29bff'], ['#a11a5b', '#ff8fb3'], ['#00716b', '#ffb020'], ['#3949ab', '#ff7a59']]
-function build(name) {
+export function build(name) {
   const k = genus(name).toLowerCase().replace(/ \d+$/, '')
   if (BUILD[k]) return BUILD[k]
   let x = 2166136261

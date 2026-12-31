@@ -1,10 +1,10 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { h, icon, plainly, ticks, unfold } from './core.js?v=dd5ed42e60'
-import { S, all, mine, bill, face, mark, plat } from './store.js?v=dd5ed42e60'
-import { proofs, source } from './team.js?v=dd5ed42e60'
-import { sw } from './graph.js?v=dd5ed42e60'
-import { solids } from './solid.js?v=dd5ed42e60'
+import { h, icon, plainly, ticks, unfold } from './core.js?v=1afda2896a'
+import { S, all, mine, bill, face, mark, plat } from './store.js?v=1afda2896a'
+import { proofs, source } from './team.js?v=1afda2896a'
+import { sw } from './graph.js?v=1afda2896a'
+import { solids } from './solid.js?v=1afda2896a'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')
 const cut = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1) + '…' : s
@@ -39,7 +39,7 @@ export function relay() {
 function stand(t) {
   const next = all().filter(o => o.state === 'queued' && o.after.includes(t.id)), d = t.doing
   const on = { running: 'Working', waiting: 'Needs you', review: 'Waits for you', over: 'Finished', failed: 'Failed', queued: 'Not started', merged: 'Merged', stopped: 'Paused' }[t.state] || ''
-  return h`<a class="rc ${t.state}" data-k="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1" data-r="${t.id}"><canvas class="sol1" data-own data-k="s${t.id}" data-id="${plat(t).id}" data-word="${plat(t).name.slice(0, 2)}" data-st="${t.state}" aria-hidden="true"></canvas></span>
+  return h`<a class="rc ${t.state}" data-k="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1" data-r="${t.id}"><canvas class="sol1" data-own data-k="s${t.id}" data-id="${plat(t).id}" data-call="${t.call}" data-st="${t.state}" aria-hidden="true"></canvas></span>
     <b class="rc3">${t.call}</b><span class="rc4"><em>${on}</em>${bill(t) ? h`<span class="num">${bill(t)}</span>` : ''}</span>
     <p class="two">${t.title}</p>
     ${t.state === 'running' && d ? h`<span class="rc5">${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<span class="cut">${cut(d.label || 'Thinking', 40)}</span></span>` : next.length ? h`<span class="rc5">Next ${face(next[0])}<span class="cut">${next[0].title}</span>${next.length > 1 ? `+${next.length - 1}` : ''}</span>` : ''}</a>`

@@ -1,16 +1,16 @@
 // One past session. Above: what it used, and every turn as a bar in the order it happened.
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
-import { empty } from './void.js?v=dd5ed42e60'
-import { fileList, filesPage } from './shown.js?v=dd5ed42e60'
-import { oldOne } from './files.js?v=dd5ed42e60'
-import { ago, count, day, dur, h, icon, many, md, money, now, unfold } from './core.js?v=dd5ed42e60'
-import { S, changed, mark, usable } from './store.js?v=dd5ed42e60'
-import { called, seek, waterfall } from './trace.js?v=dd5ed42e60'
-import { head } from './head.js?v=dd5ed42e60'
-import { earlier } from './before.js?v=dd5ed42e60'
-import { handTo } from './floor.js?v=dd5ed42e60'
-import { N, aim1, goBox, unaim } from './start.js?v=dd5ed42e60'
-import { OLDV, scene1 } from './scene.js?v=dd5ed42e60'
+import { empty } from './void.js?v=1afda2896a'
+import { fileList, filesPage } from './shown.js?v=1afda2896a'
+import { oldOne } from './files.js?v=1afda2896a'
+import { ago, count, day, dur, h, icon, many, md, money, now, unfold } from './core.js?v=1afda2896a'
+import { S, changed, mark, usable } from './store.js?v=1afda2896a'
+import { called, seek, waterfall } from './trace.js?v=1afda2896a'
+import { head } from './head.js?v=1afda2896a'
+import { earlier } from './before.js?v=1afda2896a'
+import { handTo } from './floor.js?v=1afda2896a'
+import { N, aim1, goBox, unaim } from './start.js?v=1afda2896a'
+import { OLDV, scene1 } from './scene.js?v=1afda2896a'
 
 const homeOf = id => (S.sessions || []).find(f => f.chats.some(c => c.id === id) || [...f.jobs, ...f.chats.flatMap(c => c.jobs)].some(j => j.people.some(p => p.runs.some(r => r.id === id))))
 /** The same views as a project has, one row of them under the name. */

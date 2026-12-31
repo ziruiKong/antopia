@@ -1,71 +1,56 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=dd5ed42e60'
-import { NAME, get, h, icon, patch, post } from './core.js?v=dd5ed42e60'
-import { S, mark, usable } from './store.js?v=dd5ed42e60'
-import { wordmark } from './logo.js?v=dd5ed42e60'
-import { sheet } from './printout.js?v=dd5ed42e60'
+import { copyCode, letters } from './github.js?v=1afda2896a'
+import { NAME, get, h, icon, patch, post } from './core.js?v=1afda2896a'
+import { LOGOS, S, mark, usable } from './store.js?v=1afda2896a'
+import { wordmark } from './logo.js?v=1afda2896a'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=1afda2896a'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
 const order = () => Object.keys(NAMES).slice(W.link ? 0 : 1), place = () => order().indexOf(W.at)      // the program's own page needs no connection
 const HOW = [['ask', 'Ask me', {}], ['help', 'Help each other', { fix: true, visit: true }], ['auto', 'Autopilot', { fix: true, visit: true, cross: true, merge: true }]]
 const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a larger change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
-const root = Object.assign(document.createElement('div'), { id: 'welcome' }), left = document.createElement('div'), art = Object.assign(document.createElement('canvas'), { className: 'wlart' })
+const root = Object.assign(document.createElement('div'), { id: 'welcome' }), left = document.createElement('div'), art = Object.assign(document.createElement('canvas'), { className: 'wlart' }), skip = Object.assign(document.createElement('button'), { className: 'wlskip', textContent: 'Skip' })
 left.className = 'wlhost'; art.setAttribute('aria-hidden', 'true')
-let show = null, tick = 0, poll = 0
+let F = null, tick = 0, poll = 0, run = 0, signs = '', ran = null
+/** The figure of points that belongs to each step. */
+const FIG = { connect: 'link', signin: 'print', account: 'print', allow: 'gate', agents: 'crew', project: 'tree', autonomy: 'orbit', kit: 'count' }
+const sleep = s => new Promise(r => setTimeout(r, s * 1000))
+/** What the person chose; the figure follows it. */
+function shape() {
+  if (!F) return
+  const K = F.K, a = W.acc, l = shown()
+  K.join = W.state === 'ok' ? 1 : 0; K.scan = W.busy === 'join' || W.at === 'account' && !a?.emails?.length ? 1 : 0; K.known = W.at === 'account' && a?.emails?.length ? 1 : 0
+  K.past = +W.past; K.start = +W.start; K.note = +W.note; K.look = W.busy === 'look' ? 1 : 0; l.forEach((x, i) => { K.on[i] = usable(x) ? 1 : 0 })
+  K.old = from() === 'old' ? 1 : 0; K.typed = Math.min(1, (W.mk || '').trim().length / 16); K.free = CAN.reduce((s, [k]) => s + (W.can[k] ? 1 : 0), 0) / 2; K.load = part()
+}
+const shown = () => S.agents.filter(a => a.state !== 'missing' && LOGOS.includes(a.id)).slice(0, 9)
+async function crewed() {
+  const l = shown(), key = l.map(a => a.id).join()
+  if (!F || key === signs) return
+  signs = key; const p = await Promise.all(l.map(a => pic(globalThis.LOGO?.[a.id] || `logos/${a.id}.svg`)))
+  if (key === signs && F) { F.signs(p.map(x => x || new Image(1, 1))); shape() }
+}
+async function figure(from) {
+  const mine = ++run, at = W.at, K = F?.K
+  if (!F) return
+  F.quiet(1); K.open = 0
+  if (at === 'project') K.grow = F.now.grow = 0
+  if (at === 'agents') await crewed()
+  if (mine !== run || !F) return
+  shape(); await F.morph(at === 'kit' && ran ? 'ant' : FIG[at], { from })
+  if (mine === run && at === 'project') K.grow = 1
+}
 const base = p => p.split(/[\\/]/).at(-1)
 const go = (w, act, off, busy) => h`<button class="wlgo" data-w="${act}" ${off || busy ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>${w}` : h`${w}<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.500 13.500 8 9 12.500"/></svg>`}</button>`
 const sw = (k, on, act = 'tog', w = k) => h`<input type="checkbox" class="switch" data-w="${act}" data-v="${k}" aria-label="${w}" ${on ? 'checked' : ''}>`
 const row = (w, t, end, ic = '') => h`<div class="wlr1" data-k="${w}">${ic}<div><b>${w}</b>${t ? h`<small>${t}</small>` : ''}</div>${end}</div>`
 const seg = (label, l, at, act) => h`<div class="wl3" data-k="${label}"><span>${label}</span><div class="wlseg" role="radiogroup" aria-label="${label}" style="--n:${l.length};--i:${l.findIndex(x => x[0] === at)}">${l.map(([k, w]) => h`<button role="radio" aria-checked="${k === at}" data-w="${act}" data-v="${k}">${w}</button>`)}</div></div>`
-const head = (w, t) => h`<ol class="wlbars" aria-label="Step ${place() + 1} of ${order().length}">${order().map((x, i) => h`<li class="${i <= place() ? 'ok' : ''}"></li>`)}</ol><h1>${w}</h1><p class="wl2">${t}</p>`
+const head = (w, t) => h`<ol class="wlbars" aria-label="Step ${place() + 1} of ${order().length}">${order().map((x, i) => h`<li class="${i < place() ? 'ok' : i === place() ? 'on' : ''}"></li>`)}</ol><h1>${w}</h1><p class="wl2">${t}</p>`
 const bad = (w, t = '') => w ? h`<p class="wlbad" role="alert"><b>${w}</b>${t ? h` ${t}` : ''}</p>` : ''
 const box = (label, v, ok) => h`<div class="wl3" data-k="${label}"><span>${label}</span><div class="wlbox"><span class="cut">${v}</span>${ok ? h`<i class="wlok">${icon('check')}</i>` : ''}</div></div>`
 
-/** What the sheet at the right prints: the steps the program really takes, the current one first. */
-function TEXT() {
-  const ready = S.agents.filter(usable).map(a => `  ${a.id.padEnd(12)} ready`)
-  return [{
-    connect: W.state === 'window' ? ['> waiting for your yes', '', '  window     open', '  key        not yet made', ''] : ['> antopia start', '', `  program    ${W.err === 'off' ? 'not running' : W.state === 'ok' ? 'connected' : '...'}`, '  address    this computer', '  asks       once', ''],
-    signin: ['> antopia login', '', '  identity   github', '  password   never asked', '  kept in    ~/.antopia', ''],
-    allow: ['> antopia allow', '', '  agents     run', '  projects   in a copy', `  history    ${W.past ? 'read' : 'off'}`, `  startup    ${W.start ? 'on' : 'off'}`, `  notify     ${W.note ? 'on' : 'off'}`, ''],
-    account: ['> gh api user/emails', '', `  login      ${W.acc?.login ? 'ok' : '...'}`, `  e-mail     ${W.acc?.emails?.length ? 'verified' : '...'}`, '  scope      user:email, read', ''],
-    agents: ['> antopia agents', '', ...(ready.length ? ready : ['  looking']), ''],
-    project: ['> git worktree add', '', '  main', '  |-- antopia/atta-task-f9c3', '  |-- antopia/lasius-count-3b4e', "  '-- antopia/myrmica-deck-bbc9", ''],
-    kit: ['> antopia fetch', '', ...KIT.map(([k, w]) => `  ${w.toLowerCase().padEnd(18)}${!W.kit ? '...' : !W.kit[k] ? 'not for this system' : W.kit[k].ready ? 'ready' : W.kit[k].bad ? 'failed' : Math.round((W.kit[k].at || 0) * 100) + '%'}`), '  checked by  sha256', ''],
-    autonomy: ['> antopia open', '', ...Object.entries({ fix: 0, visit: 0, cross: 0, merge: 0, ...W.can }).map(([k, v]) => `  ${k.padEnd(11)}${v ? 'on' : 'off'}`), ''],
-  }[W.at], CODE].flat()
-}
-const CODE = `def pair(site):
-    """A new key, if the person agrees."""
-    if site not in SITES:
-        raise ValueError("can't connect")
-    if not ask(site):
-        said_no[site] = time.time()
-        raise ValueError("Not allowed")
-    key = secrets.token_urlsafe(32)
-    keep(site, sha256(key.encode()))
-    return key
-
-def start(task):
-    wt = worktree(task.repo, task.branch)
-    with lock:
-        busy = [t for t in tasks if t.on]
-        if len(busy) >= limit:
-            return queue(task)
-    run(task.engine, wt, task.prompt)
-
-def passes(tool, inp, wt):
-    if leaves(wt, tool, inp):
-        return ask_person(tool, inp)
-    return True
-
-def merge(task):
-    if not tests(task.wt):
-        return send_back(task)
-    git("merge", "--no-ff", task.branch)
-    note(task, "merged", undo=True)`.split('\n')
 function signin() {
   return h`${head(`Sign in to ${NAME}`, 'With your GitHub account.')}<button class="wlgo" data-w="github">${icon('github')}Continue with GitHub</button>`
 }
@@ -129,34 +114,36 @@ function autonomy() {
 }
 const KIT = [['voice', 'Voice', 'Reads answers aloud, on this computer'], ['ear', 'Listening', 'Writes down what you say, on this computer'], ['control', 'Computer control', 'Lets an agent work in your programs when you ask']]
 const settled = x => !x || x.ready || x.bad
+/** Talking and listening belong to the program: they are fetched from the first page on, and it does not open without them. */
+const MUST = ['voice', 'ear'], here = n => { const x = W.kit?.[n]; return !!W.kit && (MUST.includes(n) ? !x || x.ready : settled(x)) }
+const part = () => { const l = KIT.map(([n]) => W.kit?.[n]).filter(Boolean), all = l.reduce((s, x) => s + (x.size || 1), 0); return !W.kit ? 0 : !all ? 1 : l.reduce((s, x) => s + (x.size || 1) * (x.ready ? 1 : x.at || 0), 0) / all }
 /** The last step waits until everything has arrived. What can't be had is said, and holds nobody up. */
 function kit() {
-  const k = W.kit, all = k && KIT.every(([n]) => settled(k[n])), miss = k && KIT.filter(([n]) => k[n]?.bad)
-  return h`${head(miss?.length && all ? miss.length > 1 ? 'Ready to begin' : 'Ready, with one thing missing' : all ? 'Everything is here' : 'Getting the last things', miss?.length && all ? 'What is missing can be fetched later in Settings.' : all ? 'You can take them off again in Settings.' : 'Downloaded once, for this computer only.')}
+  const k = W.kit, all = k && KIT.every(([n]) => here(n)), miss = k && KIT.filter(([n]) => k[n]?.bad), stuck = miss?.some(([n]) => MUST.includes(n))
+  return h`${head(stuck ? 'The voice did not arrive' : miss?.length && all ? 'Ready, with one thing missing' : all ? 'Everything is here' : 'Getting the last things', stuck ? 'It is needed. Check your connection, then try again.' : miss?.length && all ? 'It can be fetched later in Settings.' : all ? 'Talking and listening work on this computer.' : 'Downloaded once, for this computer only.')}
     ${KIT.map(([n, w, t]) => { const x = k?.[n], at = x?.ready ? 1 : x?.at || 0; return h`<div class="wlk" data-k="${n}"><div><b>${w}</b><span>${!k ? '' : !x ? 'Not for this system yet' : x.ready ? h`<i class="wlok">${icon('check')}</i>` : x.bad ? '' : `${x.say || 'Waiting'} ${Math.round(at * 100)}%`}</span></div><small>${x?.bad || t}</small><i class="wlp" role="progressbar" aria-label="${w}" aria-valuenow="${Math.round(at * 100)}"><em style="width:${(at * 100).toFixed(1)}%"></em></i></div>` })}
-    ${go(all ? `Open ${NAME}` : 'One moment', 'open1', !all, W.busy === 'end')}${miss?.length && all ? h`<button class="wlback" data-w="refetch">Try again</button>` : ''}`
+    ${stuck ? go('Try again', 'refetch') : go(all ? `Open ${NAME}` : 'One moment', 'open1', !all, W.busy === 'end')}${miss?.length && all ? h`<button class="wlback" data-w="refetch">Try again</button>` : ''}`
 }
-const fetchKit = async () => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['ear', () => post('ear', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
+const fetchKit = async (only = KIT.map(k => k[0])) => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['ear', () => post('ear', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (only.includes(n) && W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
 let watch = 0
-const follow = async () => { clearTimeout(watch); if (!W.on || W.at !== 'kit') return; W.kit = await get('kit').catch(() => W.kit); draw(); if (!KIT.every(([n]) => settled(W.kit?.[n])) || !W.kit) watch = setTimeout(follow, 500) }
+const follow = async () => { clearTimeout(watch); if (!W.on) return; W.kit = await get('kit').catch(() => W.kit); draw(); const done = W.kit && KIT.every(([n]) => settled(W.kit[n])); if (!done) { ran = null; watch = setTimeout(follow, W.at === 'kit' ? 500 : 1500) } else if (W.at === 'kit' && KIT.every(([n]) => here(n)) && !ran) { ran = 1; await sleep(.6); if (W.at === 'kit') figure() } }
 function draw() {
   if (!W.on) return
   const body = { connect, signin, account, allow, agents: agents_, project, autonomy, kit }[W.at]
   const back = place() > (W.link ? 1 : 0)      // a connection that stands is not made again
   patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
-    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}</section></div>`)
-  show ||= sheet(art)
-  show.say(TEXT())
+    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}</section><p class="wlv">${W.at !== 'kit' && W.kit && !MUST.every(here) ? MUST.some(n => W.kit[n]?.bad) ? 'The voice is not here yet. It is tried again at the end.' : h`<i style="--at:${Math.round(part() * 100)}%"></i>Voice and listening are on their way, ${Math.round(part() * 100)}%` : ''}</p></div>`)
+  shape()
 }
-const load = async () => { const d = await get('state'); Object.assign(S, { settings: d.settings, agents: d.agents }); W.repo ||= d.settings.repos?.[0] || '' }
+const load = async () => { const d = await get('state'); Object.assign(S, { settings: d.settings, agents: d.agents }); crewed(); W.repo ||= d.settings.repos?.[0] || '' }
 async function look() {
   W.busy = 'look'; draw()
   const [a] = await Promise.all([post('agents').catch(() => null), new Promise(r => setTimeout(r, 1100))])
   if (a) S.agents = a
-  W.busy = ''; draw()
+  await crewed(); W.busy = ''; draw()
   get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
 }
-const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'allow') get('kit').then(k => { W.kit = k; draw() }, () => {}); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
+const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); figure(W.from1); W.from1 = null; clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'allow') get('kit').then(k => { W.kit = k; draw() }, () => {}); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
 
 let ask = 0
 /** Looks who is signed in. When nobody is, GitHub is asked for a code at once. */
@@ -186,7 +173,7 @@ async function join() {
       clearInterval(tick)
     }
     if (!W.on) return
-    W.began = W.late = false; W.state = 'ok'; draw(); W.link.open(); await new Promise(r => setTimeout(r, 700))
+    W.began = W.late = false; W.state = 'ok'; draw(); W.link.open(); fetchKit(MUST); follow(); await new Promise(r => setTimeout(r, 700))
     await load()
     W.busy = ''
     known && S.settings.met ? W.done?.() : to('signin')        // this browser has been here before: straight on
@@ -206,6 +193,7 @@ async function permit() {
     await post('startup', { on: W.start }).catch(() => {})
     if (W.note) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
     fetchKit()          // it arrives while the next questions are answered
+    if (F) { F.K.open = 1; await sleep(1) }
     W.busy = ''; to('agents')
   } catch (e) { W.busy = ''; W.err = e.message; draw() }
 }
@@ -215,11 +203,16 @@ async function finish(auto) {
   W.busy = 'end'; draw()
   await post('settings', { auto: { fix: false, visit: false, cross: false, merge: false, ...auto } }).catch(() => {})
   await post('settings', { met: true }).catch(() => {})
-  localStorage.met = '1'
-  close()
-  W.done?.(W.repo)
+  localStorage.met = '1'; opened()
+  clearInterval(tick); clearTimeout(poll); clearTimeout(watch); W.on = false
+  if (!F || F.calm) { close(); return W.done?.(W.repo) }
+  left.classList.add('gone')
+  if (W.link) { sessionStorage.land = '1'; await sleep(.3); return W.done?.(W.repo) }
+  hush(); document.body.classList.remove('wl'); W.done?.(W.repo)
+  const f = F; F = null; await land(f, root, { from: W.from1 }); clear()
 }
-function close() { W.on = false; clearInterval(tick); clearTimeout(poll); show?.stop(); show = null; root.classList.add('out'); document.body.classList.remove('wl'); setTimeout(() => { root.remove(); left.textContent = ''; root.className = '' }, 450) }
+function close() { W.on = false; clearInterval(tick); clearTimeout(poll); clearTimeout(watch); run++; root.classList.add('bye'); document.body.classList.remove('wl'); setTimeout(() => { F?.stop(); F = null; root.remove(); clear() }, 450) }
+const clear = () => { left.textContent = ''; left.className = 'wlhost'; root.className = ''; signs = ''; ran = null }
 
 const DO = {
   github() { to('account') }, join, start() { W.began = true; W.late = false; setTimeout(draw, 50); setTimeout(() => { if (W.on && W.err === 'off') { W.began = false; W.late = true; draw() } }, 15000) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
@@ -241,10 +234,10 @@ const DO = {
   },
   end: () => to('kit'), open1: () => finish(W.can), refetch: () => fetchKit().then(() => setTimeout(follow, 300)),
 }
-root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); if (b.getAttribute('aria-disabled') === 'true') return e.preventDefault(); DO[b.dataset.w]?.(b) })
+root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); if (b.getAttribute('aria-disabled') === 'true') return e.preventDefault(); const q = b.getBoundingClientRect(); W.from1 = { x: q.left + q.width / 2, y: q.top + q.height / 2 }; F?.wave(W.from1.x, W.from1.y); if (b.dataset.w === 'repo' && F) { F.now.grow = .42; F.K.grow = 1 } DO[b.dataset.w]?.(b) })
 root.addEventListener('input', e => { if (e.target.id === 'wmk') { W.mk = e.target.value; draw() } })
 root.addEventListener('change', async e => {
-  const { w, v } = e.target.dataset
+  const { w, v } = e.target.dataset, q = e.target.getBoundingClientRect(); F?.wave(q.left + q.width / 2, q.top + q.height / 2, .5)
   if (w === 'can') { W.can = { ...W.can, [v]: e.target.checked }; draw() }
   if (w === 'tog') { W[v] = e.target.checked; draw() }
   if (w === 'agent') { const a = await post('useagent', { engine: v, on: e.target.checked }).catch(() => null); if (a) S.agents = a; draw() }
@@ -255,7 +248,17 @@ document.addEventListener('keydown', e => { if (W.on && !root.contains(e.target)
 /** link: how the public page reaches the program; without it this is the program's own page. */
 export function welcome(o = {}) {
   Object.assign(W, { on: true, at: o.link ? 'connect' : 'signin', began: false, late: false, link: o.link || null, done: o.done, again: !!S.settings?.met, err: o.err || '', state: '', busy: '', past: S.settings?.past !== false })
-  root.append(left, art); document.body.append(root); document.body.classList.add('wl')
+  root.append(art, left, skip); document.body.append(root); document.body.classList.add('wl')
+  const first = !localStorage.filmed && !W.err; localStorage.filmed = '1'
+  if (first) root.classList.add('film')
   draw()
   if (W.err === 'off') again()
+  if (!W.link) { fetchKit(MUST).then(() => setTimeout(follow, 300)); }
+  let go2; const hurry = new Promise(r => { go2 = r }); skip.onclick = () => go2()
+  start(art).then(async f => {
+    if (!W.on) return f?.stop()
+    F = f
+    if (F && first && !F.calm) await film(F, false, hurry)
+    crewed(); figure(); setTimeout(() => root.classList.remove('film'), first ? 850 : 0)      // the questions come when the points have left their place
+  })
 }

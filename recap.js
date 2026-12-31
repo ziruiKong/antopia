@@ -1,9 +1,9 @@
 // What happened while you were away, and a card with an agent's state when you point at its logo.
-import { badge, dur, grew, h, icon, many, now, patch, since } from './core.js?v=dd5ed42e60'
-import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=dd5ed42e60'
-import { md } from './mdown.js?v=dd5ed42e60'
-import { doing, next as ask } from './home.js?v=dd5ed42e60'
-import { brief } from './now.js?v=dd5ed42e60'
+import { badge, dur, grew, h, icon, many, now, patch, since } from './core.js?v=1afda2896a'
+import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=1afda2896a'
+import { md } from './mdown.js?v=1afda2896a'
+import { doing, next as ask } from './home.js?v=1afda2896a'
+import { brief } from './now.js?v=1afda2896a'
 
 const GONE = 600
 const NOW = { review: ['ok', 'Finished'], waiting: ['warn', 'Needs you'], failed: ['err', 'Failed'], merged: ['ok', 'Merged'], running: ['info', 'Working'], stopped: ['', 'Stopped'], discarded: ['', 'Discarded'], queued: ['', 'Queued'] }

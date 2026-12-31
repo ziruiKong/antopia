@@ -1,8 +1,8 @@
 // Where time and money went: a waterfall for one run, live or past.
-import { empty } from './void.js?v=dd5ed42e60'
-import { count, dur, h, icon, many, money, now, ticks, plainly } from './core.js?v=dd5ed42e60'
-import { S } from './store.js?v=dd5ed42e60'
-import { flame } from './flame.js?v=dd5ed42e60'
+import { empty } from './void.js?v=1afda2896a'
+import { count, dur, h, icon, many, money, now, ticks, plainly } from './core.js?v=1afda2896a'
+import { S } from './store.js?v=1afda2896a'
+import { flame } from './flame.js?v=1afda2896a'
 
 export const T = { sel: null, only: 'all', max: 300 }
 

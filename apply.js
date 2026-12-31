@@ -1,7 +1,7 @@
 // Applying for a role: six steps on a page of their own. What is typed stays in this browser until it is sent.
-import { h } from './core.js?v=dd5ed42e60'
-import { wordmark } from './logo.js?v=dd5ed42e60'
-import { calm, picture, ROLES } from './roles.js?v=dd5ed42e60'
+import { h } from './core.js?v=1afda2896a'
+import { wordmark } from './logo.js?v=1afda2896a'
+import { calm, picture, ROLES } from './roles.js?v=1afda2896a'
 
 const $ = id => document.getElementById(id), slug = s => s.toLowerCase().replaceAll(' ', '-'), KEEP = 'antopia.apply'
 const TO = document.querySelector('meta[name=apply]').content

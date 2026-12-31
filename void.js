@@ -1,7 +1,7 @@
 // A page with nothing on it: the living dots of the first page, an ant looking for its way, and what you can go on with.
-import { h, icon, now } from './core.js?v=dd5ed42e60'
-import { S, STATE, face, sign } from './store.js?v=dd5ed42e60'
-import { ant } from './ant.js?v=dd5ed42e60'
+import { h, icon, now } from './core.js?v=1afda2896a'
+import { S, STATE, face, sign } from './store.js?v=1afda2896a'
+import { ant } from './ant.js?v=1afda2896a'
 
 const KINDS = ['Formica', 'Lasius', 'Messor', 'Myrmica', 'Tepi', 'Oeco', 'Pheido']
 const one = k => KINDS[[...String(k)].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % KINDS.length]

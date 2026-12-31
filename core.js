@@ -18,7 +18,7 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=dd5ed42e60'
+export { md } from './mdown.js?v=1afda2896a'
 
 // ---- patch: change only what differs, so focus, scroll and typed text survive
 const keyOf = n => n.nodeType === 1 ? n.dataset.k || n.id || '' : ''
@@ -84,7 +84,7 @@ export const now = () => Date.now() / 1000 + skew
 export function resetTime(at) {
   const d = new Date(at * 1000), today = d.toDateString() === new Date().toDateString()
   const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-  return today ? time : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + time
+  return today ? time : d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + time
 }
 export function dur(s) {
   s = Math.max(0, s)
@@ -154,7 +154,7 @@ const P = {
   file: '<path d="M4.5 2.5h4.5l3 3v8h-7.5zM9 2.5v3h3"/>', skill: '<path d="M8 4.200C6.600 3.100 4.700 2.800 2.500 3v9.200c2.200-.2 4.100.1 5.500 1.200 1.400-1.100 3.300-1.400 5.500-1.200V3c-2.200-.2-4.100.1-5.500 1.200zM8 4.200v9.200"/>', terminal: '<path d="M3 5l3 3-3 3M8 11.5h5"/>',
   model: '<path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>', sub: '<path d="M4 3v5a3 3 0 0 0 3 3h5M10 9l2 2-2 2"/>',
   globe: '<circle cx="8" cy="8" r="5.6"/><path d="M2.600 8h10.800M8 2.400c2 1.700 2.700 3.600 2.700 5.600s-.7 3.900-2.700 5.600c-2-1.700-2.700-3.600-2.700-5.600s.7-3.900 2.700-5.600"/>',
-  search: '<circle cx="7" cy="7" r="3.8"/><path d="M10 10l3.2 3.2"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
+  mic: '<rect x="5.900" y="2.200" width="4.200" height="7" rx="2.100"/><path d="M3.700 7.700a4.300 4.300 0 008.600 0M8 12v2"/>', search: '<circle cx="7" cy="7" r="3.8"/><path d="M10 10l3.2 3.2"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
   list: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>',
   flow: '<path d="M2.5 8h3.5c2.5 0 2.5-4 5-4h2.5M6 8c2.5 0 2.5 4 5 4h2.5"/><circle cx="13" cy="4" r=".6"/><circle cx="13" cy="12" r=".6"/>',
   log: '<path d="M2 8h2.6l1.7-4.4L9.4 12l1.7-4H14"/>',
