@@ -2,7 +2,6 @@
 // conversations Claude Code, Codex and the others keep themselves, in one list, newest first.
 import { get, h, icon, many, now, solid, toast } from './core.js'
 import { S, agent, all, changed, mark, midnight, plat, sign } from './store.js'
-import { sigil } from './sigil.js'
 
 export const Y = { by: '', max: 40, at: 0, busy: false }
 /** Ask again when the last answer is old. Agents outside ANTOPIA don't tell it when they work. */
@@ -26,8 +25,8 @@ export function foundHere(open) {
 export function foundOf([id, l], at) {
   const key = 'at' + id, on = S.wide[key] ?? true, max = Y['m' + id] || 6
   return h`<div data-k="${key}" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="${key}" data-was="1" aria-expanded="${on}"><span class="hy7">${mark(id)}${agent(id).name}</span><span class="num">${l.length}</span>${icon('down')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div>${l.slice(0, max).map(f => {
-    const k = 'f' + f.key, wide = S.wide[k] ?? false, fam = family(f.chats), one = fam.length === 1, c = fam[0].c, in_ = h`${sigil(f.path, l.map(x => x.path))}<span class="cut">${f.name}</span><span class="row small mute num"><span>${one ? '' : fam.length}</span></span>`
-    return h`<div data-k="${k}"><div class="pj">${one ? h`<a class="it" href="#/traces/${encodeURIComponent(c.id)}" title="${c.title}" ${at === c.id ? h`aria-current="true"` : ''}>${in_}</a>` : h`<button class="it" data-act="wide" data-id="${k}" data-was="" aria-expanded="${wide}" title="${f.path}">${in_}</button>`}<button class="tool add" data-act="goon1" data-path="${f.path}" data-place="${f.place}" aria-label="New chat in ${f.name}" title="New chat here">${icon('plus')}</button></div>${one ? kidRows(fam[0].under, at) : h`<div class="foldy" ${wide ? 'data-open' : ''}><div class="in3">${wide ? fam.slice(0, 12).map(x => famRow(x, at)) : ''}</div></div>`}</div>`
+    const k = 'f' + f.key, wide = S.wide[k] ?? false, fam = family(f.chats), one = fam.length === 1, c = fam[0].c, in_ = h`<span class="cut">${f.name}</span><span class="row small mute num"><span>${one ? '' : fam.length}</span></span>`
+    return h`<div data-k="${k}"><div class="pj">${one ? h`<a class="it txt" href="#/traces/${encodeURIComponent(c.id)}" title="${c.title}" ${at === c.id ? h`aria-current="true"` : ''}>${in_}</a>` : h`<button class="it txt" data-act="wide" data-id="${k}" data-was="" aria-expanded="${wide}" title="${f.path}">${in_}</button>`}<button class="tool add" data-act="goon1" data-path="${f.path}" data-place="${f.place}" aria-label="New chat in ${f.name}" title="New chat here">${icon('plus')}</button></div>${one ? kidRows(fam[0].under, at) : h`<div class="foldy" ${wide ? 'data-open' : ''}><div class="in3">${wide ? fam.slice(0, 12).map(x => famRow(x, at)) : ''}</div></div>`}</div>`
   })}${l.length > max ? h`<button class="hy5" data-act="fhmore" data-id="${id}" data-k="more">${icon('down')}<span>Show more</span><span class="num">${l.length - max}</span></button>` : ''}</div></div></div>`
 }
 

@@ -49,9 +49,27 @@ const follow = async () => {
 }
 /** A program that ANTOPIA fetches itself: every agent reaches it, so it has one state, not one for each platform. */
 const local = a => h`<span class="ig4 ig7" data-k="all">${a.ready ? h`<button class="on igo ${APPS.sure === a.id ? 'sure' : ''}" data-act="progdrop" data-id="${a.id}" title="Remove it from this computer">${lamp(true)}<span class="igs"><span>Ready</span><span>${APPS.sure === a.id ? 'Sure?' : 'Remove'}</span></span></button>` : a.doing && !a.doing.bad ? turning(a.doing.say === 'Downloading' ? `${Math.round(a.doing.at / .9 * 100)}%` : a.doing.say) : h`<button class="btn" data-act="progadd" data-id="${a.id}" title="${a.doing?.bad || 'Downloads 33 MB and sets it up. Nothing is installed into Windows'}">${a.doing?.bad ? 'Try again' : 'Set up'}</button>`}</span>`
+/** The person's own Canvas: only Scout reads it, so it has one state too. It is listed on this computer alone. */
+const school = a => h`<span class="ig4 ig7" data-k="all">${a.school.on && !a.school.ended ? h`<button class="on igo ${APPS.sure === a.id ? 'sure' : ''}" data-act="schooldrop" title="Disconnect ${a.school.host}">${lamp(true)}<span class="igs"><span>Connected</span><span>${APPS.sure === a.id ? 'Sure?' : 'Disconnect'}</span></span></button>` : h`<a class="btn" href="#/tools/${a.id}">${a.school.ended ? 'New token' : 'Connect'}</a>`}</span>`
+function aboutSchool(a) {
+  const s = a.school, on = s.on && !s.ended
+  return h`<form class="cn0" data-k="${on ? 'school' : 'join'}"><header><span class="cn1">${brand('canvas', 'Canvas')}</span><div><h1>Canvas</h1><p>${on ? s.name || a.text : a.text}</p></div>${on ? h`<input type="checkbox" class="switch" data-act="schooloff" aria-label="Disconnect Canvas" title="Disconnect" checked>` : ''}</header>
+    ${on ? h`${part('u', 'Address', h`<div class="cn2"><span>${HTTP}</span><b class="cut">${s.host}</b><i class="ok" title="It answers">${icon('check')}</i></div>`)}${part('w', 'Who can use it', h`<a class="cn2" href="#/team" data-act="toscout">${mark('claude')}<b>Scout</b>${icon('right')}</a>`, 'It only reads. Agents that work on tasks never see it.')}`
+      : h`${part('u', 'School address', h`<label class="cn2"><span>${HTTP}</span><input type="text" id="cvwhere" value="${s.host || ''}" placeholder="canvas.school.edu" aria-label="School address" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`)}
+    ${part('t', 'Access token', h`<label class="cn2"><input type="password" id="cvkey" aria-label="Access token" autocomplete="new-password" spellcheck="false"></label>`, 'Make one in Canvas under Account, Settings, New access token. It is only used to read and stays on this computer, locked to your Windows account.')}
+    <footer>${APPS.bad ? h`<p class="bad" role="alert">${APPS.bad}</p>` : ''}<button class="btn go" data-act="schooljoin" ${APPS.doing ? 'disabled' : ''}>${APPS.doing === 'school' ? h`<i class="spin"></i>Connecting` : 'Connect'}</button></footer>`}</form>`
+}
+/** The key goes from the field straight to this computer's ANTOPIA. It is not kept on the page. */
+async function toSchool(b) {
+  if (APPS.doing) return
+  APPS.doing = 'school'; APPS.bad = APPS.sure = ''; changed()
+  try { const d = await post('canvas', b); APPS.d.catalog = APPS.d.catalog.map(a => a.school ? { ...a, school: d } : a); toast(d.on ? 'Connected. Ask Scout about your courses' : 'Disconnected') } catch (e) { APPS.bad = e.message }
+  APPS.doing = ''; changed()
+}
 /** A tool from the list: one press gives it to every platform here. */
 function places(a) {
   if (a.program) return local(a)
+  if (a.school) return school(a)
   const by = Object.fromEntries(HOSTS.map(e => [e, on(a.id, e).sort((x, y) => (y.state === 'on') - (x.state === 'on'))[0]]))
   if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${here().length ? '' : 'disabled'} title="For ${here().map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
   return HOSTS.map(e => place(a, e, by[e], {}))
@@ -95,9 +113,9 @@ export function apps(route = [], seek = '') {
   const have = [...at.values()].sort((a, b) => Object.values(b.by).some(x => x.state === 'on') - Object.values(a.by).some(x => x.state === 'on') || a.name.localeCompare(b.name)), live = have.filter(t => Object.values(t.by).some(x => x.state === 'on')), wait = have.filter(t => Object.values(t.by).some(x => x.state === 'signin'))
   if (route[1]) {
     const c = d.catalog.find(a => a.id === route[1]), t = have.find(t => t.key === route[1] || c && t.app === c.id), back = h`<header class="bar1"><a class="tool" href="#/tools" aria-label="All tools" title="All tools">${icon('back')}</a><h1 class="sr">Tools</h1></header>`
-    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : empty({ k: 'tool', part: true, title: 'No tool with this name', act: h`<a class="vo6" href="#/tools">All tools</a>` })}</div></div>`
+    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c?.school ? aboutSchool(c) : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : empty({ k: 'tool', part: true, title: 'No tool with this name', act: h`<a class="vo6" href="#/tools">All tools</a>` })}</div></div>`
   }
-  const q = q0, hit = a => (!q || `${a.name} ${a.group || ''} ${a.text || ''}`.toLowerCase().includes(q)) && (APPS.cat !== 'on' || at.has(a.id || a.key)) && (APPS.cat !== 'free' || a.free)
+  const q = q0, hit = a => (!q || `${a.name} ${a.group || ''} ${a.text || ''}`.toLowerCase().includes(q)) && (APPS.cat !== 'on' || at.has(a.id || a.key) || a.school?.on) && (APPS.cat !== 'free' || a.free)
   const groups = [...new Set(d.catalog.map(a => a.group))].map(g => [g, d.catalog.filter(a => a.group === g && hit(a))]).filter(x => x[1].length), more = have.filter(t => !t.app && hit(t))
   let row = 0
   const line = (a, l) => h`<div class="ig3" data-k="${a.key || a.id}" style="--n:${row++ % 14}">${tile(a.app || a.id || a.key, a.name, a)}<a class="nm" href="#/tools/${encodeURIComponent(a.id || a.app || a.key)}"><b class="cut">${a.name}</b><small class="cut" title="${a.text || ''}">${a.text || (Object.values(a.by)[0].url ? new URL(Object.values(a.by)[0].url).host : 'A program on this computer')}</small></a>${l}</div>`
@@ -109,7 +127,7 @@ export function apps(route = [], seek = '') {
   const cols = [[], []], len = [0, 0]
   for (const [n, x] of boxes) { const i = len[0] <= len[1] ? 0 : 1; cols[i].push(x); len[i] += n + 1 }
   return h`<div data-k="tools">${head}
-    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ga2 ig1">${stat('Connected', still && !live.length ? held : live.length)}${stat('Waiting for a sign-in', still && !wait.length ? held : wait.length, wait.map(t => t.name).slice(0, 2).join(', '))}${HOSTS.map(e => stat(agent(e).name, asking(e) ? held : live.filter(t => t.by[e]?.state === 'on').length, asking(e) ? 'being asked' : usable(agent(e)) ? 'tools it can use' : 'not signed in'))}</dl>${have.length || still ? h`<div class="ig2" role="status"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
+    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ga2 ig1">${stat('Connected', still && !live.length ? held : live.length + d.catalog.filter(a => a.school?.on).length)}${stat('Waiting for a sign-in', still && !wait.length ? held : wait.length, wait.map(t => t.name).slice(0, 2).join(', '))}${HOSTS.map(e => stat(agent(e).name, asking(e) ? held : live.filter(t => t.by[e]?.state === 'on').length, asking(e) ? 'being asked' : usable(agent(e)) ? 'tools it can use' : 'not signed in'))}</dl>${have.length || still ? h`<div class="ig2" role="status"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
     <div class="ig0">${cols.map((c, i) => h`<div data-k="c${i}">${c}</div>`)}</div>
     ${groups.length || more.length ? '' : h`<div class="calm"><b>${APPS.cat === 'on' ? 'Nothing connected yet' : 'No tool matches'}</b></div>`}</div>`
 }
@@ -120,6 +138,9 @@ async function doing(key, name, b, good) {
   APPS.doing = ''; loadApps(true); return n1
 }
 export const APPACT = {
+  schooljoin() { const v = id => document.getElementById(id)?.value.trim() || '', where = v('cvwhere'), key = v('cvkey'); if (where && key) return toSchool({ do: 'join', where, key }); document.getElementById(where ? 'cvkey' : 'cvwhere')?.focus() },
+  schooloff: () => toSchool({ do: 'leave' }), toscout() { localStorage.teamsee = 'scout'; location.hash = '#/team' },
+  schooldrop() { if (APPS.sure === 'canvas') return toSchool({ do: 'leave' }); APPS.sure = 'canvas'; changed() },
   aphost(e, d) { APPS.engine = d.v; changed() },
   apcat(e, d) { APPS.cat = d.v; changed() }, apagain() { loadApps(true); changed() },
   async progadd(e, d) { await post('addprogram', { id: d.id }).catch(x => toast(x.message)); follow() },

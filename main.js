@@ -32,6 +32,7 @@ import { R, isSeen, tabOf, task, viewKey } from './task.js'
 import { T } from './trace.js'
 import { PAST, aimAt, first, pastKey, pastq, session } from './past.js'
 import { P, chosen, plan } from './plan.js'
+import { sigil } from './sigil.js'
 import { antsign } from './sign.js'
 import { wordmark } from './logo.js'
 import './pulse.js'
@@ -66,7 +67,6 @@ import { FINDER, finderKey, sessions } from './finder.js'
 import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js'
 import { FLAME, L, paintFlame } from './flame.js'
 import { Y, seek } from './replay.js'
-import { sigil } from './sigil.js'
 import { ant } from './ant.js'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
@@ -135,7 +135,7 @@ function pane(q, at) {
       : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${pixel('working')}Working</span><span class="num">${now_.length}</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
         ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${pixel('projects')}Projects</span><span class="num">${groups.size}</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
-    return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()])}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
+    return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it px8" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()], 14)}<span class="cut">${name}</span><span class="row small mute num" style="gap:7px">${hot ? h`<i class="dot fresh" title="${hot === 1 ? 'One task here waits' : hot + ' tasks here wait'} for you"></i>` : ''}<span title="${every.length} tasks in this project">${every.length || ''}</span></span></a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
     <div class="foot"><a class="ic" href="#/settings/profile" aria-label="Settings">${pixel('settings')}<span>Settings</span></a></div></aside>`
 }

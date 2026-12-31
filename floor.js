@@ -191,8 +191,8 @@ export function floor() {
 export const desks1 = () => h`<div class="hall solo1"><div class="floor"><div class="desks">${mine().map(desk)}</div></div></div>`
 export function headline(bare) {
   const of = f => mine().filter(f).length, run = of(t => t.state === 'running'), wait = of(t => t.state === 'waiting'), rev = of(t => t.state === 'review' && !handed(t)), q = of(t => t.state === 'queued')
-  const chip = (k, n, w) => n ? h`<button data-act="see1" data-v="${k}" data-k="${k}" class="${k}"><b class="num">${n}</b>${w}</button>` : ''
-  return h`${bare ? '' : h`<div class="pulse1">${chip('waiting', wait, 'to answer')}${chip('running', run, 'working')}${chip('review', rev, 'to review')}${chip('queued', q, 'up next')}${wait + run + rev + q ? '' : h`<span class="mute">Nobody is at work</span>`}</div>`}`
+  const chip = (k, n, w) => n ? h`<button data-act="see1" data-v="${k}" data-k="${k}" class="${k}"><span>${w}</span><b class="num">${n}</b></button>` : ''
+  return h`${bare ? '' : h`<div class="pulse1">${chip('waiting', wait, 'To answer')}${chip('review', rev, 'To review')}${chip('running', run, 'Working')}${chip('queued', q, 'Up next')}${wait + run + rev + q ? '' : h`<span class="mute">Nobody is at work</span>`}</div>`}`
 }
 
 // ---- a line from desk to desk while one speaks to another

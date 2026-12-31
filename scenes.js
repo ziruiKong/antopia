@@ -11,6 +11,19 @@ function noise(x, y) {
 const land = (x, y) => noise(x, y) * .6 + noise(x * 2.1 + 5, y * 2.1) * .28 + noise(x * 4.3, y * 4.3 + 9) * .12
 let V = 0, C = 0        // what the last question gave: size, and place between the two colours
 
+/** A ring in space, turning, with light on it. Its points are laid down once a frame, the nearest one wins. */
+function ring(w, h, t, B) {
+  const { v, c, z } = B, A = t * .9, D = t * .55, a = sin(A), b = cos(A), e = sin(D), g = cos(D), k = min(w, h) * .98, fine = min(1, 66 / min(w, h))
+  v.fill(0); z.fill(0)
+  const N = floor(6.283 / (.014 * fine)); if (B.N !== N) { B.N = N; B.m = Float32Array.from({ length: N }, (_, l) => cos(l / N * 2 * PI)); B.n = Float32Array.from({ length: N }, (_, l) => sin(l / N * 2 * PI)) }
+  for (let i = 0; i < 6.283; i += .03 * fine) for (let y1 = 0, p = cos(i), q = sin(i); y1 < N; y1++) {
+    const j = y1 / N * 6.283, m = B.m[y1], n = B.n[y1], o = 2 + p, x = o * (g * m + a * e * n) - q * b * e, y = o * (e * m - a * g * n) + q * b * g, d = 1 / (5.4 + b * o * n + q * a)
+    const X = (w / 2 + k * d * x * .84) | 0, Y = (h / 2 - k * d * y * .84) | 0, at = Y * w + X
+    if (X < 0 || Y < 0 || X >= w || Y >= h || d <= z[at]) continue
+    const l = m * p * e - b * p * n - a * q + g * (b * q - p * a * n)
+    z[at] = d; v[at] = .05 + max(0, l) ** 1.5 * .62; c[at] = fr(j / 6.283 * 5 + i / 6.283 * 2) < .5 ? 0 : 1
+  }
+}
 /** Ants on their paths. Three parts and a thread-thin waist, bent feelers, six legs that all start at the middle part. */
 function walk(w, h, t, B) {
   const { v, c } = B, big = min(w, h) > 78, u = min(w, h * 1.5) / (big ? 9 : 6.6)
@@ -37,6 +50,54 @@ function walk(w, h, t, B) {
 let Z = [0, 0, .9, .45]        // where the box stands and how far it reaches, in the units of a scene
 /** What goes on behind the box where work is given. Each fills the whole page and leaves the middle alone. */
 const S = [
+  { hue: ['#4f9a68', '#c58a4e'], at(x, y, t) {          // what a leafcutter leaves: veins, and round pieces cut out one after the other
+    const a = x * .9 + y * .42 + 9, b = y * .9 - x * .42, o = abs(b + .04 * sin(a * 2)), q = (a - o * .85 + .03 * sin(o * 9)) * 2.6, d = abs(fr(q) - .5) * 2, n = floor(q), z = b > 0 ? 1 : 0
+    V = o < .022 ? .95 : max(st(.8, 1, d) * (.75 - o * .22), st(.86, 1, abs(fr(o * 7 + .3 * sin(a * 7 + n)) - .5) * 2) * .24, .05); C = .12 + .2 * noise(x * 2, y * 2 + t * .05)
+    const G = .56, X = x / G + 40, Y = y / G + 40, i = floor(X), j = floor(Y); let best = 9
+    for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) {
+      const k = rnd(i + u, j + v), g = rnd(j + v, i + u + 7); if (k < .3) continue
+      const T = fr(t * .045 + k * 5 + g), dx = X - (i + u + .5 + (g - .5) * .34), dy = Y - (j + v + .5 + (k - .65) * .5), r = hypot(dx, dy) / (.36 + g * .1), e = fr(atan2(dy, dx) / 6.2832 + g)
+      if (r > 1.16) continue
+      const cut = cl(T / .4), gone = st(.42, .5, T) * (1 - st(.9, 1, T)), rim = max(0, 1 - abs(r - 1) * 9)
+      if (r < 1 && gone > 0) V *= 1 - gone
+      if (e < cut && rim > 0 && r < best) { best = r; V = max(V, rim * (.95 - .5 * st(.5, .95, T)) * (1 - st(.9, 1, T))); C = 1 }
+    }
+  } },
+  { hue: ['#c2874c', '#a3a9b8'], at(x, y, t) {          // the hill: grains carried out of the ground and dropped around the opening
+    let d = 9, m = 0
+    for (let i = 0; i < 4; i++) { const u = [-1.42, 1.5, .62, -.5][i] - x, v = [-.52, .5, -1.02, 1.04][i] - y, e = hypot(u, v) / [1, 1.12, .8, .85][i] + .03 * noise(x * 5 + i, y * 5); if (e < d) { d = e; m = i } }
+    const q = d * 15 - t * .16, n = floor(q), R = n + t * .16, w = max(6, floor(R * 3.4)), X = [-1.42, 1.5, .62, -.5][m], Y = [-.52, .5, -1.02, 1.04][m], a = (atan2(y - Y, x - X) / 6.2832 + .5) * w + rnd(n, m), k = rnd(floor(a) % w, n + m * 31), g = rnd(n, floor(a) % w + 5)
+    const p = hypot((fr(q) - .5) * 2, (fr(a) - .5) * 2), rise = st(.1, .2, d), heap = rise * exp(-max(0, d - .24) * 1.9)
+    V = d < .1 ? 0 : k < .25 + heap * .72 ? cl((1.12 - p) * 2.2) * (.2 + heap * .8) * (.55 + .45 * g) : .04; C = cl(g * .5 + d * .7 - .15)
+  } },
+  { hue: ['#d9a038', '#e2775a'], at(x, y, t) {          // honeydew: drops that swell, run into each other and part again
+    let f = 0, gx = 0, gy = 0
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.4 + t * .035 * (i & 1 ? 1 : -1), r = .75 + .09 * i, px = cos(a) * r * 1.35 + .1 * sin(t * .3 + i * 2), py = sin(a) * r * .92 + .1 * cos(t * .27 + i * 3), s = .036 + .034 * rnd(i, 4) * (1.3 + .5 * sin(t * .35 + i * 1.7)), dx = x - px, dy = y - py, e = dx * dx + dy * dy + .002
+      f += s / e; gx -= dx * s / (e * e); gy -= dy * s / (e * e)
+    }
+    if (f < 1) { V = st(.55, 1, f) * .16; C = 0; return }
+    const l = hypot(gx, gy) + .001, h = sqrt(cl((f - 1) * .55)), nx = -gx / l * (1 - h), ny = -gy / l * (1 - h), light = cl(.5 - nx * .55 - ny * .75), spot = st(.075, .0, hypot(nx + .42, ny + .5) - .1)
+    V = max(.16 + (1 - h) ** 2 * .5 + (1 - light) * .34, st(1.16, 1, f) * .9); if (spot > .4) V = .02; C = cl(1 - light + .15)
+  } },
+  { hue: ['#7a6fc6', '#d98a6a'], at(x, y, t) {          // a living bridge: strands that hold each other, and the load that passes through them
+    const Y = y - Z[1], up = Y > 0 ? 1 : -1, o = abs(Y) + .018 * sin(x * 2 + t * .5), sag = .14 + (Z[3] - .08) * cos(min(1.5, abs(x) * .82)) - .1 * st(1.4, 2.2, abs(x)), D = (o - sag) / (.13 + .03 * x * x), l = floor(D), s = x * (1 + .05 * x * x) * 3.7 + (l & 1) * .5 + up * .3
+    if (D < 0 || D > 8) { V = 0; C = 0; return }
+    const e = D - l, z = abs(fr(s) - .5) * 2, strand = st(.13, .03, min(e, 1 - e)), link = st(.15, .03, abs(z - e) / 1.6), knot = st(.26, .1, hypot(min(e, 1 - e), (e < .5 ? z : 1 - z) * .55))
+    const load = exp(-(((fr(x * .3 - t * .055 * up + l * .06) - .5) * 5.5) ** 2)); V = max(strand * .55, link * .42, knot * .85) * (.38 + load * .85); C = cl(load * 1.1 - .05)
+  } },
+  { hue: ['#5d8fcb', '#c178b4'], at(x, y, t) {          // wings, shed after the flight, coming down slowly
+    V = 0; C = 0
+    for (let l = 0; l < 2; l++) {
+      const G = l ? 1.02 : .72, X = (x + .06 * sin(t * .3 + y * 2)) / G + 30 + l * .37, i = floor(X), Y = (y - t * (l ? .05 : .03)) / G + 60 + rnd(i, l) * .9, j = floor(Y), k = rnd(i + l * 9, j + 200); if (k < .16) continue
+      const a = k * 6.283 + sin(t * .33 + k * 30) * .3, dx = (X - i - .5) * G, dy = (Y - j - .5) * G, e = cos(a), f = sin(a), L = G * .92, flat = .72 + .28 * sin(t * .5 + k * 20), P = (dx * e + dy * f) / L + .5, Q = (dy * e - dx * f) / (L * flat)
+      if (P < 0 || P > 1) continue
+      const top = -.17 * sin(PI * P ** .8) ** .7, low = .25 * sin(PI * P ** 1.5) ** .85; if (Q < top || Q > low) continue
+      const w = .011, vein = c => abs(Q - c), rim = min(Q - top, (low - Q) * .9), v1 = vein(top * .52 + .01), v2 = P < .82 ? vein(.02 + .1 * P * P) : 9, v3 = P > .18 && P < .74 ? vein((P - .18) * .32) : 9, x1 = Q > top * .5 && Q < .02 + .1 * P * P ? min(abs(P - .46 - Q * .4), abs(P - .66 + Q * .3)) : 9, x2 = Q > .02 + .1 * P * P && Q < (P - .18) * .32 ? abs(P - .55 - Q * .3) : 9
+      const line = min(rim, v1, v2, v3, x1, x2), m = (line < w * (l ? 1 : 1.3) ? .85 : .13 + .16 * (.5 + .5 * sin(P * 9 + Q * 14 - t * .7 + k * 9))) * (l ? 1 : .6)
+      if (m > V) { V = m; C = cl(.5 + .5 * sin(P * 5 + Q * 9 - t * .4 + k * 9)) }
+    }
+  } },
   { hue: ['#3f7fd6', '#2fae9f'], at(x, y, t) {          // trails that part before the box and join again behind it, with those who walk them
     const X = (x - Z[0]) / (Z[2] * 1.12), Y = (y - Z[1]) / (Z[3] * 1.5), r = X * X + Y * Y + .001; V = 0; C = 0
     if (r < 1) return
@@ -113,6 +174,7 @@ function burst(w, h, t, B) {
 }
 const egg = (x, y, cx, cy, a, A, D) => { const dx = x - cx, dy = y - cy, e = cos(a), f = sin(a); return hypot((dx * e + dy * f) / A, (dy * e - dx * f) / D) }
 // What is seen while a picture is being made. The first page has the scenes above, and none of these.
+const MOON = { t: null, l: new Float64Array(135) }, HILL = { t: null, at: new Map }
 const MAKE = [
   { hue: ['#20242e', '#ff2f6e'], at(x, y, t) {          // the blades of a lens, opening and closing on the light behind them
     const r = hypot(x, y), a = atan2(y, x), o = .16 + .2 * (1 + sin(t * 1.25)), n = PI / 4, turn = o * 1.5 + t * .1
@@ -184,6 +246,54 @@ const MAKE = [
     for (let k = 0; k < 3; k++) { const f = fr(t * .22 + k / 3), d = abs(hypot(x - [.95, -1, .1][k], (y - [-.5, .45, 0][k]) * 1.2) - f * .5); if (d < .02) { V = .5 * (1 - f); C = 1 } }
   } },
   { hue: ['#15171c', '#ff4d1c'], lay: walk },
+  // the seven that used to be behind the box where work is given
+  { pace: .6, hue: ['#2f6fed', '#12c2b0'], at(x, y, t) {          // a planet with land and sea, and what circles it
+    const r = hypot(x, y) / .78; V = 0; C = 0
+    if (r < 1) {
+      const z = sqrt(1 - r * r), a = x / .78, b = y / .78, u = a * cos(t * .5) + z * sin(t * .5), w = z * cos(t * .5) - a * sin(t * .5), g = land(u * 2.1 + 7, b * 2.1 + w * 1.7 + 3), l = cl(.06 + (-a * .55 - b * .6 + z * .6) * .98) ** 1.25
+      V = g > .5 ? .07 + l * .93 : .035 + l * .3; C = g > .5 ? 1 : 0
+    }
+    if (MOON.t !== t) {                                 // where the three moons and their tails are: once a frame, not once a point
+      MOON.t = t; let n = 0
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 9; k++) { const p = t * (1.1 - i * .22) + i * 2.1 - k * .075, q = (i - 1) * .5, R = 1.02 + i * .17, X = cos(p) * R, Y = sin(p) * R * .3; MOON.l.set([X * cos(q) - Y * sin(q), X * sin(q) + Y * cos(q), (.055 - k * .004) ** 2, 1 - k * .1, sin(p) > 0 ? 1 : 0], n); n += 5 }
+    }
+    for (let l = MOON.l, n = 0; n < 135; n += 5) { const X = x - l[n], Y = y - l[n + 1]; if (X * X + Y * Y < l[n + 2] && (l[n + 4] || r > 1)) { V = max(V, l[n + 3]); C = .5 } }
+  } },
+  { pace: .6, hue: ['#ff4d1c', '#ffb21a'], lay: ring },
+  { pace: .6, hue: ['#0f6fe0', '#ff6a3d'], at(x, y, t) {          // the sea at evening
+    const H = -.12; C = 0; V = 0
+    const r = hypot(x, y - H + .06) / .5
+    if (y < H) { if (r < 1) { V = fr((y - t * .05) * 9) < .16 + (y - H + .56) * .5 && y > H - .3 ? 0 : .95 - r * .25; C = 1 } else { V = rnd(floor(x * 26), floor(y * 26)) > .985 ? .3 + .25 * sin(t * 3 + x * 40) : 0 } return }
+    const z = .32 / (y - H + .035), X = x * z * 1.5, w = sin(X * 2.2 + t * 1.3) * .5 + sin(z * 5.2 + t * 2.6 + sin(X * 1.1)) * .8 + noise(X * 2 + t * .6, z * 3 + t) * .9
+    V = cl(.18 + w * .36) * min(1, .4 + (y - H) * 1.3); if (abs(x) < .1 + (y - H) * .36 && w > .25) { C = 1; V = min(1, V + .34) }
+  } },
+  { pace: .6, hue: ['#7a3cf0', '#ff5fa8'], at(x, y, t) {          // a galaxy
+    const Y = y * 1.62 - x * .3, r = hypot(x, Y), a = atan2(Y, x), arm = cos(2 * (a - 3.1 * Math.log(r + .12) - t * .55)), core = exp(-r * r * 17)
+    V = cl(core * 1.3 + st(.05, .95, arm) * exp(-r * 1.35) * (.62 + .55 * rnd(floor(r * 34), floor((a - t * .22) * 13))) * st(1.35, .8, r))
+    if (V < .06) V = rnd(floor(x * 25), floor(y * 25) + 7) > .982 ? .22 + .2 * sin(t * 2.4 + x * 50) : 0
+    C = cl(core * 1.4 + .75 - r)
+  } },
+  { pace: .6, hue: ['#0aa06e', '#b6d61a'], at(x, y, t) {          // the galleries of a nest, flown through
+    const q = x - sin(t * .7) * .32, p = y - cos(t * .53) * .22, r = hypot(q, p) + .001, a = atan2(p, q), d = .52 / r + t * 1.7, k = a / PI * 6 + sin(d * .35) * 1.4 + t * .24
+    const on = (floor(d) + floor(k)) & 1, e = min(fr(d), 1 - fr(d)) * 2
+    V = st(.05, .85, r) * (on ? .4 + e * .55 : .1); C = on ? cl(1.1 - r) : 1
+  } },
+  { pace: .6, hue: ['#e0246a', '#2f6fed'], at(x, y, t) {          // two strands wound round each other
+    const u = x * 3.1 + t * 1.5, a = sin(u) * .56, b = -a, z = cos(u), w = .085; V = 0
+    const f = fr(u / PI * 2.5), on = f < .24 && y > min(a, b) && y < max(a, b)
+    if (on) { V = .34 + .2 * abs(z); C = cl((y - a) / (b - a)) }
+    const p = abs(y - a), q = abs(y - b), A = p < w * (1 + z * .45), B = q < w * (1 - z * .45)
+    if (A && (!B || z > 0)) { V = .55 + z * .42; C = 0 } else if (B) { V = .55 - z * .42; C = 1 }
+  } },
+  { hue: ['#ff7a1a', '#12a5e0'], at(x, y, t) {          // mountains a picture is made of, laid down line by line
+    const s = fr(t * .13), edge = -1.05 + s * 2.5; V = 0; C = 1
+    if (HILL.t !== t) { HILL.t = t; HILL.at.clear() }    // a ridge is the same for the whole column
+    let m = HILL.at.get(x); if (!m) HILL.at.set(x, m = [0, 1, 2].map(i => .62 + i * .17 - land(x * (1.5 + i * .5) + i * 9 + t * .06, i * 3) * (.95 - i * .12)))
+    const sun = hypot(x - .62, y + .5)
+    if (sun < .24) { V = .95; C = 0 } else if (sun < .24 + fr(t * .5) * .3 && sun > .2 + fr(t * .5) * .3) { V = .4 * (1 - fr(t * .5)); C = 0 }
+    for (let i = 0; i < 3; i++) if (y > m[i]) { V = .3 + i * .22 + (y - m[i] < .06 ? .25 : 0); C = 1 - i * .16; if (i === 2) C = .1 }
+    if (y > edge) V *= .12; if (abs(y - edge) < .035) { V = 1; C = 0 }
+  } },
 ]
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
 for (const s of [...S, ...MAKE, PASS]) s.hue = s.hue.map(rgb)
@@ -234,7 +344,7 @@ function start(el) {
     if (home) space()
     const t = max(0, now - t0) / 1000 + 1.2, round = floor((t - 1.2) / STAY), in_ = (t - 1.2) - round * STAY, p = still || !round && in_ < TURN ? 2 : in_ / TURN
     const s = only || L[(round + first) % L.length], o = L[(round + first + L.length - 1) % L.length], turn = !only && p < 1.6 && round > 0
-    fill(s, home ? t * .6 : t, a); if (turn) fill(o, home ? t * .6 : t, b)
+    fill(s, t * (home ? .6 : s.pace || 1), a); if (turn) fill(o, t * (home ? .6 : o.pace || 1), b)
     g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, W, H)
     const ox = (W - w * step) / 2 + step / 2, oy = (H - h * step) / 2 + step / 2, [A, B] = s.hue, [D, E] = o.hue, way = round % 3
     press *= .93
