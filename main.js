@@ -669,6 +669,7 @@ document.addEventListener('change', async e => {
   else if (p === 'partwho') (Z1.who[e.target.dataset.id] ||= {})[e.target.dataset.i] = v
   else if (p === 'usual') run('settings', { usual: { [e.target.dataset.id]: v } })
   else if (p === 'look1') ACT.theme(e, { v })
+  else if (p === 'browser') run('settings', { browser: v })
   else if (p === 'helpers') run('settings', { helpers: v })
   else return
   changed()

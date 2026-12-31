@@ -2,18 +2,22 @@
 import { h, post, raw, toast } from './core.js'
 import { S, changed, taps } from './store.js'
 
+const HOLD = 320, STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i
+
 const RATE = 16000, M = { on: '', ask: '', level: [] }
-let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = ''
+let ctx, stream, node, cur = [], size = 0, spoke = false, quiet = 0, queue = [], before = '', after = '', done = '', live = '', last = '', busy = false, task = '', press = 0, held = false, go = false, eat = 0
 const MIC = raw('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg>')
 
 /** The button in every message box. The first press says what it takes, if listening is not here yet. */
 export function mic(field) {
   const e = S.ear
   if (!e) return ''
-  if (M.on === field) return h`<button type="button" class="mic9 on" data-k="mic" data-act="micstop" aria-label="Stop listening" title="Stop listening"><canvas class="mic8" data-own width="104" height="44"></canvas></button>`
+  if (M.guard && !M.on) return h`<button type="button" class="mic9 on say" data-k="mic" data-act="micstop" title="It listens for one word only: stop. Press to switch that off"><canvas class="mic8" data-own width="104" height="44"></canvas><span>Say “stop”</span></button>`
+  if (M.wait === field && !M.on) return h`<span class="mic9 say" data-k="mic" role="status"><i class="spin"></i><span>Writing it down</span></span>`
+  if (M.on === field) return h`<button type="button" class="mic9 on ${held ? 'say' : ''}" data-k="mic" data-act="micstop" aria-label="Stop listening" title="Stop listening"><canvas class="mic8" data-own width="104" height="44"></canvas>${held ? h`<span>Let go to start</span>` : ''}</button>`
   if (!e.ready && (e.say || M.ask === field)) return e.say ? h`<span class="mic9 get num" data-k="mic" role="status">${e.say === 'Downloading' ? `Getting it ${Math.round(e.at * 100)}%` : e.say}</span>`
     : h`<button type="button" class="mic9 get" data-k="mic" data-act="earget" title="${e.bad || 'Once. After that it works without the internet'}">${e.bad ? 'Try again' : `Get listening, ${Math.round(e.size / 1e6)} MB`}</button>`
-  return h`<button type="button" class="mic9" data-k="mic" data-act="mic" data-v="${field}" aria-label="Speak" title="Speak">${MIC}</button>`
+  return h`<button type="button" class="mic9" data-k="mic" data-act="mic" data-v="${field}" aria-label="Speak" title="Press to dictate. Hold to say it and have it done">${MIC}</button>`
 }
 const glue = (a, b) => !a || !b || /[\s\u3000-\u9fff\uff00-\uffef]$/.test(a) || /^[\s\u3000-\u9fff\uff00-\uffef,.!?;:]/.test(b) ? a + b : a + ' ' + b
 function show(field) {
@@ -42,9 +46,41 @@ async function work(field) {
       else if (spoke && size - seen > RATE * .35 || size < seen) { seen = size; const t = await hear([...cur]); if (!queue.length) { live = t; show(field) } }
       else await new Promise(r => setTimeout(r, 80))
     }
-  } catch (e) { toast(e.message, true); end(true) }
+  } catch (e) { toast(e.message, true); end(true); go = false }
   busy = false
+  M.wait = ''
+  if (go) { go = false; carry(field) }
+  changed()
 }
+/** You let go: what you said is sent, the way Enter sends it. "Stop" stops the agent instead. */
+async function carry(field) {
+  const el = document.getElementById(field), said = done.trim(), id = el?.dataset.task
+  if (!said) return toast('I heard nothing. Hold the microphone while you speak', true)
+  if (id && STOP.test(said)) { el.value = before + after; el.dispatchEvent(new Event('input', { bubbles: true })); return halt(id) }
+  const was = location.hash
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+  for (let i = 0; i < 40 && !id && location.hash === was; i++) await new Promise(r => setTimeout(r, 150))
+  const tid = id || (location.hash !== was && /^#\/task\/(\w+)/.exec(location.hash)?.[1])
+  if (tid) guard(tid)
+}
+const halt = id => { toast('Stopped'); return post('stop', { task: id }).catch(x => toast(x.message, true)) }
+const live1 = id => ['queued', 'running', 'waiting'].includes(S.tasks[id]?.state)
+/** While it does what you said, the microphone waits for one word: stop. Anything else that is said is thrown away. */
+async function guard(id) {
+  for (let i = 0; i < 20 && !live1(id); i++) await new Promise(r => setTimeout(r, 150))
+  if (!live1(id) || M.on || M.guard || !await open1()) return
+  M.guard = id; task = ''; changed()
+  let seen = 0
+  while (M.guard === id && live1(id) && !M.on) {
+    let l = queue.shift()
+    if (!l && spoke && size - seen > RATE * .3) { seen = size; l = [...cur] } else if (l || size < seen) seen = 0
+    if (!l || l.reduce((a, x) => a + x.length, 0) > RATE * 3) { await new Promise(r => setTimeout(r, 80)); continue }       // a long sentence is not for it
+    const t = await hear(l).catch(() => '')
+    if (M.guard === id && STOP.test(t.trim())) { halt(id); break }
+  }
+  if (M.guard === id) off()
+}
+function off() { M.guard = ''; if (!M.on) { shut(); queue = []; cur = []; size = 0; spoke = false }; changed() }
 const cut = () => { if (spoke) queue.push(cur); cur = []; size = 0; spoke = false; quiet = 0 }
 function took(f) {
   const k = ctx.sampleRate / RATE, n = Math.floor(f.length / k), a = new Int16Array(n)
@@ -63,31 +99,59 @@ function paint() {
   g.clearRect(0, 0, 104, 44); g.fillStyle = getComputedStyle(c).color
   for (let x = 0; x < 13; x++) { const v = Math.min(1, Math.sqrt(M.level[M.level.length - 13 + x] || 0) * 2.3); for (let y = -2; y <= 2; y++) { const on = Math.abs(y) <= v * 2.6 - .3 || !y; g.globalAlpha = on ? 1 : .2; g.beginPath(); g.arc(4 + x * 8, 22 + y * 8, on ? 2.9 : 1.7, 0, 7); g.fill() } }
 }
+const shut = () => { node?.disconnect(); stream?.getTracks().forEach(t => t.stop()); ctx?.close(); ctx = stream = node = null }
+/** The microphone, or a word on why there is none. */
+async function open1() {
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
+  catch (e) { toast(e.name === 'NotFoundError' ? 'No microphone was found' : 'The browser may not use the microphone. Allow it next to the address, then press again', true); return false }
+  while (busy) await new Promise(r => setTimeout(r, 60))
+  ctx = new AudioContext({ sampleRate: RATE }); await ctx.resume()
+  cur = []; size = 0; spoke = false; quiet = 0; queue = []; M.level = []
+  node = ctx.createScriptProcessor(1024, 1, 1); node.onaudioprocess = e => { if (M.on || M.guard) took(e.inputBuffer.getChannelData(0)) }
+  ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination)
+  return true
+}
 function end(drop) {
   if (!M.on) return
-  M.on = ''; node?.disconnect(); stream?.getTracks().forEach(t => t.stop()); ctx?.close(); ctx = stream = node = null
+  M.on = ''; shut()
   if (drop) { queue = []; cur = []; size = 0; spoke = false } else cut()
   changed()
 }
-async function begin(field) {
+async function begin(field, hold) {
+  if (M.guard) off()
   end(); const el = document.getElementById(field)
-  if (!el) return
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
-  catch (e) { return toast(e.name === 'NotFoundError' ? 'No microphone was found' : 'The browser may not use the microphone. Allow it next to the address, then press again', true) }
-  while (busy) await new Promise(r => setTimeout(r, 60))
-  ctx = new AudioContext({ sampleRate: RATE }); await ctx.resume()
+  if (!el || !await open1()) return
+  if (hold && !held) return shut()              // you had let go before it could listen
   const i = el.selectionStart ?? el.value.length
-  before = el.value.slice(0, i); after = el.value.slice(i); last = el.value; done = live = ''; cur = []; size = 0; spoke = false; quiet = 0; queue = []; M.level = []; task = el.dataset.task || ''
-  node = ctx.createScriptProcessor(1024, 1, 1); node.onaudioprocess = e => { if (M.on) took(e.inputBuffer.getChannelData(0)) }
-  ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination)
+  before = el.value.slice(0, i); after = el.value.slice(i); last = el.value; done = live = ''; task = el.dataset.task || ''
   M.on = field; changed(); el.focus(); post('hear', { sound: '' }).catch(() => { }); work(field)
 }
+// The model takes a moment to wake, so it is woken when the pointer comes near.
+let woken = 0
+addEventListener('pointerover', e => { if (S.ear?.ready && e.target.closest?.('.mic9') && performance.now() - woken > 2e5) { woken = performance.now(); post('hear', { sound: '' }).catch(() => { }) } })
+// Held for a moment, the button is for speaking and sending in one: it listens until you let go.
+addEventListener('pointerdown', e => {
+  const b = e.button === 0 && e.target.closest?.('.mic9[data-act="mic"]')
+  if (!b || !S.ear?.ready) return
+  press = setTimeout(() => { held = true; begin(b.dataset.v, true) }, HOLD)
+})
+function letGo(sent) {
+  if (!press) return
+  clearTimeout(press); press = 0
+  if (!held) return
+  held = false; eat = performance.now()
+  if (M.on) { go = sent; M.wait = sent ? M.on : ''; end(!sent) } else changed()
+}
+addEventListener('pointerup', () => letGo(true))
+addEventListener('pointercancel', () => letGo(false))
+addEventListener('blur', () => letGo(false))
+addEventListener('click', e => { if (performance.now() - eat < 250 && e.target.closest?.('.mic9')) { e.preventDefault(); e.stopPropagation() } }, true)
 taps.add(m => { if (m.type !== 'ear') return; S.ear = m.ear; if (m.ear?.ready && M.ask) { M.ask = ''; toast('Ready. Press the microphone and speak') } changed() })
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && M.on) { e.stopPropagation(); end() } }, true)
 addEventListener('hashchange', () => { if (M.on && !document.getElementById(M.on)) end(true) })
 export const MIC9 = {
   mic(e, d) { if (!S.ear.ready) { M.ask = d.v; return changed() } return begin(d.v) },
-  micstop() { end() },
+  micstop() { M.guard ? off() : end() },
   earget() { post('ear', { do: 'get' }).catch(x => toast(x.message, true)) },
   eardrop() { post('ear', { do: 'drop' }).catch(x => toast(x.message, true)) },
 }
