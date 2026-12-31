@@ -1068,3 +1068,6 @@ input.switch:checked,.ap2 .switch:checked,.cn0>header .switch:checked{background
 @media (max-width:560px){.tmc>header{gap:8px}.tmc>header>.prac1{display:none}.tmc>header>.tms1{min-width:0;flex:0 1 auto}.tmc>header .tms1 select{max-width:104px}.tmc>header .tms2 button{font-size:0;gap:0;padding-inline:9px}.tmc>header .avs>:nth-child(n+4){display:none}}
 @media (max-width:620px){.bar1.skhd9{flex-wrap:wrap;height:auto;gap:10px;padding-block:10px}.skhd9>.seg{flex:1 0 100%;box-sizing:border-box}.skhd9>.seg button{flex:1 1 auto;justify-content:center;padding-inline:6px;white-space:nowrap}.skhd9>.push{flex:1 0 100%;margin:0}.skhd9>.push>*{flex:1}}
 .qr0{width:min(264px,100%);margin:2px auto 8px}.qr1{display:block;width:100%;background:#fff;border-radius:12px}.qr0>i{display:block;height:2px;background:#000;transform:scaleX(var(--left));transform-origin:left;transition:transform 1s linear}
+
+/* times and small links that were hard to read or to hit */
+.tqa time,.tq2 time{color:var(--mute)}.prf1>a,p.row>a.mute{display:inline-flex;align-items:center;min-height:24px}
