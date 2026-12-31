@@ -70,6 +70,7 @@ async function toSchool(b) {
 function places(a) {
   if (a.program) return local(a)
   if (a.school) return school(a)
+  if (a.here) return h`<span class="ig4 ig7" data-k="all"><a class="btn" href="${a.here}" target="_blank" rel="noreferrer" title="Set up in ANTOPIA on this computer, where the token stays">Connect${icon('out')}</a></span>`
   const by = Object.fromEntries(HOSTS.map(e => [e, on(a.id, e).sort((x, y) => (y.state === 'on') - (x.state === 'on'))[0]]))
   if (!a.page && !HOSTS.some(e => by[e] || asking(e))) return h`<span class="ig4 ig7" data-k="all">${APPS.doing === a.id ? turning('Connecting') : h`<button class="btn" data-act="appadd" data-id="${a.id}" data-v="" ${here().length ? '' : 'disabled'} title="For ${here().map(e => agent(e).name).join(' and ')}">Connect</button>`}</span>`
   return HOSTS.map(e => place(a, e, by[e], {}))
@@ -104,7 +105,7 @@ function wires(tools) {
 /** The tools: a tab of the page of skills, or one of them on a page of its own. */
 export function apps(route = [], seek = '') {
   loadApps()
-  const d = APPS.d, stat = (w, v, s = '') => h`<div><dt>${w}</dt><dd class="num">${v}</dd>${s ? h`<span>${s}</span>` : ''}</div>`
+  const d = APPS.d, stat = (w, v, s = '') => h`<div><dt>${w}</dt><dd class="num">${v}</dd>${s ? h`<span title="${s}">${s}</span>` : ''}</div>`
   const q0 = seek.trim().toLowerCase(), head = h`<div class="agt" data-k="agt"><div class="glide seg" role="group" aria-label="Which">${[['', 'All'], ['on', 'Connected'], ['free', 'No account']].map(([v, w]) => h`<button data-act="apcat" data-v="${v}" aria-pressed="${APPS.cat === v}">${w}</button>`)}</div><a class="btn push" href="#/tools/new">${icon('plus')}Add your own</a></div>`
   if (!d) return route[1] ? h`<div class="page wide"></div>` : head
   if (!d.catalog.length) return h`<div class="${route[1] ? 'page wide' : ''}" data-k="tools">${head}<div class="calm"><b>This works with the agents on your computer</b>${d.bad || ''}</div></div>`
@@ -113,7 +114,7 @@ export function apps(route = [], seek = '') {
   const have = [...at.values()].sort((a, b) => Object.values(b.by).some(x => x.state === 'on') - Object.values(a.by).some(x => x.state === 'on') || a.name.localeCompare(b.name)), live = have.filter(t => Object.values(t.by).some(x => x.state === 'on')), wait = have.filter(t => Object.values(t.by).some(x => x.state === 'signin'))
   if (route[1]) {
     const c = d.catalog.find(a => a.id === route[1]), t = have.find(t => t.key === route[1] || c && t.app === c.id), back = h`<header class="bar1"><a class="tool" href="#/tools" aria-label="All tools" title="All tools">${icon('back')}</a><h1 class="sr">Tools</h1></header>`
-    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c?.school ? aboutSchool(c) : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : empty({ k: 'tool', part: true, title: 'No tool with this name', act: h`<a class="vo6" href="#/tools">All tools</a>` })}</div></div>`
+    return h`<div class="page wide">${back}<div class="cnp">${route[1] === 'new' ? mine() : c?.school ? aboutSchool(c) : c?.here ? empty({ k: 'tool', part: true, title: 'Canvas is set up on this computer', act: h`<a class="vo6" href="${c.here}" target="_blank" rel="noreferrer">Open it there</a>` }) : c || t ? about(c || t, t) : HOSTS.some(asking) ? h`<i class="ig6 big"></i>` : empty({ k: 'tool', part: true, title: 'No tool with this name', act: h`<a class="vo6" href="#/tools">All tools</a>` })}</div></div>`
   }
   const q = q0, hit = a => (!q || `${a.name} ${a.group || ''} ${a.text || ''}`.toLowerCase().includes(q)) && (APPS.cat !== 'on' || at.has(a.id || a.key) || a.school?.on) && (APPS.cat !== 'free' || a.free)
   const groups = [...new Set(d.catalog.map(a => a.group))].map(g => [g, d.catalog.filter(a => a.group === g && hit(a))]).filter(x => x[1].length), more = have.filter(t => !t.app && hit(t))
@@ -127,7 +128,7 @@ export function apps(route = [], seek = '') {
   const cols = [[], []], len = [0, 0]
   for (const [n, x] of boxes) { const i = len[0] <= len[1] ? 0 : 1; cols[i].push(x); len[i] += n + 1 }
   return h`<div data-k="tools">${head}
-    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ga2 ig1">${stat('Connected', still && !live.length ? held : live.length + d.catalog.filter(a => a.school?.on).length)}${stat('Waiting for a sign-in', still && !wait.length ? held : wait.length, wait.map(t => t.name).slice(0, 2).join(', '))}${HOSTS.map(e => stat(agent(e).name, asking(e) ? held : live.filter(t => t.by[e]?.state === 'on').length, asking(e) ? 'being asked' : usable(agent(e)) ? 'tools it can use' : 'not signed in'))}</dl>${have.length || still ? h`<div class="ig2" role="status"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
+    ${q || APPS.cat ? '' : h`<section class="ga1" data-k="top"><dl class="ig1">${stat('Connected', still && !live.length ? held : live.length + d.catalog.filter(a => a.school?.on).length, 'Ready to use')}${stat('Waiting for a sign-in', still && !wait.length ? held : wait.length, wait.length ? wait[0].name + (wait.length > 1 ? ` and ${wait.length - 1} more` : '') : 'Nothing left to do')}${HOSTS.map(e => stat(h`${mark(e)}${agent(e).name}`, asking(e) ? held : live.filter(t => t.by[e]?.state === 'on').length, asking(e) ? 'Being asked' : usable(agent(e)) ? 'Tools it can use' : 'Not signed in'))}</dl>${have.length || still ? h`<div class="ig2" role="status"><h2>Who can use what</h2>${wires(have.slice(0, 12))}</div>` : ''}</section>`}
     <div class="ig0">${cols.map((c, i) => h`<div data-k="c${i}">${c}</div>`)}</div>
     ${groups.length || more.length ? '' : h`<div class="calm"><b>${APPS.cat === 'on' ? 'Nothing connected yet' : 'No tool matches'}</b></div>`}</div>`
 }
