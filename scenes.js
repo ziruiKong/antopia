@@ -93,6 +93,30 @@ const S = [
     if (y > edge) V *= .12; if (abs(y - edge) < .035) { V = 1; C = 0 }
   } },
 ]
+/** Letting go: a hand opens, what it held lands on an ant and takes the ant's colour, and the ant walks off with it by itself. */
+const rod = (x, y, a, b, c, d) => { const X = c - a, Y = d - b, k = cl(((x - a) * X + (y - b) * Y) / (X * X + Y * Y || 1)); return hypot(x - a - X * k, y - b - Y * k) }
+const PASS = { hue: ['#ff7a1a', '#2f6fed'], at(x, y, t, A) {
+  const T = fr((t - .3) / 5.2) * 5.2, side = max(1.05, A * .85) + .75, drop = st(1.5, 1.85, T) ** 2, open = st(1.25, 1.6, T) * (1 - st(3.7, 4.2, T)), up = st(1.9, 2.8, T) * (1 - st(3.7, 4.7, T)) * 1.25
+  V = 0; C = 0
+  const put = (d, r, v, c) => { const m = cl((r - d) * 16 + .5) * v; if (m > V) { V = m; C = c } }
+  // the hand, from the upper left
+  const p = y + up, q = x + up * .5, o = (a, b) => a + (b - a) * open
+  put(rod(q, p, -1.25, -1.02, -.52, -.62), .15, .8, 0); put(rod(q, p, -.5, -.62, -.24, -.52), .2, .9, 0)
+  put(rod(q, p, -.2, -.64, o(.12, .2), o(-.7, -.76)), .085, 1, 0); put(rod(q, p, o(.12, .2), o(-.7, -.76), o(.3, .5), o(-.42, -.66)), .075, 1, 0)
+  put(rod(q, p, -.24, -.42, o(-.1, -.2), o(-.27, -.2)), .08, 1, 0)
+  // two ants: the one that takes it, and the next one
+  for (const [ax, on] of [[st(1.9, 4.6, T) ** 1.4 * side, true], [-side * (1 - st(2.6, 5, T)), false]]) {
+    const X = x - ax, going = on ? T > 1.95 && T < 4.6 : T > 2.6 && T < 4.95, s = going ? t * 11 : 0, dip = on ? sin(cl((T - 1.82) / .3) * PI) * .05 : 0, Y = y - dip
+    if (abs(X) > .75) continue
+    for (let i = 0; i < 3; i++) for (const f of [0, 1]) { const w = going ? sin(s + i * 2.1 + f * PI) * .09 : 0, k = (i - 1) * .2 + (f ? .04 : -.04); put(rod(X, Y, .04 + (i - 1) * .06, .42, .04 + k * 1.1, .36), .022, .4, 1); put(rod(X, y, .04 + k * 1.1, .36 + dip, .04 + k * 1.9 + w, .68 - (going ? max(0, cos(s + i * 2.1 + f * PI)) * .05 : 0)), .024, .45, 1) }
+    put(rod(X, Y, .33, .28, .42, .13), .024, .5, 1); put(rod(X, Y, .42, .13, .58, .17 + sin(t * 6) * .02), .024, .5, 1)
+    const e = (a, b, u, v) => hypot((X - a) / u, (Y - b) / v)
+    put((e(-.36, .37, .23, .155) - 1) * .15, 0, fr((X + .02) * 9) < .28 ? .5 : 1, 1); put((e(-.1, .42, .05, .05) - 1) * .05, 0, .8, 1); put((e(.05, .4, .13, .085) - 1) * .085, 0, 1, 1); put((e(.28, .35, .125, .11) - 1) * .11, 0, 1, 1)
+    if (on && T > 1.5 && T < 4.75) put(hypot(X - .08, y - dip - (-.36 + drop * .53)), .14, 1, st(1.6, 1.95, T))
+  }
+  if (T <= 1.5 || T > 3.7) put(hypot(q - .1, p + .36), .14, 1, 0)
+  if (abs(y - .74) < .02 && !V) { V = .05; C = 1 }
+} }
 /** Rockets that burst, each at a place of its own. */
 function burst(w, h, t, B) {
   const { v, c } = B, u = min(w, h * 1.5)
@@ -184,11 +208,11 @@ const MAKE = [
   { hue: ['#15171c', '#ff4d1c'], lay: walk },
 ]
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
-for (const s of [...S, ...MAKE]) s.hue = s.hue.map(rgb)
+for (const s of [...S, ...MAKE, PASS]) s.hue = s.hue.map(rgb)
 const TURN = 1.5
 
 function start(el) {
-  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = S[el.dataset.only], home = 'home' in el.dataset, L = home ? S : MAKE,
+  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = el.dataset.only && PASS, home = 'home' in el.dataset, L = home ? S : MAKE,
      STAY = home ? 9 : 5.2
   let w = 0, h = 0, step = 7, ratio = 1, W = 0, H = 0, ground = '', a, b, mx = -9, my = -9, press = 0, t0 = performance.now(), last = 0
   const set = () => ({ v: new Float32Array(w * h), c: new Float32Array(w * h), z: new Float32Array(w * h) })
