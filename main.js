@@ -257,8 +257,8 @@ const needRepo = () => P.info?.ok || (toast('Choose a project first', true), fal
 const ACT = {
   async allow(e, d, via) {
     aim(d)
-    const { cur } = current(), keep = d.keep || S.keep?.[cur.key]
-    const sk = keep === 'skill' && scripted(cur.p.input.command), ok = await answer(true, via, { remember: keep === 'task' })
+    const { cur } = current(), keep = d.keep || (S.keep?.[cur.key] ?? (cur.p.lasts ? 'task' : ''))
+    const sk = keep === 'skill' && scripted(cur.p.input.command), ok = await answer(true, via, { remember: keep === 'task' && !cur.p.lasts, trust: keep === 'task' && !!cur.p.lasts })
     if (ok && sk && await run('trustskill', { id: sk.id, on: true }, `${sk.name} runs its scripts without asking from now on`)) sk.trust = true
     if (ok && keep === 'project') run('rule', { repo: cur.t.repo, tool: cur.p.tool, cmd: cur.p.input.command }, 'It runs without asking in this project from now on')
   },

@@ -203,15 +203,17 @@ export function facts(r) {
 }
 const WHY = {
   owngit: 'It changes the history of its own branch only.', publish: 'It sends work off this computer.', network: 'It downloads or contacts something.', destroy: 'It deletes or rewrites things.',
-  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It presses and types in a program on your computer.', window: 'It looks at a program that is open on your computer.', surf: 'It has a browser window of its own, signed in nowhere. One yes lasts for this task, and you see every step. Passwords and payments stay with you.', page: 'One yes lasts for this task. You see every step on the page and can stop it. Steps that start or change something still ask.', allof: 'One yes covers everything it does there in this task.',
-  web: 'It reads the web.', fetch: 'Its script reads web pages. One yes lasts for this task. Sending anything out still asks.', tool: 'This tool is new to ANTOPIA.',
+  opaque: 'The full command can only be seen once it runs.', outside: 'It names a path outside the task.', desktop: 'It presses something that may send, delete, pay, agree or replace, or that can only be seen once it happens. This is asked every time.',
+  window: 'One yes lasts for this program until the task ends: it may look, press, type and save there. Buttons that send, delete, pay, agree or replace still ask.', apps: 'It lists the programs that are open. One yes lasts for this task.', surf: 'It has a browser window of its own, signed in nowhere. One yes lasts for this task, and you see every step. Passwords and payments stay with you.', page: 'One yes lasts for this task. You see every step on the page and can stop it. Steps that start or change something still ask.', allof: 'One yes covers everything it does there in this task.',
+  web: 'It reads the web.', fetch: 'Its script reads web pages.', tool: 'This tool is new to ANTOPIA.',
   'check:test': "It runs the project's own tests.", 'check:types': 'It checks types.', 'check:lint': 'It checks style.', 'check:build': "It runs the project's own build steps.",
 }
+WHY.steps = WHY.window
 export const why = r => r.why.map(w => WHY[w]).filter(Boolean).join(' ')
 
 /** What a command does in the window of a program: `desk act Calculator "press:Seven"`. Nothing when there is more to the command than that. */
 export function desk(cmd) {
-  const m = /^\s*(?:&\s*)?(?:desk|"[^"$`]*"\s+"[^"$`]*desk\.py")\s+(see|act|open|apps|do|stage)\b((?:\s+(?:"[^"$`\\]*"|[\w.:#=@+-]+))*)\s*$/.exec(cmd || '')
+  const m = /^\s*(?:&\s*)?(?:desk|"[^"$`]*"\s+"[^"$`]*desk\.py")\s+(see|act|open|apps|do|stage)\b((?:\s+(?:"(?:[^"$`\\]|\\(?=[^"$`\\]))*"|[\w.:#=@+-]+))*)\s*$/.exec(cmd || '')
   if (!m) return null
   const [app = '', ...rest] = [...m[2].matchAll(/"([^"]*)"|(\S+)/g)].map(x => x[1] ?? x[2])
   return { verb: m[1], app, steps: m[1] === 'act' ? rest.map(x => { const [, v, a] = /^(press|type|choose|key|scroll):(.*)$/s.exec(x) || [, '', x], i = v === 'type' || v === 'choose' ? a.indexOf('=') : -1; return { v, on: (i < 0 ? a : a.slice(0, i)).replace(/^#/, ''), text: i < 0 ? '' : a.slice(i + 1) } }) : [], task: m[1] === 'do' ? rest.join(' ') : '' }
@@ -230,6 +232,8 @@ export function wants(tool, r) {
     if (r.why.includes('surf')) return 'wants to use the web'
     if (r.why.includes('fetch')) return 'wants to read the web'
     if (r.why.includes('desktop')) return 'wants to work in a program on your computer'
+    if (r.why.includes('steps')) return 'wants to work in a program on your computer'
+    if (r.why.includes('apps')) return 'wants to see which programs are open'
     if (r.why.includes('window')) return 'wants to look at a program on your computer'
     if (r.why.includes('publish')) return 'wants to publish something'
     if (r.why.includes('check:test')) return 'wants to run the tests'

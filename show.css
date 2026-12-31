@@ -1071,3 +1071,4 @@ input.switch:checked,.ap2 .switch:checked,.cn0>header .switch:checked{background
 
 /* times and small links that were hard to read or to hit */
 .tqa time,.tq2 time{color:var(--mute)}.prf1>a,p.row>a.mute{display:inline-flex;align-items:center;min-height:24px}
+.dbt td.n{color:var(--mute)}.dbt th button,.dbt td.text>button.cut{min-height:24px}

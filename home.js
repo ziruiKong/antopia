@@ -135,17 +135,17 @@ export function next(x, more, inside) {
     const show = p.tool === 'Permission' ? p.input.description : p.input.command ?? p.input.file_path ?? p.input.url ?? p.input.plan ?? p.input.query ?? JSON.stringify(p.input, null, 1)
     say = `${t.call} ${wants(p.tool, r)}`
     sub = p.tool !== 'Permission' && p.input.description || last
-    const how = S.keep?.[x.key] || ''
+    const how = S.keep?.[x.key] ?? (p.lasts ? 'task' : ''), prog = ['apps', 'window', 'steps'].some(w => r.why.includes(w))
     const own = r.why.includes('page') || r.why.includes('surf'), dk = own ? onPage(p.input.command) : desk(p.input.command)
     if (dk?.app) say = `${t.call} wants to ${{ see: 'look at', open: 'open' }[dk.verb] || 'work in'} ${dk.app}`
     if (dk && r.why.includes('surf')) say = `${t.call} wants to ${dk.to ? `open ${dk.to.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}` : 'use its browser'}`
     const pre = h`<pre class="cmd ${p.input.command ? 'sh1' : ''}">${show}${p.input.content ? '\n\n' + p.input.content.slice(0, 1500) : ''}</pre>`
     body = h`${dk ? h`${presses(dk)}<details class="dk3"><summary>The whole command${icon('down')}</summary>${pre}</details>` : pre}
       ${(({ l, no }) => h`${l.length ? h`<ul class="dec2">${l.map(([k, w]) => h`<li class="${k}">${icon(k === 'ok' ? 'check' : 'warn')}${w}</li>`)}</ul>` : ''}${no.length && !dk && p.tool !== 'Permission' ? h`<p class="dec4">The command alone doesn't show ${names(no, 'or')}.</p>` : ''}`)(facts(r))}
-      ${why(r) ? h`<p class="small mute" title="Simple rules worked this out, so read the command too.">${why(r)}</p>` : ''}
+      ${why(r) || p.lasts && how === 'task' ? h`<p class="small mute" title="Simple rules worked this out, so read the command too.">${why(r)}${p.lasts && how === 'task' ? ' ' + LASTS : ''}</p>` : ''}
       ${p.until ? h`<p class="small mute">Hands off is on. Without your answer by ${clock(p.until)} it goes on without this.</p>` : ''}
       <footer class="dec3"><div class="fld1"><input type="text" id="instead" data-key="${x.key}" data-k="instead${x.key}" placeholder="Or say what it should do instead" aria-label="What it should do instead"><button data-act="deny" data-key="${x.key}" title="Deny">Deny${hint('D')}</button></div>
-        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', page: 'Allow in this task', project: 'Allow in this project', skill: 'Allow its scripts' }[own || r.why.includes('fetch') ? 'page' : how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard && !own ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts"><option value="" data-note="It asks again next time">Allow once</option><option value="task" data-note="This exact command, until the task ends">Allow in this task</option><option value="project" data-note="This exact command, for every agent here">Allow in this project</option>${scripted(p.input.command) ? h`<option value="skill" data-note="Every script of ${scripted(p.input.command).name}, for every agent">Allow its scripts</option>` : ''}</select>${icon('down')}</label>` : ''}</span></footer>`
+        <span class="yes2"><button class="btn go ${hard ? 'hold' : ''}" data-act="allow" data-key="${x.key}" data-hold="${hard ? 1 : ''}" title="${hard ? 'High risk, so hold the button' : ''}">${hard ? 'Hold to allow' : { '': 'Allow once', task: 'Allow in this task', page: 'Allow in this task', project: 'Allow in this project', skill: 'Allow its scripts' }[own || prog || r.why.includes('fetch') && !p.lasts ? 'page' : how]}${hard ? '' : hint('A')}</button>${p.input.command && !hard && !own && !prog ? h`<label class="sel" title="How long your yes lasts"><select id="remember" data-key="${x.key}" data-k="rem${x.key}" aria-label="How long your yes lasts">${p.lasts ? h`<option value="task" data-note="This and its other commands, until the task ends">Allow in this task</option>` : ''}<option value="" data-note="It asks again next time">Allow once</option>${p.lasts ? '' : h`<option value="task" data-note="This exact command, until the task ends">Allow in this task</option>`}<option value="project" data-note="This exact command, for every agent here">Allow in this project</option>${scripted(p.input.command) ? h`<option value="skill" data-note="Every script of ${scripted(p.input.command).name}, for every agent">Allow its scripts</option>` : ''}</select>${icon('down')}</label>` : ''}</span></footer>`
   } else if (x.kind === 'question') {
     const qs = p.input.questions || []
     const picked = S.picks?.[p.id] || {}
@@ -172,6 +172,7 @@ export function next(x, more, inside) {
   }
   return h`<section class="next ${x.rank ? '' : 'stop'}" data-k="next">${head(say, sub)}<div class="body in" data-k="b${x.key}">${body}</div></section>`
 }
+const LASTS = 'Your yes also covers the other commands of this task. It still asks when a command reaches outside its copy, sends something out, names keys or passwords, or uses your computer. What a script does inside is not always visible.'
 const lastWords = t => t.doing?.kind === 'model' ? t.doing.label : ''
 
 // ---- all work, by goal; what needs you opens inside its own row
