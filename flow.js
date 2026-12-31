@@ -1,7 +1,7 @@
 // Where today's agent time went: threads from each task to what the time was spent on.
-import { dur, h, many, roll, tile } from './core.js?v=bcac9351b3'
-import { weave } from './loom.js?v=bcac9351b3'
-import { S, agent, mine, midnight, now, spent } from './store.js?v=bcac9351b3'
+import { dur, h, many, roll, tile } from './core.js?v=57a86d63bd'
+import { weave } from './loom.js?v=57a86d63bd'
+import { S, agent, mine, midnight, now, spent } from './store.js?v=57a86d63bd'
 
 const N = 72                                       // threads in all; each is an equal share of time
 const TINT = ['--t1', '--t2', '--t3', '--t4', '--t5']

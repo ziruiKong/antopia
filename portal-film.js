@@ -162,7 +162,7 @@ function print(cv, { long, draw: film }) {
   const c = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d', { willReadFrequently: true }), o = kit(g); let w = 0, h = 0, n = 0, m = 0, ox = 0, oy = 0, on = false, raf = 0, from = 0
   const still = long * .62; let P = 3, U = 4
   const size = () => {
-    const d = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; if (!w) return; if ('big' in cv.dataset) { U = Math.max(4, h / 46); P = U > 7 ? 5 : U > 5 ? 4 : 3 } cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0)
+    const d = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; if (!w) return; const s = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100; U = 4 * s; P = 3 * s; if ('big' in cv.dataset) { U = Math.max(U, h / 46); P = (U / s > 7 ? 5 : U / s > 5 ? 4 : 3) * s } cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0)
     n = low.width = Math.floor(w / P); m = low.height = Math.floor(h / P); ox = (w - (n - 1) * P) / 2; oy = (h - (m - 1) * P) / 2; cv.style.backgroundImage = 'radial-gradient(circle,#e9e4dd .4px,transparent .8px)'; cv.style.backgroundSize = `${P}px ${P}px`; cv.style.backgroundPosition = `${ox - P / 2}px ${oy - P / 2}px`; show(calm || !from ? still : (performance.now() - from) / 1000 % long)
   }
   function show(t) {

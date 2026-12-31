@@ -1,9 +1,9 @@
 // What an answer draws beside its words: charts made of dots, cards, a timeline, and small pages you can try out.
 // An agent writes them as fenced blocks. What can't be read stays visible as the text it is.
-import { h, icon } from './core.js?v=bcac9351b3'
-import { S } from './store.js?v=bcac9351b3'
-import { DRAWN1 } from './mdown.js?v=bcac9351b3'
-import { page1 } from './deck.js?v=bcac9351b3'
+import { h, icon } from './core.js?v=57a86d63bd'
+import { S } from './store.js?v=57a86d63bd'
+import { DRAWN1 } from './mdown.js?v=57a86d63bd'
+import { page1 } from './deck.js?v=57a86d63bd'
 
 const num = v => typeof v === 'number' && Number.isFinite(v)
 const say = (v, unit = '') => (Math.abs(v) >= 1e4 ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : String(+v.toFixed(2))) + (unit && (/^[%°]/.test(unit) ? unit : ' ' + unit))

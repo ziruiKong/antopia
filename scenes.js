@@ -1,7 +1,7 @@
 // Shown while a picture is being made: a field of points in which one scene turns into the next.
 // Every scene answers one question for a point: how large is it now, and where between the scene's
 // two colours does it lie. The change from one scene to the next runs across the field as a wave.
-import { paced, resting } from './calm.js?v=bcac9351b3'
+import { paced, resting } from './calm.js?v=57a86d63bd'
 const { sin, cos, abs, hypot, atan2, min, max, floor, sqrt, PI, exp } = Math
 const fr = x => x - floor(x), cl = x => x < 0 ? 0 : x > 1 ? 1 : x, st = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }
 const rnd = (x, y) => fr(sin(x * 127.1 + y * 311.7) * 43758.5453)
@@ -297,6 +297,7 @@ const MAKE = [
   } },
 ]
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
+if (globalThis.NOANTS) MAKE.splice(MAKE.findIndex(s => s.lay === walk), 1)
 for (const s of [...S, ...MAKE, PASS]) s.hue = s.hue.map(rgb)
 const TURN = 1.5
 
@@ -332,7 +333,7 @@ function points(el) {
 }
 
 function start(el) {
-  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = el.dataset.only && PASS, home = 'home' in el.dataset, L = home ? S : MAKE,
+  const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = el.dataset.only && !globalThis.NOANTS && PASS, home = 'home' in el.dataset, L = home ? S : MAKE,
      STAY = home ? 9 : 5.2
   let w = 0, h = 0, step = 7, ratio = 1, W = 0, H = 0, ground = '', a, b, mx = -9, my = -9, press = 0, t0 = performance.now(), last = 0
   const set = () => ({ v: new Float32Array(w * h), c: new Float32Array(w * h), z: new Float32Array(w * h) })

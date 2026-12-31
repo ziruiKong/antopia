@@ -1,7 +1,7 @@
 // Terminals: a shell or an agent's own program, as in any terminal, in the folder of a project or a task. Each is a tab.
-import { h, icon, post, toast } from './core.js?v=bcac9351b3'
-import { S, changed, mark, usable } from './store.js?v=bcac9351b3'
-import { Screen, VT } from './vt.js?v=bcac9351b3'
+import { h, icon, post, toast } from './core.js?v=57a86d63bd'
+import { S, changed, mark, usable } from './store.js?v=57a86d63bd'
+import { Screen, VT } from './vt.js?v=57a86d63bd'
 
 export const TM = { repo: '', list: null }
 const live = new Map()          // id → { vt, at, es, ended }: what each has written, kept while the page is open

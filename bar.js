@@ -1,8 +1,9 @@
-import { WORD } from './word.js?v=bcac9351b3'
+import { WORD } from './word.js?v=57a86d63bd'
+import './noants.js?v=57a86d63bd'
 const all = s => [...document.querySelectorAll(s)]
 /** The bar of every page. */
 export function bar() {
-  for (const e of all('[data-word]')) e.innerHTML = `<svg class="word1" viewBox="0 0 585 100" role="img" aria-label="ANTOPIA">${WORD}</svg>`
+  for (const e of all('[data-word]')) e.innerHTML = `<svg class="word1" viewBox="0 0 565.4 100" role="img" aria-label="ANTOPIA">${WORD}</svg>`
   const head = document.querySelector('.nav'), chips = all('.has>button'), shut = b => chips.forEach(x => { if (x !== b) { x.setAttribute('aria-expanded', false); x.nextElementSibling.classList.remove('on') } })
   for (const b of chips) b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true'; shut(b); b.setAttribute('aria-expanded', on); b.nextElementSibling.classList.toggle('on', on) }
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.has')) shut() }); addEventListener('blur', () => shut())

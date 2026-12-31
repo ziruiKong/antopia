@@ -1,8 +1,8 @@
 // The roadmap: every task on one time axis, what it waited for, and what has to be merged first.
 // Hours in which nobody worked are folded together, so an evening's break doesn't flatten the work.
-import { clock, dur, h, icon, many, now } from './core.js?v=bcac9351b3'
-import { S, changed, plat } from './store.js?v=bcac9351b3'
-import { holdText } from './home.js?v=bcac9351b3'
+import { clock, dur, h, icon, many, now } from './core.js?v=57a86d63bd'
+import { S, changed, plat } from './store.js?v=57a86d63bd'
+import { holdText } from './home.js?v=57a86d63bd'
 
 export const R1 = { w: 1000 }
 const ROW = 60, TOP = 46, BAR = 24, GAP = 46

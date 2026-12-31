@@ -18,7 +18,7 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=bcac9351b3'
+export { md } from './mdown.js?v=57a86d63bd'
 
 // ---- patch: change only what differs, so focus, scroll and typed text survive
 const keyOf = n => n.nodeType === 1 ? n.dataset.k || n.id || '' : ''

@@ -8,14 +8,15 @@
 <meta name="token" content="">
 <meta name="product" content="ANTOPIA">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=bcac9351b3">
+<link rel="stylesheet" href="site.css?v=57a86d63bd">
 <script>if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash)</script>
-<style>:root{color-scheme:light;--bg:#f8f4ec;--card:#fffdf9;--fill:#f1ece2;--fill2:#e9e3d7}</style>
+<style>:root{color-scheme:light;--bg:#f8f4ec;--card:#fffdf9;--fill:#f1ece2;--fill2:#e9e3d7}.crs .nav .in{display:flex;align-items:center;justify-content:space-between}.crs [data-ants]{position:relative;height:34px;padding:0 16px;border-radius:17px;font-size:14px;font-weight:520;background:rgb(255 253 248/.82);box-shadow:0 0 0 1px rgb(72 58 34/.13)}</style>
+<script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
 </head>
 <body class="crs">
 <a class="skip" href="#roles">Skip to the roles</a>
 <header class="nav"><div class="in">
-  <a class="brand" href="./" aria-label="ANTOPIA, home"><span id="logo"></span></a>
+  <a class="brand" href="./" aria-label="ANTOPIA, home"><span id="logo"></span></a><button data-ants>Hide ants</button>
 </div></header>
 <main>
 <section class="thr"><canvas id="threads" aria-hidden="true"></canvas><canvas id="walkers" aria-hidden="true"></canvas><div class="in">
@@ -25,6 +26,7 @@
   <div id="tabs" role="tablist" aria-label="Roles" aria-orientation="vertical"></div>
   <div id="role" role="tabpanel" tabindex="0"><canvas id="shape" aria-hidden="true"></canvas><div id="words" aria-live="polite"></div><a id="open" hidden></a></div></div></section>
 </main>
-<script type="module" src="careers.js?v=bcac9351b3"></script>
+<script type="module" src="noants.js?v=57a86d63bd"></script>
+<script type="module" src="careers.js?v=57a86d63bd"></script>
 </body>
 </html>

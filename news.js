@@ -1,4 +1,5 @@
 // The news, newest first. A new entry at the top appears on the front page (the first three) and on news.html by itself.
+import { off } from './noants.js?v=57a86d63bd'
 const HUB = 'https://github.com/ziruiKong/antopia/releases/latest'
 export const NEWS = [
   { id: 'windows', kind: 'Release', date: '2026-12-31', film: 'window', title: 'ANTOPIA 1.0 for Windows', sum: 'An installer, a window of its own, and updates with one press.',
@@ -19,11 +20,13 @@ const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'nume
 const meta = n => `<div class="meta"><span class="tag">${n.kind}</span><time datetime="${n.date}">${day(n.date)}</time></div>`
 const film = (n, big) => `<canvas data-dots="${n.film}"${big ? ' data-big' : ''} aria-hidden="true"></canvas>`
 export const tile = (n, size) => `<a class="tile ${size}" href="news#${n.id}" data-perch>${film(n, size !== 'w2')}<div><h3>${n.title}</h3><p>${n.sum}</p>${meta(n)}</div></a>`
+/** Without ants there is no story about them either. */
+export const list = () => off() ? NEWS.filter(n => n.id !== 'ants') : NEWS
 /** The front page of the news: the newest large, the others below it. */
-export const front = () => `<h1 data-quiet><b>News</b></h1><div class="tiles">${NEWS.map((n, i) => tile(n, i ? i < 3 ? 'w3' : 'w2' : 'lead')).join('')}</div>`
+export const front = () => `<h1 data-quiet><b>News</b></h1><div class="tiles">${list().map((n, i, l) => tile(n, i ? i <= [0, 4, 2][(l.length - 1) % 3] ? 'w3' : 'w2' : 'lead')).join('')}</div>`
 /** One story, and what to read after it. */
 export function story(n) {
-  const i = NEWS.indexOf(n), next = [1, 2, 3].map(k => NEWS[(i + k) % NEWS.length])
+  const l = list(), i = l.indexOf(n), next = [1, 2, 3].map(k => l[(i + k) % l.length])
   return `<article class="story"><a class="chip" href="news">All news</a><h1 data-quiet><b>${n.title}</b></h1><p class="sum">${n.sum}</p>${meta(n)}<div class="stage" data-perch>${film(n, true)}</div>
   <div class="text" data-quiet>${n.text.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}${n.links ? `<div class="acts">${n.links.map(([words, to], i) => `<a class="${i ? 'chip' : 'pill'}" href="${to}">${words}</a>`).join('')}</div>` : ''}</div></article>
   <h2 class="next">Read next</h2><div class="tiles">${next.map(n => tile(n, 'w2')).join('')}</div>`

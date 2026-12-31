@@ -1,11 +1,11 @@
 // The opening: the name comes out of one point, and the points become the edge of the message box. In full on the first visit
 // (welcome.js), short on the first one of each day, not at all after that or for people who want no motion.
-import { WORD } from './logo.js?v=bcac9351b3'
-import { field } from './field.js?v=bcac9351b3'
+import { WORD } from './logo.js?v=57a86d63bd'
+import { field } from './field.js?v=57a86d63bd'
 
 const root = document.documentElement
 export const picture = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src })
-const word = picture('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="585" height="100" viewBox="0 0 585 100">${WORD}</svg>`))
+const word = picture('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="565.4" height="100" viewBox="0 0 565.4 100">${WORD}</svg>`))
 const box = () => document.querySelector('#newbox .hbw')
 /** The edge of the message box as it stands on the page below. */
 const edge = () => { const el = box(), r = el?.getBoundingClientRect() || { left: innerWidth / 2 - 300, top: innerHeight / 2 - 60, width: 600, height: 120 }; return { left: r.left, top: r.top, width: r.width, height: r.height, r: el ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 : 24 } }

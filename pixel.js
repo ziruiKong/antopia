@@ -1,5 +1,5 @@
 // Copy for the prototype: the side bar signs of the app (core.js there) and the signs of the views.
-import { raw } from './core.js?v=bcac9351b3'
+import { raw } from './core.js?v=57a86d63bd'
 const SIDE = {
   scout: '<circle cx="4.300" cy="10.700" r="2.900"/><circle cx="11.700" cy="10.700" r="2.900"/><path d="M7 9.900c.6-.5 1.400-.5 2 0M1.600 9.600l1.300-5.300a1.500 1.500 0 0 1 2.950.35v3.900M14.400 9.600l-1.300-5.300a1.500 1.500 0 0 0-2.950.35v3.900M5.850 5.600h4.300"/>',
   approvals: '<path d="M8 1.900l4.900 1.700v3.900c0 3.200-1.900 5.300-4.900 6.600-3-1.300-4.900-3.400-4.900-6.600V3.600z"/><path d="M5.800 7.900l1.600 1.600 2.900-3.100"/>',

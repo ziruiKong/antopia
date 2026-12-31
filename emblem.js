@@ -1,8 +1,8 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=bcac9351b3'
-import { resting } from './calm.js?v=bcac9351b3'
+import { h } from './core.js?v=57a86d63bd'
+import { resting } from './calm.js?v=57a86d63bd'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
 float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -104,7 +104,7 @@ export function kindOf(x) {
   known.set(id, out); return out
 }
 /** The ant of a platform, in its colour. */
-export const walks = (id, c) => h`<canvas class="em1" data-em="${ANT[id] ? id : 'ant'}" data-c="${/^#[0-9a-f]{6}$/i.test(c) ? c : '#5b6270'}" aria-hidden="true"></canvas>`
+export const walks = (id, c) => h`<canvas class="em1" data-em="${globalThis.NOANTS ? 'other' : ANT[id] ? id : 'ant'}" data-c="${/^#[0-9a-f]{6}$/i.test(c) ? c : '#5b6270'}" aria-hidden="true"></canvas>`
 export const emblem = (kind, how = '', off) => h`<canvas class="em1 ${how}" data-em="${kind}" ${off ? 'data-off' : ''} aria-hidden="true"></canvas>`
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), dark = matchMedia('(prefers-color-scheme:dark)'), mem = new WeakMap(), made = {}

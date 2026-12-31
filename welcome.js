@@ -1,11 +1,11 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=bcac9351b3'
-import { NAME, get, h, icon, patch, post } from './core.js?v=bcac9351b3'
-import { LOGOS, S, mark, usable } from './store.js?v=bcac9351b3'
-import { ATSTART, MAC } from './keys.js?v=bcac9351b3'
-import { wordmark } from './logo.js?v=bcac9351b3'
-import { film, hush, land, opened, picture as pic, start } from './opening.js?v=bcac9351b3'
+import { copyCode, letters } from './github.js?v=57a86d63bd'
+import { NAME, get, h, icon, patch, post } from './core.js?v=57a86d63bd'
+import { LOGOS, S, mark, usable } from './store.js?v=57a86d63bd'
+import { ATSTART, MAC } from './keys.js?v=57a86d63bd'
+import { wordmark } from './logo.js?v=57a86d63bd'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=57a86d63bd'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }

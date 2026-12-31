@@ -1,7 +1,7 @@
 // The database: tables the agents fill and you keep, beside the files and links that came out of your tasks.
-import { ago, get, h, icon, many, post, toast } from './core.js?v=bcac9351b3'
-import { S, agent, all, changed, mark, usable } from './store.js?v=bcac9351b3'
-import { chosen } from './plan.js?v=bcac9351b3'
+import { ago, get, h, icon, many, post, toast } from './core.js?v=57a86d63bd'
+import { S, agent, all, changed, mark, usable } from './store.js?v=57a86d63bd'
+import { chosen } from './plan.js?v=57a86d63bd'
 
 export const DB = { at: '', q: '', by: '', up: true, row: '', only: '', add: false, name: '', ask: '', cols: '', who: '', busy: false, sure: '', list: null, full: {}, seen: '' }
 const BUSY = ['queued', 'running', 'waiting'], WEB = /^https?:\/\/[^\s]+$/i, host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }

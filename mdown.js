@@ -1,6 +1,6 @@
 // The Markdown agents write, drawn: headings, lists in lists, tables, tasks, quotes, code, links.
 // Everything is escaped. Pictures and other pages are never loaded from it; a link opens only when you click it.
-import { h, icon } from './core.js?v=bcac9351b3'
+import { h, icon } from './core.js?v=57a86d63bd'
 
 /** Blocks that are drawn instead of shown as code: name -> (what it holds, where it stands, whether it is complete). */
 export const DRAWN1 = {}

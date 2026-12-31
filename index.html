@@ -6,7 +6,8 @@
 <meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="portal.css?v=bcac9351b3">
+<link rel="stylesheet" href="portal.css?v=57a86d63bd">
+<script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
 </head>
 <body>
 <canvas id="glass" aria-hidden="true"></canvas>
@@ -16,10 +17,10 @@
   <symbol id="mac" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></symbol></svg>
 <header class="nav"><div class="bar">
   <nav aria-label="Pages">
-    <a class="chip" href="news">News</a></nav>
+    <a class="chip" href="news">News</a><button class="chip" data-ants>Hide ants</button></nav>
   <a class="brand" data-quiet href="#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
   <div class="end"><a class="chip" href="careers">Careers</a><a class="chip dark" href="#get">Download</a>
-    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="careers">Careers</a></span></span></div>
+    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="careers">Careers</a><button data-ants>Hide ants</button></span></span></div>
 </div></header>
 
 <main id="top">
@@ -83,6 +84,6 @@
 </section>
 </main>
 <footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#agents">Agents</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="portal.js?v=bcac9351b3"></script>
+<script type="module" src="portal.js?v=57a86d63bd"></script>
 </body>
 </html>

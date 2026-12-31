@@ -1,11 +1,11 @@
 // How a turn went, as it goes: its own words, and between them one line for each stretch of small steps, the pictures it
 // looked at, a command that took long on a line of its own. What is under way is laid open; the rest opens on a press.
-import { dur, grew, h, icon, md, now } from './core.js?v=bcac9351b3'
-import { S } from './store.js?v=bcac9351b3'
-import { edited } from './floor.js?v=bcac9351b3'
-import { ownWords } from './run.js?v=bcac9351b3'
-import { peek } from './peek.js?v=bcac9351b3'
-import { GONE } from './made.js?v=bcac9351b3'
+import { dur, grew, h, icon, md, now } from './core.js?v=57a86d63bd'
+import { S } from './store.js?v=57a86d63bd'
+import { edited } from './floor.js?v=57a86d63bd'
+import { ownWords } from './run.js?v=57a86d63bd'
+import { peek } from './peek.js?v=57a86d63bd'
+import { GONE } from './made.js?v=57a86d63bd'
 
 const WHO = { help: 'swarm', team: 'chat', you: 'ask', brief: 'file', note: 'star', desk: 'eye' }
 const LONG = 20, PIC = /\.(png|jpe?g|gif|webp|svg)$/i

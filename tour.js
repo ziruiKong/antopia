@@ -3,8 +3,9 @@
 // for the visitor. Nothing is stored and nothing is sent.
 const R = globalThis.TOUR || await (await fetch('tour.json')).json()
 const Q = Object.fromEntries(new URLSearchParams(globalThis.TOURQ ?? location.search))
+if (Q.ants === '0') globalThis.NOANTS = true
 const sec = () => Date.now() / 1000
-import { sample } from './sample.js?v=bcac9351b3'
+import { sample } from './sample.js?v=57a86d63bd'
 const inside = parent !== window && !globalThis.WHOLE       // a window on the front page, or the whole interface on a page of its own
 
 // ---- a storage of its own, so that a window here never touches the settings of the real app on the same address
@@ -200,5 +201,5 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=bcac9351b3')
+await import('./main.js?v=57a86d63bd')
 inside && parent.postMessage({ tour: 'ready' }, '*')

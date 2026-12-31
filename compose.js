@@ -1,7 +1,7 @@
 // Writing to an agent: @ finds a file, / a skill or a ready-made request, arrow up what you sent before.
-import { get, h, icon, toast, raw } from './core.js?v=bcac9351b3'
-import { PICK, have, lift, says, spoken } from './skills.js?v=bcac9351b3'
-import { changed } from './store.js?v=bcac9351b3'
+import { get, h, icon, toast, raw } from './core.js?v=57a86d63bd'
+import { PICK, have, lift, says, spoken } from './skills.js?v=57a86d63bd'
+import { changed } from './store.js?v=57a86d63bd'
 
 const READY = [
   ['Run the tests', 'Run the whole test suite after your last edit, and tell me exactly what passed and what failed.'],

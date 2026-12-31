@@ -2,8 +2,8 @@
 // them lit. Its build follows the genus it is named after, drawn a little stronger than life so
 // that no two look alike: head, jaws, waist, back end, legs and its two colours are its own.
 // A name of your own gets a build and colours of its own too, the same every time.
-import { h, raw } from './core.js?v=bcac9351b3'
-import { genus } from './genus.js?v=bcac9351b3'
+import { h, raw } from './core.js?v=57a86d63bd'
+import { genus } from './genus.js?v=57a86d63bd'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {
@@ -93,17 +93,20 @@ export function points(name, n = 19) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = at(p, (i - m) * u, (j - m) * u + mid, u); if (v) out.push({ x: i - m, y: j - m, l: v[0], g: v[1] }) }
   return out
 }
+/** Without ants an agent has a badge: a plain figure in two rings, in the colours it has anyway. */
+const RIM = [(x, y) => Math.hypot(x, y), (x, y) => (Math.abs(x) + Math.abs(y)) * .86, (x, y) => Math.max(Math.abs(x), Math.abs(y)) * 1.14, (x, y) => (x ** 4 + y ** 4) ** .25 * 1.08]
+const badge = name => { const k = build1(name), rim = RIM[k % 4], core = RIM[(k >>> 3) % 4]; return (x, y) => { const d = rim(x, y), c = core(x, y); return c < .42 ? [c < .28 ? 0 : 1, 1] : d > .66 && d < .97 ? [d < .84 ? 0 : 1, 0] : null } }
 const kept = new Map()
 /** The panel: `n` points each way. Bright inside the body, less at its rim, least at legs and feelers. */
 export function ant(name, n = 19) {
-  const id = name + n
+  const id = name + n, plain = globalThis.NOANTS && badge(name)
   if (kept.has(id)) return kept.get(id)
   const p = parts(name), m = (n - 1) / 2, rows = [], off = [], lines = [...p.legs, ...p.feel, ...p.jaws]
   const ys = [...lines.flatMap(l => [l[1], l[3]]), p.gy + p.b.back[1], p.hy - p.b.head[1]], lo = Math.min(...ys), hi = Math.max(...ys), wide = Math.max(...lines.map(l => Math.abs(l[2])), p.b.head[0]), u = Math.max(hi - lo, wide * 2) / (n - 1.2), mid = (lo + hi) / 2
   for (let j = 0; j < n; j++) {
     const lit = {}
     for (let i = 0; i < n; i++) {
-      const v = at(p, (i - m) * u, (j - m) * u + mid, u)
+      const v = plain ? plain((i - m) / m, (j - m) / m) : at(p, (i - m) * u, (j - m) * u + mid, u)
       v ? (lit[`d${v[0]}${v[1] ? ' g' : ''}`] ||= []).push(`M${i},${j}h0`) : off.push(`M${i},${j}h0`)
     }
     const ks = Object.keys(lit)

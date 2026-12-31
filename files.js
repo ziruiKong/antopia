@@ -1,14 +1,14 @@
 // The files of a task, beside the conversation: tabs, the path, the text, and the tree.
 // What the agent changed is marked, and lines you pick can go into your next message.
-import { get, h, icon, many, toast } from './core.js?v=bcac9351b3'
-import { designs } from './design.js?v=bcac9351b3'
-import { sizes } from './preview.js?v=bcac9351b3'
-import { S, changed } from './store.js?v=bcac9351b3'
-import { code } from './floor.js?v=bcac9351b3'
-import { look, openers, was } from './made.js?v=bcac9351b3'
-import { K1, asCode, isPage, readable } from './deck.js?v=bcac9351b3'
-import { cursors, edits, strike } from './write.js?v=bcac9351b3'
-import { empty } from './void.js?v=bcac9351b3'
+import { get, h, icon, many, toast } from './core.js?v=57a86d63bd'
+import { designs } from './design.js?v=57a86d63bd'
+import { sizes } from './preview.js?v=57a86d63bd'
+import { S, changed } from './store.js?v=57a86d63bd'
+import { code } from './floor.js?v=57a86d63bd'
+import { look, openers, was } from './made.js?v=57a86d63bd'
+import { K1, asCode, isPage, readable } from './deck.js?v=57a86d63bd'
+import { cursors, edits, strike } from './write.js?v=57a86d63bd'
+import { empty } from './void.js?v=57a86d63bd'
 
 const set = (k, v) => { localStorage[k] = v ? '1' : '' }
 export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, auto: false, talk: false, get out() { return this.on || this.auto }, no: new Set((localStorage.pvno || '').split(' ').filter(Boolean)), saw: {}, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }

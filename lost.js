@@ -1,7 +1,7 @@
 // The line to the program on this computer is broken: a strip of points stops at the words. The ant is not laid over it: where it walks,
 // the strip's own points grow, and sink back behind it. When the line holds again, the gap fills from both sides and it runs across.
-import { NAME, h, raw } from './core.js?v=bcac9351b3'
-import { S, changed } from './store.js?v=bcac9351b3'
+import { NAME, h, raw } from './core.js?v=57a86d63bd'
+import { S, changed } from './store.js?v=57a86d63bd'
 
 const TURN = raw('<svg class="gap4" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8.2A6.6 6.6 0 0 0 4.4 6.4M3.8 11.8a6.6 6.6 0 0 0 11.8 1.8M4.2 2.9v3.7h3.7M15.8 17.1v-3.7h-3.7"/></svg>')
 const L = { t: 0, was: false, back: false, tried: 0 }

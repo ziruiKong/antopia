@@ -1,10 +1,10 @@
 // Everybody at work on one job, side by side: what each is writing, running or saying this moment, and what they tell each other.
-import { ago, dur, h, icon, now } from './core.js?v=bcac9351b3'
-import { S, STATE, plat, spent } from './store.js?v=bcac9351b3'
-import { ant } from './ant.js?v=bcac9351b3'
-import { brief } from './now.js?v=bcac9351b3'
-import { lines } from './floor.js?v=bcac9351b3'
-import { partsOf } from './crew1.js?v=bcac9351b3'
+import { ago, dur, h, icon, now } from './core.js?v=57a86d63bd'
+import { S, STATE, plat, spent } from './store.js?v=57a86d63bd'
+import { ant } from './ant.js?v=57a86d63bd'
+import { brief } from './now.js?v=57a86d63bd'
+import { lines } from './floor.js?v=57a86d63bd'
+import { partsOf } from './crew1.js?v=57a86d63bd'
 
 const tail = (s, n) => String(s || '').replace(/\r(?!\n)/g, '\n').split('\n').map(x => x.trimEnd()).filter(Boolean).slice(-n)
 /** The last lines of what it has in hand: a file as it is written, what a command prints, or its words. */

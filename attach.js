@@ -1,7 +1,7 @@
 // Files for an agent: pick them, drop them on the box or paste them. They go up at once and leave with your message.
-import { TOKEN, h, icon, toast } from './core.js?v=bcac9351b3'
-import { sort } from './files.js?v=bcac9351b3'
-import { changed } from './store.js?v=bcac9351b3'
+import { TOKEN, h, icon, toast } from './core.js?v=57a86d63bd'
+import { sort } from './files.js?v=57a86d63bd'
+import { changed } from './store.js?v=57a86d63bd'
 
 export const U1 = {}
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i
