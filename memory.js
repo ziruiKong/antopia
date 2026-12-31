@@ -1,8 +1,8 @@
 // Memory: everything the agents are told before they start, where each of it came from, and who has read it.
-import { ago, h, icon, many, post, ticks, toast } from './core.js?v=1afda2896a'
-import { S, agent, changed, mark } from './store.js?v=1afda2896a'
-import { projects } from './start.js?v=1afda2896a'
-import { sigil } from './sigil.js?v=1afda2896a'
+import { ago, h, icon, many, post, ticks, toast } from './core.js?v=efb9eed693'
+import { S, agent, changed, mark } from './store.js?v=efb9eed693'
+import { projects } from './start.js?v=efb9eed693'
+import { sigil } from './sigil.js?v=efb9eed693'
 
 export const MM = { only: 'all', q: '', at: '', add: false, text: '', to: '', shut: new Set(), sure: '' }
 const KIND = { you: ['you', 'You said', 'From you'], learned: ['search', 'Found out', 'Found by an agent'], decision: ['gate', 'You decided', 'From a decision'], merged: ['check', 'Merged', 'From a merge'] }

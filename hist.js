@@ -1,7 +1,7 @@
 // What was done before, by every agent on this computer: ANTOPIA's own finished tasks and the
 // conversations Claude Code, Codex and the others keep themselves, in one list, newest first.
-import { get, h, icon, many, now, solid, toast } from './core.js?v=1afda2896a'
-import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=1afda2896a'
+import { get, h, icon, many, now, solid, toast } from './core.js?v=efb9eed693'
+import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=efb9eed693'
 
 export const Y = { by: '', max: 40, at: 0, busy: false }
 /** Ask again when the last answer is old. Agents outside ANTOPIA don't tell it when they work. */

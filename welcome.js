@@ -1,10 +1,11 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=1afda2896a'
-import { NAME, get, h, icon, patch, post } from './core.js?v=1afda2896a'
-import { LOGOS, S, mark, usable } from './store.js?v=1afda2896a'
-import { wordmark } from './logo.js?v=1afda2896a'
-import { film, hush, land, opened, picture as pic, start } from './opening.js?v=1afda2896a'
+import { copyCode, letters } from './github.js?v=efb9eed693'
+import { NAME, get, h, icon, patch, post } from './core.js?v=efb9eed693'
+import { LOGOS, S, mark, usable } from './store.js?v=efb9eed693'
+import { ATSTART, MAC } from './keys.js?v=efb9eed693'
+import { wordmark } from './logo.js?v=efb9eed693'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=efb9eed693'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
@@ -75,7 +76,7 @@ function need() {
 function allow() {
   return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
     ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
-    ${row('Voice, listening and computer control', need(), h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
+    ${row(MAC ? 'Voice and listening' : 'Voice, listening and computer control', need(), h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row(ATSTART, '', sw('start', W.start, 'tog', ATSTART))}${window.Notification ? row('Notify me', '', sw('note', W.note, 'tog', 'Notify me')) : ''}
     ${bad(W.err)}
     ${go('Allow access', 'allow', false, W.busy === 'allow')}`
 }
@@ -131,8 +132,8 @@ function draw() {
   if (!W.on) return
   const body = { connect, signin, account, allow, agents: agents_, project, autonomy, kit }[W.at]
   const back = place() > (W.link ? 1 : 0)      // a connection that stands is not made again
-  patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}${W.again ? h`<button class="wlback" data-w="shut">Close</button>` : ''}</header>
-    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back ? h`<button class="wlback" data-w="back">Back</button>` : ''}</section><p class="wlv">${W.at !== 'kit' && W.kit && !MUST.every(here) ? MUST.some(n => W.kit[n]?.bad) ? 'The voice is not here yet. It is tried again at the end.' : h`<i style="--at:${Math.round(part() * 100)}%"></i>Voice and listening are on their way, ${Math.round(part() * 100)}%` : ''}</p></div>`)
+  patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}</header>
+    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back || W.again ? h`<button class="wlback" data-w="${back ? 'back' : 'shut'}">Back</button>` : ''}</section><p class="wlv">${W.at !== 'kit' && W.kit && !MUST.every(here) ? MUST.some(n => W.kit[n]?.bad) ? 'The voice is not here yet. It is tried again at the end.' : h`<i style="--at:${Math.round(part() * 100)}%"></i>Voice and listening are on their way, ${Math.round(part() * 100)}%` : ''}</p></div>`)
   shape()
 }
 const load = async () => { const d = await get('state'); Object.assign(S, { settings: d.settings, agents: d.agents }); crewed(); W.repo ||= d.settings.repos?.[0] || '' }
@@ -191,7 +192,7 @@ async function permit() {
     await load()
     await post('settings', { past: W.past }).catch(() => {})
     await post('startup', { on: W.start }).catch(() => {})
-    if (W.note) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
+    if (W.note && window.Notification) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
     fetchKit()          // it arrives while the next questions are answered
     if (F) { F.K.open = 1; await sleep(1) }
     W.busy = ''; to('agents')
@@ -242,7 +243,7 @@ root.addEventListener('change', async e => {
   if (w === 'tog') { W[v] = e.target.checked; draw() }
   if (w === 'agent') { const a = await post('useagent', { engine: v, on: e.target.checked }).catch(() => null); if (a) S.agents = a; draw() }
 })
-root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.matches('input[type=text]')) root.querySelector('.wlgo:not(:disabled)')?.click() })
+root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' && W.again) return close(); if (e.key === 'Enter' && e.target.matches('input[type=text]')) root.querySelector('.wlgo:not(:disabled)')?.click() })
 document.addEventListener('keydown', e => { if (W.on && !root.contains(e.target)) e.stopImmediatePropagation() }, true)
 
 /** link: how the public page reaches the program; without it this is the program's own page. */

@@ -1,7 +1,7 @@
 // The landscape behind the windows: dunes printed in black dots, and a file of ants crossing the nearest one.
 // The dunes are one fragment shader in greys. Their ridges are sums of sines, so the ants can walk on the very same line.
 // The ants are the only colour. They are seen from the side, on their feet: a foot stays where it is put down until the body has passed.
-import { tint } from './ant.js?v=1afda2896a'
+import { tint } from './ant.js?v=efb9eed693'
 
 const ROWS = [[.66, .030, 1.2, .4], [.55, .050, .95, 2.1], [.44, .055, .8, 4.0], [.30, .060, .62, .9], [.115, .022, .55, 3.1]] // height, swing, width, shift
 const wave = (x, [b, a, f, p]) => { const u = x * f * 4 + p; return b + a * (Math.sin(u + .55 * Math.sin(u)) + .35 * Math.sin(u * 2.3 + p) + .1 * Math.sin(u * 5.1)) }

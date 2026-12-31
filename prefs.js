@@ -1,10 +1,10 @@
 // Settings: one line for one thing, its control at the right, no explanations. Every line is a switch of something that works.
-import { versionRow } from './update.js?v=1afda2896a'
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=1afda2896a'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=1afda2896a'
-import { H } from './herd.js?v=1afda2896a'
-import { naturals, voiced } from './voice.js?v=1afda2896a'
-import { LIST, keys } from './keys.js?v=1afda2896a'
+import { versionRow } from './update.js?v=efb9eed693'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=efb9eed693'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=efb9eed693'
+import { H } from './herd.js?v=efb9eed693'
+import { naturals, voiced } from './voice.js?v=efb9eed693'
+import { ATSTART, LIST, keys } from './keys.js?v=efb9eed693'
 
 export const PF = { about: null, q: '', busy: false }
 /** What only the program knows: read when Settings opens. */
@@ -45,7 +45,7 @@ const SECTIONS = {
     r('Animations', 'motion dots calm', sw('pfmotion', localStorage.calm !== '1')),
     r('Send with', 'enter key', sel('sendkey', localStorage.sendkey || 'enter', [['enter', 'Enter'], ['ctrl', 'Ctrl + Enter']])),
     r('Cursors of agents at work', 'pointer', sw('cursors', H.on)),
-    r('Start with Windows', 'autostart boot', sw('startup', !!a1().startup, null, !('startup' in a1()))),
+    r(ATSTART, 'autostart boot start windows mac', sw('startup', !!a1().startup, null, !('startup' in a1()))),
     ...(a1().browsers || []).length ? [r('Browser for agents', 'edge chrome web', a1().browsers.length > 1 ? sel('browser', st().browser || a1().browsers[0][0], a1().browsers) : val(a1().browsers[0][1]))] : []]],
     ['Projects', [
       r('New projects go to', 'folder location', h`<span class="pf7 path" title="${st().home || ''}">${st().home ? proj(st().home) : NAME}</span>${btn('pfhome', 'Change')}`),
@@ -56,9 +56,10 @@ const SECTIONS = {
     r('Custom instructions', 'memory rules language', h`<textarea id="pfwords" data-in="pfwords" rows="6" maxlength="4000" aria-label="Custom instructions" placeholder="Answer in Chinese. Keep changes small. Never touch the database.">${st().words || ''}</textarea>`, { wide: true, end: PF.saved ? 'Saved' : '' })]]]],
   notifications: ['Notifications', 'chat', () => {
     const on = localStorage.notify === '1' && window.Notification?.permission === 'granted', no = window.Notification?.permission === 'denied'
+    if (!window.Notification) return [['', [r('Notifications', 'desktop', val('Not in this window'))]]]
     return [['', [r('Notifications', 'desktop', no ? val('Blocked by the browser') : sw('notify', on))]], ['Tell me when', KINDS.map(([k, w]) => r(w, 'notify', sw('told', told(k), k, !on)))]]
   }],
-  voice: ['Voice', 'say1', () => !S.voice ? [['', [r('Voice', '', val('Needs Windows, 64-bit'))]]] : [['Speaking', [
+  voice: ['Voice', 'say1', () => !S.voice ? [['', [r('Voice', '', val('Needs Windows or a Mac'))]]] : [['Speaking', [
     r('Tell me aloud', 'speak announce read', sw('sayauto', localStorage.sayit === '1')),
     r('How often', 'announce', sel('sayoften', localStorage.sayoften || 'often', [['often', 'Often'], ['some', 'Now and then'], ['ends', 'Only the end']])),
     r('Voice', 'who speaks sound', sel('voiced', localStorage.voice || 'lively', [...naturals(), ...S.voice.ready ? [['lively', 'Lively'], ['even', 'Even'], ['deeper', 'Lively, deeper'], ['deep', 'Deep']] : []]), { ask: ['edge', 'This voice comes from Microsoft through Edge. What is read aloud is sent there to be spoken. It costs nothing.', 'Use it'] }),

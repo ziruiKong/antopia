@@ -1,6 +1,6 @@
 // A newer version is there: one press fetches it, puts it in place and opens ANTOPIA again (update.py).
-import { h, icon, post, toast } from './core.js?v=1afda2896a'
-import { S, changed, taps } from './store.js?v=1afda2896a'
+import { h, icon, post, toast } from './core.js?v=efb9eed693'
+import { S, changed, taps } from './store.js?v=efb9eed693'
 
 const word = u => u.say === 'Downloading' ? `Getting it, ${Math.round(u.at * 100)}%` : u.say === 'Waiting' ? 'Updates when the agents are done' : u.say === 'Installing' ? 'Opening again' : u.bad ? 'Try the update again' : 'Update'
 /** The button at the top of every page. Nothing while you have the newest. */

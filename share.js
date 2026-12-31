@@ -1,13 +1,13 @@
 // Working on one project with other people: who is here, what their agents are on, and what goes out.
 // What comes from others is shown as text; nothing here runs because of it.
-import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=1afda2896a'
-import { github } from './github.js?v=1afda2896a'
-import { S, all, changed, face, mark, plat } from './store.js?v=1afda2896a'
+import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=efb9eed693'
+import { github } from './github.js?v=efb9eed693'
+import { S, all, changed, face, mark, plat } from './store.js?v=efb9eed693'
 
-import { doing } from './home.js?v=1afda2896a'
-import { people } from './team.js?v=1afda2896a'
-import { projects } from './start.js?v=1afda2896a'
-import { sigil } from './sigil.js?v=1afda2896a'
+import { doing } from './home.js?v=efb9eed693'
+import { people } from './team.js?v=efb9eed693'
+import { projects } from './start.js?v=efb9eed693'
+import { sigil } from './sigil.js?v=efb9eed693'
 
 export const V = { on: false, busy: '', offer: {}, name: null, rm: null, facts: null, copied: false }
 const LIVE = ['running', 'waiting']

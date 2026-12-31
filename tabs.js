@@ -1,13 +1,13 @@
 // The top bar: what you have open, as tabs. A task or a past session opens one; it stays until you close it.
-import { talk } from './sayit.js?v=1afda2896a'
-import { newer } from './update.js?v=1afda2896a'
-import { speaking } from './voice.js?v=1afda2896a'
-import { h, icon, roll } from './core.js?v=1afda2896a'
-import { E } from './around.js?v=1afda2896a'
-import { S, face, mark, plat, queue } from './store.js?v=1afda2896a'
-import { called, seek } from './trace.js?v=1afda2896a'
-import { F } from './files.js?v=1afda2896a'
-import { missing } from './connect.js?v=1afda2896a'
+import { talk } from './sayit.js?v=efb9eed693'
+import { newer } from './update.js?v=efb9eed693'
+import { speaking } from './voice.js?v=efb9eed693'
+import { h, icon, roll } from './core.js?v=efb9eed693'
+import { E } from './around.js?v=efb9eed693'
+import { S, face, mark, plat, queue } from './store.js?v=efb9eed693'
+import { called, seek } from './trace.js?v=efb9eed693'
+import { F } from './files.js?v=efb9eed693'
+import { missing } from './connect.js?v=efb9eed693'
 
 let open = []
 try { open = JSON.parse(localStorage.tabs || '[]') } catch { }

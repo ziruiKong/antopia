@@ -1,7 +1,7 @@
 // Speaking instead of typing. The words appear in the message box while you talk; a model on this computer writes them (ear.py).
-import { h, post, raw, toast } from './core.js?v=1afda2896a'
-import { S, changed, taps } from './store.js?v=1afda2896a'
-import { hush } from './voice.js?v=1afda2896a'
+import { h, post, raw, toast } from './core.js?v=efb9eed693'
+import { S, changed, taps } from './store.js?v=efb9eed693'
+import { hush } from './voice.js?v=efb9eed693'
 
 const HOLD = 320
 export const STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i

@@ -4,7 +4,7 @@
 const R = globalThis.TOUR || await (await fetch('tour.json')).json()
 const Q = Object.fromEntries(new URLSearchParams(globalThis.TOURQ ?? location.search))
 const sec = () => Date.now() / 1000
-import { sample } from './sample.js?v=1afda2896a'
+import { sample } from './sample.js?v=efb9eed693'
 const inside = parent !== window && !globalThis.WHOLE       // a window on the front page, or the whole interface on a page of its own
 
 // ---- a storage of its own, so that a window here never touches the settings of the real app on the same address
@@ -200,5 +200,5 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=1afda2896a')
+await import('./main.js?v=efb9eed693')
 inside && parent.postMessage({ tour: 'ready' }, '*')

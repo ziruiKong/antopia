@@ -1,10 +1,9 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { h, icon, plainly, ticks, unfold } from './core.js?v=1afda2896a'
-import { S, all, mine, bill, face, mark, plat } from './store.js?v=1afda2896a'
-import { proofs, source } from './team.js?v=1afda2896a'
-import { sw } from './graph.js?v=1afda2896a'
-import { solids } from './solid.js?v=1afda2896a'
+import { h, icon, plainly, ticks, unfold } from './core.js?v=efb9eed693'
+import { S, all, mine, bill, face, mark, plat } from './store.js?v=efb9eed693'
+import { proofs, source } from './team.js?v=efb9eed693'
+import { sw } from './graph.js?v=efb9eed693'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')
 const cut = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1) + '…' : s
@@ -32,17 +31,16 @@ export function relay() {
   const said = P.length ? '' : S.old ? ['One agent did all of this', 'What an agent gives to its helpers, and what comes back, shows up here.'] : ['Nothing has been passed on yet', 'What one agent gives to another shows up here.']
   return h`<section class="void part relay" data-k="relay"><canvas id="field" class="fld scene9" data-home data-own data-k="fld" aria-hidden="true"></canvas>
     <div class="lane hole ${P.length ? 'deep1' : ''}"><svg id="rsvg" data-own aria-hidden="true"></svg>
-    <div class="rcards">${ts.map(stand)}</div>
+    <div class="rcards">${ts.map(card)}</div>
     ${P.length ? h`<div class="rcols">${P.map(col)}</div>` : h`<div class="vo1"><h2>${said[0]}</h2><p>${said[1]}</p></div>`}</div></section>`
 }
-/** One agent, standing in the picture. Its mark is a solid thing made of points; the rest is only words. */
-function stand(t) {
+/** One agent as a flat card: whose it is, what it is called, how it stands, what it cost and its task. */
+function card(t) {
   const next = all().filter(o => o.state === 'queued' && o.after.includes(t.id)), d = t.doing
-  const on = { running: 'Working', waiting: 'Needs you', review: 'Waits for you', over: 'Finished', failed: 'Failed', queued: 'Not started', merged: 'Merged', stopped: 'Paused' }[t.state] || ''
-  return h`<a class="rc ${t.state}" data-k="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1" data-r="${t.id}"><canvas class="sol1" data-own data-k="s${t.id}" data-id="${plat(t).id}" data-call="${t.call}" data-st="${t.state}" aria-hidden="true"></canvas></span>
-    <b class="rc3">${t.call}</b><span class="rc4"><em>${on}</em>${bill(t) ? h`<span class="num">${bill(t)}</span>` : ''}</span>
+  const on = { running: ['green', 'Working'], waiting: ['yellow', 'Needs you'], review: ['yellow', 'Waits for you'], over: ['', 'Finished'], failed: ['red', 'Failed'], queued: ['', 'Not started'], merged: ['', 'Merged'], stopped: ['', 'Paused'] }[t.state] || ['', '']
+  return h`<a class="rc ${t.state}" data-k="${t.id}" data-r="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1">${plat(t).mark}<b class="cut">${t.call}</b><span class="rc4">${on[0] ? h`<i class="lamp ${on[0]}"></i>` : ''}${on[1]}</span></span>
     <p class="two">${t.title}</p>
-    ${t.state === 'running' && d ? h`<span class="rc5">${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<span class="cut">${cut(d.label || 'Thinking', 40)}</span></span>` : next.length ? h`<span class="rc5">Next ${face(next[0])}<span class="cut">${next[0].title}</span>${next.length > 1 ? `+${next.length - 1}` : ''}</span>` : ''}</a>`
+    <span class="rc5">${t.state === 'running' && d ? h`${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<span class="cut">${cut(d.label || 'Thinking', 40)}</span>` : next.length ? h`Next ${face(next[0])}<span class="cut">${next[0].title}</span>${next.length > 1 ? `+${next.length - 1}` : ''}` : h`<span class="cut">${plat(t).name.replace(' (practice)', '')}</span>`}${bill(t) ? h`<span class="num">${bill(t)}</span>` : ''}</span></a>`
 }
 const who = k => { const t = S.tasks[k]; if (t) return h`${plat(t).mark}${t.call}`; const a = S.agents.find(a => a.name === k.slice(2)); return h`${mark(a?.id || k.slice(2))}${k.slice(2)}` }
 function col(p) {
@@ -55,14 +53,13 @@ function col(p) {
 let sig = '', born = {}
 /** Cards and columns are joined by lines that leave a card at its foot and enter a column at its head. */
 export function paintRelay() {
-  solids()
   const svg = document.getElementById('rsvg')
   if (!svg) { sig = ''; born = {}; return }
   const lane = svg.parentElement, o = lane.getBoundingClientRect(), cards = {}
   lane.querySelectorAll('[data-r]').forEach(e => { const r = e.getBoundingClientRect(); cards[e.dataset.r] = { x: r.left - o.left + r.width / 2, y: r.bottom - o.top, n: 0 } })
   const cols = [...lane.querySelectorAll('.rcol')].map(e => { const r = e.getBoundingClientRect(); return { a: e.dataset.a, b: e.dataset.b, x: r.left - o.left, w: r.width, y: r.top - o.top, id: e.dataset.a + '>' + e.dataset.b } })
   const L = []
-  cols.forEach((c, i) => [[c.a, .44], [c.b, .56]].forEach(([k, f], j) => { const p = cards[k]; if (p) L.push({ id: c.id + j, x0: Math.round(p.x), y0: Math.round(p.y), x1: Math.round(c.x + c.w * f), y1: Math.round(c.y), lane: i * 2 + j }) }))
+  cols.forEach((c, i) => [[c.a, .44], [c.b, .56]].forEach(([k, f], j) => { const p = cards[k]; if (p) L.push({ id: c.id + j, x0: Math.round(p.x), y0: Math.round(p.y), x1: Math.round(c.x + c.w * (cards[c.a] && cards[c.b] ? f : .5)), y1: Math.round(c.y), lane: i * 2 + j }) }))
   const now_ = JSON.stringify(L) + lane.scrollWidth
   if (now_ === sig) return
   for (const l of L) born[l.id] ||= Date.now()

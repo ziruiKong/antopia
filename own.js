@@ -1,7 +1,17 @@
 // The window of its own (win/Window.cs) has no title bar: the top bar moves it, and its three buttons are at the right end.
 // In a browser there is nothing here, because the browser has buttons of its own.
 const host = window.chrome?.webview
-export const own = !!(host && document.querySelector('meta[name=token]'))
+const page = !!(host && document.querySelector('meta[name=token]'))
+export const own = page && !host.mac
+/** On a Mac the window keeps the system's three buttons, at the left (macos/main.swift). The same places move it. */
+if (page && host.mac) {
+  const root = document.documentElement
+  root.classList.add('macwin')
+  const free = e => e.button === 0 && e.target.closest('.strip,.pane,#welcome') && !e.target.closest('nav,a,button,input,textarea,select,.list,.foot,.seg,label,dialog,[popover],.talk1,#antcard,.veil,.hnd1,.hld,[contenteditable]') && !(e.target.closest('#welcome') && e.clientY > 52)
+  addEventListener('mousedown', e => { if (free(e)) host.postMessage(e.detail === 2 ? 'zoom' : 'drag') })
+  host.addEventListener('message', e => root.classList.toggle('macfull', e.data === 'full'))
+  host.postMessage('state')
+}
 const draw = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`
 const MAX = draw('M4.6 3.5h6.8a1.1 1.1 0 0 1 1.1 1.1v6.8a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V4.6a1.1 1.1 0 0 1 1.1-1.1z'), BACK = draw('M4.4 5.6h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM6 3.4h5.5a1.1 1.1 0 0 1 1.1 1.1V10')
 if (own) {

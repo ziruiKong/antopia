@@ -1,10 +1,10 @@
 // What surrounds one task: where its files are, what changed, who helps, and how much room is left.
 // Every number is read from this computer or reported by the platform. What nobody reports is not shown.
-import { clock, day, dur, get, grew, h, icon, many, money, now, unfold } from './core.js?v=1afda2896a'
-import { S, changed, mark, plat, spent, verdict } from './store.js?v=1afda2896a'
-import { F, sort } from './files.js?v=1afda2896a'
-import { crewRow, partsOf } from './crew1.js?v=1afda2896a'
-import { context } from './ctx.js?v=1afda2896a'
+import { clock, day, dur, get, grew, h, icon, many, money, now, unfold } from './core.js?v=efb9eed693'
+import { S, changed, mark, plat, spent, verdict } from './store.js?v=efb9eed693'
+import { F, sort } from './files.js?v=efb9eed693'
+import { crewRow, partsOf } from './crew1.js?v=efb9eed693'
+import { context } from './ctx.js?v=efb9eed693'
 
 export const E = { on: localStorage.around !== '0', of: {}, at: 0, busy: false }
 /** Read again while the panel is on screen. */

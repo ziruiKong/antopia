@@ -1,7 +1,8 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js?v=1afda2896a'
+import { h } from './core.js?v=efb9eed693'
 
-const mac = /Mac/.test(navigator.platform), cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
+export const MAC = /Mac/.test(navigator.platform), ATSTART = MAC ? 'Open when you sign in' : 'Start with Windows'
+const mac = MAC, cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
 export const keys = s => h`<span class="keys" aria-hidden="true">${s.split(' ').map(k => h`<kbd data-key="${k.toLowerCase()}" class="${k.length > 1 ? 'wd' : ''}">${cap(k)}</kbd>`)}</span>`
 /** The key of a button, written quietly inside it. */
 export const hint = (s, on) => h`<span class="kh1" aria-hidden="true">${on ? h`<svg class="i" viewBox="0 0 16 16"><path d="M3 8h10M9.200 4.200L13 8l-3.800 3.800"/></svg>` : ''}${s.split(' ').map(k => h`<b>${cap(k)}</b>`)}</span>`
