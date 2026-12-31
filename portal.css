@@ -48,14 +48,14 @@ h1,h2,h3{font-family:var(--head);text-wrap:balance}h1{font-size:clamp(.33rem,4.0
 .win iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}.win iframe.on{opacity:1;pointer-events:auto}
 
 section.in{padding-top:clamp(1.1rem,13vw,1.9rem)}
-.logos{display:flex;flex-wrap:wrap;gap:.14rem;margin-top:.44rem}
-.logos li{display:flex;align-items:center;gap:.11rem;height:.56rem;padding:0 .21rem 0 .17rem;border-radius:.2rem;font-size:.155rem;font-weight:580;background:rgb(255 253 248/.66);box-shadow:var(--rim)}.logos img{width:.23rem;height:.23rem;object-fit:contain}
+
+
 
 section.in h2{width:fit-content}.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22rem;margin-top:.44rem}.w3{grid-column:span 3}.w2{grid-column:span 2}
 /* What moves or is read sits on plain white, so no point of the page shows through. */
-.tabs,.cards article,.tray,.faq .list{background:#fffdf9;box-shadow:0 0 0 1px rgb(72 58 34/.12)}
+.tabs,.cards article,.faq .list{background:#fffdf9;box-shadow:0 0 0 1px rgb(72 58 34/.12)}
 .cards article{padding:.24rem .24rem .28rem;border-radius:.32rem}.cards canvas{display:block;width:100%;height:2.24rem;margin-bottom:.22rem}.cards p{padding:0 .06rem;font-size:.19rem;line-height:1.36;letter-spacing:-.014em;text-wrap:pretty}.cards b{font-weight:660}
-.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(.36rem,5vw,.8rem);align-items:center}.gate .acts{margin-top:.32rem}#state{font-size:.155rem}#merge{min-width:1.32rem}.tray{border-radius:.36rem;padding:.22rem}.tray canvas{display:block;width:100%;height:clamp(2.6rem,30vw,3.6rem)}
+
 /* News: a picture, a title and one sentence. The whole card is the link. */
 .news .top{display:flex;align-items:flex-end;justify-content:space-between;gap:.2rem}.news .top .chip{height:.4rem;padding:0 .2rem;border-radius:.2rem;font-size:.15rem}
 h3{margin:0;font-family:var(--head);font-size:.24rem;line-height:1.16;letter-spacing:-.026em;font-weight:660;text-wrap:balance}
@@ -79,7 +79,7 @@ section.folk.in{display:grid;grid-template-columns:auto minmax(0,1fr);align-item
 @media(prefers-reduced-motion:reduce){.belt{overflow-x:auto}.belt ul+ul{display:none}}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:.3rem;padding:.34rem 0 .46rem}.foot nav{display:flex;flex-wrap:wrap;gap:.08rem .24rem;font-size:.145rem;color:var(--mute)}.foot a:hover{color:var(--ink)}
 
-@media(max-width:760px) and (pointer:coarse){.in{width:calc(100% - 36px)}.bar{width:calc(100% - 36px);height:68px;grid-template-columns:auto 1fr}.bar nav,.end>a:first-child{display:none}.news .top .chip{height:38px}.brand{min-width:0;justify-items:start}.more{display:block}.more .menu{left:auto;right:0;grid-template-columns:220px}.menu :is(a,button){height:44px;font-size:16px}.chip{height:38px;border-radius:19px}.chip.square{width:38px}.hero{padding:calc(68px + 40*var(--h)) 0 150px}.tabs button{position:relative}.tabs button::after{content:"";position:absolute;inset:-14px 0}.cards canvas{height:200px}.pill,.soft{padding:0 22px}.logos{gap:12px}.logos li{height:50px;padding:0 16px 0 13px;font-size:14.5px}.faq .list{padding:6px 22px}.foot{flex-direction:column;align-items:flex-start}.cards,.gate,.faq{grid-template-columns:minmax(0,1fr);gap:16px}.gate{gap:36px}.cards article{grid-column:auto}.get{padding-bottom:330px}.get .land{height:340px}}
+@media(max-width:760px) and (pointer:coarse){.in{width:calc(100% - 36px)}.bar{width:calc(100% - 36px);height:68px;grid-template-columns:auto 1fr}.bar nav,.end>a:first-child{display:none}.news .top .chip{height:38px}.brand{min-width:0;justify-items:start}.more{display:block}.more .menu{left:auto;right:0;grid-template-columns:220px}.menu :is(a,button){height:44px;font-size:16px}.chip{height:38px;border-radius:19px}.chip.square{width:38px}.hero{padding:calc(68px + 40*var(--h)) 0 150px}.tabs button{position:relative}.tabs button::after{content:"";position:absolute;inset:-14px 0}.cards canvas{height:200px}.pill,.soft{padding:0 22px}.faq .list{padding:6px 22px}.foot{flex-direction:column;align-items:flex-start}.cards,.faq{grid-template-columns:minmax(0,1fr);gap:16px}.cards article{grid-column:auto}.get{padding-bottom:330px}.get .land{height:340px}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 @media(max-width:760px) and (pointer:coarse){.tile.w2,.tile.w3{grid-column:1/-1}.tile.lead{display:flex}.lead canvas{width:calc(100% - 48px);margin:32px 24px 0}.tile.lead>div{padding:28px 32px 32px}}

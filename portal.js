@@ -4,15 +4,13 @@ import { ants, walkers } from './ants.js?v=1fc1f17d13'
 import { bar as head } from './bar.js?v=1fc1f17d13'
 import { list, tile } from './news.js?v=1fc1f17d13'
 import { off } from './noants.js?v=1fc1f17d13'
-import { tray } from './portal-scenes.js?v=1fc1f17d13'
 import { cards } from './portal-film.js?v=1fc1f17d13'
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 $('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('')
-$('logos').innerHTML = [['claude', 'Claude Code'], ['codex', 'Codex'], ['deepseek', 'DeepSeek'], ['gemini', 'Gemini'], ['cursor', 'Cursor'], ['copilot', 'Copilot'], ['grok', 'Grok'], ['kimi', 'Kimi'], ['qwen', 'Qwen'], ['opencode', 'OpenCode'], ['antigravity', 'Antigravity'], ['vibe', 'Mistral Vibe'], ['goose', 'goose']].map(([f, n]) => `<li><img src="logos/${f}.svg" alt="" width="23" height="23">${n}</li>`).join('')
 
 // The water is lively beside the first and the last words and nearly still between them, where there is something to read.
 glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), end = $('get').getBoundingClientRect().top < innerHeight * .9; return Math.max(.30, top * .62, end ? .5 : 0) })
-all('.land').forEach(walkers); ants(); cards(all('[data-dots]')); tray($('tray'), $('merge'), $('state'))
+all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
 // One window, five views of the product.
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
