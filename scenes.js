@@ -11,18 +11,6 @@ function noise(x, y) {
 const land = (x, y) => noise(x, y) * .6 + noise(x * 2.1 + 5, y * 2.1) * .28 + noise(x * 4.3, y * 4.3 + 9) * .12
 let V = 0, C = 0        // what the last question gave: size, and place between the two colours
 
-/** A ring in space, turning, with light on it. Its points are laid down once a frame, the nearest one wins. */
-function ring(w, h, t, B) {
-  const { v, c, z } = B, A = t * .9, D = t * .55, a = sin(A), b = cos(A), e = sin(D), g = cos(D), k = min(w, h) * .98, fine = min(1, 66 / min(w, h))
-  v.fill(0); z.fill(0)
-  for (let i = 0; i < 6.283; i += .03 * fine) for (let j = 0, p = cos(i), q = sin(i); j < 6.283; j += .014 * fine) {
-    const m = cos(j), n = sin(j), o = 2 + p, x = o * (g * m + a * e * n) - q * b * e, y = o * (e * m - a * g * n) + q * b * g, d = 1 / (5.4 + b * o * n + q * a)
-    const X = (w / 2 + k * d * x * .84) | 0, Y = (h / 2 - k * d * y * .84) | 0, at = Y * w + X
-    if (X < 0 || Y < 0 || X >= w || Y >= h || d <= z[at]) continue
-    const l = m * p * e - b * p * n - a * q + g * (b * q - p * a * n)
-    z[at] = d; v[at] = .05 + max(0, l) ** 1.5 * .62; c[at] = fr(j / 6.283 * 5 + i / 6.283 * 2) < .5 ? 0 : 1
-  }
-}
 /** Ants on their paths. Three parts and a thread-thin waist, bent feelers, six legs that all start at the middle part. */
 function walk(w, h, t, B) {
   const { v, c } = B, big = min(w, h) > 78, u = min(w, h * 1.5) / (big ? 9 : 6.6)
@@ -46,51 +34,41 @@ function walk(w, h, t, B) {
     }
   }
 }
+let Z = [0, 0, .9, .45]        // where the box stands and how far it reaches, in the units of a scene
+/** What goes on behind the box where work is given. Each fills the whole page and leaves the middle alone. */
 const S = [
-  { hue: ['#2f6fed', '#12c2b0'], at(x, y, t) {          // a planet with land and sea, and what circles it
-    const r = hypot(x, y) / .78; V = 0; C = 0
-    if (r < 1) {
-      const z = sqrt(1 - r * r), a = x / .78, b = y / .78, u = a * cos(t * .5) + z * sin(t * .5), w = z * cos(t * .5) - a * sin(t * .5), g = land(u * 2.1 + 7, b * 2.1 + w * 1.7 + 3), l = cl(.06 + (-a * .55 - b * .6 + z * .6) * .98) ** 1.25
-      V = g > .5 ? .07 + l * .93 : .035 + l * .3; C = g > .5 ? 1 : 0
-    }
+  { hue: ['#3f7fd6', '#2fae9f'], at(x, y, t) {          // trails that part before the box and join again behind it, with those who walk them
+    const X = (x - Z[0]) / (Z[2] * 1.12), Y = (y - Z[1]) / (Z[3] * 1.5), r = X * X + Y * Y + .001; V = 0; C = 0
+    if (r < 1) return
+    const q = Y * (1 - 1 / r) * 7.5 + sin(x * 1.1 + t * .16) * .35, l = floor(q), d = abs(q - l - .5) * 2, on = st(.62, .04, d), run = X * (1 + 1 / r), g = rnd(l, 3)
+    const p = fr(run * .42 - t * (.09 + g * .09) * (l & 1 ? 1 : -1) + g * 7), w = l & 1 ? p : 1 - p
+    V = on * (.1 + st(.35, 1, w) ** 3 * .9 + .12 * g); C = cl(g * .7 + .5 * w - .2)
+  } },
+  { hue: ['#d9785a', '#d8a63e'], at(x, y, t) {          // the ground, drawn in lines of equal height, slowly rising
+    const n = noise(x * 1.15 + 3 + t * .05, y * 1.15 + 8) * .72 + noise(x * 2.6 + t * .04, y * 2.6 - t * .05 + 20) * .28, q = n * 11 - t * .22, d = fr(q), m = floor(q)
+    V = st(.0, .34, d) * st(1, .34, d) ; V = V ** 2.2 * (((m % 4) + 4) % 4 === 0 ? 1 : .42) * (.35 + n * .9); C = cl(n * 1.7 - .35)
+  } },
+  { hue: ['#7d6bd0', '#5a94dc'], at(x, y, t) {          // silk of the weaver ants: threads over and under, and light that wanders across
+    const a = x * .94 - y * .34, b = x * .34 + y * .94, n = 11.5, u = a * n + sin(b * 1.7 + t * .3) * .5, v = b * n + sin(a * 1.5 - t * .26) * .5, i = floor(u), j = floor(v), p = abs(u - i - .5) * 2, q = abs(v - j - .5) * 2
+    const top = (i + j) & 1, d = top ? p : q, e = top ? q : p, l = st(.15, .95, .5 + .5 * sin(a * 1.25 + b * .7 - t * .5 + sin(b * 1.3 + t * .2)))
+    V = d < .82 ? (1 - d * d * .9) * (.55 + .45 * (1 - e * e)) * (.07 + l * .7) : 0; C = top ? .1 + l * .25 : .75 + l * .25
+  } },
+  { hue: ['#2c9c93', '#8fb550'], at(x, y, t) {          // signals: what three of them tap into the ground meets and crosses
+    V = 0; C = 0; let g = 0
     for (let i = 0; i < 3; i++) {
-      const s = t * (1.1 - i * .22) + i * 2.1, q = (i - 1) * .5, R = 1.02 + i * .17
-      for (let k = 0; k < 9; k++) { const p = s - k * .075, X = cos(p) * R, Y = sin(p) * R * .3, xx = X * cos(q) - Y * sin(q), yy = X * sin(q) + Y * cos(q); if ((sin(p) > 0 || r > 1) && hypot(x - xx, y - yy) < .055 - k * .004) { V = max(V, 1 - k * .1); C = .5 } }
+      const o = t * .05 + i * 2.094 + .5, d = hypot(x - cos(o) * 1.7, y - sin(o) * 1.0), q = d * 3.4 - t * .34 + i * .33, l = 1 - abs(fr(q) - .5) * 2, a = exp(-d * .8) * (.45 + .55 * sin(floor(q) * 2.4 + i) ** 2)
+      const m = l ** 5 * a * 1.5; V += m; g += m * i / 2
     }
+    C = V > .001 ? cl(g / V) : 0; V = min(1, V)
   } },
-  { hue: ['#ff4d1c', '#ffb21a'], lay: ring },
-  { hue: ['#0f6fe0', '#ff6a3d'], at(x, y, t) {          // the sea at evening
-    const H = -.12; C = 0; V = 0
-    const r = hypot(x, y - H + .06) / .5
-    if (y < H) { if (r < 1) { V = fr((y - t * .05) * 9) < .16 + (y - H + .56) * .5 && y > H - .3 ? 0 : .95 - r * .25; C = 1 } else { V = rnd(floor(x * 26), floor(y * 26)) > .985 ? .3 + .25 * sin(t * 3 + x * 40) : 0 } return }
-    const z = .32 / (y - H + .035), X = x * z * 1.5, w = sin(X * 2.2 + t * 1.3) * .5 + sin(z * 5.2 + t * 2.6 + sin(X * 1.1)) * .8 + noise(X * 2 + t * .6, z * 3 + t) * .9
-    V = cl(.18 + w * .36) * min(1, .4 + (y - H) * 1.3); if (abs(x) < .1 + (y - H) * .36 && w > .25) { C = 1; V = min(1, V + .34) }
+  { hue: ['#c96a94', '#dd9a5c'], at(x, y, t) {          // the garden: seeds set one after the other by the golden angle, opening outwards
+    const X = x - Z[0], Y = y - Z[1], r = hypot(X, Y) * 1.06, a = atan2(Y, X) + t * .035, l = Math.log(r + .05) * 7.2 - t * .3, p = 21 * a + l * 2.9, q = 34 * a - l * 4.7, m = cos(p) * .5 + cos(q) * .5
+    const wave = .5 + .5 * sin(r * 5.4 - t * .8); V = st(-.25, .95, m) ** 1.4 * (.2 + wave * .8); C = cl(wave * .8 + .1)
   } },
-  { hue: ['#7a3cf0', '#ff5fa8'], at(x, y, t) {          // a galaxy
-    const Y = y * 1.62 - x * .3, r = hypot(x, Y), a = atan2(Y, x), arm = cos(2 * (a - 3.1 * Math.log(r + .12) - t * .55)), core = exp(-r * r * 17)
-    V = cl(core * 1.3 + st(.05, .95, arm) * exp(-r * 1.35) * (.62 + .55 * rnd(floor(r * 34), floor((a - t * .22) * 13))) * st(1.35, .8, r))
-    if (V < .06) V = rnd(floor(x * 25), floor(y * 25) + 7) > .982 ? .22 + .2 * sin(t * 2.4 + x * 50) : 0
-    C = cl(core * 1.4 + .75 - r)
-  } },
-  { hue: ['#0aa06e', '#b6d61a'], at(x, y, t) {          // the galleries of a nest, flown through
-    const q = x - sin(t * .7) * .32, p = y - cos(t * .53) * .22, r = hypot(q, p) + .001, a = atan2(p, q), d = .52 / r + t * 1.7, k = a / PI * 6 + sin(d * .35) * 1.4 + t * .24
-    const on = (floor(d) + floor(k)) & 1, e = min(fr(d), 1 - fr(d)) * 2
-    V = st(.05, .85, r) * (on ? .4 + e * .55 : .1); C = on ? cl(1.1 - r) : 1
-  } },
-  { hue: ['#e0246a', '#2f6fed'], at(x, y, t) {          // two strands wound round each other
-    const u = x * 3.1 + t * 1.5, a = sin(u) * .56, b = -a, z = cos(u), w = .085; V = 0
-    const f = fr(u / PI * 2.5), on = f < .24 && y > min(a, b) && y < max(a, b)
-    if (on) { V = .34 + .2 * abs(z); C = cl((y - a) / (b - a)) }
-    const p = abs(y - a), q = abs(y - b), A = p < w * (1 + z * .45), B = q < w * (1 - z * .45)
-    if (A && (!B || z > 0)) { V = .55 + z * .42; C = 0 } else if (B) { V = .55 - z * .42; C = 1 }
-  } },
-  { hue: ['#ff7a1a', '#12a5e0'], at(x, y, t) {          // mountains a picture is made of, laid down line by line
-    const s = fr(t * .13), edge = -1.05 + s * 2.5; V = 0; C = 1
-    const m = i => .62 - i * .3 - land(x * (1.5 + i * .5) + i * 9 + t * .06, i * 3) * (.95 - i * .12) + i * .14
-    const sun = hypot(x - .62, y + .5)
-    if (sun < .24) { V = .95; C = 0 } else if (sun < .24 + fr(t * .5) * .3 && sun > .2 + fr(t * .5) * .3) { V = .4 * (1 - fr(t * .5)); C = 0 }
-    for (let i = 0; i < 3; i++) if (y > m(i) + i * .33) { V = .3 + i * .22 + (y - m(i) - i * .33 < .06 ? .25 : 0); C = 1 - i * .16; if (i === 2) C = .1 }
-    if (y > edge) V *= .12; if (abs(y - edge) < .035) { V = 1; C = 0 }
+  { hue: ['#4b7ccf', '#9a7fd1'], at(x, y, t) {          // chambers of a nest, which shift as they are dug
+    const X = x * 2.1 + 9, Y = y * 2.1 + 9, i = floor(X), j = floor(Y); let a = 9, b = 9, k = 0
+    for (let n = -1; n < 2; n++) for (let m = -1; m < 2; m++) { const g = rnd(i + n, j + m), o = rnd(j + m, i + n + 5), dx = i + n + .5 + .38 * sin(t * .3 + g * 6.3) - X, dy = j + m + .5 + .38 * cos(t * .26 + o * 6.3) - Y, d = dx * dx + dy * dy; if (d < a) { b = a; a = d; k = g } else if (d < b) b = d }
+    const e = sqrt(b) - sqrt(a), breath = .5 + .5 * sin(t * .6 + k * 9); V = e < .1 ? 0 : st(.1, .2, e) * st(.95, .1, e) * (.2 + .75 * breath); C = k
   } },
 ]
 /** Letting go: a hand opens, what it held lands on an ant and takes the ant's colour, and the ant walks off with it by itself. */
@@ -211,6 +189,20 @@ const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
 for (const s of [...S, ...MAKE, PASS]) s.hue = s.hue.map(rgb)
 const TURN = 1.5
 
+/** Many thousand round points in one stroke: place, size and colour of each. Null where the browser can't. */
+function points(el) {
+  const g = el.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true })
+  if (!g) return null
+  const part = (kind, s) => { const o = g.createShader(kind); g.shaderSource(o, s); g.compileShader(o); return o }, P = g.createProgram()
+  g.attachShader(P, part(g.VERTEX_SHADER, 'attribute vec3 p;attribute vec4 c;uniform vec3 s;varying vec4 k;varying float r;void main(){gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);r=p.z*s.z;gl_PointSize=r*2.+2.;k=c;}'))
+  g.attachShader(P, part(g.FRAGMENT_SHADER, 'precision mediump float;varying vec4 k;varying float r;void main(){float d=length(gl_PointCoord-.5)*(r*2.+2.);gl_FragColor=vec4(k.rgb*k.a,k.a)*clamp(r-d+.5,0.,1.);}'))
+  g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return null
+  g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
+  const at = (n, size, off) => { const l = g.getAttribLocation(P, n); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, size, g.FLOAT, false, 28, off) }, s = g.getUniformLocation(P, 's')
+  at('p', 3, 0); at('c', 4, 12)
+  return (F, n, W, H, ratio) => { g.viewport(0, 0, el.width, el.height); g.uniform3f(s, W, H, ratio); g.clear(g.COLOR_BUFFER_BIT); g.bufferData(g.ARRAY_BUFFER, F.subarray(0, n * 7), g.STREAM_DRAW); g.drawArrays(g.POINTS, 0, n) }
+}
+
 function start(el) {
   const g = el.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, only = el.dataset.only && PASS, home = 'home' in el.dataset, L = home ? S : MAKE,
      STAY = home ? 9 : 5.2
@@ -278,6 +270,63 @@ function start(el) {
   el.jump = s => { t0 = performance.now() - s * 1000 }
   requestAnimationFrame(draw)
 }
-export function scenes() { for (const el of document.querySelectorAll('canvas.scene9')) if (!el.ready) { el.ready = true; start(el) } }
+/** The same scenes behind the box where work is given: many small points in quiet colours. A picture is worked out a slice at a
+    time, some ten a second, and what you see glides from one to the next. That is what keeps it even and leaves the page free. */
+function backdrop(el, paint) {
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches, first = +el.dataset.n || 0, STAY = 9, GAP = 100, k0 = s => ({ v: new Float32Array(s), c: new Float32Array(s), z: new Float32Array(s) })
+  let W = 0, H = 0, w = 0, h = 0, step = 6, ratio = 1, F, base = [0, 0, 0], keys = null, t0 = performance.now(), last = 0, mx = -9e3, my = -9e3, hole = null, waves = []
+  const key = at => { const e = max(0, at - t0) / 1000, round = floor(e / STAY); return { at, t: e + 1.2, round, s: S[(round + first) % S.length], o: S[(round + first + S.length - 1) % S.length], turn: round > 0 && e - round * STAY < TURN + .3, done: 0, a: k0(w * h), b: k0(w * h) } }
+  function slice(q, s, B, from, to) {
+    const k = 2.1 / min(w, h * 1.25); if (hole) Z = [((hole[0] + hole[2]) / 2 / step - w / 2) * k, ((hole[1] + hole[3]) / 2 / step - h / 2) * k, (hole[2] - hole[0]) / 2 / step * k, (hole[3] - hole[1]) / 2 / step * k]
+    for (let j = floor(h * from), i = j * w; j < floor(h * to); j++) for (let n = 0; n < w; n++, i++) { s.at((n - w / 2 + .5) * k, (j - h / 2 + .5) * k, q.t, w / h); B.v[i] = V; B.c[i] = C }
+  }
+  const work = (q, to) => { if (to <= q.done) return; slice(q, q.s, q.a, q.done, to); if (q.turn) slice(q, q.o, q.b, q.done, to); q.done = to }
+  const begin = now => { keys = [key(now - GAP), key(now), key(now + GAP)]; work(keys[0], 1); work(keys[1], 1) }
+  function place() {
+    const box = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), up = document.querySelector('.hb2')?.getBoundingClientRect()
+    hole = b ? [b.left - box.left, (up?.top ?? b.top) - box.top, b.right - box.left, b.bottom - box.top + 46] : null
+  }
+  function size(now) {
+    W = el.clientWidth; H = el.clientHeight; ratio = devicePixelRatio || 1; step = W > 700 ? 6 : 5; w = max(8, floor(W / step)); h = max(8, floor(H / step))
+    el.width = Math.round(W * ratio); el.height = Math.round(H * ratio); F = new Float32Array(w * h * 7); base = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(x => x / 255)
+    if (W) { place(); begin(now) }
+  }
+  document.addEventListener('input', e => { if (e.target.id === 'newtext' && performance.now() - (waves.at(-1) || 0) > 170) waves.push(performance.now()) })
+  addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top }, { passive: true })
+  function draw(now) {
+    if (!el.isConnected) return
+    if (!still) requestAnimationFrame(draw)
+    if (document.hidden || now - last < 28) return
+    last = now
+    if (el.clientWidth !== W || el.clientHeight !== H || (devicePixelRatio || 1) !== ratio) size(now)
+    if (!W) return
+    place(); waves = waves.filter(z => now - z < 1500)
+    if (now - keys[1].at > 3 * GAP) begin(now)
+    while (now >= keys[1].at + GAP) { work(keys[2], 1); keys = [keys[1], keys[2], key(keys[2].at + GAP)] }
+    const f = (now - keys[1].at) / GAP; work(keys[2], min(1, f * 1.25 + .2))
+    const q = keys[1], p = keys[0].round === q.round ? keys[0] : q, [A, B] = q.s.hue, [D, E] = q.o.hue, m0 = still || !q.turn ? 2 : ((max(0, now - GAP - t0) / 1000) % STAY) / TURN, way = q.round % 3
+    const ox = (W - w * step) / 2 + step / 2, oy = (H - h * step) / 2 + step / 2; let N = 0
+    for (let j = 0, i = 0; j < h; j++) for (let n = 0; n < w; n++, i++) {
+      let x = ox + n * step, y = oy + j * step, far = 400
+      if (hole) { far = hypot(max(hole[0] - x, 0, x - hole[2]), max(hole[1] - y, 0, y - hole[3])); if (far < 14) continue }
+      let v = p.a.v[i] + (q.a.v[i] - p.a.v[i]) * f, c = p.a.c[i] + (q.a.c[i] - p.a.c[i]) * f, R = A[0] + (B[0] - A[0]) * c, G = A[1] + (B[1] - A[1]) * c, L = A[2] + (B[2] - A[2]) * c
+      if (q.turn && m0 < 1.6) {
+        const u = n / w - .5, e = j / h - .5, d = way === 0 ? hypot(u, e) * 1.4 : way === 1 ? (u + e + 1) / 2 : abs(u) + rnd(n, 3) * .3, m = st(0, .3, m0 - d * 1.1), k = q.b.c[i], y1 = m * (1 - m) * 4
+        v = q.b.v[i] * (1 - m) + v * m + y1 * .16; R = (D[0] + (E[0] - D[0]) * k) * (1 - m) + R * m; G = (D[1] + (E[1] - D[1]) * k) * (1 - m) + G * m; L = (D[2] + (E[2] - D[2]) * k) * (1 - m) + L * m
+      }
+      const dx = x - mx, dy = y - my, d = dx * dx + dy * dy
+      if (d < 8100) { const e = (1 - sqrt(d) / 90) ** 2, l = sqrt(d) + 1; x += dx / l * e * 7; y += dy / l * e * 7; v = max(v, e * .25) }
+      for (const z of waves) { const s = (now - z) / 1000, e = abs(far - s * 420); if (e < 46) v += (1 - e / 46) * .3 * (1 - s / 1.5) }
+      v = min(1, v)
+      const edge = st(14, 210, far), o = N++ * 7, g = R * .3 + G * .59 + L * .11, s = .66, l = v < .03 ? 0 : 1, a = l ? edge * (.16 + .42 * v) : .09 * edge
+      if (a < .012) { N--; continue }
+      F[o] = x; F[o + 1] = y; F[o + 2] = l ? .55 + step * .34 * v ** .8 : .55; F[o + 3] = l ? (g + (R - g) * s) / 255 : base[0]; F[o + 4] = l ? (g + (G - g) * s) / 255 : base[1]; F[o + 5] = l ? (g + (L - g) * s) / 255 : base[2]; F[o + 6] = a
+    }
+    paint(F, N, W, H, ratio)
+  }
+  el.jump = s => { t0 = performance.now() - s * 1000; keys = null; W = 0 }
+  requestAnimationFrame(draw)
+}
+export function scenes() { for (const el of document.querySelectorAll('canvas.scene9')) if (!el.ready) { el.ready = true; const paint = 'home' in el.dataset && points(el); paint ? backdrop(el, paint) : start(el) } }
 const less = matchMedia('(prefers-reduced-motion:reduce)'), still1 = () => document.documentElement.toggleAttribute('data-calm', less.matches)
 still1(); less.addEventListener('change', still1)

@@ -66,7 +66,7 @@ function openers(repo, ts) {
 
 /** What the page shows: the standing assistant, one project's room, or its agents. */
 export const seen1 = () => { const v = localStorage.teamsee || (S.scout ? 'scout' : 'chat'); return v === 'scout' && !S.scout || v !== 'scout' && !roomRepo() ? S.scout ? 'scout' : 'chat' : v }
-const seg = room => h`<div class="glide seg tms2" role="group" aria-label="Show">${[...(S.scout ? [['scout', scoutName()]] : []), ...(room ? [['chat', 'Chat', 'chat'], ['tree', 'Agents', 'graph']] : [])].map(([v, w, ic]) => h`<button data-act="teamsee" data-v="${v}" aria-pressed="${seen1() === v}">${ic ? icon(ic) : icon('swarm')}${w}${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<b class="num scou5">${unreadScout()}</b>` : ''}</button>`)}</div>`
+const seg = room => h`<div class="glide under tms2" role="group" aria-label="Show">${[...(S.scout ? [['scout', scoutName()]] : []), ...(room ? [['chat', 'Chat'], ['tree', 'Agents']] : [])].map(([v, w]) => h`<button data-act="teamsee" data-v="${v}" aria-pressed="${seen1() === v}">${w}${v === 'scout' && seen1() !== 'scout' && unreadScout() ? h`<b class="num scou5">${unreadScout()}</b>` : ''}</button>`)}</div>`
 
 export function team() {
   const repo = roomRepo()

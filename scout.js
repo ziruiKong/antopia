@@ -8,10 +8,12 @@ import { attached, tray, U1, uploading } from './attach.js'
 import { projects } from './start.js'
 import { said } from './room.js'
 import { soon } from './clock.js'
+import { brand } from './brands.js'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const DID = { start: 'Started', tell: 'Sent on', goal: 'New goal', goal_done: 'Goal closed', schedule: 'Scheduled', remember: 'Remembers', forget: 'Forgot', rename: 'New name' }
+const KIND = { grade: 'Grade', course: 'Course', due: 'Due', message: 'Message', mail: 'Mail' }
 const STATE = { queued: 'Next in line', running: 'At work', waiting: 'Waits for you', review: 'Done', merged: 'Merged', failed: 'Failed', stopped: 'Stopped', discarded: 'Set aside' }
 const base = p => String(p || '').split(/[\\/]/).at(-1)
 export const scoutName = () => S.scout?.name || 'Scout'
@@ -28,7 +30,7 @@ function act(a) {
 function line(e, same) {
   if (e.from === 'you') return h`<div class="tq1 tqy ${same ? 'on1st' : ''}" data-k="${e.id}"><div>${same ? '' : h`<p class="tq2"><time>${clock(e.t)}</time></p>`}<div class="tq8"><p>${said(e.text)}</p></div>${attached(e.att)}</div></div>`
   const t = e.news && S.tasks[e.task]
-  return h`<div class="tq1 ${same ? 'on1st' : ''}" data-k="${e.id}">${same ? h`<span></span>` : scoutFace(true)}<div>${same ? '' : h`<p class="tq2"><b>${scoutName()}</b><time>${clock(e.t)}</time></p>`}${e.text ? h`<p class="scou4">${plainly(e.text).split('\n').filter(x => x.trim()).map((x, i) => h`${i ? h`<br>` : ''}${ticks(x)}`)}</p>` : ''}${(e.acts || []).map(act)}${t ? h`<a class="scou3" href="#/task/${t.id}/${t.state === 'review' ? 'review' : 'talk'}">${face(t)}<span class="cut">${t.title}</span><b>${STATE[t.state]}</b></a>` : ''}</div></div>`
+  return h`<div class="tq1 ${same ? 'on1st' : ''}" data-k="${e.id}">${same ? h`<span></span>` : scoutFace(true)}<div>${same ? '' : h`<p class="tq2"><b>${scoutName()}</b><time>${clock(e.t)}</time></p>`}${e.text ? h`<p class="scou4">${plainly(e.text).split('\n').filter(x => x.trim()).map((x, i) => h`${i ? h`<br>` : ''}${ticks(x)}`)}</p>` : ''}${(e.acts || []).map(act)}${(e.mail || []).map(m => { const b = h`<span class="mute">${KIND[m.kind]}</span><span class="cut">${m.title}</span><b>${m.from}</b>`; return m.url ? h`<a class="scou3" href="${m.url}" target="_blank" rel="noreferrer" title="${m.when}">${b}</a>` : h`<p class="scou3" title="${m.when}">${b}</p>` })}${e.join ? h`<a class="scou3" href="#/tools">${brand('gmail', 'Gmail')}<span class="cut">Connect Gmail</span></a>` : ''}${t ? h`<a class="scou3" href="#/task/${t.id}/${t.state === 'review' ? 'review' : 'talk'}">${face(t)}<span class="cut">${t.title}</span><b>${STATE[t.state]}</b></a>` : ''}</div></div>`
 }
 const when = g => !g.on ? g.note || 'Paused' : !g.every ? g.note || (g.tasks.length ? `${g.tasks.length} ${g.tasks.length === 1 ? 'task' : 'tasks'} so far` : 'About to begin') : g.next ? `${{ once: '', hour: 'Hourly, ', day: 'Daily, ', work: 'Weekdays, ', week: DAYS[g.day] + 's, ' }[g.every]}${g.every === 'once' ? soon(g.next) : 'next ' + soon(g.next).replace(/^T/, 't')}` : g.note || 'Done'
 /** What it keeps going and what it knows, each behind a word in the head. A word with nothing behind it is not drawn. */
@@ -37,7 +39,7 @@ function kept(s) {
   const fact = f => h`<li data-k="${f.id}"><span>${f.text}</span><button type="button" class="tool" data-act="scoutforget" data-id="${f.id}" aria-label="Forget this" title="Forget">${icon('x')}</button></li>`
   return [['goals', 'Goals', s.goals, goal], ['facts', 'Memory', s.facts, fact]].map(([k, w, l, f]) => l.length ? h`<span class="anchor scou2" data-k="${k}"><button type="button" class="scou6" data-act="scoutsee" data-v="${k}" aria-expanded="${C2.on === k}">${w}<b>${l.length}</b></button>${C2.on === k ? h`<div class="scou7" role="dialog" aria-label="${w}"><ul>${l.map(f)}</ul></div>` : ''}</span>` : '')
 }
-const ASK = () => { const p = projects()[0]?.[1]; return ['What needs me right now?', p ? `Keep going until every test in ${p} passes.` : 'Which of my projects needs work?', 'Every weekday at 9, tell me what is stuck.', 'Remember that I like short answers.'] }
+const ASK = () => { const p = projects()[0]?.[1]; return ['What needs me right now?', p ? `Keep going until every test in ${p} passes.` : 'Which of my projects needs work?', 'Any new grades or course news in my mail?', 'Remember that I like short answers.'] }
 
 export function scoutRoom(seg) {
   const s = S.scout, l = s.lines, ps = projects(), days = []
