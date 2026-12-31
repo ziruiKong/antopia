@@ -8,8 +8,8 @@ export const auto = () => ({ ...START, ...S.settings.auto })
 const ROWS = [
   ['fix', 'Fix failed tests', 'Failures go back, twice at most', 'Runs the tests after each task and sends failures back, twice at most.'],
   ['visit', 'Drop-by', 'Another agent leaves a remark', 'After an answer, an agent on another platform has a quick look and leaves a remark. Uses that account, on a small model.'],
-  ['cross', 'Cross-check', 'Another platform reads each change', 'An agent on another platform reads each change. Uses that account.'],
-  ['merge', 'Merge what passes', 'Tested, cross-checked and low risk', 'Only tested, cross-checked, low-risk changes. You can undo each one.'],
+  ['cross', 'Cross-check', 'Another platform reads larger changes', 'An agent on another platform reads each change, except small ones whose tests pass. Uses that account.'],
+  ['merge', 'Merge what passes', 'Tested and low risk', 'Only tested, low-risk changes, and larger ones once they are cross-checked. You can undo each one.'],
 ]
 /** Work that passed everything and only needs your yes. */
 export const passed = () => mine().filter(t => t.state === 'review' && !handed(t) && t.auto?.ok)
@@ -37,6 +37,7 @@ export function gate(t) {
   const l = t.state === 'review' && !busy ? [] : [stage('test', now === 'test' ? 'at' : tested ? 'ok' : t.verdict === 'failed' ? 'no' : 'off', now === 'test' ? 'Testing' : t.verdict === 'docs' ? 'Only documents' : tested ? 'Tests pass' : t.verdict === 'failed' ? 'Tests fail' : 'Not tested')]
   if (a.fixes) l.push(stage('fix', 'ok', a.fixes > 1 ? `Fixed itself, ${a.fixes} tries` : 'Fixed itself', icon('undo')))
   if (now === 'cross' || r) l.push(stage('cross', now === 'cross' ? 'at' : r.findings.length ? 'no' : 'ok', now === 'cross' ? `${agent(a.by).name} is reading it` : r.findings.length ? `${agent(r.by).name} raises ${many(r.findings.length, 'point')}` : `${agent(r.by).name} agrees`, now === 'cross' ? '' : mark(r.by)))
+  else if (a.small && l.length) l.push(stage('cross', 'off', 'Small, no second reader', ' '))
   if (t.state === 'merged') l.push(stage('end', 'ok', a.merged ? 'Merged by itself' : 'Merged by you'))
   else if (now === 'merge') l.push(stage('end', 'at', 'Merging'))
   else if (t.state === 'review' && (a.ok || !said)) l.push(stage('end', a.ok ? 'go' : 'you', a.ok ? 'Ready to merge' : a.why, icon(a.ok ? 'check' : 'you')))

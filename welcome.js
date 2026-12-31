@@ -10,7 +10,7 @@ const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '',
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
 const order = () => Object.keys(NAMES).slice(W.link ? 0 : 1), place = () => order().indexOf(W.at)      // the program's own page needs no connection
 const HOW = [['ask', 'Ask me', {}], ['help', 'Help each other', { fix: true, visit: true }], ['auto', 'Autopilot', { fix: true, visit: true, cross: true, merge: true }]]
-const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
+const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a larger change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
 const root = Object.assign(document.createElement('div'), { id: 'welcome' }), left = document.createElement('div'), art = Object.assign(document.createElement('canvas'), { className: 'wlart' })
 left.className = 'wlhost'; art.setAttribute('aria-hidden', 'true')
 let show = null, tick = 0, poll = 0
