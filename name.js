@@ -1,9 +1,9 @@
 // Names: click one to change it, anywhere it stands beside its agent.
-import { h, icon } from './core.js?v=a99a9d8ceb'
-import { ant } from './ant.js?v=a99a9d8ceb'
-import { S, agent, all, mark } from './store.js?v=a99a9d8ceb'
-import { genus } from './genus.js?v=a99a9d8ceb'
-import { KINDS, lore } from './lore.js?v=a99a9d8ceb'
+import { h, icon } from './core.js?v=1b6b0837d3'
+import { ant } from './ant.js?v=1b6b0837d3'
+import { S, agent, all, mark } from './store.js?v=1b6b0837d3'
+import { genus } from './genus.js?v=1b6b0837d3'
+import { KINDS, lore } from './lore.js?v=1b6b0837d3'
 
 /** An agent's name, as a button that turns into a field. */
 export const called = t => S.naming === t.id

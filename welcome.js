@@ -1,10 +1,10 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=a99a9d8ceb'
-import { NAME, get, h, icon, patch, post } from './core.js?v=a99a9d8ceb'
-import { S, mark, usable } from './store.js?v=a99a9d8ceb'
-import { wordmark } from './logo.js?v=a99a9d8ceb'
-import { sheet } from './printout.js?v=a99a9d8ceb'
+import { copyCode, letters } from './github.js?v=1b6b0837d3'
+import { NAME, get, h, icon, patch, post } from './core.js?v=1b6b0837d3'
+import { S, mark, usable } from './store.js?v=1b6b0837d3'
+import { wordmark } from './logo.js?v=1b6b0837d3'
+import { sheet } from './printout.js?v=1b6b0837d3'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
@@ -81,10 +81,16 @@ function connect() {
   return h`${head('Connect to this computer', 'This page may then start your agents and see your projects.')}
     ${W.err === 'browser' ? bad('Your browser said no.', 'Allow access to this device in its site settings.') : bad(W.err)}${W.state === 'ok' ? h`<button class="wlgo" disabled data-ok>${icon('check')}Connected</button>` : go(W.busy !== 'join' ? 'Connect' : W.asks ? 'Choose Allow in your browser' : 'Connecting', 'join', false, W.busy === 'join')}`
 }
+/** What is still to be fetched. The installer brings most of it along. */
+function need() {
+  if (!W.kit) return ''
+  const n = KIT.reduce((s, [k]) => s + (W.kit[k] && !W.kit[k].ready ? W.kit[k].size || 0 : 0), 0)
+  return n ? `Fetches ${Math.max(1, Math.round(n / 1e6))} MB, once` : 'Already here'
+}
 function allow() {
   return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
     ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
-    ${row('Fetch voice, listening and computer control', '334 MB, once', h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
+    ${row('Voice, listening and computer control', need(), h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row('Start with Windows', '', sw('start', W.start, 'tog', 'Start with Windows'))}${row('Notify me', '', sw('note', W.note, 'tog', 'Notify me'))}
     ${bad(W.err)}
     ${go('Allow access', 'allow', false, W.busy === 'allow')}`
 }
@@ -150,7 +156,7 @@ async function look() {
   W.busy = ''; draw()
   get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
 }
-const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
+const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'allow') get('kit').then(k => { W.kit = k; draw() }, () => {}); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
 
 let ask = 0
 /** Looks who is signed in. When nobody is, GitHub is asked for a code at once. */

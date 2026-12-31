@@ -1,7 +1,7 @@
 // Settings: a page of its own with its own list at the left. Every row here is a switch of something that works.
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=a99a9d8ceb'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=a99a9d8ceb'
-import { H } from './herd.js?v=a99a9d8ceb'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=1b6b0837d3'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=1b6b0837d3'
+import { H } from './herd.js?v=1b6b0837d3'
 
 export const PF = { about: null, q: '', busy: false }
 /** What only the program knows: read when Settings opens. */
@@ -64,8 +64,9 @@ const SECTIONS = {
     r('Pace', 'How fast it speaks.', sel('pace', localStorage.pace || '1', [['.85', 'Calm'], ['1', 'Normal'], ['1.2', 'Brisk'], ['1.4', 'Fast']])),
     r('The voice', S.voice.ready ? 'On this computer. What it reads never leaves it.' : S.voice.say ? (S.voice.say === 'Downloading' ? `Getting it, ${Math.round(S.voice.at / .85 * 100)}%` : S.voice.say) : S.voice.bad || `Fetched once, ${Math.round(S.voice.size / 1e6)} MB. After that it needs no internet.`,
       S.voice.ready ? h`${btn('sayhear', 'Hear it', 'say1')}${btn('saydrop', 'Remove', '')}` : S.voice.say ? h`<i class="spin"></i>` : btn('sayget', 'Get it', 'dl1', h`data-id="-"`)),
-    r('Listening', S.ear?.ready ? 'On this computer. It knows the names of your agents, projects and skills. The sound is not kept.' : S.ear?.say ? `${S.ear.say === 'Downloading' ? 'Getting it' : S.ear.say}, ${Math.round(S.ear.at * 100)}%` : S.ear?.bad || `Writes down what you say into the message box. Fetched once, ${Math.round((S.ear?.size || 0) / 1e6)} MB.`,
-      S.ear?.ready ? btn('eardrop', 'Remove', '') : S.ear?.say ? h`<i class="spin"></i>` : btn('earget', 'Get it', 'dl1'))]]]],
+    r('Listening', S.ear?.ready ? 'On this computer. It knows the names of your agents, projects, courses and skills. The sound is not kept.' : S.ear?.say ? `${S.ear.say === 'Downloading' ? 'Getting it' : S.ear.say}, ${Math.round(S.ear.at * 100)}%` : S.ear?.bad || `Writes down what you say into the message box. Fetched once, ${Math.round((S.ear?.size || 0) / 1e6)} MB.`,
+      S.ear?.ready ? btn('eardrop', 'Remove', '') : S.ear?.say ? h`<i class="spin"></i>` : btn('earget', 'Get it', 'dl1')),
+    ...S.ear?.ready ? [{ wide: true, name: 'Your own words', text: 'Names and terms it should write exactly as they stand here.', ctl: h`<textarea id="pfheard" data-in="pfheard" rows="2" maxlength="2000" spellcheck="false" placeholder="Data Structures, Dr. Rivera, Figma" aria-label="Your own words">${st().heard || ''}</textarea>` }] : []]]]],
   phone: ['Phone', 'phone1', 'Answer, talk and start tasks from your phone, on the same Wi-Fi', () => { const p = S.phone || { phones: [] }, q = PF.qr, left = q ? Math.max(0, Math.ceil(q.until - now())) : 0
     return [['', [
       r('Let my phone connect', p.say || p.bad || (p.open ? `Open on ${p.at}` : 'Off. Turn it on only on a Wi-Fi you trust: what the phone shows crosses it readable.'), sw('phoneon', p.on)),
@@ -132,5 +133,5 @@ export const PREF = {
 export const PREFIN = {
   pfq: v => { PF.q = v; changed() },
   pfname: v => { clearTimeout(PF.t); PF.t = setTimeout(() => v.trim() && post('myname', { name: v.trim() }).catch(e => toast(e.message, true)), 700) },
-  pfwords: v => save({ words: v }),
+  pfwords: v => save({ words: v }), pfheard: v => save({ heard: v }),
 }

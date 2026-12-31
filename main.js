@@ -1,72 +1,72 @@
-import { scenes } from './scenes.js?v=a99a9d8ceb'
-import { antcard } from './name.js?v=a99a9d8ceb'
+import { scenes } from './scenes.js?v=1b6b0837d3'
+import { antcard } from './name.js?v=1b6b0837d3'
 // Routes, the frame around every page, and everything a click or key does.
-import { empty } from './void.js?v=a99a9d8ceb'
-import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js?v=a99a9d8ceb'
-import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js?v=a99a9d8ceb'
-import { home } from './home.js?v=a99a9d8ceb'
-import { E, look } from './around.js?v=a99a9d8ceb'
-import { dash } from './dash.js?v=a99a9d8ceb'
-import { fitRoad } from './road.js?v=a99a9d8ceb'
-import { SHARE, V, removing } from './share.js?v=a99a9d8ceb'
-import { GHACT, github, githubSheet } from './github.js?v=a99a9d8ceb'
-import { Q1 } from './score.js?v=a99a9d8ceb'
-import { V1 } from './made.js?v=a99a9d8ceb'
-import { VIEW, fitView, viewMoved } from './view.js?v=a99a9d8ceb'
-import { DECK } from './deck.js?v=a99a9d8ceb'
-import { DESIGN, looked } from './design.js?v=a99a9d8ceb'
-import { PVACT } from './preview.js?v=a99a9d8ceb'
-import { T1, whenPick } from './clock.js?v=a99a9d8ceb'
-import './edge.js?v=a99a9d8ceb'
-import { LOSTACT, lost } from './lost.js?v=a99a9d8ceb'
-import { VOICE, met, pace } from './voice.js?v=a99a9d8ceb'
-import { MIC9 } from './mic.js?v=a99a9d8ceb'
-import { Z1 } from './crew1.js?v=a99a9d8ceb'
-import { ATTACH, U1, held, uploading } from './attach.js?v=a99a9d8ceb'
-import { rolls } from './affect.js?v=a99a9d8ceb'
-import './drop.js?v=a99a9d8ceb'
-import { wires } from './floor.js?v=a99a9d8ceb'
-import { A } from './auto.js?v=a99a9d8ceb'
-import { liquid } from './liquid.js?v=a99a9d8ceb'
-import { R, isSeen, tabOf, task, viewKey } from './task.js?v=a99a9d8ceb'
-import { T } from './trace.js?v=a99a9d8ceb'
-import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=a99a9d8ceb'
-import { P, chosen, plan } from './plan.js?v=a99a9d8ceb'
-import { sigil } from './sigil.js?v=a99a9d8ceb'
-import { wordmark } from './logo.js?v=a99a9d8ceb'
-import './pulse.js?v=a99a9d8ceb'
-import { keys, sheet } from './keys.js?v=a99a9d8ceb'
-import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js?v=a99a9d8ceb'
-import { LOGACT, LOGIN1 } from './log.js?v=a99a9d8ceb'
-import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=a99a9d8ceb'
-import { MEMACT, MEMIN, MM, memory } from './memory.js?v=a99a9d8ceb'
-import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=a99a9d8ceb'
-import { APPACT, APPIN, APPS, apps } from './apps.js?v=a99a9d8ceb'
-import { welcome } from './welcome.js?v=a99a9d8ceb'
-import { G1, agents, move, chosenAgent } from './agents.js?v=a99a9d8ceb'
-import { W1, paintStream, streamAt } from './stream.js?v=a99a9d8ceb'
-import { C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=a99a9d8ceb'
-import { BEFORE, had, readOn } from './before.js?v=a99a9d8ceb'
-import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=a99a9d8ceb'
-import { P2, insert, save, sent } from './compose.js?v=a99a9d8ceb'
-import { paintCard, watch } from './recap.js?v=a99a9d8ceb'
-import { press as holdOn, release } from './hold.js?v=a99a9d8ceb'
-import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=a99a9d8ceb'
-import { RM } from './room.js?v=a99a9d8ceb'
-import { bar, closeTab, more, swap, visit } from './tabs.js?v=a99a9d8ceb'
-import { aimTo } from './onto.js?v=a99a9d8ceb'
-import { paintScene, pickTurn } from './scene.js?v=a99a9d8ceb'
-import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=a99a9d8ceb'
-import { pixel } from './pixel.js?v=a99a9d8ceb'
-import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=a99a9d8ceb'
-import { LINK, connect as link } from './connect.js?v=a99a9d8ceb'
-import { H, herd, origin } from './herd.js?v=a99a9d8ceb'
-import './hand.js?v=a99a9d8ceb'
-import { FINDER, finderKey, sessions } from './finder.js?v=a99a9d8ceb'
-import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=a99a9d8ceb'
-import { FLAME, L, paintFlame } from './flame.js?v=a99a9d8ceb'
-import { Y, seek } from './replay.js?v=a99a9d8ceb'
-import { ant } from './ant.js?v=a99a9d8ceb'
+import { empty } from './void.js?v=1b6b0837d3'
+import { NAME, day, get, h, icon, now, patch, post, toast, solid } from './core.js?v=1b6b0837d3'
+import { mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, sign, thinker, usable, colonyOf, renew } from './store.js?v=1b6b0837d3'
+import { home } from './home.js?v=1b6b0837d3'
+import { E, look } from './around.js?v=1b6b0837d3'
+import { dash } from './dash.js?v=1b6b0837d3'
+import { fitRoad } from './road.js?v=1b6b0837d3'
+import { SHARE, V, removing } from './share.js?v=1b6b0837d3'
+import { GHACT, github, githubSheet } from './github.js?v=1b6b0837d3'
+import { Q1 } from './score.js?v=1b6b0837d3'
+import { V1 } from './made.js?v=1b6b0837d3'
+import { VIEW, fitView, viewMoved } from './view.js?v=1b6b0837d3'
+import { DECK } from './deck.js?v=1b6b0837d3'
+import { DESIGN, looked } from './design.js?v=1b6b0837d3'
+import { PVACT } from './preview.js?v=1b6b0837d3'
+import { T1, whenPick } from './clock.js?v=1b6b0837d3'
+import './edge.js?v=1b6b0837d3'
+import { LOSTACT, lost } from './lost.js?v=1b6b0837d3'
+import { VOICE, met, pace } from './voice.js?v=1b6b0837d3'
+import { MIC9 } from './mic.js?v=1b6b0837d3'
+import { Z1 } from './crew1.js?v=1b6b0837d3'
+import { ATTACH, U1, held, uploading, lift } from './attach.js?v=1b6b0837d3'
+import { rolls } from './affect.js?v=1b6b0837d3'
+import './drop.js?v=1b6b0837d3'
+import { wires } from './floor.js?v=1b6b0837d3'
+import { A } from './auto.js?v=1b6b0837d3'
+import { liquid } from './liquid.js?v=1b6b0837d3'
+import { R, isSeen, tabOf, task, viewKey } from './task.js?v=1b6b0837d3'
+import { T } from './trace.js?v=1b6b0837d3'
+import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=1b6b0837d3'
+import { P, chosen, plan } from './plan.js?v=1b6b0837d3'
+import { sigil } from './sigil.js?v=1b6b0837d3'
+import { wordmark } from './logo.js?v=1b6b0837d3'
+import './pulse.js?v=1b6b0837d3'
+import { keys, sheet } from './keys.js?v=1b6b0837d3'
+import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told } from './prefs.js?v=1b6b0837d3'
+import { LOGACT, LOGIN1 } from './log.js?v=1b6b0837d3'
+import { BASEACT, BASEIN, basePick, base_ } from './base.js?v=1b6b0837d3'
+import { MEMACT, MEMIN, MM, memory } from './memory.js?v=1b6b0837d3'
+import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=1b6b0837d3'
+import { APPACT, APPIN, APPS, apps } from './apps.js?v=1b6b0837d3'
+import { welcome } from './welcome.js?v=1b6b0837d3'
+import { G1, agents, move, chosenAgent } from './agents.js?v=1b6b0837d3'
+import { W1, paintStream, streamAt } from './stream.js?v=1b6b0837d3'
+import { C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=1b6b0837d3'
+import { BEFORE, had, readOn } from './before.js?v=1b6b0837d3'
+import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=1b6b0837d3'
+import { P2, insert, save, sent } from './compose.js?v=1b6b0837d3'
+import { paintCard, watch } from './recap.js?v=1b6b0837d3'
+import { press as holdOn, release } from './hold.js?v=1b6b0837d3'
+import { F, beside1, closeFile, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=1b6b0837d3'
+import { RM } from './room.js?v=1b6b0837d3'
+import { bar, closeTab, more, swap, visit } from './tabs.js?v=1b6b0837d3'
+import { aimTo } from './onto.js?v=1b6b0837d3'
+import { paintScene, pickTurn } from './scene.js?v=1b6b0837d3'
+import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=1b6b0837d3'
+import { pixel } from './pixel.js?v=1b6b0837d3'
+import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=1b6b0837d3'
+import { LINK, connect as link } from './connect.js?v=1b6b0837d3'
+import { H, herd, origin } from './herd.js?v=1b6b0837d3'
+import './hand.js?v=1b6b0837d3'
+import { FINDER, finderKey, sessions } from './finder.js?v=1b6b0837d3'
+import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=1b6b0837d3'
+import { FLAME, L, paintFlame } from './flame.js?v=1b6b0837d3'
+import { Y, seek } from './replay.js?v=1b6b0837d3'
+import { ant } from './ant.js?v=1b6b0837d3'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
 let route = [], pal = null
@@ -310,16 +310,15 @@ const ACT = {
   async send(e, d) {
     const k = 'msg' + d.id, own = val('msg') || (PICK[k] && held(k).length ? 'See the attached files.' : ''), text = own && spoken(k, own), files = held(k), t = S.tasks[d.id], to = Z1.to[d.id], w = Z1.with[d.id]
     if (uploading(k) || !text && !files.length) return
-    const real = t.engine !== 'demo', mod = Z1.model[d.id]
-    if (real && to && to !== t.engine) { if (!await run('handover', { task: d.id, engine: to, model: mod || '', text, files })) return }
+    const real = t.engine !== 'demo', mod = Z1.model[d.id], back = lift('msg', undefined, k, () => route.includes(d.id))
+    if (real && to && to !== t.engine) { if (!await run('handover', { task: d.id, engine: to, model: mod || '', text, files })) return back() }
     else {
-      if (real && mod != null && mod !== (t.model || '') && !await run('model', { task: d.id, model: mod })) return
-      if (!await run(w ? 'bringin' : 'send', { task: d.id, text, files, ...w ? { engines: [w] } : {} })) return
+      if (real && mod != null && mod !== (t.model || '') && !await run('model', { task: d.id, model: mod })) return back()
+      if (!await run(w ? 'bringin' : 'send', { task: d.id, text, files, ...w ? { engines: [w] } : {} })) return back()
     }
     for (const o of ['to', 'with', 'model']) delete Z1[o][d.id]
     if (text) sent(text)
-    if ($('msg')) $('msg').value = ''
-    delete U1[k]; delete PICK[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
+    delete PICK[k]; R.end = d.id; if (route[0] === 'in') go(`task/${d.id}/talk`); changed()
   },
   // a sample, and the offer to share the work out
   showeach: (e, d, via) => aim(d) && answer(true, via, { answers: { each: true } }),
@@ -458,11 +457,13 @@ const ACT = {
     if (!text) return $('newtext').focus()
     if (!N.repo) return toast('Choose a project first', true)
     if (N.busy || uploading('newtext') || (N.many ? crewList().length < 2 : !usable(a))) return
+    const files = held('newtext'), back = lift('newtext', v => { N.text = v })
     N.busy = true; changed()
-    if (!await begun()) { N.busy = false; return changed() }
-    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: held('newtext'), goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
+    if (!await begun()) { N.busy = false; return back() }
+    const r = await run('launch', { repo: N.repo, goal: text, tasks: [{ title: N.from?.title || (text.replace(SAYS, '').trim() || text).split('\n')[0].slice(0, 70), prompt: text, gets: files, goes_on: N.many ? null : N.from, with: !N.from?.here && route[0] !== 'in' || !N.mate ? [] : N.mate === 'all' ? S.agents.filter(x => usable(x) && x.id !== a.id).map(x => x.id) : [N.mate] }], engine: N.many ? crewList()[0] : a.id, model: N.many ? '' : N.model, tries: N.many ? crewList() : null })
     N.busy = false
-    if (r) { delete U1.newtext; delete PICK.newtext; sent(text); if (!N.many) localStorage.engine = a.id; N.text = ''; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
+    if (!r) return back()
+    { delete PICK.newtext; sent(text); if (!N.many) localStorage.engine = a.id; if (N.from?.here) { swap('traces', N.from.id, 'task', r.ids[0]); unaim() } else N.from = null; go(`task/${r.ids[0]}/talk`) }
     changed()
   },
   /** Keep it for the time that is set. */
@@ -520,10 +521,11 @@ const ACT = {
   async roomsend() {
     const text = M.text.trim()
     if (!text && !held('roommsg').length || M.busy || uploading('roommsg')) return $('roommsg')?.focus()
-    M.busy = true; changed()
-    const r = await run('chat', { repo: roomRepo(), text, files: held('roommsg'), re: RM.re })
+    const files = held('roommsg'), re = RM.re, back = lift('roommsg', v => { M.text = v })
+    M.busy = true; M.at = null; RM.re = null; changed()
+    const r = await run('chat', { repo: roomRepo(), text, files, re })
     M.busy = false
-    if (r) { delete U1.roommsg; M.text = ''; M.at = null; RM.re = null; if ($('roommsg')) $('roommsg').value = '' }
+    if (!r) { RM.re = re; back() }
     changed(); $('roommsg')?.focus()
   },
   roomfill(e, d) { const el = $('roommsg'); el.value = d.v; el.focus(); typed(el); M.at = null; changed() },

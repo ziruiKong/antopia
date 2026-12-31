@@ -1,8 +1,8 @@
 // How each platform does, told by what was recorded and never by what it says of itself.
 // There is no single mark: a fast agent and a careful one are good at different things.
-import { empty } from './void.js?v=a99a9d8ceb'
-import { ago, dur, h, icon, many, money } from './core.js?v=a99a9d8ceb'
-import { S, all, mark, median, spent } from './store.js?v=a99a9d8ceb'
+import { empty } from './void.js?v=1b6b0837d3'
+import { ago, dur, h, icon, many, money } from './core.js?v=1b6b0837d3'
+import { S, all, mark, median, spent } from './store.js?v=1b6b0837d3'
 
 export const Q1 = { of: '', drill: null }
 export const id = t => t.plays || t.engine

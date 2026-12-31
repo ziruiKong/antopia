@@ -1,12 +1,20 @@
 // Files for an agent: pick them, drop them on the box or paste them. They go up at once and leave with your message.
-import { TOKEN, h, icon, toast } from './core.js?v=a99a9d8ceb'
-import { sort } from './files.js?v=a99a9d8ceb'
-import { changed } from './store.js?v=a99a9d8ceb'
+import { TOKEN, h, icon, toast } from './core.js?v=1b6b0837d3'
+import { sort } from './files.js?v=1b6b0837d3'
+import { changed } from './store.js?v=1b6b0837d3'
 
 export const U1 = {}
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i
 const keyOf = el => el.dataset.task ? 'msg' + el.dataset.task : el.id
 export const held = k => (U1[k] || []).filter(x => x.id).map(x => x.id)
+/** A box is empty the moment its words are sent. What this gives back puts them there again, for when they could not be sent and nothing new was begun.
+ *  `set` keeps the words of a box that is drawn from a state, `key` is where its files are, `here` says whether the box is still the same one. */
+export const lift = (id, set = () => {}, key = id, here = () => true) => {
+  const el = () => here() ? document.getElementById(id) : null, was = el()?.value || '', files = U1[key]
+  const put = v => { set(v); const e = el(); if (e) e.value = v }
+  put(''); delete U1[key]; changed()
+  return () => { if (!el()?.value) put(was); if (files && !U1[key]) U1[key] = files; changed() }
+}
 export const uploading = k => (U1[k] || []).some(x => !x.id)
 export const clip = (k, field) => h`<button type="button" class="tool" data-act="attach" data-v="${k}" data-to-field="${field}" aria-label="Attach files" title="Attach files, or drop them here">${icon('clip')}</button>`
 const size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`

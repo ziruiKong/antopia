@@ -1,9 +1,9 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
-import { ant } from './ant.js?v=a99a9d8ceb'
-import { wordmark } from './logo.js?v=a99a9d8ceb'
-import { dune } from './dune.js?v=a99a9d8ceb'
-import { flock, LAST } from './flock.js?v=a99a9d8ceb'
-import { frames } from './frames.js?v=a99a9d8ceb'
+import { ant } from './ant.js?v=1b6b0837d3'
+import { wordmark } from './logo.js?v=1b6b0837d3'
+import { dune } from './dune.js?v=1b6b0837d3'
+import { flock, LAST } from './flock.js?v=1b6b0837d3'
+import { frames } from './frames.js?v=1b6b0837d3'
 
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)]
 for (const l of all('.land')) dune(l, l.dataset.look.split(',').map(Number))
@@ -23,4 +23,4 @@ steps.forEach(s => near.observe(s))
 
 $('logo').innerHTML = $('mark2').innerHTML = String(wordmark)
 // Packed into one file (pack.py) there is no app to open and no second page.
-if (globalThis.TOURPAGE) document.querySelectorAll('.nav a.go, .nav nav').forEach(x => x.remove())
+if (globalThis.TOURPAGE) document.querySelectorAll('.nav a.go, .nav nav, .nav .get, #get').forEach(x => x.remove())

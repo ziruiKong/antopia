@@ -88,3 +88,11 @@ h2{font-size:clamp(32px,4.2vw,60px);line-height:1.04;letter-spacing:-.036em;font
 #sheet .yes{display:grid;grid-template-columns:20px 1fr;gap:6px 12px;align-items:center;font-weight:450;cursor:pointer}.yes input{border-radius:6px}.yes input:checked{box-shadow:none!important;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.5 3 3 6-7'/%3E%3C/svg%3E")}.yes .er{grid-column:2}
 #sheet footer{display:flex;justify-content:flex-end;align-items:center;gap:22px;margin-top:36px}#sheet footer .apb,.fin .apb{width:auto;min-width:172px;padding:0 24px}.fin{justify-items:start;gap:14px!important}.fin p{margin:0 0 12px;font-size:17px;line-height:26px;color:var(--mute);max-width:44ch}.fin p b{font-weight:560;color:var(--ink);overflow-wrap:anywhere}
 @media(max-width:900px){.apl main{display:block;padding-top:96px}.apl aside{position:static;margin-bottom:44px}.apl #shape{display:none}#steps{margin-top:26px}#steps button{font-size:12.5px}.two{grid-template-columns:1fr}.rv dl div{grid-template-columns:1fr;gap:0}}
+/* The installer: the ants of its own window, and the words beside them. */
+.get0{position:relative;margin-top:clamp(90px,11vw,150px);scroll-margin-top:90px}.get0 img{display:block;width:100%;height:auto}
+.get0>div{position:absolute;left:0;top:2%;width:46%}.get0 h2{margin:0;font:800 clamp(44px,7.1vw,98px)/.94 var(--head);letter-spacing:-.05em}.get0 #getit{display:flex;width:max-content;margin-top:clamp(20px,2.6vw,36px)}.get0 svg{width:17px;height:17px;margin-right:4px}
+.get0 .btn{height:50px;padding:0 24px;border-radius:0;background:#0c0c0e;color:#fff;font-size:16px}.btn.get:hover{background:#e0142d}.nav .btn.get{height:36px;padding:0 16px;border-radius:0;background:#0c0c0e;color:#fff;font-size:14px}.nav .btn.get:hover{background:#e0142d}
+.get0 small{display:block;margin-top:14px;font-size:13.5px;line-height:20px;color:var(--mute)}
+.nav nav a{white-space:nowrap}
+@media(max-width:1000px){.get0{display:flex;flex-direction:column;gap:34px}.get0 img{order:1}.get0>div{position:static;width:auto}}
+@media(max-width:560px){.nav nav a.go{display:none}}

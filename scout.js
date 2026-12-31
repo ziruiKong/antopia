@@ -1,14 +1,14 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers open from the head of the page. Both can be read and taken away, one by one.
-import { mic } from './mic.js?v=a99a9d8ceb'
-import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=a99a9d8ceb'
-import { S, agent, changed, face, mark } from './store.js?v=a99a9d8ceb'
-import { plus } from './compose.js?v=a99a9d8ceb'
-import { attached, tray, U1, uploading } from './attach.js?v=a99a9d8ceb'
-import { projects } from './start.js?v=a99a9d8ceb'
-import { said } from './room.js?v=a99a9d8ceb'
-import { soon } from './clock.js?v=a99a9d8ceb'
-import { brand } from './brands.js?v=a99a9d8ceb'
+import { mic } from './mic.js?v=1b6b0837d3'
+import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=1b6b0837d3'
+import { S, agent, changed, face, mark } from './store.js?v=1b6b0837d3'
+import { plus } from './compose.js?v=1b6b0837d3'
+import { attached, tray, U1, uploading, lift } from './attach.js?v=1b6b0837d3'
+import { projects } from './start.js?v=1b6b0837d3'
+import { said } from './room.js?v=1b6b0837d3'
+import { soon } from './clock.js?v=1b6b0837d3'
+import { brand } from './brands.js?v=1b6b0837d3'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -64,10 +64,11 @@ export const scoutActs = (run, held) => {
     async scoutsend() {
       const text = C2.text.trim(), files = held('scoutmsg')
       if (!text && !files.length || C2.busy || !S.scout?.can.length || uploading('scoutmsg')) return $('scoutmsg')?.focus()
-      C2.busy = true; changed()
+      const back = lift('scoutmsg', v => { C2.text = v })
+      C2.busy = true; changed(); $('scoutmsg')?.focus()
       const r = await run('scout', { do: 'say', text, repo: C2.repo || undefined, files })
       C2.busy = false
-      if (r) { delete U1.scoutmsg; put('') } else changed()
+      if (r) changed(); else back()
     },
     scoutsee: (e, d) => { C2.on = C2.on === d.v ? '' : d.v; changed() }, scoutfill: (e, d) => put(d.v), scoutstop: () => run('scout', { do: 'stop' }),
     scouton: (e, d) => run('scout', { do: 'on', id: d.id, on: e.target.checked }), scoutdrop: (e, d) => run('scout', { do: 'drop', id: d.id }), scoutforget: (e, d) => run('scout', { do: 'forget', id: d.id }),

@@ -1,8 +1,8 @@
 // Writing from a project's own page: to the task you were in last, to another one, or a new one.
-import { ago, h, icon } from './core.js?v=a99a9d8ceb'
-import { S, STATE, changed, mine } from './store.js?v=a99a9d8ceb'
-import { writer } from './crew1.js?v=a99a9d8ceb'
-import { N, goBox, unaim, way1 } from './start.js?v=a99a9d8ceb'
+import { ago, h, icon } from './core.js?v=1b6b0837d3'
+import { S, STATE, changed, mine } from './store.js?v=1b6b0837d3'
+import { writer } from './crew1.js?v=1b6b0837d3'
+import { N, goBox, unaim, way1 } from './start.js?v=1b6b0837d3'
 
 const TO = {}
 /** Tasks you can write to: those still open, then those that are over, the latest first. One that has not started has nobody to read it yet. */
