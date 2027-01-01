@@ -85,7 +85,7 @@ if (on) {
   else {
     const store = sessionStorage
     globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'
-    await import('./tour.js?v=b32422ff4f')
+    await import('./tour.js?v=baa409bedf')
     if (top1 && box) {
       const b = Object.assign(document.createElement('button'), { id: 'mine', textContent: 'Sign in', title: 'Practice agents work on this page. Sign in, and your own agents do.' })
       b.onclick = () => { store.removeItem('look'); location.reload() }

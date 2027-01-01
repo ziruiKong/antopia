@@ -277,4 +277,9 @@ if (Q.demo === 'vault') {
   changed()
 }
 inside && parent.postMessage({ tour: 'ready' }, '*')
+// The three buttons of the real window on Windows (own.js), at the right end of the top bar. Here they only show.
+const sign = d => `<button type="button" tabindex="-1"><svg viewBox="0 0 16 16"><path d="${d}"/></svg></button>`, own = document.createElement('div')
+own.id = 'own'; own.setAttribute('aria-hidden', 'true'); document.documentElement.classList.add('ownwin')
+own.innerHTML = '<i></i>' + sign('M3.5 8h9') + sign('M4.6 3.5h6.8a1.1 1.1 0 0 1 1.1 1.1v6.8a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V4.6a1.1 1.1 0 0 1 1.1-1.1z') + sign('M4 4l8 8M12 4l-8 8').replace('type=', 'data-own="close" type=')
+document.body.append(own)
 if (inside && Q.act) { const hand = await import('./stagehand.js?v=a5803541c4'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }

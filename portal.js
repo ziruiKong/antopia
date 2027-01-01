@@ -14,7 +14,7 @@ glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), en
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
 // One window, five views of the product.
-const tourPage = new URL('./tour.html?v=6ec86f09fc', location.href)
+const tourPage = new URL('./tour.html?v=0633981f8c', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
 let at = -1, auto = !calm, seen = false
 const W = 1280, H = 835, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }
