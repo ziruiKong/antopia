@@ -1,8 +1,8 @@
 // Say what you want done with what is kept, and watch an AI do it: it finds, reads, writes, marks papers, fills tables and runs code. All of it can be taken back.
-import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=7a4e8536ff'
-import { ASK, fig } from './bench.js?v=7d68e59192'
-import { loadBase } from './base.js?v=6ebdab6f1e'
+import { h, icon, post, toast } from './core.js?v=6fda234961'
+import { S, changed, taps } from './store.js?v=c024a580d3'
+import { ASK, fig } from './bench.js?v=12de8848ea'
+import { loadBase } from './base.js?v=4882864156'
 
 export const Q = { on: false, m: null, quote: '', at: null, draw: s => s }
 const $ = id => document.getElementById(id), fail = e => toast(e.message, true), enc = encodeURIComponent
@@ -14,8 +14,8 @@ const step = (s, i) => { const w = s.bad ? s.what : WORD[s.do] ? WORD[s.do] + (s
 export function mindPanel() {
   if (!Q.on) return ''
   const m = Q.m, l = m?.log || []
-  return h`<aside class="qm" data-k="mind" aria-label="Ask AI"><div class="qm-l" id="mil">${l.map((x, i) => h`<section data-k="q${i}"><p class="qm-q">${x.quote ? h`<q>${x.quote}</q>` : ''}${x.say}</p>${x.steps.map(step)}${x.answer ? h`<div class="md qm-a ${x.bad ? 'bad' : ''}">${Q.draw(x.answer)}</div>` : h`<i class="qm-w" aria-label="At work"></i>`}${i === l.length - 1 && m.undo && !m.busy ? h`<button class="tool li-w" data-act="miundo">${icon('undo')}Undo</button>` : x.back ? h`<small>Taken back</small>` : ''}</section>`)}</div>
-    <form class="qm-g" data-k="g" data-mind>${Q.quote ? h`<q data-k="qq"><span>${Q.quote}</span><button type="button" class="tool" data-act="miquote" aria-label="Without the quotation">${icon('x')}</button></q>` : ''}<textarea id="miq" data-own rows="1" placeholder="${l.length ? 'Go on' : 'Ask, or say what to do'}" aria-label="Ask, or say what to do"></textarea>${m?.busy ? h`<button type="button" class="tool" data-act="mistop" aria-label="Stop" title="Stop">${icon('stop')}</button>` : h`<button class="tool" aria-label="Send" title="Send">${icon('send')}</button>`}</form></aside>`
+  return h`<aside class="qm ${l.length ? '' : 'bare'}" data-k="mind" aria-label="Ask AI">${l.length ? h`<header data-k="hd"><button class="tool" data-act="minew" ${m.busy ? 'disabled' : ''} aria-label="Start afresh" title="Start afresh">${icon('plus')}</button><button class="tool" data-act="mind" aria-label="Close" title="Close">${icon('x')}</button></header>` : ''}<div class="qm-l" id="mil" data-k="l">${l.map((x, i) => h`<section data-k="q${i}"><p class="qm-q">${x.quote ? h`<q>${x.quote}</q>` : ''}${x.say}</p>${x.steps.map(step)}${x.answer ? h`<div class="md qm-a ${x.bad ? 'bad' : ''}">${Q.draw(x.answer)}</div>` : h`<i class="qm-w" aria-label="At work"></i>`}${i === l.length - 1 && m.undo && !m.busy ? h`<button class="tool li-w" data-act="miundo">${icon('undo')}Undo</button>` : x.back ? h`<small>Taken back</small>` : ''}</section>`)}</div>
+    <form class="qm-g" data-k="g" data-mind>${Q.quote ? h`<q data-k="qq"><span>${Q.quote}</span><button type="button" class="tool" data-act="miquote" aria-label="Without the quotation">${icon('x')}</button></q>` : ''}<textarea id="miq" data-own rows="1" placeholder="${l.length ? 'Go on' : 'Ask, or say what to do'}" aria-label="Ask, or say what to do"></textarea>${m?.busy ? h`<button type="button" class="tool" data-act="mistop" aria-label="Stop" title="Stop">${icon('stop')}</button>` : h`<button class="tool" aria-label="Send" title="Send">${icon('send')}</button>`}${l.length ? '' : h`<button type="button" class="tool" data-act="mind" data-k="x" aria-label="Close" title="Close">${icon('x')}</button>`}</form></aside>`
 }
 export function drawMind() {
   const l = $('mil'); if (!l) return
@@ -33,6 +33,7 @@ document.addEventListener('input', e => { if (e.target.id === 'miq') { e.target.
 ASK.say = (say, quote, go) => { Q.on = true; Q.quote = quote; changed(); if (say && !Q.m?.busy) return askMind(say); requestAnimationFrame(() => { const t = $('miq'); if (t) { t.value = say; t.focus() } }) }
 export const MINDACT = {
   mind() { Q.on = !Q.on; changed(); if (Q.on) requestAnimationFrame(() => $('miq')?.focus()) },
+  minew() { Q.m = null; Q.quote = ''; changed(); requestAnimationFrame(() => $('miq')?.focus()) },
   miquote() { Q.quote = ''; changed() },
   mistop: () => post('mind', { stop: Q.m.id }).catch(fail),
   async miundo() { try { Q.m = await post('mind', { undo: Q.m.id }); changed() } catch (e) { fail(e) } },

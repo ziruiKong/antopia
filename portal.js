@@ -14,7 +14,7 @@ glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), en
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
 // One window, five views of the product.
-const tourPage = new URL('./tour.html?v=0633981f8c', location.href)
+const tourPage = new URL('./tour.html?v=aa604ce131', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
 let at = -1, auto = !calm, seen = false
 const W = 1280, H = 835, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }
@@ -36,7 +36,7 @@ function front(f) { setTimeout(() => { win.style.backgroundImage = 'none' }, 600
 function show(i) {
   drop.className = 'drop' + (at < 0 ? '' : i > at ? ' to-r' : ' to-l'); at = i
   tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1 })
-  const f = open(i); if (f.ready) front(f)
+  win.classList.remove('near'); const f = open(i); if (f.ready) front(f)
   thumb(); bringTab(calm ? 'instant' : 'smooth'); tell(); clock()
 }
 // It turns the pages by itself until somebody takes over: each page says how long it plays, and when it has ended.
@@ -49,6 +49,7 @@ addEventListener('message', e => {
   const d = e.data || {}, f = b.frame
   if (d.tour) { f.ready = true; if (b === tabs[at]) { front(f); clock() } tell() }
   if (d.act) { f.ran = true; f.act = d.act; clock() }
+  if (typeof d.near === 'boolean' && b === tabs[at]) win.classList.toggle('near', d.near)        // the camera of the laptop makes room while the picture is near
   if (d.done) { f.act = 0; if (auto && b === tabs[at]) show((at + 1) % tabs.length) }
   if (typeof e.data?.wheel === 'number') scrollBy({ top: e.data.wheel, behavior: 'instant' })
 })

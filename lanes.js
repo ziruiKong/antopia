@@ -1,20 +1,21 @@
 // Everybody at work on one job, side by side: what each is writing, running or saying this moment, and what they tell each other.
-import { ago, dur, h, icon, now } from './core.js?v=d3e30099f3'
-import { S, STATE, plat, spent } from './store.js?v=7a4e8536ff'
-import { ant } from './ant.js?v=211607d159'
-import { brief } from './now.js?v=15aaa14731'
-import { lines } from './floor.js?v=36204d1812'
-import { partsOf } from './crew1.js?v=7a5d491805'
+import { ago, dur, h, icon, now } from './core.js?v=6fda234961'
+import { S, STATE, plat, spent } from './store.js?v=c024a580d3'
+import { ant } from './ant.js?v=e9897e9224'
+import { brief } from './now.js?v=7ed7aec809'
+import { lines } from './floor.js?v=26fc3bcfb9'
+import { partsOf } from './crew1.js?v=f804db0865'
 
+const empty = s => !String(s || '').replace(/["'`\s{}[\]]/g, '')             // "" is nothing to show
 const tail = (s, n) => String(s || '').replace(/\r(?!\n)/g, '\n').split('\n').map(x => x.trimEnd()).filter(Boolean).slice(-n)
 /** The last lines of what it has in hand: a file as it is written, what a command prints, or its words. */
 function screen(o) {
   const n = o.now, s = o.screen, live = o.state === 'running'
-  if (live && n?.out) return h`<pre>${tail(n.out, 6).join('\n')}</pre>`
-  if (live && n?.text && n.k === 'tool') return lines(tail(n.text, 6).map(x => [/^(Bash|PowerShell)$/.test(n.name) ? '' : 'a', x]))
-  if (live && n?.text) return h`<p>${tail(n.text, 4).join(' ').replace(/\*\*/g, '').slice(-260)}</p>`
+  if (live && n?.out && !empty(n.out)) return h`<pre>${tail(n.out, 6).join('\n')}</pre>`
+  if (live && n?.text && n.k === 'tool' && !empty(n.text)) return lines(tail(n.text, 6).map(x => [/^(Bash|PowerShell)$/.test(n.name) ? '' : 'a', x]))
+  if (live && n?.text && !empty(n.text)) return h`<p>${tail(n.text, 4).join(' ').replace(/\*\*/g, '').slice(-260)}</p>`
   if (!live && o.final) return h`<p>${o.final.replace(/[*`#]/g, '').slice(0, 260)}</p>`
-  if (!s) return ''
+  if (!s || empty(s.text)) return live || !o.changed?.length ? '' : h`<ul class="lz6">${o.changed.slice(0, 5).map(f => h`<li data-k="${f.path}"><span class="cut">${f.path.split(/[\\/]/).at(-1)}</span>${f.add ? h`<b class="num add">+${f.add}</b>` : ''}</li>`)}</ul>`
   if (s.kind === 'say') return h`<p>${s.text.replace(/[*`#]/g, '').slice(-260)}</p>`
   if (s.kind === 'e') { let d = {}; try { d = JSON.parse(s.text) } catch { /* only its beginning is kept */ } const t = d.new_string ?? d.content ?? (/"(?:new_string|content)":\s*"((?:[^"\\]|\\.)*)/.exec(s.text)?.[1] || '').replace(/\\n/g, '\n').replace(/\\(.)/g, '$1'); return t ? lines(t.split('\n').filter(x => x.trim()).slice(0, 6).map(x => ['a', x])) : '' }
   return h`<pre>${tail(s.text, 6).join('\n')}</pre>`

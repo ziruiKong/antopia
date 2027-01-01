@@ -1,27 +1,27 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=d3e30099f3'
-import { noted } from './design.js?v=f8d07aba77'
-import { marked } from './marks.js?v=57d5e2996d'
-import { S, all, mark, plat, queue, verdict } from './store.js?v=7a4e8536ff'
-import { next } from './home.js?v=b30551bf2c'
-import { edited, lines } from './floor.js?v=36204d1812'
-import { making } from './peek.js?v=30b24812bd'
-import { course } from './course.js?v=c8226136ea'
-import { R, broke } from './task.js?v=67b6321f25'
-import { F, sort } from './files.js?v=d48bc40cea'
-import { isPage } from './deck.js?v=67acdb2d9f'
-import { attached } from './attach.js?v=474e263667'
-import { shown, writer } from './crew1.js?v=7a5d491805'
-import { art, isMade, linked, shelf, webPics } from './made.js?v=95cfc16605'
-import './shows.js?v=e1deb5f3f9'
-import { ownWords, steps } from './run.js?v=b53c9fe9a4'
-import { E, around } from './around.js?v=12a49260c9'
-import { earlier, joint, mine1 } from './before.js?v=8412a1495c'
-import { looking, passedOn, remark } from './visit.js?v=06e508400f'
-import { SAYS, cell, opened, pill } from './skills.js?v=3d9d77b142'
-import { listen } from './voice.js?v=47fd149d90'
-import { lanes } from './lanes.js?v=b300eedf94'
-import { live as working, using, waits } from './now.js?v=15aaa14731'
+import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=6fda234961'
+import { noted } from './design.js?v=47a454e2b5'
+import { marked } from './marks.js?v=b2bf984aa2'
+import { S, all, mark, plat, queue, verdict } from './store.js?v=c024a580d3'
+import { next } from './home.js?v=850048643c'
+import { edited, lines } from './floor.js?v=26fc3bcfb9'
+import { making } from './peek.js?v=1f68b28fc8'
+import { course } from './course.js?v=3ef0418b8f'
+import { R, broke } from './task.js?v=9629f62d32'
+import { F, sort } from './files.js?v=605624622f'
+import { isPage } from './deck.js?v=4f8608db3c'
+import { attached } from './attach.js?v=28fe5e427f'
+import { shown, writer } from './crew1.js?v=f804db0865'
+import { art, isMade, linked, shelf, webPics } from './made.js?v=08ff67bd97'
+import './shows.js?v=d6e825a8ef'
+import { ownWords, steps } from './run.js?v=57f092d57e'
+import { E, around } from './around.js?v=f3ee50797a'
+import { earlier, joint, mine1 } from './before.js?v=a6709ed92a'
+import { looking, passedOn, remark } from './visit.js?v=9d9b536143'
+import { SAYS, cell, opened, pill } from './skills.js?v=8388e1888e'
+import { listen } from './voice.js?v=79a8fc1ac6'
+import { lanes } from './lanes.js?v=7d6d1f0ab0'
+import { live as working, using, waits } from './now.js?v=7ed7aec809'
 
 const NAME = { WebFetch: ['globe', 'Open page'], WebSearch: ['search', 'Search web'], Bash: ['terminal', 'Run'], PowerShell: ['terminal', 'Run'] }
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
@@ -44,6 +44,13 @@ const acts = (s, t) => h`<div class="mact ${t || !S.voice ? '' : 'keep1'}">${t ?
 /** What one step used: the edits and commands themselves, or the words that were exchanged. */
 export const inner = (g, all) => h`<div class="tgl">${all.map(s => s.kind === 'tool' && s.name !== 'AskUserQuestion' ? tool(s) : h`<div class="pn2 ${s.kind === 'wait' ? 'mono' : ''}" data-k="${s.id}">${s.kind === 'model' ? md(ownWords(s.text)) : s.name === 'brief' ? h`<pre>${s.text}</pre>` : ticks(s.label)}</div>`)}</div>`
 
+/** What the steps of a turn were, counted: files read and changed, commands, pages. */
+function did(l, n) {
+  const c = { r: new Set(), e: new Set(), x: 0, w: 0 }
+  for (const s of l) if (s.kind === 'tool' && s.name !== 'AskUserQuestion' && s.name !== 'Check') { const k = KIND[s.name]; if (k === 'e' || s.name === 'Read') c[k].add(s.label); else if (/^Web/.test(s.name)) c.w++; else if (/^(Bash|PowerShell)$/.test(s.name)) c.x++ }
+  const out = [c.r.size && `Read ${many(c.r.size, 'file')}`, c.e.size && `Changed ${many(c.e.size, 'file')}`, c.x && `Ran ${many(c.x, 'command')}`, c.w && `Looked up ${many(c.w, 'page')}`].filter(Boolean)
+  return out.length ? out : [many(n, 'step')]
+}
 /** Files a turn touched, counted from its own edits. */
 function touched(l) {
   const m = new Map()
@@ -59,15 +66,15 @@ function held(t) {
 const refs = (t, s, end) => { const l = linked(t, ownWords(s.text)).filter(f => !end || !t.changed.some(c => c.path === f.path)); return l.length ? shelf(t, l, 8, s.id) : '' }
 /** An answer that is only the address of a picture shown below it says nothing more. */
 export const wordsOnly = (w, l) => { const shown = new Set(l.flatMap(s => s.art || [])); return shown.size ? w.split('\n').filter(x => !shown.has(x.trim().replace(/^`|`$/g, ''))).join('\n') : w }
-function turn(t, f, g, last, live, tail, news) {
+function turn(t, f, g, last, live, tail, news, near) {
   const busy = last && live, end = g.l.findLast(s => s.kind === 'model' && ownWords(s.text)), after = end && g.l.slice(g.l.indexOf(end) + 1).some(s => s.kind === 'tool' && s.name !== 'Check' || s.kind === 'wait')
   const final = end && !after ? end : null, ss = steps(t, g.l.filter(s => s !== final), f.spans, busy && !final), n = ss.filter(x => x.k !== 'say').length
-  const key = 'tn' + g.id, open = S.wide[key] ?? busy, wait = ss.filter(x => x.k === 'you').reduce((a, x) => a + (x.t1 ?? now()) - x.t0, 0), el = ss.length ? (ss.at(-1).t1 ?? now()) - ss[0].t0 - wait : 0
+  const key = 'tn' + g.id, open = S.wide[key] ?? (busy || near), wait = ss.filter(x => x.k === 'you').reduce((a, x) => a + (x.t1 ?? now()) - x.t0, 0), el = ss.length ? (ss.at(-1).t1 ?? now()) - ss[0].t0 - wait : 0
   const files = last && !live ? t.changed : [], [vc, vw] = verdict(t.verdict, t.changed.length), sum = k => files.reduce((a, x) => a + x[k], 0), small = (last || tail) && !live ? [] : touched(g.l)
   const own = SAYS.exec(g.said1 || (g.first ? t.prompt : ''))?.[1].toLowerCase(), sk = opened(t, g.l, g.first, g.said1).filter(x => x !== own?.replace(/[^a-z0-9]+/g, '-'))
   return h`${g.top}${news ? h`<div class="news1" data-k="new" title="Came while you were away, since ${clock(news)}"><span><i></i>New<small>since ${clock(news)}</small></span></div>` : ''}${g.chain ? h`<div class="hnd1" data-k="c${g.id}"><span>Handed over</span>${g.chain.map((x, i) => h`${i ? icon('right') : ''}<span class="hnd2">${mark(x)}${plat({ engine: x }).name}</span>`)}</div>` : ''}
     ${sk.length ? h`<p class="skps" data-k="sk${g.id}">${sk.map(pill)}</p>` : ''}
-    ${n ? h`<section class="tn1 cz ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy ? 1 : ''}" aria-expanded="${open}">${busy ? h`<i class="spin"></i>` : ''}<b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span><span class="num tn5">${many(n, 'step')}</span>${icon('down')}</button>
+    ${n ? h`<section class="tn1 cz ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${busy || near ? 1 : ''}" aria-expanded="${open}"><b>${busy ? 'Working' : 'Worked'}</b><span class="num">${dur(Math.max(0, el))}</span>${did(g.l, n).map(w => h`<span class="num tn5">${w}</span>`)}${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? course(t, ss, inner, busy) : ''}</div></div></section>` : ''}
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
     ${art(t, g.l, g.id)}
@@ -126,7 +133,7 @@ export function talk(t, f) {
   const spoke = Math.max(from || 0, ...f.spans.filter(s => s.kind === 'user' && s.t0 < S.shownAt).map(s => s.t0))
   const news = from ? turns.find(g => g.l.some(s => s.kind === 'model' && s.t0 > spoke && s.t1 < S.shownAt && ownWords(s.text))) : null
   const x = queue().find(x => x.t.id === t.id && x.p), open = t.state !== 'queued'
-  return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on && !t.aside ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note), g === news && i ? from : 0))}
+  return h`<div class="bench ${E.on && !F.out ? '' : 'one1'}"><div class="chat">${t.goes_on && !t.aside ? h`${earlier(t.goes_on.id, t.created)}${joint(t)}` : ''}${turns.map((g, i) => turn(t, f, g, i === turns.length - 1, live, i === tail && turns.slice(i + 1).every(g => g.note), g === news && i ? from : 0, i > turns.length - 7))}
     ${x ? h`<div class="solo" data-k="ask" style="--hue:var(--focus)">${next(x, 0, true)}</div>` : ''}
     ${lanes(t)}${t.state === 'running' ? h`${making(t)}${working(t)}` : ''}${later.length ? h`${later}${waits(t)}` : ''}${broke(t)}</div>
     ${around(t, f)}</div>

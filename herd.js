@@ -1,10 +1,10 @@
 // The agents' own cursors, while they work and only then. Each one is where its agent is: on the desk whose
 // screen it writes to, on its row, its card, its place in the graph. It comes out of the place the work was
 // given from, moves with every step, and leaves when the work stops: with one press when it is done, quietly when it waits for you.
-import { S, all } from './store.js?v=7a4e8536ff'
-import { tint } from './ant.js?v=211607d159'
-import { money } from './core.js?v=d3e30099f3'
-import { brief } from './now.js?v=15aaa14731'
+import { S, all } from './store.js?v=c024a580d3'
+import { tint } from './ant.js?v=e9897e9224'
+import { money } from './core.js?v=6fda234961'
+import { brief } from './now.js?v=7ed7aec809'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 export const H = { on: localStorage.cursors !== '0' }
@@ -36,7 +36,7 @@ function spot(t, main) {
     el = [...lines].findLast(x => x.textContent.trim()) || desk.querySelector('.scr') || desk; end = el !== desk
   } else {
     const on = location.hash.startsWith('#/task/' + t.id)
-    el = on ? [...main.querySelectorAll('.caret,[data-live],.tc')].at(-1) : [...main.querySelectorAll(`a[href^="#/task/${t.id}"],[data-n][data-ant="${t.id}"]`)].find(x => !x.closest('.env1') && x.getBoundingClientRect().width > 60)
+    el = on ? [...main.querySelectorAll('.caret,[data-live],.tc')].at(-1) : [...main.querySelectorAll(`a[href^="#/task/${t.id}"],[data-n][data-ant="${t.id}"]`)].find(x => !x.closest('.env1,.lns') && x.getBoundingClientRect().width > 60)
     if (!on && el?.classList.contains('li')) { el = el.lastElementChild; end = true }
   }
   if (!el) return null
@@ -77,14 +77,14 @@ function step(now) {
   last = now
   if (!main || !cur.size || document.hidden) return
   for (const [id, c] of cur) {
-    const t = S.tasks[id], p = !c.gone && t ? spot(t, main) : c.p
+    const t = S.tasks[id], p = !c.gone && t && !(now - c.seen < 140) ? (c.seen = now, spot(t, main)) : c.p       // to look for it in every frame costs more than all the rest
     c.el.classList.toggle('hide1', !p)
     c.p = p
     if (!p) continue
     if (c.x == null) { c.x = p[0]; c.y = p[1] }
     // A page that scrolls takes its cursors along at once; a new line or a new step is a movement.
     const top = main.scrollTop
-    if (c.top != null && c.top !== top) c.y -= top - c.top
+    if (c.top != null && c.top !== top) { c.y -= top - c.top; c.seen = 0 }
     c.top = top
     const s = (now - c.t) / 1000, still = calm.matches || c.gone, tx = p[0] + (still ? 0 : Math.sin(s * 1.3 + c.k) * 2.4), ty = p[1] + (still ? 0 : Math.cos(s * 1.7 + c.k) * 1.8)
     if (calm.matches) { c.x = tx; c.y = ty } else { c.vx += ((tx - c.x) * 90 - c.vx * 17) * dt; c.vy += ((ty - c.y) * 90 - c.vy * 17) * dt; c.x += c.vx * dt; c.y += c.vy * dt }

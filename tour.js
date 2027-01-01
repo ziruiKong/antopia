@@ -78,7 +78,7 @@ let k = Q.at ? find(Q.at) : 1, ahead = +(Q.after || 0)
 }
 const busy = sample(M, R, sec, take)
 const browser = Q.demo === 'browser' ? browserSample(M, tell, sec) : null
-const vault = ['vault', 'bench'].includes(Q.demo) ? vaultSample(sec, R.repo) : null
+const vault = ['vault', 'bench'].includes(Q.demo) || Q.act === 'replay' ? vaultSample(sec, R.repo) : null
 const bench = Q.demo === 'bench' ? benchSample(sec, tell) : null
 if (browser) {
   localStorage.tabs = JSON.stringify(browser.www.tabs.map(t => ({ at: 'web', id: t.id, hash: '#/web/' + t.id })))
@@ -186,10 +186,18 @@ const SHELF = [['release-notes', 'writing', 'Turn merged changes into notes a cu
   ['form-check', 'web', 'Test a form with wrong, empty and very long input. Use after changing one.', '1. Send it empty\n2. Send it with 5,000 letters\n3. Press the button twice', 4, 1, true], ['keyboard-only', 'web', 'Go through a page without a mouse and fix where you get stuck.', '- Tab through everything\n- The focus is always visible\n- Escape closes what is open', 2, 0, null],
   ['clean-table', 'data', 'Find doubled rows, broken dates and mixed units in a CSV file.', '1. Count before you change\n2. Keep the original\n3. Report what you removed', 5, 2, null], ['honest-chart', 'data', 'Choose a chart by the question and label it so it stands alone.', '- One question, one chart\n- Start bars at zero\n- Say where the numbers come from', 2, 0, null]]
   .map(([name, r, text, how, files, n, on]) => ({ id: name, name, repo: 'practice/' + r, path: 'skills/' + name, text, how, files, size: files * 2100, runs: Array(n).fill('check.py'), sha: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', on, used: [] }))
+// Thirty days of made-up work for the pictures under the first page: more on weekdays, a little more each week.
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+const usage = () => {
+  const rows = [], day = i => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d }, WAVE = [.62, .9, .74, 1, .82, .55, .7]
+  for (let i = 29; i >= 0; i--) { const d = day(i), k = (/0|6/.test(d.getDay()) ? .28 : 1) * (.55 + (29 - i) / 64) * WAVE[i % 7]; [['claude', 3.1e6], ['codex', 2.2e6], ['deepseek', .9e6]].forEach(([id, m], j) => { const v = Math.round(m * k * WAVE[(i + j * 3) % 7]); rows.push([iso(d), id, '', Math.round(v * .2), Math.round(v * .74), 0, Math.round(v * .06), +(v * 1.6e-6).toFixed(2), Math.round(v / 9e4)]) }) }
+  return { since: iso(day(29)), today: iso(day(0)), rows, busy: false, all: 1, done: 1, asking: false, seen: {}, limits: { claude: { session: { mins: 300, reset: sec() + 7400, used: 22 }, week: { mins: 10080, reset: sec() + 262000, used: 46 } }, codex: { session: { mins: 300, reset: sec() + 9800, used: 11 }, week: { mins: 10080, reset: sec() + 341000, used: 31 } } } }
+}
 const GET = {
+  usage, tables: () => [], commands: () => [],
   ...vault?.get,
   ...bench?.get,
-  state: () => ({ now: sec(), tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms, ...browser && { www: browser.www } }),
+  state: () => ({ now: sec(), terms: [], tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms, ...browser && { www: browser.www } }),
   task: q => ({ viewed: {}, notes: [], rules: [], wt: `C:\\work\\.antopia\\wt\\${q.id}`, ...M.tasks[q.id], spans: usual(q.id) }),
   activity: () => Object.keys(M.tasks).flatMap(id => usual(id).filter(s => s.t1 && ['tool', 'model'].includes(s.kind)).map(s => [s.t1, s.kind === 'tool' ? +(s.ok !== false) : 2, s.cost || 0, id])).concat(M.acts).sort((a, b) => a[0] - b[0]),
   decisions: () => M.rows, sessions: () => R.sessions || [],
@@ -269,10 +277,10 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=a6aaa0f183')
+await import('./main.js?v=81dbd463b0')
 if (Q.demo === 'vault') {
-  const { Q: mind } = await import('./mind.js?v=109515c549')
-  const { changed } = await import('./store.js?v=7a4e8536ff')
+  const { Q: mind } = await import('./mind.js?v=03e720a749')
+  const { changed } = await import('./store.js?v=c024a580d3')
   Object.assign(mind, { on: true, m: vault.mind() })
   changed()
 }
@@ -282,4 +290,17 @@ const sign = d => `<button type="button" tabindex="-1"><svg viewBox="0 0 16 16">
 own.id = 'own'; own.setAttribute('aria-hidden', 'true'); document.documentElement.classList.add('ownwin')
 own.innerHTML = '<i></i>' + sign('M3.5 8h9') + sign('M4.6 3.5h6.8a1.1 1.1 0 0 1 1.1 1.1v6.8a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V4.6a1.1 1.1 0 0 1 1.1-1.1z') + sign('M4 4l8 8M12 4l-8 8').replace('type=', 'data-own="close" type=')
 document.body.append(own)
-if (inside && Q.act) { const hand = await import('./stagehand.js?v=a5803541c4'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }
+// The laptop's camera sits in the middle of the top bar (portal.css, .cam). Tabs keep clear of it, as menus do on the real one: what would lie under it goes on to its right.
+if (inside) {
+  const rule = document.head.appendChild(document.createElement('style')), L = 606, END = 674; let due = 0
+  const clear = () => {
+    due = 0; rule.textContent = ''
+    const m = new DOMMatrix(getComputedStyle(document.body).transform), x = v => (v - m.e) / m.a, k = [...document.querySelectorAll('.strip .tabs>*')], i = k.findIndex(e => { const r = e.getBoundingClientRect(); return r.width && x(r.right) > L && x(r.left) < END })
+    if (i < 0) return
+    const tab = k[i], r = tab.getBoundingClientRect()
+    rule.textContent = `.strip .tabs>:nth-child(${i + 1}){margin-left:${Math.round(END - x(r.left) + (parseFloat(getComputedStyle(tab).marginLeft) || 0))}px!important}`
+  }
+  const soon = () => { due ||= requestAnimationFrame(clear) }
+  new MutationObserver(soon).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); addEventListener('resize', soon); document.addEventListener('transitionend', e => e.target.closest?.('.pane,.strip') && soon()); soon()
+}
+if (inside && Q.act) { const hand = await import('./stagehand.js?v=a60a2ef5db'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }

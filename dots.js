@@ -1,5 +1,5 @@
 // Amounts as columns of dots: one dot is a countable thing, the top of a column is darkest and it fades towards the line.
-import { h } from './core.js?v=d3e30099f3'
+import { h } from './core.js?v=6fda234961'
 
 const SHADE = [[0, 2], [2, 4], [4, 7], [7, 1e9]]
 /** cols: { x, n, tone, down }. `y` is the line they stand on, `p` the distance between two dots. */

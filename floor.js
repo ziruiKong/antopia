@@ -1,16 +1,16 @@
 // The floor: every agent at its desk, what is on its screen this second, and what
 // they tell each other. You can answer, talk to one, talk to all, or move the work.
-import { clash, elsewhere } from './share.js?v=c1e51a788a'
-import { gateWord, passed as checked } from './auto.js?v=ea313b05b1'
-import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=d3e30099f3'
-import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=7a4e8536ff'
-import { called } from './name.js?v=7c47f247cc'
-import { emblems, walks } from './emblem.js?v=b40d919412'
-import { ownWords } from './run.js?v=b53c9fe9a4'
-import { holdText } from './home.js?v=b30551bf2c'
-import { group, seats } from './swarm.js?v=1e4c26db62'
-import { projects } from './start.js?v=31237e95e1'
-import { sigil } from './sigil.js?v=9e8d544068'
+import { clash, elsewhere } from './share.js?v=3e43eeb60b'
+import { gateWord, passed as checked } from './auto.js?v=108a217771'
+import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=6fda234961'
+import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=c024a580d3'
+import { called } from './name.js?v=72d51fc804'
+import { emblems, walks } from './emblem.js?v=96ca7635f2'
+import { ownWords } from './run.js?v=57f092d57e'
+import { holdText } from './home.js?v=850048643c'
+import { group, seats } from './swarm.js?v=0af112c812'
+import { projects } from './start.js?v=c224f4dcdf'
+import { sigil } from './sigil.js?v=724d59e705'
 
 // ---- what is on a screen
 const TOK = /(#.*$|\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(def|class|return|import|from|if|elif|else|for|in|not|and|or|const|let|var|function|async|await|export|with|as|try|except|raise|None|True|False|null|true|false)\b|\b(\d[\d_.]*)\b/g

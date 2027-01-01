@@ -1,7 +1,7 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=d3e30099f3'
+import { h } from './core.js?v=6fda234961'
 import { resting } from './calm.js?v=f19b84f326'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
@@ -155,7 +155,7 @@ const min2 = Math.min
 function tick(now) {
   raf = 0
   const all = document.querySelectorAll('canvas[data-em]'); if (!all.length || none) return
-  if (now - last > 30 && !(resting() && still === all.length)) { still = all.length; last = now; fresh = 0; if (!gl) start(); if (gl) for (const el of all) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) paint(el, r, now / 1000) } }
+  if (now - last > 30 && !(resting() && still === all.length)) { still = all.length; last = now; fresh = 0; if (!gl) start(); if (gl) for (const [el, r] of [...all].map(el => [el, el.getBoundingClientRect()])) { if (r.width && r.bottom > 0 && r.top < innerHeight) paint(el, r, now / 1000) } }
   raf = requestAnimationFrame(tick)
 }
 /** Called whenever the page is drawn. */

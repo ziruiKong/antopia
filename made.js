@@ -1,10 +1,10 @@
 // What an agent made that is not code: pictures, tables, notebooks and documents, shown where you read its answer.
-import { h, icon, many, md } from './core.js?v=d3e30099f3'
-import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=67acdb2d9f'
-import { code } from './floor.js?v=36204d1812'
-import { sort, text, tree } from './files.js?v=d48bc40cea'
-import { S, changed } from './store.js?v=7a4e8536ff'
-import { figure } from './marks.js?v=57d5e2996d'
+import { h, icon, many, md } from './core.js?v=6fda234961'
+import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=4f8608db3c'
+import { code } from './floor.js?v=26fc3bcfb9'
+import { sort, text, tree } from './files.js?v=605624622f'
+import { S, changed } from './store.js?v=c024a580d3'
+import { figure } from './marks.js?v=b2bf984aa2'
 
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i, DRAWN = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg|xlsx|csv|tsv|zip|ipynb|pptx|docx|pdf|html?|mp4|webm|mov|mp3|wav|m4a|ogg)$/i, FILM = /\.(mp4|webm|mov)$/i
 export const isMade = p => DRAWN.test(p)
@@ -51,7 +51,7 @@ export function linked(t, words) {
 }
 const both = (t, p) => h`${opens(p) ? h`<button class="tool" data-act="openmade" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Open the original of ${base(p)}" title="Open the original">${icon('out')}</button>` : ''}<button class="tool" data-act="reveal" ${t.old || was(p) ? h`data-old="${t.id}"` : ''} data-id="${t.id}" data-path="${p}" aria-label="Show ${base(p)} in its folder" title="Show in its folder">${icon('folder')}</button>`
 // A picture's frame has the shape of the picture. Its shape is known once it has loaded, and kept.
-const SHAPE = new Map()
+export const SHAPE = new Map()
 export const GONE = new Set()
 /** Pixel art is drawn small on purpose: it is shown several times as large, each dot kept square. */
 const grid = i => { const w = i.naturalWidth, h = i.naturalHeight; return /\.(png|gif)/i.test(i.alt) && Math.min(w, h) <= 96 && Math.max(w, h) <= 640 ? Math.max(1, Math.min(5, Math.floor(Math.min(200 / h, 800 / w)))) : 1 }

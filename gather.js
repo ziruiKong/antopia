@@ -1,6 +1,6 @@
 // A whole website as notes: one address, and its pages are read one after the other into a folder of their own, tables beside them.
-import { h, icon, toast, post } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=7a4e8536ff'
+import { h, icon, toast, post } from './core.js?v=6fda234961'
+import { S, changed, taps } from './store.js?v=c024a580d3'
 
 export const GA = { on: false, url: '', most: 50, jobs: [], open: () => {} }
 const $ = id => document.getElementById(id), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`

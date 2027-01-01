@@ -1,7 +1,7 @@
 // What was done before, by every agent on this computer: ANTOPIA's own finished tasks and the
 // conversations Claude Code, Codex and the others keep themselves, in one list, newest first.
-import { get, h, icon, many, now, solid, toast } from './core.js?v=d3e30099f3'
-import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=7a4e8536ff'
+import { get, h, icon, many, now, flat, toast } from './core.js?v=6fda234961'
+import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=c024a580d3'
 
 export const Y = { by: '', max: 40, at: 0, busy: false }
 /** Ask again when the last answer is old. Agents outside ANTOPIA don't tell it when they work. */
@@ -41,7 +41,8 @@ export function family(l) {
 export const kidRows = (under, at) => under.length ? h`<div class="kids1">${under.slice(0, 12).map(([k, n]) => h`<div data-k="k${k.id}" ${n > 1 ? 'data-deep' : ''}>${chatRow(k, at)}</div>`)}</div>` : ''
 const famRow = (f, at) => h`<div data-k="fm${f.c.id}">${chatRow(f.c, at)}${kidRows(f.under, at)}</div>`
 
-const when = t => { const d = new Date(t * 1000); return t >= midnight() ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }
+const HM1 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }), DM1 = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const when = t => (t >= midnight() ? HM1 : DM1).format(t * 1000)
 /** Once you went on with it here, the row leads to where it goes on. */
 const onward = c => all().find(t => t.goes_on?.id === c.id && t.state !== 'discarded')
 export const chatRow = (c, at) => h`<a class="it" data-k="c${c.id}" href="#/${onward(c) ? `task/${onward(c).id}/talk` : `traces/${encodeURIComponent(c.id)}`}" title="${agent(c.by).name}: ${c.title}, ${when(c.t)}" ${at === c.id ? h`aria-current="true"` : ''}><span class="face">${mark(c.by)}</span><span class="cut">${c.title}</span>${now() - c.t < 90 ? lamp('yellow', 'Open now') : ''}</a>`
@@ -56,7 +57,7 @@ export function history1(at) {
   const l = Y.by ? every.filter(x => x.by === Y.by) : every, m = midnight(), shown = l.slice(0, Y.max)
   const head = t => t >= m ? 'Today' : t >= m - 86400 ? 'Yesterday' : t >= m - 6 * 86400 ? 'This week' : new Date(t * 1000).toLocaleDateString('en-GB', { month: 'long', ...(new Date(t * 1000).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) })
   let was = ''
-  return h`<div class="rise" data-k="hist"><div class="hy1"><div class="hy2" role="group" aria-label="Whose work"><button data-act="hby" data-v="" aria-pressed="${!Y.by}">All</button>${[...who].sort((a, b) => b[1] - a[1]).map(([id, n]) => h`<button data-act="hby" data-v="${id}" aria-pressed="${Y.by === id}" aria-label="${agent(id).name}" data-tip="${agent(id).name}, ${n}">${mark(id)}</button>`)}</div><a class="tool" href="#/traces" aria-label="Show as folders" title="Show as folders">${solid('folder')}</a></div>
+  return h`<div class="rise" data-k="hist"><div class="hy1"><div class="hy2" role="group" aria-label="Whose work"><button data-act="hby" data-v="" aria-pressed="${!Y.by}">All</button>${[...who].sort((a, b) => b[1] - a[1]).map(([id, n]) => h`<button data-act="hby" data-v="${id}" aria-pressed="${Y.by === id}" aria-label="${agent(id).name}" data-tip="${agent(id).name}, ${n}">${mark(id)}</button>`)}</div><a class="tool" href="#/traces" aria-label="Show as folders" title="Show as folders">${flat('folder')}</a></div>
     ${!S.sessions ? h`<p class="mute small hy4"><i class="spin"></i>Looking for past work</p>` : !l.length ? h`<p class="mute small hy4">Nothing yet</p>` : ''}
     ${shown.map(x => { const w = head(x.t), new_ = w !== was; was = w; return h`${new_ ? h`<h3 data-k="h${w}">${w}</h3>` : ''}${x.task ? taskRow(x.task, at) : famRow(x.chat, at)}` })}
     ${l.length > Y.max ? h`<button class="hy5" data-act="hmore" data-k="more">${icon('down')}<span>Show more</span></button>` : tasks.length && !Y.by ? h`<button class="link small mute hy5" data-act="tidy" title="The work itself stays in your projects">Clear ${many(tasks.length, 'finished task')}</button>` : ''}</div>`

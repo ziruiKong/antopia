@@ -2,6 +2,9 @@
 // its box glides to the new width, and tooltips. The first is adapted from affectUI's
 // Thinking Loader (MIT License, Copyright (c) 2026 Florian Höller); see licenses.txt.
 
+// Its width is worked out from the letters: asking the page for it would lay out the whole conversation twice.
+const pen = document.createElement('canvas').getContext('2d')
+function wide(el, text) { const s = getComputedStyle(el); pen.font = s.font; pen.letterSpacing = s.letterSpacing === 'normal' ? '0px' : s.letterSpacing; return Math.ceil(pen.measureText(text).width) + 2 }
 export function rolls() {
   for (const box of document.querySelectorAll('.tl2')) {
     const text = box.dataset.say
@@ -14,12 +17,10 @@ export function rolls() {
     box.replaceChildren(...(was ? [was] : []), next)
     if (was) { was.className = 'go'; was.addEventListener('animationend', () => was.remove(), { once: true }) }
     if (!first) next.className = 'to'
-    next.style.maxWidth = 'none'
-    const full = next.scrollWidth + 1
-    next.style.maxWidth = ''
+    const full = wide(next, text)
     if (first) box.style.transition = 'none'
     box.style.width = full + 'px'
-    if (first) { box.getBoundingClientRect(); box.style.transition = '' }
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => { box.style.transition = '' }))
   }
 }
 

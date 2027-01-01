@@ -1,17 +1,18 @@
 // Pages as tabs of the bar on top: a page of the web, drawn by the browser that works behind it (www.py), and a file
 // a task made, as it looks. Both have the same thin row of tools.
-import { D2, DOWNS, list, round } from './downs.js?v=1e244e1afa'
-import { collect } from './gather.js?v=3053fe4b52'
-import { h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { noteAt } from './vault.js?v=a7da295bd3'
-import { APART, apart } from './apart.js?v=2fad2c1428'
-import { SPOTACT, leave1, spot } from './watch.js?v=9774b71244'
-import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=92069ac70e'
-import { take } from './attach.js?v=474e263667'
-import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=6e08e355f0'
-import { S, changed, face } from './store.js?v=7a4e8536ff'
-import { film, filmSize, stop as cut, touched } from './film1.js?v=d39a5193a7'
-import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=d48bc40cea'
+import { D2, DOWNS, list, round } from './downs.js?v=2a845812a0'
+import { collect } from './gather.js?v=d39c502e0c'
+import { h, icon, many, post, toast } from './core.js?v=6fda234961'
+import { noteAt } from './vault.js?v=ee878584e8'
+import { APART, apart } from './apart.js?v=e4ed5316a4'
+import { SPOTACT, leave1, spot } from './watch.js?v=d2bfe7f989'
+import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=8ac9a03201'
+import { take } from './attach.js?v=28fe5e427f'
+import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=8327c96905'
+import { S, changed, face } from './store.js?v=c024a580d3'
+import { film, filmSize, stop as cut, touched } from './film1.js?v=4b7a26d831'
+import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=605624622f'
+import { away as elsewhere, coming, hearPage, place, real, take as hold1, toPage } from './real.js?v=214ae4d893'
 
 export const W2 = { wide: '', clip: null, side: '', list: null, found: null, busy: '', picks: new Set(), pick: null, plugs: null, size: {}, over: null, open: false }
 const one = id => S.www?.tabs.find(t => t.id === id)
@@ -123,6 +124,7 @@ const askWord = b => { const id = on; return one(id)?.who ? null : post('www', {
 /** An agent works there, and you only watch. */
 const off = () => { const t = one(on); return t?.who && !t.held }
 const keys = () => document.getElementById('wbkeys')
+const typeThere = () => real(one(on)) ? toPage() : keys()?.focus({ preventScroll: true })
 const aims = () => ['apart', 'spot'].includes(W2.side)
 
 function join() {
@@ -183,15 +185,39 @@ function join() {
   f.addEventListener('compositionend', () => { ime = false; f.oninput() })
   f.onpaste = e => { e.preventDefault(); const v = e.clipboardData.getData('text/plain'); if (v) put({ k: 'text', text: v }) }
 }
+let inside1 = false, woken = ''
+/** A tab from before has no page yet: it gets one. */
+const go1 = id => { if (woken === id) return; woken = id; post('www', { do: 'wake', id }).catch(() => { }).finally(() => setTimeout(() => { woken = '' }, 3000)) }
+const plain = (key, more) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, code: key === '`' ? 'Backquote' : key.length === 1 ? 'Key' + key.toUpperCase() : key, bubbles: true, cancelable: true, ...more }))
+hearPage({
+  move(p) { clearTimeout(near); clearTimeout(away); if (W2.over && !inside(W2.over.at, p)) drop(); if (!W2.over) near = setTimeout(() => look(p), 110); if (aims()) shutCard(); else rest(p, askWord) },
+  out() { clearTimeout(near); leave(); away = setTimeout(drop, 350) },
+  press() { shutCard(); drop() },
+  marked(p) { if (!aims()) setTimeout(() => lookup(p, true, askWord), 140) },
+  key({ ctrl, shift, key }) {
+    const z = ctrl && { '=': 'in', '-': 'out', 0: 'as' }[key]
+    if (z) { larger(z); return toPage() }
+    if (ctrl && key === 'l') return document.getElementById('wbat')?.select()
+    plain(key, { ctrlKey: ctrl, shiftKey: shift })
+  },
+})
 /** Called after every drawing: joins the picture to the tab you are at, or lets go. */
 export function webAt(id) {
   const b = document.getElementById('wbox'), t = one(id)
   const field = document.getElementById('wbat')
   if (field && t && document.activeElement !== field) { const v = t.url === 'about:blank' ? '' : bare(t.url); if (field.value !== v) field.value = v }
-  if (!id || !b || !t || t.url === 'about:blank') { if (on) { cut(); es?.close(); es = null; on = ''; el = null; box = null; seen.disconnect() } if (field && t && !field.told) { field.told = true; field.focus() } return }
-  if (on === id && box === b) return
+  const mine = real(t)
+  if (!id || !b || !t || t.url === 'about:blank') { place(null); if (on) { cut(); es?.close(); es = null; on = ''; el = null; box = null; seen.disconnect() } if (field && t && !field.told) { field.told = true; field.focus() } return }
+  if (t.who || !mine) place(null)
+  if (mine) {
+    place(b, t.target); if (!t.target) go1(id)
+    if (on === id && box === b && inside1) return
+  } else if (on === id && box === b && !inside1) return
+  if (!t.who && !mine) { hold1(); if (coming()) return }            // the window takes the pages: a moment later they are real ones
   if (on !== id) { shutCard(); W2.found = null; W2.pick = null; W2.over = null; line = []; if (W2.side === 'clip') W2.side = '' }
-  on = id; box = b; join()
+  on = id; box = b; inside1 = mine
+  if (mine) { cut(); es?.close(); es = null; el = null; seen.disconnect(); b.replaceChildren(); if (document.activeElement?.id !== 'wbat') toPage(); return }
+  join()
   if (t.who) { show(id); seen.disconnect(); if (b.closest('.wide')) seen.observe(b); return }
   post('www', { do: 'size', id, ...shape() }).catch(() => { }).then(() => { if (on === id && box === b) show(id) })
   seen.disconnect(); seen.observe(b)
@@ -200,6 +226,7 @@ export function webAt(id) {
 
 export async function openWeb(url = '') {
   if (!S.www) return window.open(url || 'about:blank', '_blank', 'noopener,noreferrer')
+  await hold1()
   const old = url && S.www.tabs.find(t => !t.who && t.url === url || t.url === url + '/')
   if (old) { location.hash = '#/web/' + old.id; return }
   const m = document.getElementById('main')
@@ -222,7 +249,8 @@ export function web(id) {
   const t = one(id)
   if (!t) return h`<div class="wb0 wb-none"><p>This tab is closed.</p><button class="vo6" data-act="webnew">${icon('globe')}Open a page</button></div>`
   if (t.who) return h`<div class="wb0 wbfull" data-k="webw${id}">${watch(t, true)}</div>`
-  const blank = t.url === 'about:blank'
+  if (elsewhere(t)) return h`<div class="wb0 wb-none"><p>This page is open in the ANTOPIA window.</p></div>`
+  const blank = t.url === 'about:blank', mine = real(t)
   if (blank) return h`<div class="wb0" data-k="web${id}"><div class="wb-start"><canvas class="vo7" data-own data-k="sgweb" data-kind="web" aria-hidden="true"></canvas><span class="wb2" data-own data-k="at0"><input type="text" id="wbat" data-web placeholder="Search or type an address" aria-label="Address" autocomplete="off" spellcheck="false"></span></div></div>`
   return h`<div class="wb0" data-k="webp${id}"><header class="wb1"><button class="tool" data-act="webdo" data-v="back" aria-label="Back" title="Back" ${t.back ? '' : 'disabled'}>${icon('left')}</button><button class="tool" data-act="webdo" data-v="fwd" aria-label="Forward" title="Forward" ${t.fwd ? '' : 'disabled'}>${icon('right')}</button>${t.busy ? h`<button class="tool" data-act="webdo" data-v="stop" data-k="st" aria-label="Stop" title="Stop">${icon('x')}</button>` : h`<button class="tool" data-act="webdo" data-v="again" data-k="ag" aria-label="Load again" title="Load again">${icon('again1')}</button>`}
       <span class="wb2" data-own data-k="at"><input type="text" id="wbat" data-web placeholder="Search or type an address" aria-label="Address" autocomplete="off" spellcheck="false"><button class="tool" data-act="webout" aria-label="Open in your own browser" title="Open in your own browser">${icon('out')}</button></span>
@@ -230,8 +258,8 @@ export function web(id) {
     <div class="wb3 ${DEV.on.has(id) ? DEV.right ? 'dvr' : 'dvd' : ''}"><div class="wb4"><div class="wbox" id="wbox" data-own data-k="box${id}"></div><textarea id="wbkeys" data-own data-k="keys" aria-label="Type into the page" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
       ${W2.over && !aims() ? over1(W2.over) : ''}
       ${!aims() && !W2.over ? card(box?.clientWidth || 1000, box?.clientHeight || 700) : ''}
-      ${W2.pick ? h`<div class="wb-pick" data-k="pick" role="listbox" style="left:${Math.round(W2.pick.x)}px;top:${Math.round(W2.pick.y + W2.pick.h + 2)}px;min-width:${Math.round(W2.pick.w)}px">${W2.pick.all.map((o, i, l) => h`${o.g && o.g !== l[i - 1]?.g ? h`<small>${o.g}</small>` : ''}<button data-act="webpick" data-i="${o.i}" role="option" aria-selected="${o.i === W2.pick.on}" ${o.off ? 'disabled' : ''}>${o.t || ' '}</button>`)}</div>` : ''}
-      ${t.ask ? h`<div class="wb-ask" data-k="ask" role="alertdialog"><p>${t.ask.kind === 'beforeunload' ? 'Leave this page? What you typed may be lost.' : t.ask.text}</p>${t.ask.kind === 'prompt' ? h`<input type="text" id="wbsay" value="${t.ask.say}">` : ''}<div class="row">${t.ask.kind === 'alert' ? '' : h`<button class="btn quiet" data-act="webanswer">Cancel</button>`}<button class="btn go" data-act="webanswer" data-v="1">${t.ask.kind === 'beforeunload' ? 'Leave' : 'OK'}</button></div></div>` : ''}</div>
+      ${W2.pick && !mine ? h`<div class="wb-pick" data-k="pick" role="listbox" style="left:${Math.round(W2.pick.x)}px;top:${Math.round(W2.pick.y + W2.pick.h + 2)}px;min-width:${Math.round(W2.pick.w)}px">${W2.pick.all.map((o, i, l) => h`${o.g && o.g !== l[i - 1]?.g ? h`<small>${o.g}</small>` : ''}<button data-act="webpick" data-i="${o.i}" role="option" aria-selected="${o.i === W2.pick.on}" ${o.off ? 'disabled' : ''}>${o.t || ' '}</button>`)}</div>` : ''}
+      ${t.ask && !mine ? h`<div class="wb-ask" data-k="ask" role="alertdialog"><p>${t.ask.kind === 'beforeunload' ? 'Leave this page? What you typed may be lost.' : t.ask.text}</p>${t.ask.kind === 'prompt' ? h`<input type="text" id="wbsay" value="${t.ask.say}">` : ''}<div class="row">${t.ask.kind === 'alert' ? '' : h`<button class="btn quiet" data-act="webanswer">Cancel</button>`}<button class="btn go" data-act="webanswer" data-v="1">${t.ask.kind === 'beforeunload' ? 'Leave' : 'OK'}</button></div></div>` : ''}</div>
       ${W2.side ? h`<aside class="wb5" data-k="side">${W2.side === 'clip' ? clip(t) : W2.side === 'words' ? words(t) : W2.side === 'apart' ? apart(t) : W2.side === 'spot' ? spot(t) : W2.found ? found(t) : plugs(t)}<button class="tool wb5x" data-act="webside" data-v="" data-k="x" aria-label="Close" title="Close">${icon('x')}</button></aside>` : ''}${DEV.on.has(id) ? behind(t) : ''}</div></div>`
 }
 /** The browser an agent works in: what it sees, where it points, and the button that makes it yours for a while. */
@@ -323,7 +351,7 @@ export const WEBACT = {
   },
   webtick(e, d) { const i = +d.i; W2.picks.has(i) ? W2.picks.delete(i) : W2.picks.add(i); changed() },
   weball() { const n = W2.found.items.length; W2.picks = new Set(W2.picks.size === n ? [] : W2.found.items.keys()); changed() },
-  webover(e, d) { keep(W2.over, +d.i); W2.open = false; changed(); keys()?.focus({ preventScroll: true }) },
+  webover(e, d) { keep(W2.over, +d.i); W2.open = false; changed(); typeThere() },
   weboverall() { W2.open = !W2.open; changed() },
   async websave() { const l = W2.found.items.filter((_, i) => W2.picks.has(i)).map(x => best(x, W2.size[x.url])); if (await go({ do: 'save', items: l })) { W2.side = ''; W2.found = null; W2.picks = new Set(); changed() } },
   webwide(e, d) { W2.wide = W2.wide === d.id ? '' : d.id; changed() },
@@ -357,7 +385,7 @@ export const WEBACT = {
 }
 document.addEventListener('keydown', e => {
   if (e.target.id === 'wbat') {
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); const id = location.hash.split('/')[2], url = e.target.value; e.target.blur(); post('www', { do: 'go', id, url, ...shape() }).catch(x => toast(x.message, true)).then(() => keys()?.focus({ preventScroll: true })) }
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); const id = location.hash.split('/')[2], url = e.target.value; e.target.blur(); post('www', { do: 'go', id, url, ...shape() }).catch(x => toast(x.message, true)).then(typeThere) }
     if (e.key === 'Escape') { e.target.blur(); changed() }
   } else if (e.key === 'Escape' && W2.pick) { W2.pick = null; changed() }
 }, true)

@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
 import { genus } from './genus.js?v=1caa7d0ad0'
-import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=d3e30099f3'
-import { ant } from './ant.js?v=211607d159'
+import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=6fda234961'
+import { ant } from './ant.js?v=e9897e9224'
 export { now }
 
 export const S = {
@@ -13,13 +13,20 @@ export const S = {
 export const taps = new Set()
 let redraw = () => {}
 export const onChange = f => { redraw = f }
-let queued = false
+let queued = 0, drawn = 0, took = 0, acted = -1e4
+// What you do yourself shows in the next frame. What agents do comes many times a second, and each drawing keeps your
+// clicks waiting: so those are gathered, the longer the drawing takes the more.
+const act = () => { acted = performance.now(); if (queued > 1) { clearTimeout(queued - 1); soon() } }
+for (const k of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'hashchange', 'drop']) addEventListener(k, act, { capture: true, passive: true })
+addEventListener('pointermove', e => { if (e.buttons) acted = performance.now() }, { capture: true, passive: true })
+const run = () => { queued = 0; const t = performance.now(); try { redraw() } finally { drawn = performance.now(); took = took * .6 + (drawn - t) * .4 } }
+const soon = () => { queued = 1; requestAnimationFrame(run) }
 export function changed() {
   if (queued) return
-  queued = true
   // A hidden tab gets no animation frames; it still has to keep its title right.
-  const run = () => { queued = false; redraw() }
-  document.hidden ? setTimeout(run, 200) : requestAnimationFrame(run)
+  if (document.hidden) { queued = 1; return setTimeout(run, 200) }
+  const t = performance.now(), wait = t - acted < 500 ? 0 : drawn + Math.min(400, Math.max(80, took * 8)) - t
+  wait > 8 ? queued = setTimeout(soon, wait) + 1 : soon()
 }
 
 const later = {}
@@ -121,7 +128,7 @@ export async function connect() {
     if (!S.lost) { S.lost = true; changed() }
     // The browser waits longer and longer between its own tries. One look a second finds the program as soon as it is back.
     es.close(); clearInterval(look1)
-    look1 = setInterval(() => fetch('/lost.js?v=fa4bf9e163', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
+    look1 = setInterval(() => fetch('/lost.js', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
   }
 }
 
@@ -174,7 +181,9 @@ export const midnight = () => new Date().setHours(0, 0, 0, 0) / 1000
 /** A model's code as a name: gpt-6.2-sol is GPT-6.2 Sol. */
 export const modelName = m => m.replace(/\[.*$/, '').replace(/^gpt-([\d.]+)-?/i, 'GPT-$1 ').replace(/^deepseek-/i, 'DeepSeek ').replace(/^claude-/, '').replace(/^([a-z]+)-(\d+)-(\d+)$/, '$1 $2.$3').replace(/-/g, ' ').replace(/(^| )([a-z])/g, (_, a, b) => a + b.toUpperCase()).trim()
 export const usual = id => S.settings.usual?.[id] || ''
-export const models = (a, sel) => [['', usual(a.id) ? modelName(usual(a.id)) : 'Default model'], ...a.models.filter(m => m !== usual(a.id)).map(m => [m, modelName(m)])].map(([v, n]) => h`<option value="${v}" ${v === (sel === usual(a.id) ? '' : sel) ? 'selected' : ''}>${n}</option>`)
+/** The models of a platform, the usual one first; that one has no value of its own. */
+export const choices = a => [['', usual(a.id) ? modelName(usual(a.id)) : 'Default model'], ...a.models.filter(m => m !== usual(a.id)).map(m => [m, modelName(m)])]
+export const models = (a, sel) => choices(a).map(([v, n]) => h`<option value="${v}" ${v === (sel === usual(a.id) ? '' : sel) ? 'selected' : ''}>${n}</option>`)
 export const agent = id => S.agents.find(a => a.id === id) || { id, name: id === 'demo' ? 'Practice agent' : id, state: 'missing', models: [] }
 export const usable = a => a.state === 'ready' || a.state === 'installed'
 export const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
@@ -203,6 +212,7 @@ export const STATE = {
   failed: 'Failed', stopped: 'Stopped', merged: 'Merged', over: 'Finished', discarded: 'Discarded',
 }
 /** The one sign at the right edge of the sidebar: red waits for you, yellow goes on, green is new or done. Nothing to say, no light. */
+/** Three states and no colours: black needs you, grey is finished, a turning ring of points is at work. */
 export const lamp = (c, title) => c ? h`<i class="lamp ${c}" role="img" aria-label="${title}" title="${title}"></i>` : ''
 export function taskLamp(t) {
   const st = t.pending.length ? 'waiting' : t.state
@@ -211,7 +221,8 @@ export function taskLamp(t) {
 /** The state of a task in one small flat sign; the same everywhere a row ends with it. */
 export function sign(t) {
   const st = t.pending.length ? 'waiting' : t.state, w = { waiting: 'Waits for your answer', running: 'Working', review: 'Finished, ready for you', failed: 'Failed', stopped: 'Paused', queued: 'Starts later', merged: 'Merged', discarded: 'Discarded' }[st]
-  const p = { waiting: '<circle cx="8" cy="8" r="6.250"/><path d="M8 4.900v3.700M8 10.900v.1"/>', running: '<circle class="t" cx="8" cy="8" r="6.250"/><path class="s" d="M8 1.750a6.250 6.250 0 0 1 6.250 6.250"/>', review: '<circle cx="8" cy="8" r="6.250"/><circle class="f" cx="8" cy="8" r="2.750"/>', failed: '<circle cx="8" cy="8" r="6.250"/><path d="M6 6l4 4M10 6l-4 4"/>', stopped: '<circle cx="8" cy="8" r="6.250"/><path d="M6.500 6v4M9.500 6v4"/>', queued: '<circle cx="8" cy="8" r="6.250" stroke-dasharray="1.900 2.030"/>', merged: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8.200l1.800 1.700 3.200-3.600"/>', discarded: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8h5"/>' }[st]
+  if (/^(waiting|running|review|failed)$/.test(st)) return taskLamp(t)
+  const p = { stopped: '<circle cx="8" cy="8" r="6.250"/><path d="M6.500 6v4M9.500 6v4"/>', queued: '<circle cx="8" cy="8" r="6.250" stroke-dasharray="1.900 2.030"/>', merged: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8.200l1.800 1.700 3.200-3.600"/>', discarded: '<circle cx="8" cy="8" r="6.250"/><path d="M5.500 8h5"/>' }[st]
   return h`<svg class="sg1 ${st}" viewBox="0 0 16 16" role="img" aria-label="${w}" data-tip="${w}">${raw(p)}</svg>`
 }
 export const pill = t => h`<span class="pill"><i class="dot ${t.state}"></i>${t.verifying ? 'Running the check' : t.auto?.step === 'cross' && t.state === 'running' ? 'Being cross-checked' : t.auto?.step === 'merge' && t.state === 'running' ? 'Merging' : t.undone ? 'Merge undone' : STATE[t.state]}</span>`

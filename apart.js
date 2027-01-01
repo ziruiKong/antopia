@@ -1,8 +1,8 @@
 // A part of the open page taken apart: how it moves, what it is made with, how it looks; and handed to an agent to build something of your own from it.
-import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { changed } from './store.js?v=7a4e8536ff'
-import { take } from './attach.js?v=474e263667'
-import { W2 } from './surf.js?v=cafe608f59'
+import { h, icon, post, toast } from './core.js?v=6fda234961'
+import { changed } from './store.js?v=c024a580d3'
+import { take } from './attach.js?v=28fe5e427f'
+import { W2 } from './surf.js?v=77a2484bc6'
 
 const A = { id: '', step: '', d: null }, here = () => location.hash.split('/')[2]
 const ask = b => post('www', { do: 'apart', id: A.id, ...b })

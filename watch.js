@@ -1,7 +1,7 @@
 // Places on web pages that are looked at for you: point at one in the browser, say when you want to hear of it, and see what it did since.
-import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=7a4e8536ff'
-import { soon } from './clock.js?v=2424c08d7e'
+import { h, icon, post, toast } from './core.js?v=6fda234961'
+import { S, changed, taps } from './store.js?v=c024a580d3'
+import { soon } from './clock.js?v=4af52d7cbc'
 
 const X = { id: '', step: '', got: null, when: 'change', want: '', every: 'hour', busy: false }
 const here = () => location.hash.split('/')[2], tab = () => S.www?.tabs.find(t => t.id === X.id)

@@ -1,13 +1,12 @@
-// How a turn went, as it goes: its own words, and between them one line for each stretch of small steps, the pictures it
-// looked at, a command that took long on a line of its own. What is under way is laid open; the rest opens on a press.
-import { dur, grew, h, icon, md, now } from './core.js?v=d3e30099f3'
-import { S } from './store.js?v=7a4e8536ff'
-import { edited } from './floor.js?v=36204d1812'
-import { ownWords } from './run.js?v=b53c9fe9a4'
-import { peek } from './peek.js?v=30b24812bd'
-import { GONE } from './made.js?v=95cfc16605'
+// How a turn went, as it goes: a line with a point for every step, its own words and the pictures it looked at between them.
+// What is under way is laid open; the rest opens on a press.
+import { dur, grew, h, icon, md, now } from './core.js?v=6fda234961'
+import { S } from './store.js?v=c024a580d3'
+import { edited } from './floor.js?v=26fc3bcfb9'
+import { ownWords } from './run.js?v=57f092d57e'
+import { peek } from './peek.js?v=1f68b28fc8'
+import { GONE, SHAPE } from './made.js?v=08ff67bd97'
 
-const WHO = { help: 'swarm', team: 'chat', you: 'ask', brief: 'file', note: 'star', desk: 'eye' }
 const LONG = 20, PIC = /\.(png|jpe?g|gif|webp|svg)$/i
 const base = p => String(p || '').split(/[\\/]/).at(-1), uniq = l => [...new Set(l)], n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const files = (verb, l) => { const f = uniq(l.map(s => s.label)); return f.length > 2 ? `${verb} ${n1(f.length, 'file')}` : f.length ? `${verb} ${uniq(f.map(base)).join(' and ')}` : '' }
@@ -23,29 +22,34 @@ function words(l) {
   return s[0].toUpperCase() + s.slice(1)
 }
 /** Pictures it looked at or made on the way. */
-const seen = (t, l) => [...new Map(l.flatMap(g => g.l).filter(s => s.name === 'Read' && s.t1 && s.ok !== false && (s.pic || PIC.test(s.label) && !GONE.has(t.id + s.label))).map(s => [s.pic?.id || s.label, s])).values()].slice(-6)
-/** Every part of the turn in its order: words, stretches of small steps, long ones and what others did. */
-export function parts(ss) {
+const seen = (t, l) => [...new Map(l.flatMap(g => g.l).filter(s => s.name === 'Read' && s.t1 && s.ok !== false && (s.pic || PIC.test(s.label)) && !GONE.has(t.id + s.label)).map(s => [s.pic?.id || s.label, s])).values()].slice(-6)
+/** One step for every file changed and every command run; what was read in one go stays one. */
+function single(g) {
+  const by = new Map(); for (const s of g.l) { const k = g.k === 'run' ? s.id : g.k === 'edit' ? s.label : ''; by.set(k, [...by.get(k) || [], s]) }
+  const all = [...by.values()]
+  return all.length < 2 ? [g] : all.map((l, i) => { const e = l.map(s => s.t1), t1 = e.some(t => t == null) ? null : Math.max(...e); return { ...g, l, id: l[0].id, t0: l[0].t0, t1, bad: l.at(-1).ok === false, on: t1 == null || g.on && i === all.length - 1 } })
+}
+/** Every part of the turn in its order: words and steps. */
+function parts(ss) {
   const out = []
   for (const g of ss) {
     if (g.words) out.push({ k: 'say', id: 'w' + g.words.id, s: g.words })
     if (g.k === 'say') { out.push({ k: 'say', id: g.id, s: g.l[0] }); continue }
-    const long = (g.k === 'run' || g.k === 'test') && g.l.length === 1 && took(g) >= LONG, one = ALONE.has(g.k) || long, last = out.at(-1)
-    if (!one && last?.k === 'all') last.l.push(g)
-    else out.push({ k: one ? long ? 'long' : 'one' : 'all', id: g.id, l: [g] })
+    for (const x of single(g)) out.push({ k: ALONE.has(g.k) ? 'one' : (g.k === 'run' || g.k === 'test') && x.l.length === 1 && took(x) >= LONG ? 'long' : 'all', id: x.id, l: [x] })
   }
   return out
 }
+const MOST = 12
+const line1 = g => g.l[0].why || String(g.l[0].label || '').split('\n')[0] || 'Ran a command'
 export function course(t, ss, inner, busy) {
-  const l = parts(ss)
-  return h`<div class="cz0">${l.map((p, i) => {
+  const every = parts(ss), more = 'cm' + t.id + (every[0]?.id || ''), early = S.wide[more] || every.length < MOST + 3 ? 0 : every.length - MOST, l = every.slice(early)
+  return h`<div class="cz0">${early ? h`<div class="cz8" data-k="more"><button data-act="wide" data-id="${more}">${n1(early, 'earlier step')}</button></div>` : ''}${l.map((p, i) => {
     if (p.k === 'say') return h`<div class="cz1 md" data-k="${p.id}">${md(ownWords(p.s.text))}</div>`
-    const g = p.l.at(-1), on = busy && g.on, id = 'cz' + t.id + p.id, open = S.wide[id], bad = p.l.some(x => x.bad) && g.bad, el = p.l.reduce((a, x) => a + took(x), 0)
+    const g = p.l.at(-1), on = busy && g.on && g.t1 == null, id = 'cz' + t.id + p.id, open = S.wide[id], bad = p.l.some(x => x.bad) && g.bad, el = p.l.reduce((a, x) => a + took(x), 0)
     const ed = p.l.filter(x => x.k === 'edit').flatMap(x => x.l).filter(s => s.ok !== false).flatMap(s => edited(s.input)), add = ed.filter(r => r[0] === 'a').length, del = ed.filter(r => r[0] === 'd').length, pics = seen(t, p.l)
-    const sign = on ? h`<i class="spin"></i>` : icon(p.k === 'one' ? WHO[g.k] || 'check' : p.k === 'long' ? bad ? 'x' : 'check' : bad ? 'x' : { look: 'search', edit: 'pen', test: 'check', run: 'terminal', web: 'globe', page: 'globe', draw: 'image' }[p.l.at(-1).k] || 'plug')
-    const name = p.k === 'one' ? h`<span class="cut">${g.title}${g.said && g.said !== g.title ? h`<small>${g.said}</small>` : ''}</span>` : p.k === 'long' ? h`<span class="cut" title="${g.l[0].label}">${g.said || g.l[0].why || g.l[0].label.split('\n')[0]}</span>` : h`<span class="cut">${words(p.l)}</span>${add + del ? grew(add, del) : ''}`
-    return h`<div class="cz3 ${on ? 'on' : ''} ${bad ? 'bad' : ''} ${p.k === 'long' ? 'long' : ''}" data-k="${p.id}"><button data-act="wide" data-id="${id}" aria-expanded="${!!open}">${sign}${name}${icon('right')}<span class="num cz4">${p.k === 'long' && !on ? `${bad ? 'Failed' : 'Done'} · ${dur(el)}` : el >= 1 ? dur(el) : ''}</span></button>
-      ${pics.length ? h`<div class="cz5" data-k="pics">${pics.map(s => { const at = s.pic ? `/api/upload?id=${s.pic.id}` : `/api/picture?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(s.label)}`; return h`<a href="${at}" target="_blank" data-k="${s.id}" title="${base(s.label)}"><img src="${at}" alt="${base(s.label)}" loading="lazy" data-pic="${t.id + s.label}"></a>` })}</div>` : ''}
+    const name = p.k === 'one' ? h`<span class="cut">${g.title}${g.said && g.said !== g.title ? h`<small>${g.said}</small>` : ''}</span>` : p.k === 'long' ? h`<span class="cut" title="${g.l[0].label}">${line1(g)}</span>` : h`<span class="cut ${g.k === 'run' && !g.l[0].why ? 'mono' : ''}">${g.k === 'run' ? line1(g) : words(p.l)}</span>${add + del ? grew(add, del) : ''}`
+    return h`<div class="cz3 ${on ? 'on' : ''} ${bad ? 'bad' : ''} ${p.k === 'long' ? 'long' : ''}" data-k="${p.id}" ${on ? h`aria-busy="true"` : ''}><button data-act="wide" data-id="${id}" aria-expanded="${!!open}">${name}${icon('right')}<span class="num cz4">${p.k === 'long' && !on ? `${bad ? 'Failed' : 'Done'} · ${dur(el)}` : el >= 1 ? dur(el) : ''}</span></button>
+      ${pics.length ? h`<div class="cz5" data-k="pics">${pics.map(s => { const at = s.pic ? `/api/upload?id=${s.pic.id}` : `/api/picture?id=${encodeURIComponent(t.id)}&path=${encodeURIComponent(s.label)}`; return h`<a href="${at}" target="_blank" data-k="${s.id}" class="${SHAPE.has(t.id + s.label) ? '' : 'yet'}" title="${base(s.label)}"><img src="${at}" alt="" decoding="async" data-pic="${t.id + s.label}"></a>` })}</div>` : ''}
       ${!open && (on || busy && i === l.length - 1 || g.k === 'help') ? peek(t, g, g.in || g.l) : ''}
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? p.l.map(x => inner(x, x.in || x.l)) : ''}</div></div></div>`
   })}</div>`

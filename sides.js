@@ -1,6 +1,6 @@
 // When the columns at the sides fold by themselves: when what you look at would have too little room beside them.
 // A column you open again stays open there; one you put away yourself stays away.
-import { E } from './around.js?v=12a49260c9'
+import { E } from './around.js?v=f3ee50797a'
 
 const SIDE = 256, BESIDE = 326
 const WANT = { web: 1180, tex: 1180, see: 1040, data: 940, note: 940, term: 860, two: 1080, file: 1080 }

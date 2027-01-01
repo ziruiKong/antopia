@@ -1,7 +1,7 @@
 // The timeline of Pheromones: every note at the day it was made, on the trails of its tags. Newest on top. A trail runs
 // as long as its tag kept coming back, so you see what you were at, when it began, and what ran beside it.
-import { h, icon } from './core.js?v=d3e30099f3'
-import { V, noteAt } from './vault.js?v=a7da295bd3'
+import { h, icon } from './core.js?v=6fda234961'
+import { V, noteAt } from './vault.js?v=ee878584e8'
 
 const HUE = ['#257de0', '#f47230', '#00b894', '#6a4ce2', '#ee7fac', '#c98a00', '#008a17', '#ec4647'], DAY = 864e5, LANE = 30, ROW = 30, LEFT = 74
 const T = { only: '', sign: '', more: 1 }
@@ -30,7 +30,7 @@ export function drawTime() {
   const at = t => Math.round((week0(t) - weeks[0].t) / (7 * DAY)); for (const x of show) weeks[at(x.c)]?.l.push(x)
   const most = Math.max(1, ...weeks.map(w => w.l.length)), active = new Set(all.map(x => day0(x.c))).size
   top.innerHTML = `<div class="tl-w">${weeks.map((w, i) => `<button data-w="${w.t}" title="${esc(`Week of ${short(w.t)}: ${w.l.length} ${w.l.length === 1 ? 'note' : 'notes'}`)}" ${w.l.length ? '' : 'data-0'}><span>${w.l.length || ''}</span><i style="height:${w.l.length ? Math.max(3, Math.round(w.l.length / most * 40)) : 1}px;${one ? `background:${one.hue}` : ''};--d:${i * 18}ms"></i><small>${i === n - 1 ? 'Now' : short(w.t)}</small></button>`).join('')}</div>
-    <div class="tl-l"><div class="tl-t">${ls.map(l => { const c = weeks.map(w => w.l.filter(l.has).length), m = Math.max(1, ...c); return `<button data-l="${esc(l.k)}" aria-pressed="${l.k === T.only}" style="--c:${l.hue}"><i></i>${esc(l.w)}<svg width="${n * 2}" height="12" aria-hidden="true">${c.map((v, i) => v ? `<rect x="${i * 2}" y="${12 - Math.max(2, v / m * 12)}" width="1.5" height="${Math.max(2, v / m * 12)}"/>` : '').join('')}</svg></button>` }).join('')}</div><span class="num">${active} days, ${all.reduce((a, x) => a + x.words, 0).toLocaleString('en')} words</span><button data-now>Today</button><label title="Go to a day">${icon('clock')}<input type="date" aria-label="Go to a day"></label></div>`
+    <div class="tl-l"><div class="tl-t">${ls.map(l => { const c = weeks.map(w => w.l.filter(l.has).length), m = Math.max(1, ...c); return `<button data-l="${esc(l.k)}" aria-pressed="${l.k === T.only}" style="--c:${l.hue}"><i></i>${esc(l.w)}<svg width="${n * 2}" height="12" aria-hidden="true">${c.map((v, i) => v ? `<rect x="${i * 2}" y="${12 - Math.max(2, v / m * 12)}" width="1.5" height="${Math.max(2, v / m * 12)}"/>` : '').join('')}</svg></button>` }).join('')}</div><span class="num">${active} ${active === 1 ? 'day' : 'days'}, ${all.reduce((a, x) => a + x.words, 0).toLocaleString('en')} words</span><button data-now>Today</button><label title="Go to a day">${icon('clock')}<input type="date" aria-label="Go to a day"></label></div>`
   // ---- the days below: far apart in time is far apart on the page, up to a limit
   const days = []; for (const x of show) { const d = day0(x.c); if (days.at(-1)?.d === d) days.at(-1).l.push(x); else days.push({ d, l: [x] }) }
   pen.font = '500 14px ' + getComputedStyle(box).fontFamily

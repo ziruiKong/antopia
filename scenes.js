@@ -342,8 +342,8 @@ function start(el) {
   }
   let hole = null, waves = []
   function space() {
-    const r = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), t = document.querySelector('.hb2')?.getBoundingClientRect()
-    hole = b ? [b.left - r.left, (t?.top ?? b.top) - r.top, b.right - r.left, b.bottom - r.top + 46] : null
+    const r = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), low = document.querySelector('.hp0')?.getBoundingClientRect().bottom, t = document.querySelector('.hb2')?.getBoundingClientRect()
+    hole = b ? [b.left - r.left, (t?.top ?? b.top) - r.top, b.right - r.left, (low || b.bottom + 16) - r.top + 30] : null
     waves = waves.filter(z => performance.now() - z < 1500)
   }
   if (home) document.addEventListener('input', e => { if (e.target.id === 'newtext' && performance.now() - (waves.at(-1) || 0) > 170) waves.push(performance.now()) })
@@ -422,8 +422,8 @@ function backdrop(el, card) {
   const work = (q, to) => { if (to > q.done) { slice(q, q.done, to); q.done = to } }
   const begin = now => { keys = [key(now - GAP), key(now), key(now + GAP)]; work(keys[0], 1); work(keys[1], 1); card.put(0, keys[0].D); card.put(1, keys[1].D) }
   function place() {
-    const box = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), up = document.querySelector('.hb2')?.getBoundingClientRect()
-    hole = b ? [b.left - box.left, (up?.top ?? b.top) - box.top, b.right - box.left, b.bottom - box.top + 46] : null
+    const box = el.getBoundingClientRect(), b = document.querySelector('#newbox,.hole')?.getBoundingClientRect(), low = document.querySelector('.hp0')?.getBoundingClientRect().bottom, up = document.querySelector('.hb2')?.getBoundingClientRect()
+    hole = b ? [b.left - box.left, (up?.top ?? b.top) - box.top, b.right - box.left, (low || b.bottom + 16) - box.top + 30] : null
   }
   function size(now) {
     W = el.clientWidth; H = el.clientHeight; ratio = devicePixelRatio || 1; step = W > 700 ? 6 : 5; w = max(8, floor(W / step)); h = max(8, floor(H / step))

@@ -1,6 +1,6 @@
 // Files of this computer become notes: chosen from its folders, or dropped on the page. bring.py reads them.
-import { TOKEN, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { changed, taps } from './store.js?v=7a4e8536ff'
+import { TOKEN, h, icon, many, post, toast } from './core.js?v=6fda234961'
+import { changed, taps } from './store.js?v=c024a580d3'
 
 export const B = { on: false, d: null, q: '', sel: new Map(), last: '', run: null, end: null, bad: false, over: false, open: () => { }, seen: () => { } }
 const $ = id => document.getElementById(id), ask = b => post('vault', b), say = e => toast(e.message, true)

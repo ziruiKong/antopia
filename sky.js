@@ -1,6 +1,6 @@
 // Everything there is as one sky of points, in depth: what many things hang on is a globe of dots, everything else a star near it.
 // Trails lead from one to another, and something is always on its way along them.
-const TONE = ['#d9552f', '#4766d6', '#23936c', '#b07d1e', '#8659c4', '#c2447f', '#2b8aa8', '#8a8f98']
+const TONE = ['#d8321f']
 const still = matchMedia('(prefers-reduced-motion:reduce)')
 /** Points spread evenly over a globe. */
 const globes = new Map()
@@ -98,7 +98,7 @@ export function sky(el, key, data, on) {
       g.fillStyle = warm ? TONE[0] : ink; g.globalAlpha = (lit ? warm ? .6 : runs ? .34 : .16 : .05) * vis
       for (let i = 1; i < n; i++) { const [x, y] = on(i / n); g.fillRect(x - thick / 2, y - thick / 2, thick, thick) }
       if (!runs || !lit || still.matches) return
-      const head = (l.at + t / 1000 * l.pace) % 1; g.fillStyle = b.hue || TONE[b.tone ?? 7] || ink
+      const head = (l.at + t / 1000 * l.pace) % 1; g.fillStyle = ink
       for (let i = 0; i < 7; i++) { const q = head - i * 6 / d; if (q < 0) break; const [x, y] = on(q), s = 3 - i * .3; g.globalAlpha = (.4 + .55 * z) * (1 - i / 7.5) * vis; g.fillRect(x - s / 2, y - s / 2, s, s) }
     }
     const at = hot || N.nodes.find(n => n.on)
@@ -107,7 +107,7 @@ export function sky(el, key, data, on) {
     // far ones first
     const l = [...N.nodes].sort((a, b) => b.sz - a.sz)
     for (const n of l) {
-      const tone = n.hue || (n.tone == null ? ink : TONE[n.tone % 8]), a = (n.lit ? 1 : .16) * n.vis, r = n.r * n.u * (.3 + .7 * n.vis) * n.p * (n.hub ? 1 : .86)
+      const tone = n.on ? TONE[0] : ink, a = (n.lit ? 1 : .16) * n.vis, r = n.r * n.u * (.3 + .7 * n.vis) * n.p * (n.hub ? 1 : .86)
       if (n.vis < .02) continue
       g.fillStyle = tone
       if (n.hub) {

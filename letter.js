@@ -1,6 +1,6 @@
 // A mail the assistant wrote, in the conversation: to be read, changed, and sent or put into your drafts when you say so.
-import { h, icon, toast } from './core.js?v=d3e30099f3'
-import { S, changed } from './store.js?v=7a4e8536ff'
+import { h, icon, toast } from './core.js?v=6fda234961'
+import { S, changed } from './store.js?v=c024a580d3'
 
 const own = {}            // what you typed and is not saved yet
 let sure = ''            // the mail you are being asked about

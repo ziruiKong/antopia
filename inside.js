@@ -1,6 +1,6 @@
 // The browser's own developer tools, under or beside a page of the built-in browser. inside.py gives them out.
-import { h, post, toast } from './core.js?v=d3e30099f3'
-import { changed } from './store.js?v=7a4e8536ff'
+import { h, post, toast } from './core.js?v=6fda234961'
+import { changed } from './store.js?v=c024a580d3'
 
 export const HERE = ['localhost', '127.0.0.1'].includes(location.hostname)
 export const D = { on: new Map(), right: localStorage.devdock === 'right' }

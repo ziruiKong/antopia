@@ -11,6 +11,7 @@ const B = document.body, view = () => new DOMMatrix(getComputedStyle(B).transfor
 const mid = (e, x = .5, y = .5) => { const r = e.getBoundingClientRect(), m = view(); return [(r.left + r.width * x - m.e) / m.a, (r.top + r.height * y - m.f) / m.a] }
 /** The picture goes near: to a part of the page, `k` times as large. Without a part it goes back to the whole. */
 function near(e, k = 1.6, ms = 1100, x = .5, y = .5) {
+  parent.postMessage({ near: !!e }, '*')
   const W = innerWidth, H = innerHeight, [a, b] = e ? mid(e, x, y) : [0, 0], z = e ? k : 1, was = view().toString()
   const to = `matrix(${z}, 0, 0, ${z}, ${held(W / 2 - a * z, W - W * z)}, ${held(H / 2 - b * z, H - H * z)})`
   B.style.transformOrigin = '0 0'; B.style.transform = to; const t = B.animate([{ transform: was }, { transform: to }], { duration: ms, easing: 'cubic-bezier(.6,0,.2,1)' })
@@ -68,9 +69,10 @@ const PLAY = {
     await press(act('tab', 'Review')); await nap(1500); await press(act('merge')); await nap(900); near(one('[data-act=beside]'), 1.5, 1200, .5, 6); await nap(1900); near(null, 1, 900); await nap(600)
   }],
   // The whole run again in a few seconds, who handed what to whom, and where the work went.
-  replay: [18, async () => {
+  replay: [20.5, async () => {
     await nap(600); await press(act('rpplay')); near(one('.work2'), 1.3, 1500, .5, .3); await nap(6000); near(null, 1, 900)
-    await press(act('view', 'Handoffs')); await nap(2300); await press(act('view', 'Flow')); await nap(600); near(one('.work2'), 1.3, 1300, .5, .42); await nap(2600); near(null, 1, 900); await nap(700)
+    await press(act('view', 'Handoffs')); await nap(2300); await press(act('view', 'Flow')); await nap(600); near(one('.work2'), 1.3, 1300, .5, .42); await nap(2100); near(null, 1, 900); await nap(300)
+    await press(side('Pheromones')); await nap(3900)
   }],
 }
 export const secs = n => PLAY[n][0]

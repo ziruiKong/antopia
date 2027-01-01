@@ -1,6 +1,6 @@
 // A cover for each skill, printed in points: the pattern and its turn come from the name, the colour from its kind. The same name always gives the same picture.
-import { h } from './core.js?v=d3e30099f3'
-import { KIND, kindOf } from './emblem.js?v=b40d919412'
+import { h } from './core.js?v=6fda234961'
+import { KIND, kindOf } from './emblem.js?v=96ca7635f2'
 
 const seedOf = s => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a ^= a >>> 15; a = Math.imul(a, 2246822507); return (a ^ a >>> 13) >>> 0 }
 const rnd = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
@@ -17,8 +17,8 @@ const MADE = [
   r => { const n = 3 + (r() * 3 | 0), t = r() * 6.28; return (x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x) + t, e = .42 + .3 * Math.cos(a * n); return d < e ? clamp(1.05 - d * .5) : clamp(.42 - (d - e) * 1.3) } },
 ]
 const drawn = new WeakMap()
-function draw(el) {
-  const b = el.getBoundingClientRect(); if (!b.width) return
+function draw([el, b]) {
+  if (!b.width) return
   const k = Math.min(2, devicePixelRatio || 1), key = [el.dataset.cov, el.dataset.c, b.width | 0, b.height | 0, k].join('|'); if (drawn.get(el) === key) return
   drawn.set(el, key); el.width = b.width * k; el.height = b.height * k
   const s = seedOf(el.dataset.cov), r = rnd(s), at = MADE[s % MADE.length](r), gap = b.height < 80 ? 4 : 6.5, nx = Math.round(b.width / gap), ny = Math.round(b.height / gap), g = el.getContext('2d'), dx = b.width / nx, dy = b.height / ny, half = Math.min(b.width, b.height) / 2
@@ -27,7 +27,7 @@ function draw(el) {
   g.fill()
 }
 let on = 0
-/** Prints what is not printed yet, once the page stands. */
-export function covers() { on ||= requestAnimationFrame(() => { on = 0; document.querySelectorAll('canvas[data-cov]').forEach(draw) }) }
+/** Prints what is not printed yet, once the page stands. All are measured first: a canvas that gets its size makes the page lay out anew. */
+export function covers() { on ||= requestAnimationFrame(() => { on = 0; [...document.querySelectorAll('canvas[data-cov]')].map(el => [el, el.getBoundingClientRect()]).forEach(draw) }) }
 addEventListener('resize', covers)
 export const cover = x => { covers(); return h`<canvas class="cov" data-cov="${x.name}" data-c="${KIND[kindOf(x)][1]}" aria-hidden="true"></canvas>` }

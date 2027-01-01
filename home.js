@@ -1,26 +1,26 @@
-import { sign } from './viewsigns.js?v=61e87d570d'
+import { sign } from './viewsigns.js?v=2d27529ac0'
 // The colony: what needs you now, what everyone has been doing, all the work.
-import { tree } from './tree.js?v=10c4b91a64'
-import { activity } from './view.js?v=0a38ddcb64'
-import { parting, showing } from './crew1.js?v=7a5d491805'
-import { projects } from './start.js?v=31237e95e1'
-import { sigil } from './sigil.js?v=9e8d544068'
-import { onto } from './onto.js?v=1bcdf18e5a'
-import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=d3e30099f3'
-import { brief } from './now.js?v=15aaa14731'
-import { floor, states } from './floor.js?v=36204d1812'
-import { recap } from './recap.js?v=ab4892c925'
-import { road } from './road.js?v=eab7dbfbbb'
-import { together } from './share.js?v=c1e51a788a'
-import { graph, sw } from './graph.js?v=867ae239d9'
-import { relay } from './relay.js?v=ddd9b29d06'
-import { replay } from './replay.js?v=bf778c7e79'
-import { scripted } from './skills.js?v=3d9d77b142'
-import { stream } from './stream.js?v=bc31c7474b'
-import { group } from './swarm.js?v=1e4c26db62'
-import { proof, stops, threads, where } from './flow.js?v=2c3c3f4f07'
-import { hint } from './keys.js?v=123a7032a5'
-import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=7a4e8536ff'
+import { tree } from './tree.js?v=89fd85a548'
+import { activity } from './view.js?v=dabe4610b3'
+import { parting, showing } from './crew1.js?v=f804db0865'
+import { projects } from './start.js?v=c224f4dcdf'
+import { sigil } from './sigil.js?v=724d59e705'
+import { onto } from './onto.js?v=c72d01f792'
+import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=6fda234961'
+import { brief } from './now.js?v=7ed7aec809'
+import { floor, states } from './floor.js?v=26fc3bcfb9'
+import { recap } from './recap.js?v=992a5b4b5c'
+import { road } from './road.js?v=52bfc054e8'
+import { together } from './share.js?v=3e43eeb60b'
+import { graph, sw } from './graph.js?v=5ba596ab37'
+import { relay } from './relay.js?v=ea984dbcdd'
+import { replay } from './replay.js?v=a46f382121'
+import { scripted } from './skills.js?v=8388e1888e'
+import { stream } from './stream.js?v=504a90a87b'
+import { group } from './swarm.js?v=0af112c812'
+import { proof, stops, threads, where } from './flow.js?v=47dcec6f5a'
+import { hint } from './keys.js?v=cc06e13d26'
+import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=c024a580d3'
 
 export function home() {
   const page = pages()
@@ -95,7 +95,7 @@ function figures(tasks) {
 function who() {
   const list = S.agents.filter(a => a.state !== 'missing'), by = thinker('')
   return h`<section class="box" data-k="who"><h2>${tile('plug', '--trev')}Agents<span>${list.filter(usable).length} of ${list.length} ready</span></h2>
-    ${list.map(a => h`<div class="row">${mark(a.id, !usable(a))}<span>${a.name}</span><span class="pill small push ${usable(a) ? 'work' : 'you'}"><i class="dot ${usable(a) ? 'running' : 'waiting'}"></i>${usable(a) ? a.state === 'ready' ? 'Ready' : 'Found' : 'Signed out'}</span></div>`)}
+    ${list.map(a => h`<div class="row">${mark(a.id, !usable(a))}<span>${a.name}</span><span class="pill small push ${usable(a) ? 'work' : 'you'}"><i class="dot ${usable(a) ? 'review' : 'waiting'}"></i>${usable(a) ? a.state === 'ready' ? 'Ready' : 'Found' : 'Signed out'}</span></div>`)}
     <div class="row small"><span class="mute">Plans the work</span><span class="push">${by ? agent(by).name : 'Nobody yet'}</span></div><a class="link small" href="#/agents">All agents</a></section>`
 }
 /** What is changed but not in your project yet. */

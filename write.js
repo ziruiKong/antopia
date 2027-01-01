@@ -1,10 +1,10 @@
 // The agents at work in a file: each has a cursor of its own on the lines it touches. What it replaces is struck
 // out, what it writes appears letter by letter. For a finished file the same can be played again.
-import { h, icon } from './core.js?v=d3e30099f3'
-import { S, all, changed, plat } from './store.js?v=7a4e8536ff'
-import { arrow, spent } from './herd.js?v=edaae326d7'
-import { tint } from './ant.js?v=211607d159'
-import { brief } from './now.js?v=15aaa14731'
+import { h, icon } from './core.js?v=6fda234961'
+import { S, all, changed, plat } from './store.js?v=c024a580d3'
+import { arrow, spent } from './herd.js?v=d4eb28ed46'
+import { tint } from './ant.js?v=e9897e9224'
+import { brief } from './now.js?v=7ed7aec809'
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 export const P1 = { on: '', stop: null }

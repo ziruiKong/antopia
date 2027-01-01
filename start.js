@@ -1,20 +1,20 @@
 // A new conversation, started from the sidebar: pick who, say what, go.
-import { mic } from './mic.js?v=63fac6c25a'
-import { picked } from './skills.js?v=3d9d77b142'
-import { plus } from './compose.js?v=110f77c218'
-import { FOLD } from './sigil.js?v=9e8d544068'
-import { reach } from './apps.js?v=d61e9c5720'
-import { clip, tray } from './attach.js?v=474e263667'
-import { ago, h, icon, many, md, names, toEnd, way } from './core.js?v=d3e30099f3'
-import { S, all, mark, models, usable } from './store.js?v=7a4e8536ff'
-import { botsNow } from './bots.js?v=ef6f660408'
-import { P, WHY, chosen, needs } from './plan.js?v=5ab783fd9b'
-import { sigil } from './sigil.js?v=9e8d544068'
-import { tools } from './compose.js?v=110f77c218'
-import { autopilot } from './auto.js?v=ea313b05b1'
-import { machineAgent, machineHost } from './machines.js?v=07527b0ca0'
-import { cloudPicker, cloudPlace } from './cloud.js?v=20bea1a5ab'
-import { T1, planned, when } from './clock.js?v=2424c08d7e'
+import { mic } from './mic.js?v=0bb75ac62a'
+import { picked } from './skills.js?v=8388e1888e'
+import { plus } from './compose.js?v=716a5b4080'
+import { FOLD } from './sigil.js?v=724d59e705'
+import { reach } from './apps.js?v=1a4354f44b'
+import { clip, tray } from './attach.js?v=28fe5e427f'
+import { ago, h, icon, many, md, names, toEnd, way } from './core.js?v=6fda234961'
+import { S, all, choices as models, mark, usable, usual } from './store.js?v=c024a580d3'
+import { botsNow } from './bots.js?v=fe203c820c'
+import { P, WHY, chosen, needs } from './plan.js?v=8569920495'
+import { sigil } from './sigil.js?v=724d59e705'
+import { tools } from './compose.js?v=716a5b4080'
+import { autopilot } from './auto.js?v=108a217771'
+import { machineAgent, machineHost } from './machines.js?v=6b1c346687'
+import { cloudPicker, cloudPlace } from './cloud.js?v=e17fd5701b'
+import { T1, planned, when } from './clock.js?v=4af52d7cbc'
 
 export const N = { on: false, repo: '', engine: '', model: '', text: '', busy: false, many: false, mate: '', split: false, swarm: false, from: null, mk: null, raw: {} }
 const PLANNERS = ['claude', 'codex', 'deepseek']      // one of them has to divide the work
@@ -61,13 +61,16 @@ export function aim1(x) {
   const own = S.agents.find(a => a.id === x.by); if (own && usable(own)) N.engine = x.by
 }
 export function unaim() { if (N.from?.here) Object.assign(N, { from: null, ...N.kept }) }
+/** Who does it and with which model, in one field: a row for each platform, a square for each of its models. */
+const whoList = (l, a, note, host) => h`<select data-pick="engine" data-grid aria-label="Agent and model">${l.map(x => { const ms = !x.bot && (host ? x.id === a.id && usable(x) : usable(x)) && x.models?.length ? models(x, '') : [['', x.name]], own = x.id === a.id
+  return ms.map(([v, n]) => h`<option value="${x.id}|${v}" ${own && (v === N.model || !v && !ms.some(m => m[0] === N.model)) ? 'selected' : ''} data-logo="${x.id}" data-name="${x.name}" data-note="${note(x)}">${v || usual(x.id) && ms.length > 1 ? n : x.name}</option>`) })}</select>`
 /** The box under an old conversation: the same one, without the choices that are already made. */
 export function goBox(first = '') {
   const a = who(), ok = usable(a), busy = N.busy, mates = S.agents.filter(x => usable(x) && x.id !== a.id)
   if (N.mate && N.mate !== 'all' && !mates.some(x => x.id === N.mate)) N.mate = ''
   const from = N.from?.by
   return h`<div class="compose dock1" data-k="say">${first ? '' : toEnd()}<form class="newbox hb1 dk3" id="newbox"><div class="hbw">${picked('newtext')}${tray('newtext')}<textarea id="newtext" data-files data-in="newtext" data-repo="${N.repo}" rows="1" placeholder="${from ? `Go on with ${a.name}` : `What should ${a.name} do?`}" aria-label="Message">${N.text}</textarea>
-    <div class="hb3">${plus('newtext')}${autopilot(true)}<span class="push row"><label class="sel">${mark(a.id, !ok)}<select data-pick="engine" aria-label="Agent">${S.agents.filter(x => x.state !== 'missing').sort((x, y) => from ? (y.id === from) - (x.id === from) : usable(y) - usable(x)).map(x => h`<option value="${x.id}" ${x.id === a.id ? 'selected' : ''} data-logo="${x.id}" data-note="${!usable(x) ? 'Needs one step' : !from ? '' : x.id === from ? 'Remembers all of this' : 'Takes over, with the whole record'}">${x.name}</option>`)}</select>${icon('down')}</label>${ok && a.models.length ? h`<label class="sel mdl"><select data-pick="model" aria-label="Model">${models(a, N.model)}</select>${icon('down')}</label>` : ''}${mic('newtext')}<button type="button" class="btn go round" data-act="newgo" aria-label="${busy ? 'Starting' : 'Send'}" ${busy || !ok || !N.text.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('send')}</button></span></div></div>
+    <div class="hb3">${plus('newtext')}${autopilot(true)}<span class="push row"><label class="sel">${mark(a.id, !ok)}${whoList(S.agents.filter(x => x.state !== 'missing').sort((x, y) => from ? (y.id === from) - (x.id === from) : usable(y) - usable(x)), a, x => !usable(x) ? 'Needs one step' : !from ? '' : x.id === from ? 'Remembers all of this' : 'Takes over, with the whole record')}${icon('down')}</label>${mic('newtext')}<button type="button" class="btn go round" data-act="newgo" aria-label="${busy ? 'Starting' : 'Send'}" ${busy || !ok || !N.text.trim() ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon('send')}</button></span></div></div>
     <div class="hbt">${first || h`<span class="sel">${FOLD}<span class="cut">${N.from?.name || last(N.repo || '') || 'No folder'}</span></span>`}${mates.length ? h`<label class="sel">${N.mate && N.mate !== 'all' ? mark(N.mate) : icon('swarm')}<select data-pick="mate" aria-label="Who helps"><option value="">On its own</option>${mates.map(x => h`<option value="${x.id}" ${x.id === N.mate ? 'selected' : ''} data-logo="${x.id}" data-note="Takes a part of the work">With ${x.name}</option>`)}${mates.length > 1 ? h`<option value="all" ${N.mate === 'all' ? 'selected' : ''} data-note="Everyone who is ready takes a part">With all of them</option>` : ''}</select>${icon('down')}</label>` : ''}${reach()}</div></form></div>`
 }
 /** The one place where work begins: what to do, where, how, and by whom. */
@@ -80,7 +83,7 @@ export function hero() {
   const no = busy || (N.swarm || N.many ? crewList().length < 2 : !ok || N.split && !planner) || !N.text.trim() && !inTerm() || !N.repo
   const tip = N.swarm || N.many ? crewList().length < 2 ? 'Choose at least two agents.' : '' : !ok ? h`${needs(a)} <button type="button" class="link" data-act="linkfor" data-id="${a.id}">Connect it</button>` : N.split && !planner ? h`${a.name} can't plan yet. Choose ${names(PLANNERS.map(p => S.agents.find(x => x.id === p)?.name).filter(Boolean), 'or')}.` : N.split ? h`<button type="button" class="link" data-act="newown">Write the parts yourself</button>` : N.raw[N.repo] ? 'Git is added when you start. Your files stay as they are.' : info?.dirty ? `Agents won't see ${many(info.dirty, 'file')} that ${info.dirty === 1 ? 'is' : 'are'} not committed.` : P.info && !P.info.ok ? WHY[P.info.why] : ''
   return h`<form class="newbox hb1" id="newbox" aria-label="New chat"><div class="hbw">${N.from ? h`<div class="frm2">${icon(N.from.aside ? 'aside' : 'undo')}<span class="cut">${N.from.aside ? 'Side chat of' : 'Goes on from'} <b>${N.from.title}</b></span>${N.from.aside || a?.id === N.from.by && a.id !== 'deepseek' ? '' : h`<span class="mute">with the whole record</span>`}<button type="button" class="tool push" data-act="unfrom" aria-label="Start afresh instead" title="Start afresh instead">${icon('x')}</button></div>` : ''}${picked('newtext')}${tray('newtext')}<textarea id="newtext" ${N.swarm || N.split ? '' : 'data-files'} data-in="newtext" data-repo="${N.repo}" rows="2" placeholder="${N.swarm ? 'What should they get done together?' : N.many ? 'What should each of them try?' : N.split ? 'What should be true when it is done?' : N.from ? 'What should happen next?' : `What should ${a?.name || 'an agent'} do?`}" aria-label="Message">${N.text}</textarea>
-    <div class="hb3">${inTerm() ? '' : plus('newtext', !(N.swarm || N.split))}${inTerm() ? '' : autopilot(true)}<span class="push row">${N.swarm || N.many ? crewPick(ready) : h`<label class="sel">${mark(a.id, !ok)}<select data-pick="engine" aria-label="Agent">${(host ? S.agents.filter(x => machineAgent(x.id)) : [...N.split ? [] : botsNow(), ...S.agents.filter(x => x.state !== 'missing').sort((x, y) => usable(y) - usable(x))]).map(x => h`<option value="${x.id}" ${x.id === a.id ? 'selected' : ''} data-logo="${x.id}" data-note="${x.bot ? 'Works through several agents at once' : host || usable(x) ? '' : 'Needs one step'}">${x.name}</option>`)}</select>${icon('down')}</label>${ok && a.models.length ? h`<label class="sel mdl"><select data-pick="model" aria-label="Model">${models(a, N.model)}</select>${icon('down')}</label>` : ''}`}${mic('newtext')}<button type="button" class="btn go round" data-act="${N.swarm ? 'newswarm' : N.split ? 'newsplit' : timed() ? 'clockadd' : 'newgo'}" aria-label="${busy ? 'Starting' : timed() ? 'Schedule it' : 'Start'}" ${no ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon(timed() ? 'clock' : 'send')}</button></span></div></div>
+    <div class="hb3">${inTerm() ? '' : plus('newtext', !(N.swarm || N.split))}${inTerm() ? '' : autopilot(true)}<span class="push row">${N.swarm || N.many ? crewPick(ready) : h`<label class="sel">${mark(a.id, !ok)}${whoList((host ? S.agents.filter(x => machineAgent(x.id)) : [...N.split ? [] : botsNow(), ...S.agents.filter(x => x.state !== 'missing').sort((x, y) => usable(y) - usable(x))]), a, x => x.bot ? 'Works through several agents at once' : host || usable(x) ? '' : 'Needs one step', !!host)}${icon('down')}</label>`}${mic('newtext')}<button type="button" class="btn go round" data-act="${N.swarm ? 'newswarm' : N.split ? 'newsplit' : timed() ? 'clockadd' : 'newgo'}" aria-label="${busy ? 'Starting' : timed() ? 'Schedule it' : 'Start'}" ${no ? 'disabled' : ''}>${busy ? h`<i class="spin"></i>` : icon(timed() ? 'clock' : 'send')}</button></span></div></div>
     <div class="hbt"><span class="anchor"><label class="sel">${FOLD}${where(ps)}${icon('down')}</label>${N.mk == null ? '' : h`<div class="mkp glass" role="dialog" aria-label="New project"><input type="text" id="mkname" data-in="mkname" value="${N.mk}" maxlength="60" placeholder="Name of the project" aria-label="Name of the project" autocomplete="off"><button type="button" class="btn go" data-act="mkgo">Create</button><small class="mute">A folder with Git, in ${S.settings.home || '~/ANTOPIA'}</small></div>`}</span>${inTerm() ? '' : h`<label class="sel">${way(WAYS.find(w => w[0] === now1())[1])}<select data-pick="way" aria-label="How it is done">${WAYS.map(([v, f, n, d]) => h`<option value="${v}" ${v === now1() ? 'selected' : ''} data-way="${f}" data-note="${d}">${n}</option>`)}</select>${icon('down')}</label>`}${now1() || N.from || !S.terms ? '' : h`<label class="sel">${icon(inTerm() ? 'terminal' : 'chat')}<select data-pick="newin" aria-label="Open as"><option value="" data-ic="chat" ${inTerm() ? '' : 'selected'}>Chat</option><option value="term" data-ic="terminal" ${inTerm() ? 'selected' : ''}>Terminal</option></select>${icon('down')}</label>`}${canPick ? cloudPicker(N.repo, a, host, cloudPlace(N.repo, a, N.host)) : ''}${now1() || N.from || inTerm() || host || N.host === 'cloud' ? '' : when()}${timed() || inTerm() || host || N.host === 'cloud' ? '' : reach()}</div></form>
     ${tip ? h`<p class="hb5 mute">${tip}</p>` : ''}${P.answer ? h`<section class="ans2"><h2>${a.name} answers</h2><div class="md">${md(P.answer)}</div></section>` : ''}${planned()}`
 }

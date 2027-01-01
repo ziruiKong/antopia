@@ -1,22 +1,22 @@
 // Settings: one line for one thing, its control at the right, no explanations. Every line is a switch of something that works.
-import { versionRow } from './update.js?v=8d66fc7580'
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=d3e30099f3'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=7a4e8536ff'
-import { H } from './herd.js?v=edaae326d7'
-import { naturals, voiced } from './voice.js?v=47fd149d90'
-import { ATSTART, LIST, MAC, keys } from './keys.js?v=123a7032a5'
-import { F } from './files.js?v=d48bc40cea'
-import { MICKEYS, mic } from './mic.js?v=63fac6c25a'
-import { commands } from './compose.js?v=110f77c218'
-import { botsNow } from './bots.js?v=ef6f660408'
-import { prPrefs } from './pr.js?v=f002e9879d'
-import { trackerConnections } from './trackers.js?v=246d5dbf6c'
-import { linuxFolder } from './linux.js?v=28abc4de1d'
-import { labPage } from './lab.js?v=4b78ea1f03'
-import { machinesAvailable, machineSettings } from './machines.js?v=07527b0ca0'
-import { cloudAvailable, cloudSettings } from './cloud.js?v=20bea1a5ab'
-import { usersAvailable, usersPage } from './users.js?v=f4c8cf2edc'
-import { G, GG, begin, end, file as gfile, look as glook, steps as gsteps } from './google.js?v=fb8e3f6916'
+import { versionRow } from './update.js?v=0d8cabebe1'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=6fda234961'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=c024a580d3'
+import { H } from './herd.js?v=d4eb28ed46'
+import { naturals, voiced } from './voice.js?v=79a8fc1ac6'
+import { ATSTART, LIST, MAC, keys } from './keys.js?v=cc06e13d26'
+import { F } from './files.js?v=605624622f'
+import { MICKEYS, mic } from './mic.js?v=0bb75ac62a'
+import { commands } from './compose.js?v=716a5b4080'
+import { botsNow } from './bots.js?v=fe203c820c'
+import { prPrefs } from './pr.js?v=06ce682d45'
+import { trackerConnections } from './trackers.js?v=b17c36bd4f'
+import { linuxFolder } from './linux.js?v=6b1d57ed22'
+import { labPage } from './lab.js?v=a4a633b554'
+import { machinesAvailable, machineSettings } from './machines.js?v=6b1c346687'
+import { cloudAvailable, cloudSettings } from './cloud.js?v=e17fd5701b'
+import { usersAvailable, usersPage } from './users.js?v=36d1b3a47d'
+import { G, GG, begin, end, file as gfile, look as glook, steps as gsteps } from './google.js?v=0cc9d9eb31'
 
 export const PF = { about: null, q: '', busy: false, cm: null, ce: null, mics: null }
 /** A choice that belongs to this page alone. */
@@ -43,7 +43,14 @@ const ready = (x, what, add, del) => x?.ready ? btn('pfask', 'Remove', h`data-v=
 const KINDS = [['ask', 'Something needs your yes'], ['done', 'A task is ready for review'], ['fail', 'A task failed or stopped'], ['visit', 'Another agent left a remark']]
 export const told = k => { try { return JSON.parse(localStorage.told || '{}')[k] ?? true } catch { return true } }
 const EFFORT = [['', 'Usual thinking'], ['low', 'Thinks little'], ['medium', 'Thinks'], ['high', 'Thinks hard'], ['xhigh', 'Thinks hardest']]
-const looks = () => [['light', 'Light'], ['dark', 'Dark'], ['auto', S.linux ? 'System default' : MAC ? 'Same as macOS' : 'Same as Windows']]
+/** The app in small, in the colours of one theme. */
+const mini = () => { const at = (l, k) => h`<path class="${k}" d="${l.map(([x, y]) => `M${x} ${y}h0`).join('')}"/>`, up = [1, 2, 1, 3, 2, 1, 2, 4, 3, 4, 2, 1], off = [], on = [], now1 = []
+  up.forEach((n, i) => { for (let y = 0; y < 4; y++) (4 - y > n ? off : i === 11 ? now1 : on).push([66.5 + i * 5, 75 + y * 5]) })
+  return h`<svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path class="s" d="M36 8h118a4 4 0 0 1 4 4v82a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z"/><rect class="n" x="4" y="11" width="24" height="8" rx="2.500"/><path class="l" d="M8 14h13v2H8zM8 25h16v2H8zM8 34h11v2H8zM8 43h14v2H8zM8 52h10v2H8z"/><rect class="c" x="52" y="25" width="86" height="36" rx="6"/><path class="l" d="M59 33h30v2.200H59z"/><rect class="a" x="115" y="46" width="16" height="9" rx="4.500"/>${at(off, 'd')}${at(on, 'o')}${at(now1, 't')}</svg>` }
+const ACCENTS = [['orange', 'Orange'], ['blue', 'Blue'], ['green', 'Green'], ['purple', 'Purple'], ['pink', 'Pink'], ['ink', 'Black and white']]
+const themes = () => h`<div class="th0" role="radiogroup" aria-label="Theme">${looks().map(([v, w]) => h`<button type="button" role="radio" data-act="theme" data-v="${v}" data-k="${v}" aria-checked="${(localStorage.theme || 'light') === v}"><span class="th1" data-theme="${v === 'auto' ? 'light' : v}">${mini()}${v === 'auto' ? h`<span class="th1" data-theme="dark">${mini()}</span>` : ''}</span><span class="cut">${w}</span></button>`)}</div>`
+const accents = () => h`<div class="ac0" role="radiogroup" aria-label="Buttons and links">${ACCENTS.map(([v, w]) => h`<button type="button" role="radio" data-act="accent" data-v="${v}" data-k="${v}" data-accent="${v}" aria-checked="${(localStorage.accent || 'orange') === v}" aria-label="${w}" title="${w}"><i></i></button>`)}</div>`
+const looks = () => [['light', 'White'], ['dark', 'Dark'], ['warm', 'Easy on the eyes'], ['auto', S.linux ? 'System default' : MAC ? 'Same as macOS' : 'Same as Windows']]
 const bar = (w, x) => { const p = Math.round(x?.used || 0); return h`<span class="pf9"><span>${w}</span><i><em style="width:${p}%" class="${p > 85 ? 'hi' : ''}"></em></i><b class="num">${p}%</b><small>${x?.reset > now() ? `until ${resetTime(x.reset)}` : ''}</small></span>` }
 
 /** The code as points; the three corners stay whole, since a camera looks for them first. */
@@ -59,7 +66,8 @@ const AUTO = [['fix', 'Fix failed tests', 'send failures back'], ['cross', 'Have
 const week = () => Object.values(S.tasks).filter(t => t.phases[0][0] > now() - 7 * 86400)
 const SECTIONS = {
   general: ['General', 'gear', () => [['', [
-    r('Appearance', 'theme light dark', sel('look1', localStorage.theme || 'light', looks())),
+    r('Theme', 'appearance light white dark warm yellow eyes eye care 主题 白色 深色 护眼', themes(), { wide: true }),
+    r('Buttons and links', 'theme accent colour color orange blue green purple pink 颜色 橙色 蓝色', accents()),
     r('Animations', 'motion dots calm', sw('pfmotion', localStorage.calm !== '1')),
     ls('read', 'Text size in conversations', 'font zoom bigger larger', [['.92', 'Small'], ['1', 'Normal'], ['1.1', 'Large'], ['1.22', 'Larger']], '1'),
     ls('openat', 'Open with', 'start first page', [['', 'New chat'], ['last', 'The page you left'], ['#/team', 'Scout'], ['#/github', 'GitHub']]),

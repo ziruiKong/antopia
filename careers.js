@@ -1,7 +1,7 @@
 // Careers: a bundle of threads whose thick and thin parts are the bits of real protocol messages, and six roles.
 // The threads are drawn by the graphics card: the page only tells it the time and where the pointer is.
-import { h } from './core.js?v=d3e30099f3'
-import { wordmark } from './logo.js?v=bee192d599'
+import { h } from './core.js?v=6fda234961'
+import { wordmark } from './logo.js?v=b824ffa4f6'
 import { calm, fit, picture, play, ROLES } from './roles.js?v=1df6ebd593'
 
 const $ = id => document.getElementById(id)

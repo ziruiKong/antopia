@@ -1,7 +1,7 @@
 // Your bots: each has a name, a role and a memory of its own, and works through several platforms at once.
-import { ago, h, icon, many } from './core.js?v=d3e30099f3'
-import { S, STATE, all, agent, mark, usable } from './store.js?v=7a4e8536ff'
-import { ant } from './ant.js?v=211607d159'
+import { ago, h, icon, many } from './core.js?v=6fda234961'
+import { S, STATE, all, agent, mark, usable } from './store.js?v=c024a580d3'
+import { ant } from './ant.js?v=e9897e9224'
 
 export const B1 = { sel: '', ask: '' }
 export const bot = id => S.bots.find(b => b.id === id)

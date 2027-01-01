@@ -1,12 +1,12 @@
 // A conversation held earlier, drawn like any other: your words, what it did, its answer. The same turns
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
-import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=d3e30099f3'
-import { S, changed, mark, midnight, plat } from './store.js?v=7a4e8536ff'
-import { ownWords, step, steps } from './run.js?v=b53c9fe9a4'
-import { inner } from './talk.js?v=51e37860aa'
-import { oldOne } from './files.js?v=d48bc40cea'
-import { linked, shelf, webPics } from './made.js?v=95cfc16605'
-import './shows.js?v=e1deb5f3f9'
+import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=6fda234961'
+import { S, changed, mark, midnight, plat } from './store.js?v=c024a580d3'
+import { ownWords, step, steps } from './run.js?v=57f092d57e'
+import { inner } from './talk.js?v=4a3a0ea7a5'
+import { oldOne } from './files.js?v=605624622f'
+import { linked, shelf, webPics } from './made.js?v=08ff67bd97'
+import './shows.js?v=d6e825a8ef'
 
 export const B1 = {}
 const whenDay = t => t >= midnight() ? 'Today' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })

@@ -1,23 +1,25 @@
 // Your notes: Markdown files with [[links]] between them, written where they are read, and the web they make.
-import { TOKEN, get, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { S, agent, changed, tint } from './store.js?v=7a4e8536ff'
-import { again } from './hist.js?v=0d14f8670d'
-import { DB, base_, lists, loadBase } from './base.js?v=6ebdab6f1e'
-import { md } from './mdown.js?v=a1740e11dd'
-import { empty } from './void.js?v=cf16714831'
-import { sky } from './sky.js?v=b2b872247c'
-import { READACT, drawTree, readPage, treePage } from './read.js?v=9170828005'
-import { aloud } from './voice.js?v=47fd149d90'
-import { drawTime, timePage } from './time.js?v=b500cadef8'
-import { BENCHACT, BENCHIN, W as BN, benchPage, drawBench } from './bench.js?v=7d68e59192'
-import { MINDACT, Q as MIND, askMind, drawMind, mindPanel } from './mind.js?v=109515c549'
-import { RIVER, drawRiver, pick, river } from './river.js?v=27eeebe074'
-import { MM, factAt, factName, factSide, facts, memory } from './memory.js?v=d5755beff8'
-import { M, drawMap, mapOf, mapPage, repos } from './atlas.js?v=36878b2e7c'
-import { L, LIBACT, libraryPage, loadLibrary } from './library.js?v=4e91b55b75'
-import { typed } from './linux.js?v=28abc4de1d'
-import { GA, GAACT, GAIN, gathering } from './gather.js?v=3053fe4b52'
-import { B, BRACT, BRIN, bringing, choosing, dropped, picker } from './bring.js?v=dd118acdb7'
+import { TOKEN, clock, get, h, icon, many, post, flat, toast } from './core.js?v=6fda234961'
+import { S, agent, changed, tint } from './store.js?v=c024a580d3'
+import { again } from './hist.js?v=1427104c2f'
+import { DB, base_, lists, loadBase } from './base.js?v=4882864156'
+import { md } from './mdown.js?v=8bb6846d5d'
+import { empty } from './void.js?v=abd96cabd5'
+import { sky } from './sky.js?v=7346c416c9'
+import { sigil } from './sigil.js?v=724d59e705'
+import { READACT, drawTree, readPage, treePage } from './read.js?v=049fd12820'
+import { aloud } from './voice.js?v=79a8fc1ac6'
+import { drawTime, timePage } from './time.js?v=ff7978046e'
+import { BENCHACT, BENCHIN, W as BN, benchPage, drawBench } from './bench.js?v=12de8848ea'
+import { MINDACT, Q as MIND, askMind, drawMind, mindPanel } from './mind.js?v=03e720a749'
+import { RIVER, TRAILS, drawRiver, month, river } from './river.js?v=a083247fd0'
+import { trails } from './trails.js?v=7e1cd92aff'
+import { MM, factAt, factName, facts, memory } from './memory.js?v=21611abe64'
+import { M, drawMap, mapOf, mapPage, repos } from './atlas.js?v=91b533086f'
+import { L, LIBACT, libraryPage, loadLibrary } from './library.js?v=009a81dc19'
+import { typed } from './linux.js?v=6b1d57ed22'
+import { GA, GAACT, GAIN, gathering } from './gather.js?v=d39c502e0c'
+import { B, BRACT, BRIN, bringing, choosing, dropped, picker } from './bring.js?v=0456df5f0e'
 
 export const V = { d: null, sign: '', at: '', parts: [], m: '', backs: [], edit: -1, source: false, q: '', hits: null, open: new Set(JSON.parse(localStorage.vaultopen || '[]')), menu: false, clash: null, peek: {}, find: '', sug: null, put: null }
 const $ = id => document.getElementById(id), enc = encodeURIComponent, base = p => p.slice(p.lastIndexOf('/') + 1), title = p => base(p).replace(/\.md$/i, ''), folder = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : ''
@@ -153,10 +155,11 @@ const side = () => {
 }
 
 // ---- the list
+const dayOf = t => { if (!t) return ''; const d = new Date(t * 1000), n = new Date(); return d.toDateString() === n.toDateString() ? clock(t) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === n.getFullYear() || n - d < 15e9 ? undefined : 'numeric' }) }
 const pins = () => { try { return JSON.parse(localStorage.vaultpins || '[]') } catch { return [] } }
 function tree(at) {
   const d = V.d, all = [...d.notes.map(n => n.p), ...d.files.map(f => f.p)], kids = f => [d.folders.filter(x => folder(x) === f && x !== PAPERS), all.filter(p => folder(p) === f).sort((a, b) => title(a).localeCompare(title(b), undefined, { numeric: true }))]
-  const line = (f, n) => { const [ds, ps] = kids(f); return h`${ds.map(x => h`<button class="vf" data-act="vfold" data-v="${x}" data-k="d${x}" data-drop="${x}" aria-expanded="${V.open.has(x)}" style="--n:${n}">${icon('right')}<span class="cut">${base(x)}</span></button>${V.open.has(x) ? line(x, n + 1) : ''}`)}${ps.map(p => h`<a class="vf" href="${/\.md$/i.test(p) ? noteAt(p) : '#'}" data-act="vlink" data-to="${p}" data-k="f${p}" draggable="true" data-drag="${p}" style="--n:${n}" ${p === V.at && at === 'notes' ? h`aria-current="page"` : ''}>${/\.md$/i.test(p) ? '' : icon(PIC.test(p) ? 'image' : FILM.test(p) ? 'film' : 'file')}<span class="cut">${title(p)}</span></a>`)}` }
+  const line = (f, n) => { const [ds, ps] = kids(f); return h`${ds.map(x => h`<button class="vf" data-act="vfold" data-v="${x}" data-k="d${x}" data-drop="${x}" aria-expanded="${V.open.has(x)}" style="--n:${n}">${icon('right')}<span class="cut">${base(x)}</span></button>${V.open.has(x) ? line(x, n + 1) : ''}`)}${ps.map(p => h`<a class="vf" href="${/\.md$/i.test(p) ? noteAt(p) : '#'}" data-act="vlink" data-to="${p}" data-k="f${p}" draggable="true" data-drag="${p}" style="--n:${n}" ${p === V.at && at === 'notes' ? h`aria-current="page"` : ''}>${/\.md$/i.test(p) ? '' : icon(PIC.test(p) ? 'image' : FILM.test(p) ? 'film' : 'file')}<span class="cut">${title(p)}</span><small class="num">${dayOf(notes.get(p)?.t)}</small></a>`)}` }
   const top = pins().filter(p => notes.has(p))
   return h`${top.map(p => h`<a class="vf" href="${noteAt(p)}" data-act="vlink" data-to="${p}" data-k="t${p}" style="--n:0" ${p === V.at && at === 'notes' ? h`aria-current="page"` : ''}>${icon('star')}<span class="cut">${title(p)}</span></a>`)}${line('', 0)}`
 }
@@ -170,10 +173,15 @@ const KINDS = {
   time: { w: 'Timeline', ic: 'clock', n: () => '', kids: () => [] },
   map: { w: 'Projects', ic: 'folder', n: () => repos().length, kids: () => repos().map(p => ({ id: p, w: repoName(p), on: M.repo === p })) },
 }
-const kindRow = (k, at) => {
-  const x = KINDS[k], l = x.kids(), open = V.open.has('*' + k) && l.length
-  return h`<button class="vf vkd" data-act="vkind" data-v="${k}" data-k="k${k}" style="--n:0" ${at === k && !(open && l.some(y => y.on)) ? h`aria-current="page"` : ''} ${l.length ? h`aria-expanded="${!!open}"` : ''}>${icon(x.ic)}<span class="cut">${x.w}</span><small class="num">${x.n() || ''}</small></button>${open ? l.map(y => h`<button class="vf" data-act="vkid" data-v="${k}" data-id="${y.id}" data-k="k${k}${y.id}" style="--n:${y.deep || 1}" title="${y.id}" ${at === k && y.on ? h`aria-current="page"` : ''}><span class="cut">${y.w}</span><small class="num">${y.n ?? ''}</small></button>`) : ''}`
+/** The kinds of things as in the main sidebar, and under the chosen one what it holds, on the same line that joins the projects there. */
+const kinds = at => h`<nav class="vk0" aria-label="What is kept">${Object.entries(KINDS).map(([k, x]) => { const n = x.n(); return h`<div data-k="k${k}"><a class="vk1 ${at === k && x.kids().some(y => y.on) ? 'vkp' : ''}" href="#/data/${k}" data-act="vkind" data-v="${k}" ${at === k ? h`aria-current="page"` : ''}>${flat(x.ic)}<span>${x.w}</span>${n ? h`<small class="num">${n}</small>` : ''}</a>${at === k ? inside(k) : ''}</div>` })}</nav>`
+const inside = at => {
+  const l = KINDS[at].kids(), all = at === 'map' ? repos() : []
+  return l.length ? h`<div class="vk3">${l.map(y => h`<div data-k="${y.id}" style="--n:${(y.deep || 1) - 1}"><button class="vf" data-act="vkid" data-v="${at}" data-id="${y.id}" title="${y.id}" ${y.on ? h`aria-current="page"` : ''}>${at === 'map' ? sigil(y.id, all, 14) : ''}<span class="cut">${y.w}</span><small class="num">${y.n ?? ''}</small></button></div>`)}</div>` : ''
 }
+/** All that is kept, for the days of the month. Gathered again only when there is more of it. */
+let held = ['', []]
+const kept = () => { const k = [V.sign, facts().length, lists().length, L.d?.refs.length || 0, Object.keys(S.tasks).length, S.sessions?.length].join('|'); if (held[0] !== k) held = [k, web().nodes]; return held[1] }
 /** What the words also find outside the notes. */
 const found = () => {
   const q = V.q.trim().toLowerCase(); if (!q || /^(tag|path|file):/.test(q)) return []
@@ -185,9 +193,9 @@ const found = () => {
 }
 const list = at => {
   const other = V.hits ? found() : []
-  return h`<div class="vlist"><header><label class="bq">${icon('search')}<input type="text" id="vq" data-in="vq" value="${V.q}" placeholder="Search or ask" aria-label="Search everything that is kept, or ask" autocomplete="off"></label><button class="tool" data-act="mind" aria-pressed="${MIND.on}" aria-label="Ask AI" title="Ask AI, or let it do something here">${icon('chat')}</button><span class="vmw"><button class="tool" data-act="vmenu" data-v="new" aria-expanded="${V.menu === 'new'}" aria-label="New" title="New">${icon('plus')}</button>${V.menu === 'new' ? h`<div class="vmenu vmenul"><button data-act="vnew">${icon('write')}Note</button><button data-act="vday">${icon('clock')}Today's note</button><button data-act="vadd" data-v="memory">${icon('drop')}Something to remember</button><button data-act="vadd" data-v="library">${icon('skill')}Paper</button><button data-act="vadd" data-v="tables">${icon('grid')}Table</button><button data-act="vfolder">${icon('folder')}Folder</button><hr><button data-act="vbring">${icon('file')}Bring in files</button><button data-act="gather">${icon('globe')}Collect a website</button></div>` : ''}</span><span class="vmw"><button class="tool" data-act="vmenu" data-v="more" aria-expanded="${V.menu === 'more'}" aria-label="More" title="More">${icon('more')}</button>${V.menu === 'more' ? h`<div class="vmenu"><button data-act="vwhole">${icon('fork')}The whole graph</button><button data-act="vreveal">${icon('out')}Show the files</button><hr>${V.d.known.filter(k => k !== V.d.root).slice(0, 6).map(k => h`<button data-act="vuse" data-at="${k}" title="${k}">${icon('folder')}<span class="cut">${base(k.replace(/\\/g, '/'))}</span></button>`)}<button data-act="vpick">${icon('grid')}Open another folder</button></div>` : ''}</span></header>
+  return h`<div class="vlist"><header><label class="bq">${icon('search')}<input type="text" id="vq" data-in="vq" value="${V.q}" placeholder="Search or ask" aria-label="Search everything that is kept, or ask" autocomplete="off"><button class="tool" data-act="mind" aria-pressed="${MIND.on}" aria-label="Ask AI" title="Ask AI, or let it do something here">${icon('chat')}</button></label><span class="vmw"><button class="tool" data-act="vmenu" data-v="new" aria-expanded="${V.menu === 'new'}" aria-label="New" title="New">${icon('plus')}</button>${V.menu === 'new' ? h`<div class="vmenu vmenul"><button data-act="vnew">${icon('write')}Note</button><button data-act="vday">${icon('clock')}Today's note</button><button data-act="vadd" data-v="memory">${icon('drop')}Something to remember</button><button data-act="vadd" data-v="library">${icon('skill')}Paper</button><button data-act="vadd" data-v="tables">${icon('grid')}Table</button><button data-act="vfolder">${icon('folder')}Folder</button><hr><button data-act="vbring">${icon('file')}Bring in files</button><button data-act="gather">${icon('globe')}Collect a website</button></div>` : ''}</span><span class="vmw"><button class="tool" data-act="vmenu" data-v="more" aria-expanded="${V.menu === 'more'}" aria-label="More" title="More">${icon('more')}</button>${V.menu === 'more' ? h`<div class="vmenu"><button data-act="vwhole">${icon('fork')}The whole graph</button><button data-act="vreveal">${icon('out')}Show the files</button><hr>${V.d.known.filter(k => k !== V.d.root).slice(0, 6).map(k => h`<button data-act="vuse" data-at="${k}" title="${k}">${icon('folder')}<span class="cut">${base(k.replace(/\\/g, '/'))}</span></button>`)}<button data-act="vpick">${icon('grid')}Open another folder</button></div>` : ''}</span></header>
     ${V.hits ? h`<div class="vtree"><button class="vhit vho" data-act="vasks" data-k="ask">${icon('chat')}<span><b class="cut">${V.q}</b><small>Ask AI</small></span></button>${other.map(x => h`<button class="vhit vho" data-act="${x.act}" data-v="${x.v}" data-id="${x.id}" data-k="o${x.v}${x.id}">${icon(x.ic)}<span><b class="cut">${x.w}</b>${x.more ? h`<small>${x.more}</small>` : ''}</span></button>`)}${V.hits.map(x => h`<a class="vhit" href="${noteAt(x.p)}" data-k="h${x.p}" ${x.p === V.at && at === 'notes' ? h`aria-current="page"` : ''}><b class="cut">${title(x.p)}</b>${x.line ? h`<small>${x.line}</small>` : ''}</a>`)}${V.hits.length + other.length ? '' : h`<p class="vnone">Nothing found</p>`}</div>`
-      : h`<nav class="vtree" data-drop="" aria-label="Everything that is kept">${Object.keys(KINDS).map(k => kindRow(k, at))}<i class="vgap" data-k="gap"></i>${tree(at)}</nav>`}${bringing()}${gathering()}</div>`
+      : h`${kinds(at)}<nav class="vtree" data-drop="" aria-label="Notes"><section class="vk2" data-k="nts"><h3>${flat('paper')}Notes<button class="tool" data-act="vnew" aria-label="New note" title="New note">${icon('plus')}</button></h3>${tree(at)}</section></nav>`}${bringing()}${gathering()}${month(kept())}</div>`
 }
 
 // ---- the page
@@ -201,8 +209,8 @@ function room(r) {
   if (!V.d) { loadVault(); return h`<div class="tmf" data-k="vt"></div>` }
   if (!L.d) loadLibrary()
   loadBase()
-  const all = (body, cls = '') => h`<div class="tmf" data-k="vt"><div class="tmrm vroom ${r[1] ? 'in' : ''} ${cls}">${list(at)}${body}${mindPanel()}</div></div>`
-  if (at === 'memory') { if (r[2] && V.want !== r[2]) { V.want = r[2]; MM.at = r[2]; MM.only = 'all'; MM.q = '' } return all(h`<div class="vmid vtab" data-k="mm">${memory()}</div><aside class="vside" data-k="smm">${graph(at)}${factSide()}</aside>`) }
+  const all = (body, cls = '') => h`<div class="tmf" data-k="vt"><div class="tmrm vroom ${r[1] ? 'in' : ''} ${cls}">${list(r[1] ? at : 'graph')}${body}${mindPanel()}</div></div>`
+  if (at === 'memory') { if (r[2] && V.want !== r[2]) { V.want = r[2]; MM.at = r[2]; MM.only = 'all'; MM.q = '' } return all(h`<div class="vmid vtab" data-k="mm">${memory()}</div>`, 'v2') }
   if (at === 'library') return all(h`<div class="vmid vlib" data-k="lib">${libraryPage(r)}</div>`, 'v2')
   if (at === 'tables') { if (r[2] && DB.at !== r[2]) Object.assign(DB, { at: r[2], q: '', by: '', up: true, row: '', only: '', sure: '' }); return all(h`<div class="vmid vtab" data-k="tb">${base_()}</div>`, 'v2') }
   if (['read', 'tree'].includes(r[1]) && r[2]) { show(r[2]); return all(V.gone ? h`<div class="vmid" data-k="nt">${note()}</div>` : r[1] === 'read' ? h`<div class="vmid" data-k="rdp">${readPage()}</div>` : h`<div class="vmid vtree1" data-k="mmp">${treePage()}</div>`, 'v2') }
@@ -232,7 +240,7 @@ function web(only) {
   const who = e => { const id = '*agent:' + e; put(id, { name: agent(e)?.name || e, tone: 4, hue: tint({ engine: e }), says: 'Agent', big: 1 }); return id }
   const at = q => { const f = flat(q); if (!f) return ''; if (!home.has(f)) { put('*place:' + q, { name: repoName(q), tone: 3, says: 'Folder' }); home.set(f, '*place:' + q) } return home.get(f) }
   const tie = (id, e, q) => { if (e) links.push([id, who(e)]); const f = at(q); if (f) links.push([id, f]) }
-  for (const t of Object.values(S.tasks).slice(-90)) { put('*task:' + t.id, { t: t.created, name: t.title, tone: 0, says: 'Task', by: t.plays || t.engine }); tie('*task:' + t.id, t.plays || t.engine, t.repo); if (S.tasks[t.lead]) links.push(['*task:' + t.id, '*task:' + t.lead]) }
+  for (const t of Object.values(S.tasks).slice(-90)) { put('*task:' + t.id, { t: t.created, name: t.title, tone: 0, says: 'Task', by: t.plays || t.engine, live: t.state === 'running' }); tie('*task:' + t.id, t.plays || t.engine, t.repo); if (S.tasks[t.lead]) links.push(['*task:' + t.id, '*task:' + t.lead]) }
   for (const c of (S.sessions || []).flatMap(f => f.chats.map(c => ({ ...c, path: f.path }))).sort((a, b) => b.t - a.t).slice(0, 110)) { put('*chat:' + c.id, { t: c.t, name: c.title, tone: 6, says: 'Conversation', by: c.by }); tie('*chat:' + c.id, c.by, c.path) }
   for (const w of S.www?.tabs || []) if (w.url && !w.who) { const site = (/^https?:\/\/(?:www\.)?([^/]+)/.exec(w.url) || [])[1]; if (!site) continue; put('*web:' + w.id, { name: w.title || site, tone: 5, says: site }); put('*you:', { name: 'You', tone: null, big: 1 }); links.push(['*web:' + w.id, '*you:']) }
   if (all.has('*you:')) for (const id of [...all.keys()]) if (id.startsWith('*agent:')) links.push(['*you:', id])
@@ -248,14 +256,22 @@ const enter = (id, e) => {
   if (m) return VAULTACT.vkid(e, { v: m[1], id: m[2] })
   VAULTACT.vlink(e, id[0] === '?' ? { to: '', name: id.slice(1) } : { to: id })
 }
+/** The line over the month, and the one over the console, go on from the line in the main sidebar where that is near. */
+function level() {
+  const el = document.querySelector('.vroom'), l = document.querySelector('.pane .list'); if (!el || l?.scrollTop) return
+  const end = el.getBoundingClientRect().bottom, v = [...l?.querySelectorAll(':scope>.sgrp+.sgrp') || []].map(x => end - x.getBoundingClientRect().top).find(x => x > 205 && x < 300) || 230
+  if (el.style.getPropertyValue('--low') !== v + 'px') el.style.setProperty('--low', v + 'px')
+}
+addEventListener('resize', () => requestAnimationFrame(level))
 export function drawVault() {
+  level()
   drawBench(); drawMind()
   drawMap()
   if (!V.d) return
   if (!S.sessions) again()
   drawTime(); drawTree(); lightFound()
   const a = $('vweb'), b = $('vlocal'), more = [V.sign, facts().length, L.d?.refs.length || 0, lists().length, Object.keys(S.tasks).length, S.sessions?.length, (S.www?.tabs || []).map(t => t.id + t.title).join()].join('|')
-  if (a) drawRiver(sky(a, more, () => web(), { open: id => pick(id) }), V.q)
+  if (a) drawRiver(trails(a, more + Object.values(S.tasks).filter(t => t.state === 'running').map(t => t.id), () => web(), TRAILS), V.q)
   if (b) { const f = location.hash.startsWith('#/data/memory') && factAt(), on = f ? '*memory:' + f.id : V.at; sky(b, more + on, () => web(on), { open: enter }) }
   const t = $('ved'); if (t && t._i !== V.edit + V.at) ready(t); else if (t && !SELF) fit(t)
   const s = $('vsrc'); if (s && !s._on) { s._on = true; s.focus(); s.setSelectionRange(0, 0); fit(s) }
@@ -371,11 +387,9 @@ export const NOTE = {
 export const VAULTACT = {
   none() { },
   vkind(e, d) {
-    const k = '*' + d.v, here = location.hash.startsWith('#/data/' + d.v)
-    if (here && V.open.has(k)) V.open.delete(k); else V.open.add(k)
-    localStorage.vaultopen = JSON.stringify([...V.open])
+    e?.preventDefault?.(); const here = location.hash.startsWith('#/data/' + d.v)
     if (d.v === 'library' && !here) LIBACT.lifilter(null, { f: '', v: '' })
-    if (!here) location.hash = '#/data/' + d.v; else changed()
+    if (!here) location.hash = '#/data/' + d.v
   },
   vkid(e, d) {
     if (d.v === 'paper') return location.hash = '#/data/library/i/' + enc(d.id)
@@ -385,7 +399,7 @@ export const VAULTACT = {
   },
   vadd(e, d) {
     V.menu = false; location.hash = '#/data/' + d.v
-    if (d.v === 'memory') MM.add = true; if (d.v === 'tables') DB.add = true
+    if (d.v === 'tables') DB.add = true
     changed(); setTimeout(() => $({ memory: 'mmtext', library: 'liadd', tables: 'dbname' }[d.v])?.focus(), 120)
   },
   ...READACT, ...RIVER, ...BENCHACT,

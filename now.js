@@ -1,5 +1,5 @@
 // What an agent does this moment, in plain words. One place for the conversation, the lists and the label at its pointer.
-import { h, loader, dur, now } from './core.js?v=d3e30099f3'
+import { h, loader, dur, now } from './core.js?v=6fda234961'
 
 const base = p => String(p || '').split(/[\\/]/).at(-1).slice(0, 48)
 const page = u => { try { const x = new URL(u), p = decodeURIComponent(x.pathname).split('/').filter(Boolean).at(-1); return x.hostname.replace(/^www\./, '') + (p ? ` · ${p.replace(/_/g, ' ')}` : '') } catch { return String(u || '') } }
@@ -27,7 +27,7 @@ export function using(name, label = '', why = '') {
 export function at(t) {
   const n = t.now || (t.doing?.kind === 'tool' && !t.doing.t1 ? { ...t.doing, k: 'tool' } : { t0: t.doing?.t1 }), last = Math.max(t.last || 0, n.beat || 0), idle = now() - last
   if (t.verifying) return { say: 'Running the check', what: t.check || '', t0: n.t0 }
-  if (t.asks?.length) return { say: `Waiting for ${t.asks.slice(0, 3).map(a => a.to).join(', ')}`, what: '', t0: t.asks[0].t }
+  if (t.asks?.length) return { say: `Waiting for ${[...new Set(t.asks.map(a => a.to))].slice(0, 3).join(', ')}`, what: '', t0: t.asks[0].t }
   if (n.k === 'tool' && n.sub) {
     const [a, b] = n.sub.name ? using(n.sub.name, n.sub.label, n.sub.why) : ['Starting', '']
     return { say: 'Waiting for its helper', what: `${n.label} · ${n.sub.name && n.sub.t1 ? 'Thinking' : a + (b ? ' ' + b : '')}`, t0: n.t0, helper: true }

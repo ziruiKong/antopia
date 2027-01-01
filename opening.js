@@ -1,6 +1,6 @@
 // The opening: the name comes out of one point, and the points become the edge of the message box. In full on the first visit
 // (welcome.js), short on the first one of each day, not at all after that or for people who want no motion.
-import { WORD } from './logo.js?v=bee192d599'
+import { WORD } from './logo.js?v=b824ffa4f6'
 import { field } from './field.js?v=c42f75dcb0'
 
 const root = document.documentElement

@@ -25,8 +25,8 @@ function picture(w, h, r) {
   g.putImageData(im, 0, 0)
   return c.toDataURL()
 }
-function lens(el) {
-  const name = el.dataset.lens, w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight)
+function lens(el, w, h) {
+  const name = el.dataset.lens
   if (!w || made[name]?.size === w + 'x' + h) return
   const size = w + 'x' + h, id = `lens-${name}-${size}`
   const r = Math.min(h / 2, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0)
@@ -36,9 +36,20 @@ function lens(el) {
 }
 
 // ---- drop
+// Measuring right after a drawing makes the browser lay out everything at once. It says by itself what has another size.
+const watched = new WeakSet(), old = new Set(), sizes = new ResizeObserver(l => {
+  for (const { target: e, borderBoxSize: [b] } of l) {
+    const g = e.closest('.glide'); if (g) old.add(g)
+    if (bends && e.dataset.lens && e.isConnected) lens(e, Math.round(b.inlineSize), Math.round(b.blockSize))
+  }
+  for (const g of [...old]) g.isConnected ? drop(g) : old.delete(g)
+})
 /** Put the drop under the chosen item. Its leading edge arrives first, so it stretches on the way. */
 function drop(g) {
   const on = g.querySelector(':scope>[aria-current],:scope>[aria-selected=true],:scope>[aria-pressed=true]')
+  if (g.liveAt === on && g.liveN === g.childElementCount && !old.has(g)) return         // to measure it lays out the whole page
+  g.liveAt = on; g.liveN = g.childElementCount; old.delete(g)
+  for (const e of [g, ...g.children]) if (!watched.has(e)) { watched.add(e); sizes.observe(e) }
   const at = on && { l: on.offsetLeft, t: on.offsetTop, r: g.clientWidth - on.offsetLeft - on.offsetWidth, b: g.clientHeight - on.offsetTop - on.offsetHeight }
   const was = g.live, key = JSON.stringify(at)
   if (g.liveKey === key) return
@@ -50,8 +61,8 @@ function drop(g) {
 
 export function liquid() {
   for (const g of document.querySelectorAll('.glide')) drop(g)
-  if (bends) for (const el of document.querySelectorAll('[data-lens]')) lens(el)
+  if (bends) for (const el of document.querySelectorAll('[data-lens]')) if (!watched.has(el)) { watched.add(el); sizes.observe(el) }
 }
 let soon
-addEventListener('resize', () => { clearTimeout(soon); soon = setTimeout(liquid, 120) })
+addEventListener('resize', () => { clearTimeout(soon); soon = setTimeout(() => { document.querySelectorAll('.glide').forEach(g => old.add(g)); liquid() }, 120) })
 document.fonts?.ready.then(liquid)

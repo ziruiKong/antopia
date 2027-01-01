@@ -1,9 +1,9 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { h, icon, plainly, ticks, unfold } from './core.js?v=d3e30099f3'
-import { S, all, mine, bill, face, mark, plat } from './store.js?v=7a4e8536ff'
-import { proofs, source } from './team.js?v=454a4227da'
-import { sw } from './graph.js?v=867ae239d9'
+import { h, icon, plainly, ticks, unfold } from './core.js?v=6fda234961'
+import { S, all, mine, bill, face, mark, plat } from './store.js?v=c024a580d3'
+import { proofs, source } from './team.js?v=0dafcd326e'
+import { sw } from './graph.js?v=5ba596ab37'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')
 const cut = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1) + '…' : s
@@ -37,7 +37,7 @@ export function relay() {
 /** One agent as a flat card: whose it is, what it is called, how it stands, what it cost and its task. */
 function card(t) {
   const next = all().filter(o => o.state === 'queued' && o.after.includes(t.id)), d = t.doing
-  const on = { running: ['green', 'Working'], waiting: ['yellow', 'Needs you'], review: ['yellow', 'Waits for you'], over: ['', 'Finished'], failed: ['red', 'Failed'], queued: ['', 'Not started'], merged: ['', 'Merged'], stopped: ['', 'Paused'] }[t.state] || ['', '']
+  const on = { running: ['yellow', 'Working'], waiting: ['red', 'Needs you'], review: ['green', 'Waits for you'], over: ['', 'Finished'], failed: ['red', 'Failed'], queued: ['', 'Not started'], merged: ['', 'Merged'], stopped: ['', 'Paused'] }[t.state] || ['', '']
   return h`<a class="rc ${t.state}" data-k="${t.id}" data-r="${t.id}" data-ant="${t.id}" href="#/task/${t.id}/talk"><span class="rc1">${plat(t).mark}<b class="cut">${t.call}</b><span class="rc4">${on[0] ? h`<i class="lamp ${on[0]}"></i>` : ''}${on[1]}</span></span>
     <p class="two">${t.title}</p>
     <span class="rc5">${t.state === 'running' && d ? h`${icon({ Bash: 'terminal', Check: 'check' }[d.name] || (d.kind === 'model' ? 'model' : 'file'))}<span class="cut">${cut(d.label || 'Thinking', 40)}</span>` : next.length ? h`Next ${face(next[0])}<span class="cut">${next[0].title}</span>${next.length > 1 ? `+${next.length - 1}` : ''}` : h`<span class="cut">${plat(t).name.replace(' (practice)', '')}</span>`}${bill(t) ? h`<span class="num">${bill(t)}</span>` : ''}</span></a>`

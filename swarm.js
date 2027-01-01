@@ -1,7 +1,7 @@
 // A swarm as one small group: who leads, who has which part, and the last thing one said to another.
-import { badge, h, icon, ticks } from './core.js?v=d3e30099f3'
-import { S, agent, face, mark } from './store.js?v=7a4e8536ff'
-import { sw } from './graph.js?v=867ae239d9'
+import { badge, h, icon, ticks } from './core.js?v=6fda234961'
+import { S, agent, face, mark } from './store.js?v=c024a580d3'
+import { sw } from './graph.js?v=5ba596ab37'
 
 const short = (s, n = 120) => { const l = String(s || '').split('\n')[0]; return l.length > n ? l.slice(0, n - 1) + '…' : l }
 const WORD = { queued: ['', 'Next'], running: ['info', 'Working'], waiting: ['warn', 'Needs you'], review: ['ok', 'To review'], merged: ['', 'Merged'], failed: ['err', 'Failed'], stopped: ['', 'Paused'], discarded: ['', 'Removed'] }

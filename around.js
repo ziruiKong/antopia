@@ -1,15 +1,15 @@
 // What surrounds one task: where its files are, what changed, who helps, and how much room is left.
 // Every number is read from this computer or reported by the platform. What nobody reports is not shown.
-import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=d3e30099f3'
-import { S, STATE, changed, mark, plat, spent } from './store.js?v=7a4e8536ff'
-import { F, sort } from './files.js?v=d48bc40cea'
-import { asidesOf, crewRow, partsOf } from './crew1.js?v=7a5d491805'
-import { MAC } from './keys.js?v=123a7032a5'
-import { context } from './ctx.js?v=eefcf4916d'
-import { prPanel } from './pr.js?v=f002e9879d'
-import { W2, watching } from './surf.js?v=cafe608f59'
-import { trackerIssue } from './trackers.js?v=246d5dbf6c'
-import { machineLabel } from './machines.js?v=07527b0ca0'
+import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=6fda234961'
+import { S, STATE, changed, mark, plat, spent, taskLamp } from './store.js?v=c024a580d3'
+import { F, sort } from './files.js?v=605624622f'
+import { asidesOf, crewRow, partsOf } from './crew1.js?v=f804db0865'
+import { MAC } from './keys.js?v=cc06e13d26'
+import { context } from './ctx.js?v=ef39b398fa'
+import { prPanel } from './pr.js?v=06ce682d45'
+import { W2, watching } from './surf.js?v=77a2484bc6'
+import { trackerIssue } from './trackers.js?v=b17c36bd4f'
+import { machineLabel } from './machines.js?v=6b1c346687'
 
 // `mine`: whether you want it at all; `tight`: there is no room beside the words (sides.js); `held`: the window's width when you opened it all the same.
 export const E = { mine: localStorage.around !== '0', tight: false, held: 0, get on() { return this.mine && (!this.tight || !!this.held) }, of: {}, at: 0, busy: false }
@@ -89,7 +89,6 @@ export function around(t, f) {
   const past = ['running', 'waiting', 'queued'].includes(t.state)
   const sideChats = S.terms && !t.lead && t.state !== 'queued'
   const asides = sideChats ? asidesOf(t) : []
-  const stateTone = { running: 'work', waiting: 'you', failed: 'bad', review: 'rev' }[t.state] || ''
   const added = files.reduce((a, x) => a + x.add, 0), removed = files.reduce((a, x) => a + x.del, 0)
   const scale = files.reduce((a, x) => Math.max(a, x.add + x.del), 1)
   const diffWidth = files.reduce((a, x) => Math.max(a, String(x.add).length + 1 + (x.del ? String(x.del).length + 3 : 0)), 0)
@@ -102,7 +101,7 @@ export function around(t, f) {
     <div class="sb-scroll" data-k="content">
       ${t.host ? h`<section class="mach-aside" data-k="machine">${machineLabel(t)}</section>` : ''}
       ${web1 ? h`<section data-k="web">${web1}</section>` : ''}
-      ${sec('run', 'This task', h`<span class="${stateTone}">${STATE[t.state]}</span>`, h`<div class="sb-stats">
+      ${sec('run', 'This task', h`<span class="sb-state">${taskLamp(t)}${STATE[t.state]}</span>`, h`<div class="sb-stats">
         <div class="sb-stat" data-k="time"><b class="num cut">${dur(spent(t, 'running'))}</b><span>At work</span></div>
         ${cost ? h`<div class="sb-stat" data-k="cost" title="${t.cost ? 'As the platform reports it' : 'Worked out from its tokens at list price'}"><b class="num cut">${t.cost || cost < .01 ? '' : '≈ '}${money(cost)}</b><span>Cost</span></div>` : ''}
         ${context(t, f)}

@@ -1,98 +1,98 @@
-import { USERS, usersFind } from './users.js?v=f4c8cf2edc'
-import './own.js?v=0b9f653083'
+import { USERS, usersFind } from './users.js?v=36d1b3a47d'
+import './own.js?v=dc93a5fbdb'
 import { sends } from './calm.js?v=f19b84f326'
-import { scenes } from './scenes.js?v=eec537302b'
-import { antcard } from './name.js?v=7c47f247cc'
+import { scenes } from './scenes.js?v=58441d53e8'
+import { antcard } from './name.js?v=72d51fc804'
 // Routes, the frame around every page, and everything a click or key does.
-import { empty } from './void.js?v=cf16714831'
-import { NAME, day, get, h, icon, now, patch, post, toast, solid, waits } from './core.js?v=d3e30099f3'
-import { taps, mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, lamp, taskLamp, thinker, usable, colonyOf, renew } from './store.js?v=7a4e8536ff'
-import { home } from './home.js?v=b30551bf2c'
-import { E, envfold, look } from './around.js?v=12a49260c9'
-import { dash } from './dash.js?v=33d533abe6'
-import { fitRoad } from './road.js?v=eab7dbfbbb'
-import { SHARE, V, removing } from './share.js?v=c1e51a788a'
+import { empty } from './void.js?v=abd96cabd5'
+import { NAME, day, flat, get, h, icon, now, patch, post, toast, solid, waits } from './core.js?v=6fda234961'
+import { taps, mark, S, STATE, agent, all, face, changed, connect, current, meta, onChange, openTask, queue, lamp, taskLamp, thinker, usable, colonyOf, renew } from './store.js?v=c024a580d3'
+import { home } from './home.js?v=850048643c'
+import { E, envfold, look } from './around.js?v=f3ee50797a'
+import { dash } from './dash.js?v=199a98c011'
+import { fitRoad } from './road.js?v=52bfc054e8'
+import { SHARE, V, removing } from './share.js?v=3e43eeb60b'
 import { emptySigns } from './emptysign.js?v=18cb83b2cf'
-import { fans } from './fan.js?v=74319b7f51'
-import { HB, HUBACT, hub } from './hub.js?v=53ba6854bc'
-import { USAGE, meter, usagePage } from './usage.js?v=a904ba6e44'
-import { TERMACT, TM, openTerm, term, termAt } from './term.js?v=f4e0ef108a'
-import { WEBACT, beside1, openWeb, ownWeb, see, seeAt, seeOwner, web, webAt } from './surf.js?v=cafe608f59'
-import { PAPER, TEXACT, TEXIN, drawTex, texAt, texPage } from './tex.js?v=e41cc1a08b'
-import { MACHINE_ACT, machineAdd, machineAgent, machineHost } from './machines.js?v=07527b0ca0'
-import { CLOUD_ACT, cloudDialog, cloudPermission, cloudOther, cloudPlace } from './cloud.js?v=20bea1a5ab'
-import { GHACT, github, githubSheet } from './github.js?v=f68c0c2b68'
-import { Q1 } from './score.js?v=0aa47d70be'
-import { V1 } from './made.js?v=95cfc16605'
-import { VIEW, fitView, viewMoved } from './view.js?v=0a38ddcb64'
-import { DECK } from './deck.js?v=67acdb2d9f'
-import { DESIGN, looked } from './design.js?v=f8d07aba77'
-import { MARK, MARKIN } from './marks.js?v=57d5e2996d'
-import { PVACT } from './preview.js?v=9cd8376a4b'
-import { T1, whenPick } from './clock.js?v=2424c08d7e'
-import './edge.js?v=1eafefcc4b'
-import { away, moved, press as side } from './sides.js?v=9d158479c3'
-import { LOSTACT, lost } from './lost.js?v=fa4bf9e163'
-import { VOICE, met, pace, sayoften, voiced } from './voice.js?v=47fd149d90'
-import { NOISE, noise } from './noise.js?v=c6e38bc17c'
-import { MIC9 } from './mic.js?v=63fac6c25a'
-import { talkKey } from './sayit.js?v=3327565e68'
-import { UPDATE, fresh, newer, updated } from './update.js?v=8d66fc7580'
-import { Z1 } from './crew1.js?v=7a5d491805'
-import { ATTACH, U1, held, uploading, lift } from './attach.js?v=474e263667'
-import { rolls } from './affect.js?v=97020d02c7'
-import './drop.js?v=c4a1025c62'
-import { wires } from './floor.js?v=36204d1812'
-import { A } from './auto.js?v=ea313b05b1'
-import { liquid } from './liquid.js?v=21556a0143'
-import { LEARN, R, isSeen, tabOf, task, viewKey } from './task.js?v=67b6321f25'
-import { T } from './trace.js?v=c062c1382b'
-import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=af7ede9e88'
-import { P, chosen, plan } from './plan.js?v=5ab783fd9b'
-import { sigil } from './sigil.js?v=9e8d544068'
-import { MAC, keys, sheet } from './keys.js?v=123a7032a5'
-import { linuxFolder } from './linux.js?v=28abc4de1d'
-import { ACCACT, ACCIN, accPick } from './access.js?v=2a2675a952'
-import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told, setLocal } from './prefs.js?v=a6205eceb0'
-import { LOGACT, LOGIN1 } from './log.js?v=535410b49e'
-import { BASEACT, BASEIN, basePick } from './base.js?v=6ebdab6f1e'
-import { LABACT, LABIN } from './lab.js?v=4b78ea1f03'
-import { MAPACT, MAPIN } from './atlas.js?v=36878b2e7c'
-import { VAULTACT, VAULTIN, drawVault, vaultPage } from './vault.js?v=a7da295bd3'
-import { MEMACT, MEMIN, MM } from './memory.js?v=d5755beff8'
-import { LIBACT, LIBIN, drawLibrary } from './library.js?v=4e91b55b75'
-import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=3d9d77b142'
-import { APPACT, APPIN, APPS, apps } from './apps.js?v=d61e9c5720'
-import { welcome, googled } from './welcome.js?v=d034f99538'
-import { everyday } from './opening.js?v=c89eb98f69'
+import { fans } from './fan.js?v=1d585b099c'
+import { HB, HUBACT, hub } from './hub.js?v=8364d6e632'
+import { USAGE, meter, usagePage } from './usage.js?v=f6687e34e9'
+import { TERMACT, TM, openTerm, term, termAt } from './term.js?v=0c12f1cc3d'
+import { WEBACT, beside1, openWeb, ownWeb, see, seeAt, seeOwner, web, webAt } from './surf.js?v=77a2484bc6'
+import { PAPER, TEXACT, TEXIN, drawTex, texAt, texPage } from './tex.js?v=e2bdd58d7d'
+import { MACHINE_ACT, machineAdd, machineAgent, machineHost } from './machines.js?v=6b1c346687'
+import { CLOUD_ACT, cloudDialog, cloudPermission, cloudOther, cloudPlace } from './cloud.js?v=e17fd5701b'
+import { GHACT, github, githubSheet } from './github.js?v=054b457bd1'
+import { Q1 } from './score.js?v=20c8394339'
+import { V1 } from './made.js?v=08ff67bd97'
+import { VIEW, fitView, viewMoved } from './view.js?v=dabe4610b3'
+import { DECK } from './deck.js?v=4f8608db3c'
+import { DESIGN, looked } from './design.js?v=47a454e2b5'
+import { MARK, MARKIN } from './marks.js?v=b2bf984aa2'
+import { PVACT } from './preview.js?v=3f6c6ed149'
+import { T1, whenPick } from './clock.js?v=4af52d7cbc'
+import './edge.js?v=4c106b3cca'
+import { away, moved, press as side } from './sides.js?v=4fbb8e44fe'
+import { LOSTACT, lost } from './lost.js?v=58f94c79c5'
+import { VOICE, met, pace, sayoften, voiced } from './voice.js?v=79a8fc1ac6'
+import { NOISE, noise } from './noise.js?v=a581b094f1'
+import { MIC9 } from './mic.js?v=0bb75ac62a'
+import { talkKey } from './sayit.js?v=9ae2319548'
+import { UPDATE, fresh, newer, updated } from './update.js?v=0d8cabebe1'
+import { Z1 } from './crew1.js?v=f804db0865'
+import { ATTACH, U1, held, uploading, lift } from './attach.js?v=28fe5e427f'
+import { rolls } from './affect.js?v=431fedb6ed'
+import './drop.js?v=b0e173fdb6'
+import { wires } from './floor.js?v=26fc3bcfb9'
+import { A } from './auto.js?v=108a217771'
+import { liquid } from './liquid.js?v=2c90d686c5'
+import { LEARN, R, isSeen, tabOf, task, viewKey } from './task.js?v=9629f62d32'
+import { T } from './trace.js?v=216ac0dd8c'
+import { PAST, aimAt, first, pastKey, pastq, session } from './past.js?v=2ff7e26cd0'
+import { P, chosen, plan } from './plan.js?v=8569920495'
+import { sigil } from './sigil.js?v=724d59e705'
+import { MAC, keys, sheet } from './keys.js?v=cc06e13d26'
+import { linuxFolder } from './linux.js?v=6b1d57ed22'
+import { ACCACT, ACCIN, accPick } from './access.js?v=bcd31fcf2b'
+import { PF, PREF, PREFIN, about, isSection, prefPane, prefs, told, setLocal } from './prefs.js?v=267614b0d4'
+import { LOGACT, LOGIN1 } from './log.js?v=b59348135e'
+import { BASEACT, BASEIN, basePick } from './base.js?v=4882864156'
+import { LABACT, LABIN } from './lab.js?v=a4a633b554'
+import { MAPACT, MAPIN } from './atlas.js?v=91b533086f'
+import { VAULTACT, VAULTIN, drawVault, vaultPage } from './vault.js?v=ee878584e8'
+import { MEMACT, MEMIN, MM } from './memory.js?v=21611abe64'
+import { LIBACT, LIBIN, drawLibrary } from './library.js?v=009a81dc19'
+import { PICK, SAYS, SK, SKACT, SKIN, loadSkills, scripted, skills, spoken } from './skills.js?v=8388e1888e'
+import { APPACT, APPIN, APPS, apps } from './apps.js?v=1a4354f44b'
+import { welcome, googled } from './welcome.js?v=caaa652cc4'
+import { everyday } from './opening.js?v=5f66fdf6b2'
 everyday()
-import { G1, agents, move, chosenAgent } from './agents.js?v=fb90cce5dc'
-import { B1 } from './bots.js?v=ef6f660408'
-import { W1, paintStream, streamAt } from './stream.js?v=bc31c7474b'
-import { inTerm, C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=31237e95e1'
-import { BEFORE, had, readOn } from './before.js?v=8412a1495c'
-import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=09fe2d5f71'
-import { P2, insert, save, sent } from './compose.js?v=110f77c218'
-import { paintCard, watch } from './recap.js?v=ab4892c925'
+import { G1, agents, move, chosenAgent } from './agents.js?v=8e805a9f35'
+import { B1 } from './bots.js?v=fe203c820c'
+import { W1, paintStream, streamAt } from './stream.js?v=504a90a87b'
+import { inTerm, C1, crew1, crewList, crewed, N, projects, unaim, way1, who } from './start.js?v=c224f4dcdf'
+import { BEFORE, had, readOn } from './before.js?v=a6709ed92a'
+import { G, fitGate, gate, lowOnes, pointGate } from './gate.js?v=68a694b356'
+import { P2, insert, save, sent } from './compose.js?v=716a5b4080'
+import { paintCard, watch } from './recap.js?v=992a5b4b5c'
 import { press as holdOn, release } from './hold.js?v=fa9f4972f5'
-import { F, LOOKS, closeFile, pageIn, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=d48bc40cea'
-import { PRACT } from './pr.js?v=f002e9879d'
-import { RM } from './room.js?v=7473fcda51'
-import { TABS, bar, closeTab, nameAt, more, swap, visit, offer } from './tabs.js?v=9d3c3bc3ee'
-import { PANE, SP, SPACT, drawPane, follow, splitPane } from './split.js?v=63e6fe13f0'
-import './menu.js?v=277058fabd'
-import { aimTo } from './onto.js?v=1bcdf18e5a'
-import { paintScene, pickTurn } from './scene.js?v=92fdbace8c'
-import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=454a4227da'
-import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=1fcfdb9f6a'
-import { LINK, connect as link } from './connect.js?v=0fc7b558f5'
-import { H, herd, origin } from './herd.js?v=edaae326d7'
-import './hand.js?v=c694bc2e18'
-import { FINDER, finderKey, sessions } from './finder.js?v=14f6ee70fa'
-import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=0d14f8670d'
-import { FLAME, L, paintFlame } from './flame.js?v=58167ab765'
-import { Y, seek } from './replay.js?v=bf778c7e79'
-import { ant } from './ant.js?v=211607d159'
+import { F, LOOKS, closeFile, pageIn, files, oldOne, openFile, owner, paintFile, panel1, picked, toggle } from './files.js?v=605624622f'
+import { PRACT } from './pr.js?v=06ce682d45'
+import { RM } from './room.js?v=fe79844d64'
+import { TABS, bar, closeTab, nameAt, more, swap, visit, offer } from './tabs.js?v=65c368fe97'
+import { PANE, SP, SPACT, drawPane, follow, splitPane } from './split.js?v=89ed8c6f2b'
+import './menu.js?v=ed2371bcec'
+import { aimTo } from './onto.js?v=c72d01f792'
+import { paintScene, pickTurn } from './scene.js?v=3d71d0949a'
+import { M, name, picks, roomRepo, seen1, team, typed } from './team.js?v=0dafcd326e'
+import { C2, scoutActs, scoutName, scoutPick, unreadScout } from './scout.js?v=41155cf0ec'
+import { LINK, connect as link } from './connect.js?v=34fff17e32'
+import { H, herd, origin } from './herd.js?v=d4eb28ed46'
+import './hand.js?v=f5f0a2df85'
+import { FINDER, finderKey, sessions } from './finder.js?v=7bd4da1732'
+import { HIST, again, chatRow, chatsIn, family, foundHere, foundOf, history1, kidRows } from './hist.js?v=1427104c2f'
+import { FLAME, L, paintFlame } from './flame.js?v=cd243bf4b6'
+import { Y, seek } from './replay.js?v=a46f382121'
+import { ant } from './ant.js?v=e9897e9224'
 
 const app = document.getElementById('app'), over = document.getElementById('over')
 /** What is made to be looked at opens as a tab of its own, a paper in its workbench, code beside the conversation. */
@@ -106,7 +106,7 @@ let drawer = false
 S.moved = () => { if (document.getElementById('ovplot')) viewMoved() }
 const NAV = [['team', 'chat', 'Scout'], ['approvals', 'gate', 'Approvals'], ['agents', 'plug', 'Agents'], ['skills', 'skill', 'Skills'], ['data', 'memory', 'Pheromones'], ['github', 'fork', 'GitHub']]
 /** The flat line signs of the side menu. */
-const FLAT = { team: 'glass', approvals: 'gate', agents: 'plug', skills: 'skill', data: 'drop', github: 'fork' }
+const SIGN = { team: 'glass', approvals: 'gate', agents: 'plug', skills: 'book', data: 'trail', github: 'github', settings: 'sliders' }
 const GO = [...NAV, ['tools', 'link', 'Tools'], ['settings', 'gear', 'Settings']]
 function draw() {
   const q = queue(), at = route[0] || '', busy = [...new Set([...S.settings?.repos || [], ...all().map(t => t.repo)])]
@@ -164,7 +164,7 @@ function unread() { scenes(); emptySigns(); fans(); const n = document.querySele
 function navLamp(k, at, ts) {
   if (k === 'approvals') { const n = ts.reduce((s, t) => s + t.pending.length, 0); return n ? lamp('red', n === 1 ? 'One request waits for you' : n + ' requests wait for you') : '' }
   if (k === 'team' && S.scout) return S.scout.busy ? lamp('yellow', 'Writing') : at !== 'team' && unreadScout() ? lamp('green', 'New from ' + S.scout.name) : ''
-  if (k === 'agents' && S.agents.length) { const n = S.agents.filter(usable).length; return ts.some(t => t.state === 'running') ? lamp('yellow', 'At work') : n ? lamp('green', n + ' ready') : lamp('red', 'None is ready') }
+  if (k === 'agents' && S.agents.length) { const n = S.agents.filter(usable).length; return ts.some(t => t.state === 'running') ? lamp('yellow', 'At work') : n ? '' : lamp('red', 'None is ready') }
   return ''
 }
 /** On every page: where you can go, who is at work, and every project with its tasks. */
@@ -176,15 +176,15 @@ function pane(q, at) {
   const groups = new Map(projects().map(([p, n]) => [p, { name: n, all: ts.filter(t => t.repo === p), l: ts.filter(t => t.repo === p && !above.has(t)) }]))
   const found = foundHere([...groups.keys()])
   return h`<aside class="pane nologo">
-    <div class="sd0"><div class="sd1" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${w}</button>`)}</div><a class="sd2" href="#/" data-act="newchat" data-keys="N" aria-label="New chat" ${route[0] ? '' : h`aria-current="page"`}>${icon('plus')}</a></div>
-    <nav class="glide nav" aria-label="Main">${NAV.filter(x => x[0] !== 'github' || S.terms).map(([k, ic, w0]) => [k, ic, k === 'team' ? scoutName() : w0]).map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${solid(FLAT[k])}<span>${w}</span>${k === 'team' && fresh() ? '' : navLamp(k, at, ts)}</a>`)}${newer(true)}</nav>
+    <div class="sd0"><div class="sd1" role="group" aria-label="Which tasks">${[['all', 'Current'], ['done', 'History']].map(([k, w]) => h`<button data-act="side" data-v="${k}" aria-pressed="${done === (k === 'done')}">${w}</button>`)}</div></div>
+    <nav class="glide nav" aria-label="Main">${NAV.filter(x => x[0] !== 'github' || S.terms).map(([k, ic, w0]) => [k, ic, k === 'team' ? scoutName() : w0]).map(([k, ic, w]) => h`<a href="#/${k}" title="${w}" ${at === k || at === 'tools' && k === 'skills' ? h`aria-current="page"` : ''}>${flat(SIGN[k])}<span>${w}</span>${k === 'team' && fresh() ? '' : navLamp(k, at, ts)}</a>`)}${newer(true)}</nav>
     <div class="list" data-k="list">${done ? history1(['task', 'traces'].includes(at) ? route[1] : '')
-      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${solid('pulse')}Working</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
-        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${solid('folder')}Projects</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
+      : h`${now_.length ? h`<div data-k="w" class="sgrp"><div class="gh2"><button class="gh" data-act="wide" data-id="working" data-was="1" aria-expanded="${open}"><span class="hy7">${flat('pulse')}Working</span>${icon('down')}</button></div><div class="foldy" ${open ? 'data-open' : ''}><div>${tree(now_.slice(0, 12))}</div></div></div>` : ''}
+        ${groups.size ? h`<div data-k="p" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="projects" data-was="1" aria-expanded="${S.wide.projects ?? true}"><span class="hy7">${flat('folder')}Projects</span>${icon('down')}</button></div><div class="foldy" ${S.wide.projects ?? true ? 'data-open' : ''}><div>${[...groups].map(([repo, { name, all: every, l }]) => {
     const key = 'p' + repo, on = S.wide[key] ?? false, past = on ? chatsIn(repo) : [], hot = every.filter(t => ['waiting', 'review', 'failed'].includes(t.state)).length, demo = every.some(t => t.engine === 'demo')
     return h`<div data-k="${repo}"><div class="pj ${S.scope === repo ? 'on' : ''}"><a class="it px8" href="#/${colonyOf(repo)}" ${S.scope === repo ? h`aria-current="true"` : ''} title="${demo ? 'A made-up shop to practise on. Its agents are scripted' : repo}">${sigil(repo, [...groups.keys()], 14)}<span class="cut">${name}</span>${hot ? lamp(every.some(t => t.pending.length || t.state === 'failed') ? 'red' : 'green', (hot === 1 ? 'One task here waits' : hot + ' tasks here wait') + ' for you') : every.some(t => t.state === 'running') ? lamp('yellow', 'Working') : ''}</a><button class="tool fold2" data-act="wide" data-id="${key}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} its tasks" title="${on ? 'Hide' : 'Show'} its tasks">${icon('right')}</button><button class="tool add" data-act="newchat" data-repo="${repo}" aria-label="New chat in ${name}" title="New chat in ${name}">${icon('plus')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div class="in3">${l.length ? recent(l.slice()).slice(0, 20).map(line) : h`<p class="mute small" style="padding:4px 10px">${every.length ? 'All its tasks are under Working' : 'No tasks yet'}</p>`}${past.length ? h`<p class="hy6">Before</p>${family(past).slice(0, 12).map(x => h`<div data-k="fm${x.c.id}">${chatRow(x.c, at === 'traces' && route[1])}${kidRows(x.under, at === 'traces' && route[1])}</div>`)}` : ''}</div></div></div>`
   })}</div></div></div>` : ''}${found.map(x => foundOf(x, at === 'traces' && route[1]))}`}</div>
-    <div class="foot"><a class="ic" href="#/settings/general" aria-label="Settings">${solid('sliders')}<span>Settings</span></a>${meter()}${noise()}</div></aside>`
+    <div class="foot"><a class="ic" href="#/settings/general" aria-label="Settings">${flat('sliders')}<span>Settings</span></a>${meter()}${noise()}</div></aside>`
 }
 onChange(() => { draw(); met(); looked() })
 S.told = told
@@ -193,7 +193,7 @@ S.again = () => again()
 // ---- go to anything
 function choices() {
   const q = pal.q.toLowerCase(), said = pal.q.trim()
-  const list = [...GO.map(n => [n[2], '', () => go(n[0]), solid(n[1]), 'page']), ...all().reverse().map(t => [t.title, STATE[t.state], () => go('task/' + t.id), face(t), `${t.call} · ${t.repo_name || t.repo.split(/[\\/]/).pop()}`]), ['Past sessions', '', () => go('traces')], ...(S.terms && q.length > 1 ? S.settings.repos.map(r => ['LaTeX', '', () => { location.hash = texAt('in:' + r) }, icon('doc'), r.split(/[\\/]/).pop()]) : []), ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).filter((c, i, l) => l.findIndex(x => x.title === c.title && x.by === c.by) === i).map(c => [c.title, day(c.t), () => go('traces/' + encodeURIComponent(c.id)), mark(c.by), agent(c.by).name]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/home')], ['Practise with scripted agents', '', () => ACT.practice()]]
+  const list = [...GO.map(n => [n[2], '', () => go(n[0]), SIGN[n[0]] ? flat(SIGN[n[0]]) : solid(n[1]), 'page']), ...all().reverse().map(t => [t.title, STATE[t.state], () => go('task/' + t.id), face(t), `${t.call} · ${t.repo_name || t.repo.split(/[\\/]/).pop()}`]), ['Past sessions', '', () => go('traces')], ...(S.terms && q.length > 1 ? S.settings.repos.map(r => ['LaTeX', '', () => { location.hash = texAt('in:' + r) }, icon('doc'), r.split(/[\\/]/).pop()]) : []), ...(q.length > 1 ? (S.sessions || []).flatMap(f => f.chats).filter((c, i, l) => l.findIndex(x => x.title === c.title && x.by === c.by) === i).map(c => [c.title, day(c.t), () => go('traces/' + encodeURIComponent(c.id)), mark(c.by), agent(c.by).name]) : []), ['New chat', keys('N'), () => ACT.newchat(null, {})], ['Hide or show the sidebar', keys('Ctrl B'), () => ACT.slim()], ['Keyboard shortcuts', keys('?'), () => ACT.shortcuts()], ['Split a goal between agents', '', () => go('plan')], [`What ${NAME} can do`, '', () => open('/home')], ['Practise with scripted agents', '', () => ACT.practice()]]
   return list.filter(x => !q || q.split(/\s+/).every(w => (x[0] + ' ' + (typeof x[1] === 'string' ? x[1] : '') + ' ' + (x[4] || '')).toLowerCase().includes(w))).slice(0, 24).concat(said ? [[`Search the web for “${said}”`, '', () => dispatchEvent(new CustomEvent('openweb', { detail: said })), icon('globe'), 'web']] : [])
 }
 function palette() {
@@ -661,6 +661,7 @@ const ACT = {
   welcome: () => first1(),
   async forgetsite(e, d) { await post('forgetsite', { site: d.site }); S.sites = S.sites.filter(o => o !== d.site); changed() },
   theme(e, d) { localStorage.theme = d.v; theme(); changed() },
+  accent(e, d) { localStorage.accent = d.v; theme(); changed() },
   async notify(e) { const on = e.target.checked && (S.linux?.notify || await Notification.requestPermission() === 'granted'); localStorage.notify = on ? '1' : '0'; if (e.target.checked && !on) toast('Your browser is blocking notifications for this page', true); changed() },
   async recheck() { await ACT.joinit(null, { id: chosenAgent()?.id }) },
   agsel(e, d) { G1.sel = d.id; G1.done = ''; changed() },
@@ -715,7 +716,8 @@ const IN = {
   files: (v, d) => { P.plan.tasks[d.i].files = v.split(',').map(x => x.trim()).filter(Boolean); changed() },
   usq: usersFind, ...PREFIN, ...APPIN, ...LOGIN1, ...MEMIN, ...SKIN, ...BASEIN, ...VAULTIN, ...LABIN, ...MAPIN, ...MARKIN, ...LIBIN, ...TEXIN,
 }
-const theme = () => { document.documentElement.dataset.theme = localStorage.theme || 'light' }
+const theme = () => { const r = document.documentElement; r.dataset.theme = localStorage.theme || 'light'; r.dataset.accent = localStorage.accent || 'orange'; requestAnimationFrame(() => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).backgroundColor }) }
+addEventListener('storage', e => { if (e.key === 'theme' || e.key === 'accent') { theme(); changed() } })
 theme()
 
 document.addEventListener('click', e => {
@@ -769,7 +771,7 @@ document.addEventListener('change', async e => {
   if (p === 'voiced') return voiced(v)
   if (p === 'sayoften') return sayoften(v)
   if (p === 'model') N.model = v
-  else if (p === 'engine') { N.engine = v; N.model = ''; if (N.host === 'cloud' && !cloudPlace(N.repo, who(), N.host)) N.host = '' }
+  else if (p === 'engine') { const i = v.indexOf('|'); N.engine = i < 0 ? v : v.slice(0, i); N.model = i < 0 ? '' : v.slice(i + 1); if (N.host === 'cloud' && !cloudPlace(N.repo, who(), N.host)) N.host = '' }
   else if (p === 'way') way1(v)
   else if (p === 'newin') { localStorage.newin = v; changed() }
   else if (p === 'openin' && v.startsWith('term:')) { e.target.value = localStorage.editor || 'folder'; const [, what, goon] = v.split(':'); openTerm({ what, task: e.target.dataset.id, goon: !!goon }) }
@@ -793,7 +795,6 @@ document.addEventListener('change', async e => {
   else if (p === 'towith') Z1.with[e.target.dataset.id] = v
   else if (p === 'partwho') (Z1.who[e.target.dataset.id] ||= {})[e.target.dataset.i] = v
   else if (p === 'usual') run('settings', { usual: { [e.target.dataset.id]: v } })
-  else if (p === 'look1') ACT.theme(e, { v })
   else if (p === 'browser') run('settings', { browser: v })
   else if (p === 'helpers') run('settings', { helpers: v })
   else return
@@ -929,6 +930,7 @@ document.addEventListener('visibilitychange', () => { renew(); watch(); changed(
 /** The first steps, on the program's own page. The public page has gone through them before it comes here. */
 function first1() { welcome({ done: repo => { if (repo) N.repo = repo; go(''); changed() } }) }
 arrive()
+window.__atwork = () => Object.values(S.tasks).filter(t => t.engine !== 'demo' && ['queued', 'running', 'waiting'].includes(t.state)).length       // the window asks before it quits (win/Window.cs)
 connect()
 { const w = setInterval(() => { if (S.ready) { clearInterval(w); updated() } }, 500) }
 if (!globalThis.WHOLE && window.top === window && localStorage.met !== '1') { const w = setInterval(() => { if (!S.ready) return; clearInterval(w); if (S.settings.met !== true) first1() }, 60) }

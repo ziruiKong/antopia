@@ -1,16 +1,16 @@
 // One past session. Above: what it used, and every turn as a bar in the order it happened.
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
-import { empty } from './void.js?v=cf16714831'
-import { fileList, filesPage } from './shown.js?v=91384bca8c'
-import { oldOne } from './files.js?v=d48bc40cea'
-import { ago, count, day, dur, h, icon, many, md, money, now, unfold, waits } from './core.js?v=d3e30099f3'
-import { S, changed, mark, usable } from './store.js?v=7a4e8536ff'
-import { called, seek, waterfall } from './trace.js?v=c062c1382b'
-import { head } from './head.js?v=7a5ddefaca'
-import { earlier } from './before.js?v=8412a1495c'
-import { handTo } from './floor.js?v=36204d1812'
-import { N, aim1, goBox, unaim } from './start.js?v=31237e95e1'
-import { OLDV, scene1 } from './scene.js?v=92fdbace8c'
+import { empty } from './void.js?v=abd96cabd5'
+import { fileList, filesPage } from './shown.js?v=06f1d35214'
+import { oldOne } from './files.js?v=605624622f'
+import { ago, count, day, dur, h, icon, many, md, money, now, unfold, waits } from './core.js?v=6fda234961'
+import { S, changed, mark, usable } from './store.js?v=c024a580d3'
+import { called, seek, waterfall } from './trace.js?v=216ac0dd8c'
+import { head } from './head.js?v=e680280230'
+import { earlier } from './before.js?v=a6709ed92a'
+import { handTo } from './floor.js?v=26fc3bcfb9'
+import { N, aim1, goBox, unaim } from './start.js?v=c224f4dcdf'
+import { OLDV, scene1 } from './scene.js?v=3d71d0949a'
 
 const homeOf = id => (S.sessions || []).find(f => f.chats.some(c => c.id === id) || [...f.jobs, ...f.chats.flatMap(c => c.jobs)].some(j => j.people.some(p => p.runs.some(r => r.id === id))))
 /** The same views as a project has, one row of them under the name. */
@@ -33,8 +33,8 @@ export function aimAt(id) {
 }
 const V = { by: 'cost', only: 'all', q: '', max: 200, end: false }
 const size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'
-const date = t => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const hour = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const DAYS1 = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }), date = t => DAYS1.format(t * 1000)
+const HOURS1 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }), hour = t => HOURS1.format(t * 1000)
 const to = (id, n) => `#/traces/${encodeURIComponent(id)}/${n}`
 /** What you typed, without the pictures' placeholders and the folder an app puts in front. */
 function asked(t) {

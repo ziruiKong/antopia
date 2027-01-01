@@ -1,11 +1,11 @@
 // The workbench under Pheromones: cells of Python, R and text over what is kept, with every name that is set, every table and what is installed beside them. You and an AI write into the same one.
-import { TOKEN, get, h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { changed, mark, taps } from './store.js?v=7a4e8536ff'
-import { L as LAB, loadLab } from './lab.js?v=4b78ea1f03'
-import { closeHelp, editor, keys, paint, setHelp } from './code.js?v=d713baec4f'
-import { md } from './mdown.js?v=a1740e11dd'
+import { TOKEN, get, h, icon, post, toast } from './core.js?v=6fda234961'
+import { changed, mark, taps } from './store.js?v=c024a580d3'
+import { L as LAB, loadLab } from './lab.js?v=a4a633b554'
+import { closeHelp, editor, keys, paint, setHelp } from './code.js?v=f97e5bf86a'
+import { md } from './mdown.js?v=8bb6846d5d'
 
-export const W = { d: null, lang: localStorage.benchlang || 'python', code: localStorage.benchcode || '', at: '', side: 'names', cur: '', docs: [], doc: '', dock: localStorage.benchdock ?? 'console', high: +localStorage.benchhigh || 230, by: {}, sheets: {}, edit: '' }
+export const W = { d: null, lang: localStorage.benchlang || 'python', code: localStorage.benchcode || '', at: '', side: 'names', cur: '', docs: [], doc: '', dock: localStorage.benchdock ?? 'console', high: +localStorage.benchhigh || 0, by: {}, sheets: {}, edit: '' }
 const $ = id => document.getElementById(id), here = () => location.hash.startsWith('#/data/lab'), fail = e => toast(e.message, true), field = id => document.querySelector(`.c-in[data-bn="${id}"]`)
 /** Set by mind.js: gives a wish in plain words to an AI. */
 export const ASK = { say: null }
@@ -85,7 +85,7 @@ function then(c) {
 const conLang = () => W.con || (W.lang === 'r' ? 'r' : 'python')
 function dock() {
   const log = W.d.log || [], figs = [...cur(), ...log].filter(c => c.figs?.length).sort((a, b) => a.t - b.t).flatMap(c => c.figs.map(f => ({ f, c }))), bad = cur().filter(c => c.state === 'bad'), at = figs.find(x => x.f === W.fig) || figs.at(-1), open = W.dock !== ''
-  return h`<section class="bn-d" data-k="dock" style="--h:${open ? W.high : 36}px">${open ? h`<i class="bn-grip" data-bngrip aria-hidden="true"></i>` : ''}<nav role="tablist">${[['console', 'Console', 0], ['plots', 'Plots', figs.length], ['errors', 'Problems', bad.length]].map(([k, w, n]) => h`<button role="tab" data-act="bndock" data-v="${k}" aria-selected="${W.dock === k}">${w}${n ? h`<small class="num">${n}</small>` : ''}</button>`)}<span class="push"></span>${W.dock === 'console' ? h`<span class="bn-g">${['python', 'r'].map(k => h`<button data-act="bncon" data-v="${k}" aria-pressed="${conLang() === k}">${NAME[k]}</button>`)}</span>${log.length ? tool('bnwipe', 'trash', 'Empty the console') : ''}` : ''}${W.dock === 'plots' && at ? h`<a class="tool" href="${fig(at.f)}" download="${at.f.replace('cell-', 'figure-')}" aria-label="Save" title="Save">${icon('dl1')}</a>` : ''}${tool('bnfold', open ? 'down' : 'up', open ? 'Fold away' : 'Open')}</nav>
+  return h`<section class="bn-d" data-k="dock" style="--h:${!open ? '36px' : W.high ? W.high + 'px' : 'var(--low,230px)'}">${open ? h`<i class="bn-grip" data-bngrip aria-hidden="true"></i>` : ''}<nav role="tablist">${[['console', 'Console', 0], ['plots', 'Plots', figs.length], ['errors', 'Problems', bad.length]].map(([k, w, n]) => h`<button role="tab" data-act="bndock" data-v="${k}" aria-selected="${W.dock === k}">${w}${n ? h`<small class="num">${n}</small>` : ''}</button>`)}<span class="push"></span>${W.dock === 'console' ? h`<span class="bn-g">${['python', 'r'].map(k => h`<button data-act="bncon" data-v="${k}" aria-pressed="${conLang() === k}">${NAME[k]}</button>`)}</span>${log.length ? tool('bnwipe', 'trash', 'Empty the console') : ''}` : ''}${W.dock === 'plots' && at ? h`<a class="tool" href="${fig(at.f)}" download="${at.f.replace('cell-', 'figure-')}" aria-label="Save" title="Save">${icon('dl1')}</a>` : ''}${tool('bnfold', open ? 'down' : 'up', open ? 'Fold away' : 'Open')}</nav>
     ${W.dock === 'console' ? h`<div class="bn-con" id="bncon">${log.map(c => h`<div data-k="${c.id}" data-s="${c.state}"><div class="bn-p1"><i>${c.lang === 'r' ? '>' : '>>>'}</i>${editor({ lang: c.lang, attrs: h`data-show data-now="${c.code}" readonly tabindex="-1"` })}</div>${out(c)}</div>`)}<div class="bn-p1" data-k="in"><i>${conLang() === 'r' ? '>' : '>>>'}</i>${editor({ lang: conLang(), attrs: h`id="bncin"` })}</div></div>` : ''}
     ${W.dock === 'plots' ? at ? h`<div class="bn-pl"><a href="${fig(at.f)}" target="_blank"><img src="${fig(at.f)}&t=${at.c.t}" alt="Figure"></a><div>${figs.map(x => h`<button data-act="bnfig" data-v="${x.f}" data-k="${x.f}" aria-pressed="${x === at}" aria-label="This figure"><img src="${fig(x.f)}&t=${x.c.t}" alt="" loading="lazy"></button>`)}</div></div>` : h`<p class="bn-0">Every figure a cell draws is kept here.</p>` : ''}
     ${W.dock === 'errors' ? bad.length ? h`<div class="bn-er">${bad.map(c => h`<button data-act="bngo" data-id="${c.id}" data-k="${c.id}">${icon('x')}<span class="cut">${c.out.trim().split('\n').at(-1)}</span><small class="num">${NAME[c.lang]}${c.line ? `, line ${c.line}` : ''}</small></button>`)}</div>` : h`<p class="bn-0">No problems.</p>` : ''}</section>`
@@ -165,7 +165,7 @@ document.addEventListener('focusout', e => { if (e.target.dataset?.doc && e.targ
 document.addEventListener('pointerdown', e => {
   if (e.target.closest?.('.bn-con') && !e.target.closest('textarea,a,button,.gr,pre')) setTimeout(() => $('bncin')?.focus())
   if (!e.target.dataset || !('bngrip' in e.target.dataset)) return
-  e.preventDefault(); const y = e.clientY, h0 = W.high, box = e.target.closest('.bn-d'), most = box.parentElement.offsetHeight - 160
+  e.preventDefault(); const y = e.clientY, box = e.target.closest('.bn-d'), h0 = box.offsetHeight, most = box.parentElement.offsetHeight - 160
   const move = m => { W.high = Math.round(Math.max(110, Math.min(most, h0 + y - m.clientY))); box.style.setProperty('--h', W.high + 'px') }, up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); localStorage.benchhigh = W.high }
   addEventListener('pointermove', move); addEventListener('pointerup', up)
 })

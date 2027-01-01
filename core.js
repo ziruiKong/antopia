@@ -18,7 +18,7 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=a1740e11dd'
+export { md } from './mdown.js?v=8bb6846d5d'
 
 // Older WebKit puts these floating boxes above the page with its usual stacking order.
 export function popover(el, display) {
@@ -104,10 +104,11 @@ export function dur(s) {
   return Math.floor(s / 86400) + 'd'
 }
 export const ago = t => { const s = now() - t; return s < 5 ? 'just now' : dur(s) + ' ago' }
-export const clock = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const HM = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }), DM = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })     // making one takes longer than using it a hundred times
+export const clock = t => HM.format(t * 1000)
 export const day = t => {
   const d = new Date(t * 1000), n = new Date()
-  return d.toDateString() === n.toDateString() ? clock(t) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + clock(t)
+  return d.toDateString() === n.toDateString() ? clock(t) : DM.format(d) + ' ' + clock(t)
 }
 export const money = v => v == null ? '–' : v === 0 ? '$0' : v < .01 ? '<$0.01' : '$' + v.toFixed(2)
 export const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'k' : String(n)
@@ -122,7 +123,7 @@ export const ticks = text => String(text).split('`').map((x, i) => i % 2 ? h`<co
 /** The one place a state gets its colour: a soft tint, with a dot that pulses while something runs. */
 export const badge = (tone, text, live) => h`<span class="bdg ${tone}">${live ? h`<i class="live"></i>` : ''}${text}</span>`
 /** Work in progress. Its label rolls to the next thing being done (see affect.js). */
-export const loader = text => h`<span class="think" data-k="think"><svg viewBox="0 0 16 16" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => h`<line x1="8" y1="1.75" x2="8" y2="4.75" transform="rotate(${i * 45} 8 8)" style="animation-delay:${(i - 8) * 100}ms"/>`)}</svg><span class="tl2" data-own data-say="${text}"></span></span>`
+export const loader = text => h`<span class="think" data-k="think"><i class="lamp yellow" aria-hidden="true"></i><span class="tl2" data-own data-say="${text}"></span></span>`
 const RINGS = Array.from({ length: 121 }, (_, i) => [i % 11 - 5, Math.floor(i / 11) - 5]).reduce((l, [x, y]) => { const r = Math.round(Math.hypot(x, y)); if (r < 6) l[r] = (l[r] || '') + `M${x * 8 + 48} ${y * 8 + 48}h0`; return l }, [])
 /** While something is fetched: rings of points that swell one after the other. It shows only when there is a wait worth showing. */
 export const waits = () => raw(`<div class="ld0" data-k="ld0" role="status" aria-label="Loading"><svg viewBox="0 0 96 96" aria-hidden="true">${RINGS.map((d, i) => `<path d="${d}" style="animation-delay:${i * 130}ms"/>`).join('')}</svg></div>`)
@@ -236,6 +237,26 @@ const L = {
   check: '<circle cx="8" cy="8" r="6"/><path d="M5.500 8.200l1.700 1.700 3.300-3.600"/>',
 }
 export const solid = n => L[n] ? new Html(`<svg class="i li1" viewBox="0 0 16 16" aria-hidden="true">${L[n]}</svg>`) : new Html(`<svg class="i so" viewBox="0 0 16 16" aria-hidden="true">${F[n]}</svg>`)
+
+/** Flat signs in two tones: one full shape on one light one (.b), both cut from the same sixteen squares. */
+const FLAT = {
+  glass: '<path class="b" d="M3.500 1.900h2.400a1.300 1.300 0 0 1 1.300 1.300v3.600a4.400 4.400 0 0 0-5.300.300l.400-4.100a1.200 1.200 0 0 1 1.200-1.100zM12.500 1.900h-2.400a1.300 1.300 0 0 0-1.300 1.300v3.600a4.400 4.400 0 0 1 5.300.300l-.400-4.100a1.200 1.200 0 0 0-1.200-1.100z"/><circle cx="4.400" cy="11" r="3.300"/><circle cx="11.600" cy="11" r="3.300"/>',
+  gate: '<path d="M7.600 1.500v13C4.400 13.100 2.500 10.800 2.500 7.500V4.400a1.300 1.300 0 0 1 .850-1.220z"/><path class="b" d="M8.400 1.500v13c3.200-1.400 5.100-3.700 5.100-7V4.400a1.300 1.300 0 0 0-.850-1.220z"/>',
+  plug: '<rect class="b" x="7.250" y="1.500" width="1.500" height="2.900" rx=".750"/><rect class="b" x=".700" y="7.700" width="1.500" height="3.600" rx=".750"/><rect class="b" x="13.800" y="7.700" width="1.500" height="3.600" rx=".750"/><path fill-rule="evenodd" d="M5.600 5.100h4.800A2.600 2.600 0 0 1 13 7.700v3.600a2.600 2.600 0 0 1-2.600 2.600H5.600A2.600 2.600 0 0 1 3 11.300V7.700a2.600 2.600 0 0 1 2.600-2.600zM6.100 8.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zM9.900 8.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z"/>',
+  book: '<path d="M7.600 4.100v10c-1.500-1-3.300-1.400-5-1.400a1.100 1.100 0 0 1-1.100-1.100V3.700a1.100 1.100 0 0 1 1.100-1.100c1.900 0 3.600.500 5 1.500z"/><path class="b" d="M8.400 4.100v10c1.500-1 3.300-1.400 5-1.400a1.100 1.100 0 0 0 1.100-1.100V3.700a1.100 1.100 0 0 0-1.100-1.100c-1.900 0-3.600.500-5 1.500z"/>',
+  trail: '<circle cx="11.100" cy="4.900" r="3.300"/><circle class="b" cx="5.600" cy="8.100" r="2.100"/><circle class="b" cx="3.100" cy="12.700" r="1.500"/><circle class="b" cx="8.300" cy="13" r="1.100"/>',
+  github: '<path transform="translate(.8 .8) scale(.9)" d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.55-.17-.55-.38 0-.27.010-1.130.010-2.200 0-.75-.25-1.230-.54-1.480 1.780-.2 3.650-.88 3.650-3.950 0-.88-.31-1.590-.82-2.150.080-.2.360-1.020-.08-2.120 0 0-.67-.22-2.200.82-.64-.18-1.320-.27-2-.27-.68 0-1.360.090-2 .27-1.530-1.030-2.200-.82-2.200-.82-.44 1.100-.16 1.920-.08 2.120-.51.560-.82 1.280-.82 2.150 0 3.060 1.860 3.750 3.640 3.950-.23.2-.44.550-.51 1.070-.46.210-1.610.550-2.330-.66-.15-.24-.6-.83-1.230-.82-.67.010-.27.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.15.450-.55.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/>',
+  pulse: '<rect class="b" x="1.700" y="6" width="3.100" height="5.500" rx="1.300"/><rect x="6.450" y="2" width="3.100" height="12" rx="1.300"/><rect class="b" x="11.200" y="4.500" width="3.100" height="7" rx="1.300"/>',
+  sliders: '<path class="b" d="M2.300 4.200h4.600v1.600H2.300a.800.800 0 0 1 0-1.600zM13.700 10.200H8.900v1.600h4.800a.800.800 0 0 0 0-1.600z"/><circle cx="10.600" cy="5" r="2.900"/><circle cx="5.200" cy="11" r="2.900"/>',
+  drop: '<path class="b" d="M11.900 1.600c1.200 1.400 2 2.500 2 3.600a2 2 0 0 1-4 0c0-1.100.800-2.200 2-3.600z"/><path d="M6.700 3.400c2.400 2.800 4.300 5.100 4.300 7.300a4.300 4.300 0 0 1-8.600 0c0-2.200 1.900-4.500 4.300-7.300z"/>',
+  skill: '<rect class="b" x="5.800" y="1.700" width="8" height="10" rx="1.700"/><rect x="2.200" y="4.300" width="8" height="10" rx="1.700"/>',
+  grid: '<rect x="1.800" y="2.400" width="12.400" height="3.500" rx="1.300"/><rect class="b" x="1.800" y="7.100" width="5.600" height="6.500" rx="1.300"/><rect class="b" x="8.600" y="7.100" width="5.600" height="6.500" rx="1.300"/>',
+  flask: '<path class="b" d="M5.600 1.600h4.800a.800.800 0 0 1 0 1.600h-.100v2.900l.800 1.300H4.900l.800-1.300V3.200h-.100a.800.800 0 0 1 0-1.600z"/><path d="M4.300 8.400h7.400l2 3.300a1.800 1.800 0 0 1-1.500 2.700H3.800a1.800 1.800 0 0 1-1.500-2.700z"/>',
+  clock: '<rect x="1.800" y="2.500" width="7.400" height="3" rx="1.500"/><rect class="b" x="5" y="6.500" width="9.200" height="3" rx="1.500"/><rect x="3.200" y="10.500" width="6.200" height="3" rx="1.500"/>',
+  folder: '<path class="b" d="M2 4a1.600 1.600 0 0 1 1.600-1.600h2.600c.500 0 .900.200 1.200.500l1 1.100h4A1.600 1.600 0 0 1 14 5.600v.400H2z"/><rect x="1.600" y="7" width="12.800" height="6.800" rx="1.700"/>',
+  paper: '<rect class="b" x="2.800" y="1.700" width="10.400" height="12.600" rx="1.900"/><path d="M5.900 4.700h4.200a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500zM5.900 7.500h4.200a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500zM5.900 10.300h1.800a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500z"/>',
+}
+export const flat = n => new Html(`<svg class="i fl0" viewBox="0 0 16 16" aria-hidden="true">${FLAT[n]}</svg>`)
 
 export function toast(text, bad, action) {
   const e = document.createElement('div')

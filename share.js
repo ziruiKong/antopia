@@ -1,14 +1,14 @@
 // Working on one project with other people: who is here, what their agents are on, and what goes out.
 // What comes from others is shown as text; nothing here runs because of it.
-import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=d3e30099f3'
-import { A, askAccess, everyone, held, myFace, invite, row, rule } from './access.js?v=2a2675a952'
-import { github } from './github.js?v=f68c0c2b68'
-import { S, all, changed, face, mark, plat } from './store.js?v=7a4e8536ff'
+import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=6fda234961'
+import { A, askAccess, everyone, held, myFace, invite, row, rule } from './access.js?v=bcd31fcf2b'
+import { github } from './github.js?v=054b457bd1'
+import { S, all, changed, face, mark, plat } from './store.js?v=c024a580d3'
 
-import { doing } from './home.js?v=b30551bf2c'
-import { people } from './team.js?v=454a4227da'
-import { projects } from './start.js?v=31237e95e1'
-import { sigil } from './sigil.js?v=9e8d544068'
+import { doing } from './home.js?v=850048643c'
+import { people } from './team.js?v=0dafcd326e'
+import { projects } from './start.js?v=c224f4dcdf'
+import { sigil } from './sigil.js?v=724d59e705'
 
 export const V = { on: false, busy: '', offer: {}, name: null, rm: null, facts: null, copied: false }
 const LIVE = ['running', 'waiting']
