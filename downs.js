@@ -1,6 +1,6 @@
 // What the browser saves: a round of its own in the toolbar while something comes in, and a short list under it.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed } from './store.js?v=62200dc351'
+import { S, changed } from './store.js?v=7a4e8536ff'
 
 export const D2 = { open: '', seen: new Set(), fresh: false }          // which menu of the toolbar is open: more, saves
 const act = b => post('www', b).catch(e => { toast(e.message, true) })

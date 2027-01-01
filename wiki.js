@@ -1,8 +1,8 @@
 // The card beside a word of a page: rest the pointer on it, or mark it, and it says what an encyclopedia, a dictionary
 // and your own notes know of it (wiki.py). Only the word is looked up; the sentence stays here until you ask an agent.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed } from './store.js?v=62200dc351'
-import { noteAt } from './vault.js?v=7d2fb3b84a'
+import { S, changed } from './store.js?v=7a4e8536ff'
+import { noteAt } from './vault.js?v=2c3789a0a2'
 
 const C = { d: null, i: 0, mean: '', busy: '', kept: '' }
 let asked = 0, wait = 0, off = 0, ask = null

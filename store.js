@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
 import { genus } from './genus.js?v=1caa7d0ad0'
 import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=d3e30099f3'
-import { ant } from './ant.js?v=f1c65bae9c'
+import { ant } from './ant.js?v=211607d159'
 export { now }
 
 export const S = {
@@ -121,7 +121,7 @@ export async function connect() {
     if (!S.lost) { S.lost = true; changed() }
     // The browser waits longer and longer between its own tries. One look a second finds the program as soon as it is back.
     es.close(); clearInterval(look1)
-    look1 = setInterval(() => fetch('/lost.js?v=e9f3700d96', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
+    look1 = setInterval(() => fetch('/lost.js?v=fa4bf9e163', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
   }
 }
 

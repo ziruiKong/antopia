@@ -1,11 +1,11 @@
 // Approvals as a console: how long agents waited for each answer, who asked and how risky it was,
 // what may pass without you, and every answer in a log. The parts filter each other.
-import { empty } from './void.js?v=d18ecd0d75'
+import { empty } from './void.js?v=cf16714831'
 import { badge, clock, day, dur, h, icon, now, waits } from './core.js?v=d3e30099f3'
-import { S, agent, all, mark, median, midnight, queue } from './store.js?v=62200dc351'
-import { projects } from './start.js?v=1631d3acf2'
+import { S, agent, all, mark, median, midnight, queue } from './store.js?v=7a4e8536ff'
+import { projects } from './start.js?v=16f55e1c10'
 import { sigil } from './sigil.js?v=9e8d544068'
-import { dots, field, figure, mini } from './dots.js?v=60ecd69ff1'
+import { dots, field, figure, mini } from './dots.js?v=bf3f1e7cdb'
 
 export const G = { only: 'all', span: 'all', repo: '', cell: '', hit: null, pin: 0, max: 60, w: 900 }
 export const lowOnes = () => queue().filter(x => x.kind === 'permission' && x.p.risk?.level === 'low')

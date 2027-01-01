@@ -1,7 +1,7 @@
 // Integrations: tools an agent can use while it works. A connection is written into the platform's own settings, by the platform's own command.
-import { empty } from './void.js?v=d18ecd0d75'
+import { empty } from './void.js?v=cf16714831'
 import { get, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { agent, changed, mark, usable } from './store.js?v=62200dc351'
+import { agent, changed, mark, usable } from './store.js?v=7a4e8536ff'
 import { brand, known } from './brands.js?v=d8ba5c7dfc'
 import { MAC } from './keys.js?v=123a7032a5'
 

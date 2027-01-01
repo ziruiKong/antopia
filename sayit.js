@@ -2,10 +2,10 @@
 // has something done on the computer itself, or just answers, in a sentence that is also spoken. Here it also brings up
 // what it offers by itself, with a yes and a no.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=62200dc351'
-import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=7ff4d71897'
-import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=49de3e2319'
-import { seeing } from './hand.js?v=dafca35c56'
+import { S, changed, taps } from './store.js?v=7a4e8536ff'
+import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=462915a15b'
+import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=60a706709e'
+import { seeing } from './hand.js?v=c694bc2e18'
 
 const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null, write: false, held: false }
 let box, away = 0, down = 0, turn = 0

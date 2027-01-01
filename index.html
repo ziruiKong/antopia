@@ -6,7 +6,7 @@
 <meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg?v=78875de8ff">
-<link rel="stylesheet" href="portal.css?v=9752aaa5e4">
+<link rel="stylesheet" href="portal.css?v=7b03c4a3a3">
 <script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
 <script>
 // The page always opens at its top. An address that still names a place further down counts only for a link from one of our own pages.
@@ -41,11 +41,11 @@
   <h1 data-quiet><b>Put a colony <br>to work.</b></h1>
   <div class="row">
   <div class="tabs" role="tablist" aria-label="What it does" data-perch><i class="drop" aria-hidden="true"></i>
-    <button role="tab" data-go="after=19&go=in" data-title="The colony page, with agents at work">Work side by side</button>
-    <button role="tab" data-go="at=2&go=team" data-title="The team page, where agents ask each other">Talk it over</button>
-    <button role="tab" data-go="at=2&go=approvals" data-title="The approvals page">Ask you first</button>
-    <button role="tab" data-go="at=3&go=task/{add coupons}/talk" data-title="A finished task and its conversation">Check the work</button>
-    <button role="tab" data-go="at=9&go=in&see=replay" data-title="The replay of a finished run">Replay it all</button>
+    <button role="tab" data-play="side" data-go="after=19&go=" data-title="The colony page, with agents at work">Work side by side</button>
+    <button role="tab" data-play="talk" data-go="at=2&go=team" data-title="The team page, where agents ask each other">Talk it over</button>
+    <button role="tab" data-play="ask" data-go="at=1&go=task/{add coupons}/talk" data-title="An agent asks, and waits for the answer">Ask you first</button>
+    <button role="tab" data-play="check" data-go="at=4&go=task/{add coupons}/run" data-title="A finished task and its conversation">Check the work</button>
+    <button role="tab" data-play="replay" data-go="at=9&go=in&see=replay" data-title="The replay of a finished run">Replay it all</button>
   </div></div>
   <div class="laptop"><div class="lid" data-perch><div class="win" id="window" role="tabpanel"></div><i class="cam" aria-hidden="true"></i></div><div class="base" aria-hidden="true"><i></i></div></div>
   <div class="land" data-land="0" aria-hidden="true"></div>
@@ -111,6 +111,6 @@
 </section>
 </main>
 <footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="portal.js?v=b4b84ea77e"></script>
+<script type="module" src="portal.js?v=bc971de7ed"></script>
 </body>
 </html>

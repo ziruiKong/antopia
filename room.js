@@ -1,10 +1,10 @@
 // What is said in the team's room, drawn as a conversation: yours at the right, theirs at the left with a face, what they
 // answer above it, signs under it, and who is typing at the foot.
 import { brief1, clock, dur, h, icon, now, plainly, ticks } from './core.js?v=d3e30099f3'
-import { S, all, face, plat } from './store.js?v=62200dc351'
-import { avatar, mePic } from './share.js?v=9f4946effa'
-import { attached } from './attach.js?v=27727a1c21'
-import { proofs, source } from './team.js?v=98dd5918e1'
+import { S, all, face, plat } from './store.js?v=7a4e8536ff'
+import { avatar, mePic } from './share.js?v=9a7884f6b5'
+import { attached } from './attach.js?v=ddb382518f'
+import { proofs, source } from './team.js?v=fd96faf6e8'
 import { SIGNS, signName, signPic } from './signs.js?v=e06a081332'
 
 export const RM = { re: null, pick: '' }

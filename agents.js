@@ -2,10 +2,10 @@
 // on two tiles that come together when they are really connected.
 import { keys } from './keys.js?v=123a7032a5'
 import { ago, badge, dur, h, icon, many, money } from './core.js?v=d3e30099f3'
-import { S, STATE, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=62200dc351'
-import { ant } from './ant.js?v=f1c65bae9c'
-import { bots } from './bots.js?v=122d55616f'
-import { score } from './score.js?v=9c22cd3460'
+import { S, STATE, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=7a4e8536ff'
+import { ant } from './ant.js?v=211607d159'
+import { bots } from './bots.js?v=ef6f660408'
+import { score } from './score.js?v=0aa47d70be'
 
 export const G1 = { sel: '', q: '', busy: '', done: '', t: 0, view: 'join' }
 /** Whose sign-in it runs on. Each has its own, so they need not share an email. */

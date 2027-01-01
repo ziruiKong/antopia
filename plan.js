@@ -1,6 +1,6 @@
 // Give the manager a goal, then edit its plan before anyone starts.
 import { h, icon, money } from './core.js?v=d3e30099f3'
-import { S, agent, mark, usable } from './store.js?v=62200dc351'
+import { S, agent, mark, usable } from './store.js?v=7a4e8536ff'
 
 export const P = { goal: '', repo: '', info: null, engine: '', model: '', menu: null, look: null, busy: null, plan: null, answer: null, demo: false }
 /** The agent new work goes to: your last choice, else the first one that is ready. */

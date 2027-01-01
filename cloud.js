@@ -1,7 +1,7 @@
 // Cloud choices, consent and links for work that continues away from this computer.
 import { h, icon, post, since, toast } from './core.js?v=d3e30099f3'
-import { S, changed, mark, usable } from './store.js?v=62200dc351'
-import { machinePicker } from './machines.js?v=2696fbf9e3'
+import { S, changed, mark, usable } from './store.js?v=7a4e8536ff'
+import { machinePicker } from './machines.js?v=07527b0ca0'
 
 const services = { claude: ['Claude Code', 'Anthropic'], codex: ['Codex', 'OpenAI'] }
 const projects = new Map()

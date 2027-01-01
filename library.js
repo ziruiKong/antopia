@@ -1,8 +1,8 @@
 // The library: what you read and cite. Each reference is a note in Library with its PDF beside it (library.py), so everything here is also in your notes.
 import { TOKEN, get, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { changed } from './store.js?v=62200dc351'
-import { empty } from './void.js?v=d18ecd0d75'
-import { PAPERACT, PAPERIN, drawPaper, marked, pages } from './paper.js?v=43ab12847c'
+import { changed } from './store.js?v=7a4e8536ff'
+import { empty } from './void.js?v=cf16714831'
+import { PAPERACT, PAPERIN, drawPaper, marked, pages } from './paper.js?v=c98cfdbc70'
 
 const load = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d } catch { return d } }
 export const L = { d: null, by: new Map(), q: '', f: load('lifilter', { k: '', v: '' }), sort: load('lisort', { by: 'added', up: false }), own: load('licols', []), at: '', from: '', sel: [], one: {}, menu: '', pick: null, busy: 0, top: 0, left: false, all: false, name: null, slim: false, over: false }

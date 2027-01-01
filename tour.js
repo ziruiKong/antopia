@@ -26,6 +26,7 @@ if (inside) {
 // The first press comes from the page around it, which lets the wheel pass until then.
 if (inside) addEventListener('message', e => {
   if (e.source !== parent || !Array.isArray(e.data?.press)) return
+  globalThis.HAND?.stop(); globalThis.HANDOFF?.()
   const [clientX, clientY] = e.data.press, t = document.elementFromPoint(clientX, clientY); if (!t) return
   used = true; const o = { bubbles: true, cancelable: true, composed: true, view: window, clientX, clientY, detail: 1, pointerType: 'mouse', isPrimary: true }
   t.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); t.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }))
@@ -162,7 +163,8 @@ const DO = {
     say({ kind: 'you', from: 'You', text: b.text, tos: to.map(t => t.id), att: [] })
     const type = (t, on) => tell({ type: 'typing', repo: R.repo, who: on ? { id: t.id, call: t.call, engine: t.plays } : null })
     const near = here.filter(t => t.repo === R.repo && ['running', 'review'].includes(t.state)), l = to.length ? to : near.slice(0, 3)
-    l.slice(0, 3).forEach((t, i) => { later(500 + i * 2200, () => type(t, true)); later(2100 + i * 2200, () => { type(t, false); const n = t.changed.length, f = `${n} file${n === 1 ? '' : 's'} changed`; say({ kind: 'chat', from: t.call, from_id: t.id, engine: t.plays, title: t.title, text: ['review', 'merged'].includes(t.state) ? `Done with "${t.title}": ${f}${t.state === 'merged' ? ', and it is merged.' : ', and it waits for your review.'}` : `On it. I'm at "${t.title}", ${f} so far.` }) }) })
+    const told = { 'Check every link on the site': '212 links read, one is broken: /visit-us. I\'m mending it now.', 'Make the product page load faster': 'The page is ready in 0.92 s, it was 2.70 s. I\'m on the last pictures.', 'Translate the checkout into French': 'The words are in. I\'m running the checkout once in French.', 'Show how many are left in stock': 'Done. The page says so once fewer than ten are left.', 'Add shipping fees': 'Ready. I\'d like to publish my branch, and I\'m waiting for your yes.' }, step = l.length > 3 ? 850 : 2200
+    l.slice(0, 8).forEach((t, i) => { later(500 + i * step, () => type(t, true)); later((l.length > 3 ? 1100 : 2100) + i * step, () => { type(t, false); const n = t.changed.length, f = `${n} file${n === 1 ? '' : 's'} changed`; say({ kind: 'say', from: t.call, from_id: t.id, engine: t.plays, title: t.title, text: told[t.title] && to.length ? told[t.title] : ['review', 'merged'].includes(t.state) ? `Done with "${t.title}": ${f}${t.state === 'merged' ? ', and it is merged.' : ', and it waits for your review.'}` : `On it. I'm at "${t.title}", ${f} so far.` }) }) })
     return { to: to.length, started: [] }
   },
   settings(b) { Object.assign(M.settings, b); tell({ type: 'settings', settings: M.settings }) },
@@ -239,7 +241,7 @@ if (Q.demo === 'vault') location.hash = '#/data/n/' + encodeURIComponent(NOTE)
 // ---- on the front page a window stays on its one page: what the page shows can be used, the sidebar, the tabs above it
 // and links that lead elsewhere are only there to be seen
 if (inside) {
-  const page = u => { const p = (u.split('#')[1] || '/').slice(1).split('/'); return p[0] === 'task' ? p[0] + '/' + p[1] : p[0] }, home = location.hash, here = page(home)
+  const page = u => { const p = (u.split('#')[1] || '/').slice(1).split('/'); return p[0] === 'task' ? p[0] + '/' + p[1] : p[0] }, on = () => globalThis.HAND; let home = location.hash, here = page(home)
   const css = document.createElement('style')
   const frozen = browser ? '.pane,.frame>:not(.work2,.strip),.strip > :not(.tabs),.strip .tabs button' : '.pane,.frame>:not(.work2)'
   css.textContent = frozen + '{pointer-events:none}a[data-shut]{cursor:default}'
@@ -249,26 +251,30 @@ if (inside) {
   document.head.append(css)
   const shut = () => { for (const e of document.querySelectorAll(frozen)) e.inert = true }
   new MutationObserver(shut).observe(document.getElementById('app'), { childList: true, subtree: true })
+  globalThis.HANDOFF = () => { globalThis.HAND = false; home = location.hash; here = page(home) }      // the visitor goes on where the hand was
   const allowed = url => {
+    if (on()) return true
     if (Q.demo === 'vault') return /^#\/data(?:$|\/(?:n|graph|library)(?:\/|$))/.test(new URL(url).hash)
     if (browser) return browser.www.tabs.some(t => page(url) === 'web' && new URL(url).hash === '#/web/' + t.id)
     return page(url) === here
   }
-  const leaves = a => a && !a.href.startsWith('data:') && (!a.getAttribute('href').startsWith('#') || !allowed(a.href))
+  const leaves = a => a && !on() && !a.href.startsWith('data:') && (!a.getAttribute('href').startsWith('#') || !allowed(a.href))
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation() }
   addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (a) a.toggleAttribute('data-shut', leaves(a)) }, true)
   for (const n of ['click', 'auxclick']) addEventListener(n, e => { if (leaves(e.target.closest?.('a[href]'))) stop(e) }, true)
   addEventListener('hashchange', e => { if (!allowed(location.href)) { stop(e); history.replaceState(null, '', home) } }, true)
   addEventListener('keydown', e => {
+    if (on()) return
     const box = e.target.closest?.('input,textarea,select,[contenteditable]'), mod = e.ctrlKey || e.metaKey
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=4ee30770c6')
+await import('./main.js?v=91ccea6fe9')
 if (Q.demo === 'vault') {
-  const { Q: mind } = await import('./mind.js?v=00aa23cd2d')
-  const { changed } = await import('./store.js?v=62200dc351')
+  const { Q: mind } = await import('./mind.js?v=109515c549')
+  const { changed } = await import('./store.js?v=7a4e8536ff')
   Object.assign(mind, { on: true, m: vault.mind() })
   changed()
 }
 inside && parent.postMessage({ tour: 'ready' }, '*')
+if (inside && Q.act) { const hand = await import('./stagehand.js?v=1879c15e1c'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }

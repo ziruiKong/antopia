@@ -1,11 +1,11 @@
 // The bundled program list, with a small question before the local installer runs.
 import { get, h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, agent, changed, taps } from './store.js?v=62200dc351'
+import { S, agent, changed, taps } from './store.js?v=7a4e8536ff'
 import { cover } from './cover.js?v=02262e3ccc'
 import { KIND, emblem, emblems } from './emblem.js?v=b40d919412'
 import { SIGN, SIGNOF } from './progsigns.js?v=44ed1f4507'
-import { line } from './shop.js?v=61eec24612'
-import { SHORT, TICK } from './skills.js?v=8a76c904a3'
+import { line } from './shop.js?v=4c625620fa'
+import { SHORT, TICK } from './skills.js?v=038917a5f6'
 
 const CP = { rows: null, kind: '', ask: '', copy: '', error: '', loading: false, again: false, stale: true, at: 0, pending: new Set() }
 const cliViewOpen = () => location.hash === '#/skills/programs'

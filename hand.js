@@ -4,9 +4,9 @@
 //   NEVER  what is yours alone: answers to requests, rules, sign-ins, merging, deleting
 //   the rest starts work or changes something: it stops at that button and asks you there
 import { post } from './core.js?v=d3e30099f3'
-import { S, taps, all } from './store.js?v=62200dc351'
-import { tint } from './ant.js?v=f1c65bae9c'
-import { spent } from './herd.js?v=8a558c620a'
+import { S, taps, all } from './store.js?v=7a4e8536ff'
+import { tint } from './ant.js?v=211607d159'
+import { spent } from './herd.js?v=edaae326d7'
 
 const words = s => new Set(s.split(' '))
 const LOOK = words('teamsee scoutsee wide diff files sift newchat view slideto shut shuttab sktab skat skfold undo1 ovmonth ovspan ovpick ovday ovby ovopen gatespan gatesee gatecell gatemore flowspan flameto flamein flameby fhome fhmore fback ffwd fdir fopen fsel fview fsplit pastonly pastmore pastby apcat agview agsel days dayto moretabs toend openmade slide slidefull crewopen showeach earlier1 hmore lgat lgonly srcview scof tab more side fold foldall palette seefile see1 look dbat dbby dbrow dbmore mmonly mmfold openlink linkshow shpriv zoom1 play playfile serial slim beside rmshut dbadd2 skview')

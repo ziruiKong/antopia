@@ -2,8 +2,8 @@
 // width, so a thumbnail and a full screen are the same drawing. Close to the original, not the same.
 import { h, icon, loader, many } from './core.js?v=d3e30099f3'
 import { md } from './mdown.js?v=a1740e11dd'
-import { page2 } from './preview.js?v=c99ef634e9'
-import { changed } from './store.js?v=62200dc351'
+import { page2 } from './preview.js?v=9cd8376a4b'
+import { changed } from './store.js?v=7a4e8536ff'
 
 export const K1 = { at: {}, src: {}, size: {}, full: {} }
 const u = n => (+n || 0) + 'cqw'

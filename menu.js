@@ -1,9 +1,9 @@
 // The menu of the right mouse button: on a tab, and on a note wherever its name stands.
 import { h, icon, patch, toast } from './core.js?v=d3e30099f3'
-import { changed } from './store.js?v=62200dc351'
-import { beside } from './split.js?v=ddb7cc1975'
-import { NOTE, V, noteAt } from './vault.js?v=7d2fb3b84a'
-import { TABS } from './tabs.js?v=e1d0257e34'
+import { changed } from './store.js?v=7a4e8536ff'
+import { beside } from './split.js?v=63e6fe13f0'
+import { NOTE, V, noteAt } from './vault.js?v=2c3789a0a2'
+import { TABS } from './tabs.js?v=2293926b8d'
 
 let box = null, items = [], back = null
 const enc = encodeURIComponent

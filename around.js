@@ -1,15 +1,15 @@
 // What surrounds one task: where its files are, what changed, who helps, and how much room is left.
 // Every number is read from this computer or reported by the platform. What nobody reports is not shown.
 import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=d3e30099f3'
-import { S, STATE, changed, mark, plat, spent } from './store.js?v=62200dc351'
-import { F, sort } from './files.js?v=caa828fb53'
-import { asidesOf, crewRow, partsOf } from './crew1.js?v=b0c31e0f4b'
+import { S, STATE, changed, mark, plat, spent } from './store.js?v=7a4e8536ff'
+import { F, sort } from './files.js?v=4f69d4cc13'
+import { asidesOf, crewRow, partsOf } from './crew1.js?v=6622f7853e'
 import { MAC } from './keys.js?v=123a7032a5'
-import { context } from './ctx.js?v=9cd218fe92'
-import { prPanel } from './pr.js?v=c46adc48ee'
-import { W2, watching } from './surf.js?v=be32826b8f'
-import { trackerIssue } from './trackers.js?v=fd67d2fcdd'
-import { machineLabel } from './machines.js?v=2696fbf9e3'
+import { context } from './ctx.js?v=eefcf4916d'
+import { prPanel } from './pr.js?v=f002e9879d'
+import { W2, watching } from './surf.js?v=1270a5b4d8'
+import { trackerIssue } from './trackers.js?v=717d75a3be'
+import { machineLabel } from './machines.js?v=07527b0ca0'
 
 // `mine`: whether you want it at all; `tight`: there is no room beside the words (sides.js); `held`: the window's width when you opened it all the same.
 export const E = { mine: localStorage.around !== '0', tight: false, held: 0, get on() { return this.mine && (!this.tight || !!this.held) }, of: {}, at: 0, busy: false }

@@ -1,7 +1,7 @@
 // What every platform used: a ring at the foot of the side bar, and a page by day and by model. The counts come from
 // usage.py, which reads the platforms' own records on this computer.
 import { get, h, icon, now, resetTime } from './core.js?v=d3e30099f3'
-import { S, agent, changed, mark, modelName, usable } from './store.js?v=62200dc351'
+import { S, agent, changed, mark, modelName, usable } from './store.js?v=7a4e8536ff'
 
 export const U = { d: null, days: 30, by: 'cost', at: 0, busy: false }
 const HUE = { codex: 1, claude: 2, antigravity: 3, gemini: 3, deepseek: 4, opencode: 5, copilot: 6, cursor: 7, kimi: 8 }

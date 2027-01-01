@@ -2,7 +2,7 @@
 // The builds below draw the same ant from above, as a flat sign: the swarms and backgrounds are made of those (points).
 import { raw } from './core.js?v=d3e30099f3'
 import { genus } from './genus.js?v=1caa7d0ad0'
-import { draw, look } from './antbot.js?v=18fa8491f9'
+import { draw, look } from './antbot.js?v=454bd526f2'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {
@@ -93,9 +93,9 @@ export function points(name, n = 19) {
   return out
 }
 const kept = new Map()
-/** The bot itself (antbot.js). Up to 18 points it is only its face, above that the whole ant. */
+/** The bot's sign (antbot.js). From 19 points up the empty places of its field show too. */
 export function ant(name, n = 19) {
   const id = name + n
-  if (!kept.has(id)) kept.set(id, raw(draw(genus(name), n < 19 ? 11 : 64, true)))
+  if (!kept.has(id)) kept.set(id, raw(draw(genus(name), n > 18)))
   return kept.get(id)
 }

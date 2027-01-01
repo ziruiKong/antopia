@@ -14,13 +14,17 @@ glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), en
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
 // One window, five views of the product.
-const tourPage = new URL('./tour.html?v=d57d0955fb', location.href)
+const tourPage = new URL('./tour.html?v=9ebbb987c8', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
-let at = -1, auto = !calm, seen = false, timer = 0
-const W = 1280, H = 835, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }
+let at = -1, auto = !calm, seen = false
+const W = 1280, H = 835, held = (v, a, b) => Math.min(b, Math.max(a, v))
+// The window shows the whole interface, or goes near to where something happens: [x, y, how near, how long it takes].
+const place = (f, ms = 0) => { const s = win.clientWidth / W, [x, y, k] = f.near || [W / 2, H / 2, 1]; f.style.transition = ms ? `opacity .45s,transform ${ms}ms cubic-bezier(.6,0,.2,1)` : ''; f.style.transform = `translate(${s * held(W / 2 - x * k, W - W * k, 0)}px,${s * held(H / 2 - y * k, H - H * k, 0)}px) scale(${s * k})` }
+const fit = () => { for (const f of win.querySelectorAll('iframe')) { f.style.width = W + 'px'; f.style.height = H + 'px'; place(f) } }
 function open(i) {
-  const b = tabs[i]; if (b.frame) return b.frame
-  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = tourPage.href + '&' + b.dataset.go + (off() ? '&ants=0' : ''); f.tabIndex = -1
+  const b = tabs[i]; if (b.frame && !b.frame.ran) return b.frame
+  if (b.frame) { b.frame.old = true; b.frame.contentWindow.postMessage({ seen: false }, '*') }      // it has been played: a new one comes, and takes its place once it is there
+  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = tourPage.href + '&' + b.dataset.go + (calm ? '' : '&act=' + b.dataset.play) + (off() ? '&ants=0' : ''); f.tabIndex = -1
   f.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'       // a process of its own: however much it has to do, this page goes on smoothly
   win.append(f); fit(); return f
 }
@@ -31,20 +35,25 @@ function bringTab(behavior) {
   bar.scrollTo({ left, behavior })
 }
 const tell = () => tabs.forEach((b, i) => b.frame?.contentWindow?.postMessage({ seen: seen && i === at }, '*'))
+function front(f) { for (const x of win.querySelectorAll('iframe')) { x.classList.toggle('on', x === f); if (x !== f) setTimeout(() => { if (x.classList.contains('on') || x === tabs[at]?.frame) return; x.remove(); for (const b of tabs) if (b.frame === x) b.frame = null }, 700) } }
 function show(i) {
   drop.className = 'drop' + (at < 0 ? '' : i > at ? ' to-r' : ' to-l'); at = i
   tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1 })
-  const f = open(i); if (f.ready) for (const b of tabs) b.frame?.classList.toggle('on', b.frame === f)
+  const f = open(i); if (f.ready) front(f)
   thumb(); bringTab(calm ? 'instant' : 'smooth'); tell(); clock()
 }
-// It turns the pages by itself until somebody takes over.
-function clock() { clearTimeout(timer); drop.classList.remove('run'); if (!auto || !seen || !tabs[at]?.frame?.ready) return; void drop.offsetWidth; const ms = 11000; drop.style.setProperty('--turn', ms + 'ms'); drop.classList.add('run'); timer = setTimeout(() => show((at + 1) % tabs.length), ms) }
+// It turns the pages by itself until somebody takes over: each page says how long it plays, and when it has ended.
+function clock() { const f = tabs[at]?.frame, on = auto && f?.ready && f.act; drop.classList.toggle('run', !!on); drop.classList.toggle('still', !seen); if (on) drop.style.setProperty('--turn', f.act + 'ms') }
 const mine = () => { auto = false; clock() }
 tabs.forEach((b, i) => { b.onclick = () => { mine(); show(i) } })
 bar.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); mine(); show((at + d + tabs.length) % tabs.length); tabs[at].focus() })
 addEventListener('message', e => {
   const b = tabs.find(b => b.frame?.contentWindow === e.source); if (!b) return
-  if (e.data?.tour) { b.frame.ready = true; if (b === tabs[at]) { for (const x of tabs) x.frame?.classList.toggle('on', x === b); clock() } tell() }
+  const d = e.data || {}, f = b.frame
+  if (d.tour) { f.ready = true; if (b === tabs[at]) { front(f); clock() } tell() }
+  if (d.act) { f.ran = true; f.act = d.act; clock() }
+  if (Array.isArray(d.near)) { f.near = d.near; place(f, d.near[3]) }
+  if (d.done) { f.act = 0; if (auto && b === tabs[at]) show((at + 1) % tabs.length) }
   if (typeof e.data?.wheel === 'number') scrollBy({ top: e.data.wheel, behavior: 'instant' })
 })
 addEventListener('blur', () => { if (win.contains(document.activeElement)) mine() })      // a click into the window

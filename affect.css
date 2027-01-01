@@ -236,7 +236,7 @@ h1{font:650 26px/28px var(--head);letter-spacing:-.014em}.top p{margin-top:3px}
 .pane .i,.strip .i{width:15px;height:15px}.pane .it>.num{color:var(--mute)}
 /* the ant, carrying the logo of its platform */
 .ant{position:relative;display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:26%;background:light-dark(#fff,#17181b);box-shadow:var(--hair)}
-.antsvg{--p:light-dark(var(--a),color-mix(in srgb,var(--a) 62%,#fff));--q:light-dark(var(--g),color-mix(in srgb,var(--g) 80%,#fff));width:92%;height:92%;fill:none;stroke:var(--p);stroke-linecap:round}.antsvg .g{stroke:var(--q)}.antsvg path{stroke-width:.94}.antsvg .d1{stroke-width:.86}.antsvg .d2{opacity:.8;stroke-width:.72}.antsvg .d3{opacity:.32;stroke-width:.66}.antsvg .off{stroke:light-dark(#17181b,#fff);stroke-width:.3;opacity:.13}
+.antsvg{--p:light-dark(var(--a),color-mix(in srgb,var(--a) 62%,#fff));--q:light-dark(var(--g),color-mix(in srgb,var(--g) 80%,#fff));width:92%;height:92%;fill:none;stroke:var(--p);stroke-linecap:round}.antsvg .g{stroke:var(--q)}.antsvg path{stroke-width:.86}.antsvg .d1{stroke-width:.86}.antsvg .d2{opacity:.8;stroke-width:.72}.antsvg .d3{opacity:.32;stroke-width:.66}.antsvg .off{stroke:var(--p);stroke-width:.26;opacity:.3}
 .on1{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:47%;height:47%;min-width:16px;min-height:16px;border-radius:32%;background:var(--card);box-shadow:var(--hair)}.on1 .mk,.on1 .mk.logo{width:72%;height:72%;margin:0}
 .top.who{align-items:flex-start;gap:16px;margin-bottom:18px}.top.who .ant{width:56px;height:56px;margin-top:1px}.top.who .id{flex:1;min-width:0}.top.who>.push{padding-top:1px}
 .on2{margin-left:9px}
@@ -247,7 +247,6 @@ h1{font:650 26px/28px var(--head);letter-spacing:-.014em}.top p{margin-top:3px}
 .ant.waiting{box-shadow:0 0 0 1.5px var(--need)}.ant.waiting .antsvg g{animation:breath 1.8s ease-in-out infinite;animation-delay:calc(var(--r)*22ms)}@keyframes breath{50%{opacity:.62}}.ant.failed{box-shadow:0 0 0 1.5px var(--no)}
 .ant.merged,.ant.discarded,.ant.stopped{filter:saturate(.35)}.ant.discarded{opacity:.55}
 /* a bot at work, or under the pointer, blinks now and then */
-@media(prefers-reduced-motion:no-preference){.ant.running .antsvg .e,.cw2:hover .antsvg .e{animation:antblink 4.6s step-end infinite}@keyframes antblink{0%,94.9%,98.1%,100%{}95%,98%{stroke:#ffe2bd}}}
 @media(prefers-reduced-motion:reduce){.antsvg *{animation:none!important}}
 /* trace rows stay inside the page */
 .wf{margin-left:0;padding:0 8px;min-width:0}.wf .lb{min-width:0;overflow:hidden}.under>*{flex:none}.under{overflow-x:auto}

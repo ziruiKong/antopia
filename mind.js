@@ -1,8 +1,8 @@
 // Say what you want done with what is kept, and watch an AI do it: it finds, reads, writes, marks papers, fills tables and runs code. All of it can be taken back.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=62200dc351'
-import { ASK, fig } from './bench.js?v=49762108a1'
-import { loadBase } from './base.js?v=69d34fd09c'
+import { S, changed, taps } from './store.js?v=7a4e8536ff'
+import { ASK, fig } from './bench.js?v=7d68e59192'
+import { loadBase } from './base.js?v=6ebdab6f1e'
 
 export const Q = { on: false, m: null, quote: '', at: null, draw: s => s }
 const $ = id => document.getElementById(id), fail = e => toast(e.message, true), enc = encodeURIComponent

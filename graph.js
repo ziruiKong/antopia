@@ -1,8 +1,8 @@
 // The colony as a graph: you, the agents and what they use, with every call and answer
 // travelling along the line between them as it happens.
 import { h, icon, money, now, roll } from './core.js?v=d3e30099f3'
-import { S, STATE, mine, mark, taps } from './store.js?v=62200dc351'
-import { say } from './herd.js?v=8a558c620a'
+import { S, STATE, mine, mark, taps } from './store.js?v=7a4e8536ff'
+import { say } from './herd.js?v=edaae326d7'
 
 export const TOOLS = {
   files: ['Files', 'file'], terminal: ['Terminal', 'terminal'], search: ['Search', 'search'], web: ['Web', 'globe'], tools: ['Other tools', 'gear'],

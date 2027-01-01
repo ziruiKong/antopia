@@ -1,8 +1,8 @@
 // The agents' own cursors, while they work and only then. Each one is where its agent is: on the desk whose
 // screen it writes to, on its row, its card, its place in the graph. It comes out of the place the work was
 // given from, moves with every step, and leaves when the work stops: with one press when it is done, quietly when it waits for you.
-import { S, all } from './store.js?v=62200dc351'
-import { tint } from './ant.js?v=f1c65bae9c'
+import { S, all } from './store.js?v=7a4e8536ff'
+import { tint } from './ant.js?v=211607d159'
 import { money } from './core.js?v=d3e30099f3'
 import { brief } from './now.js?v=15aaa14731'
 

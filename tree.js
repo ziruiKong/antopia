@@ -1,17 +1,17 @@
 // Who works for whom: whoever leads stands on top, those it handed work to hang below, and a line runs between them
 // while the work does. Every figure on a card is on record; what a platform does not say is left out.
 import { h, icon, many, plainly, raw, roll } from './core.js?v=d3e30099f3'
-import { S, all, changed, modelName, plat } from './store.js?v=62200dc351'
-import { build1, tint } from './ant.js?v=f1c65bae9c'
+import { S, all, changed, modelName, plat } from './store.js?v=7a4e8536ff'
+import { ant, tint } from './ant.js?v=211607d159'
 import { sigil } from './sigil.js?v=9e8d544068'
-import { TOOLS, seated } from './graph.js?v=a87d6ca914'
-import { say } from './herd.js?v=8a558c620a'
+import { TOOLS, seated } from './graph.js?v=867ae239d9'
+import { say } from './herd.js?v=edaae326d7'
 
 const TAG = { running: ['work', 'Working'], waiting: ['ask', 'Needs you'], review: ['ok', 'Done'], merged: ['ok', 'Merged'], failed: ['bad', 'Failed'], stopped: ['', 'Stopped'], queued: ['', 'Queued'], discarded: ['', 'Set aside'], idle: ['', 'Idle'] }
 const ORDER = ['running', 'waiting', 'review', 'failed', 'stopped', 'queued', 'merged']
 const k1 = n => n < 1000 ? String(n) : n < 1e6 ? Math.round(n / 1000) + 'k' : (n / 1e6).toFixed(1) + 'M'
 /** Nine points, some of them lit: which ones follows from the name, so an agent keeps its sign. */
-const sign = name => { const x = build1(name); return h`<span class="trg" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => h`<i class="${i === 4 || x >> i & 1 ? 'on' : ''}" style="--i:${(i * 5) % 9}"></i>`)}</span>` }
+const sign = name => ant(name)
 
 /** The agents of one project and how they hang together. */
 function cast(repo) {

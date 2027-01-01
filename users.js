@@ -1,6 +1,6 @@
 // The people who signed in to ANTOPIA. Only its makers get this page, and the table itself decides who they are.
 import { ago, h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed } from './store.js?v=62200dc351'
+import { S, changed } from './store.js?v=7a4e8536ff'
 
 const U = { d: null, q: '', from: 0, err: '', busy: false, ask: '', at: 0 }
 let late = 0, run = 0

@@ -1,6 +1,6 @@
 // A newer version is there: one press fetches it, puts it in place and opens ANTOPIA again (update.py).
 import { h, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=62200dc351'
+import { S, changed, taps } from './store.js?v=7a4e8536ff'
 
 const word = u => u.say === 'Downloading' ? `Getting it, ${Math.round(u.at * 100)}%` : u.say === 'Waiting' ? 'Updates when the agents are done' : u.say === 'Installing' ? 'Opening again' : u.bad ? 'Try the update again' : u.manual ? 'Download' : 'Update'
 export const fresh = () => !!(S.update?.new || S.update?.say)

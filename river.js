@@ -1,6 +1,6 @@
 // The first page of Pheromones: the sky, what one star is and hangs on, and under it the river of time, which can be drawn back and let run.
 import { h, icon } from './core.js?v=d3e30099f3'
-import { S, agent, changed, mark } from './store.js?v=62200dc351'
+import { S, agent, changed, mark } from './store.js?v=7a4e8536ff'
 
 export const O = { at: '', off: new Set(JSON.parse(localStorage.skyoff || '[]')), cut: 1, run: 0 }
 const SORT = [['chats', 'Conversations', 6], ['tasks', 'Tasks', 0], ['memory', 'Remembered', 0], ['notes', 'Notes', 4], ['papers', 'Papers', 1], ['projects', 'Projects', 3], ['pages', 'Open pages', 5], ['tables', 'Tables', 2]]

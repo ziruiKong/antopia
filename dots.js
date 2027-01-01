@@ -47,7 +47,7 @@ export const figure = text => h`<span class="fg0" role="img" aria-label="${text}
   const w = x - PT * 1.3
   return h`<svg viewBox="0 0 ${w.toFixed(1)} ${PT * 7}" width="${w.toFixed(1)}" height="${PT * 7}" aria-hidden="true">${row.map((d, j) => h`<path d="${d}" stroke-width="${(5.24 - j * .28).toFixed(2)}" style="--d:${j * 34}ms"/>`)}</svg>`
 })())}</span>`
-const inks = (l, w, tall) => { const by = {}; for (const [t, x, y] of l) by[t] = (by[t] || '') + pt(x, y); return h`<svg class="mn0" viewBox="0 0 ${w} ${tall}" width="${w}" height="${tall}" aria-hidden="true">${Object.entries(by).map(([t, d]) => h`<path data-k="${t}" class="${t}" d="${d}"/>`)}</svg>` }
+const inks = (l, w, tall) => { const by = {}; for (const [t, x, y] of l) by[t] = (by[t] || '') + pt(x, y); return h`<svg class="ink0" viewBox="0 0 ${w} ${tall}" width="${w}" height="${tall}" aria-hidden="true">${Object.entries(by).map(([t, d]) => h`<path data-k="${t}" class="${t}" d="${d}"/>`)}</svg>` }
 /** A small picture in points under a figure: columns of `n` points out of five; `tone` marks the ones the figure is about. */
 export const mini = cols => inks(cols.flatMap(({ n, tone = 'ink' }, i) => Array.from({ length: Math.max(1, n) }, (_, j) => [n ? tone : 'none', i * 7 + 3.5, 30.5 - j * 6.6])), cols.length * 7, 34)
 /** An amount as a field of points, five across and three up, filled from the foot. */

@@ -1,6 +1,6 @@
 // The pull request stays with the task while GitHub runs its checks.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed } from './store.js?v=62200dc351'
+import { S, changed } from './store.js?v=7a4e8536ff'
 
 const prSending = new Set()
 const prDrafts = new Set()

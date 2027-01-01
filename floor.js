@@ -1,15 +1,15 @@
 // The floor: every agent at its desk, what is on its screen this second, and what
 // they tell each other. You can answer, talk to one, talk to all, or move the work.
-import { clash, elsewhere } from './share.js?v=9f4946effa'
-import { gateWord, passed as checked } from './auto.js?v=2e801364dd'
+import { clash, elsewhere } from './share.js?v=9a7884f6b5'
+import { gateWord, passed as checked } from './auto.js?v=ea313b05b1'
 import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=d3e30099f3'
-import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=62200dc351'
-import { called } from './name.js?v=eb32436c4e'
+import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=7a4e8536ff'
+import { called } from './name.js?v=7c47f247cc'
 import { emblems, walks } from './emblem.js?v=b40d919412'
-import { ownWords } from './run.js?v=e2479ad65a'
-import { holdText } from './home.js?v=e2a08e4ad4'
-import { group, seats } from './swarm.js?v=8adc3e1301'
-import { projects } from './start.js?v=1631d3acf2'
+import { ownWords } from './run.js?v=c0abaf649b'
+import { holdText } from './home.js?v=501e9061c4'
+import { group, seats } from './swarm.js?v=1e4c26db62'
+import { projects } from './start.js?v=16f55e1c10'
 import { sigil } from './sigil.js?v=9e8d544068'
 
 // ---- what is on a screen

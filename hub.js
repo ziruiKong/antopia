@@ -1,12 +1,12 @@
 // Your projects on GitHub, and their issues: press one and it opens here; tick some issues and agents start on all of them.
 import { ago, get, h, icon, md, post, toast } from './core.js?v=d3e30099f3'
-import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=62200dc351'
+import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=7a4e8536ff'
 import { sigil } from './sigil.js?v=9e8d544068'
-import { github } from './github.js?v=64031e2e66'
-import { projects } from './start.js?v=1631d3acf2'
-import { botsNow } from './bots.js?v=122d55616f'
-import { empty } from './void.js?v=d18ecd0d75'
-import { TRACKERACT, trackerPage, trackerSource, trackerSwitch } from './trackers.js?v=fd67d2fcdd'
+import { github } from './github.js?v=f68c0c2b68'
+import { projects } from './start.js?v=16f55e1c10'
+import { botsNow } from './bots.js?v=ef6f660408'
+import { empty } from './void.js?v=cf16714831'
+import { TRACKERACT, trackerPage, trackerSource, trackerSwitch } from './trackers.js?v=717d75a3be'
 
 export const HB = { l: null, i: {}, q: '', bad: '', on: {}, open: '', who: '', busy: '' }
 const base = n => n.split('/')[1], when = t => t ? ago(Date.parse(t) / 1000) : ''

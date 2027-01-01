@@ -1,17 +1,17 @@
 // Pages as tabs of the bar on top: a page of the web, drawn by the browser that works behind it (www.py), and a file
 // a task made, as it looks. Both have the same thin row of tools.
-import { D2, DOWNS, list, round } from './downs.js?v=44961e7ba2'
-import { collect } from './gather.js?v=5f65e233a8'
+import { D2, DOWNS, list, round } from './downs.js?v=1e244e1afa'
+import { collect } from './gather.js?v=3053fe4b52'
 import { h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { noteAt } from './vault.js?v=7d2fb3b84a'
-import { APART, apart } from './apart.js?v=2bf89ad554'
-import { SPOTACT, leave1, spot } from './watch.js?v=44e133ea03'
-import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=ff896cffff'
-import { take } from './attach.js?v=27727a1c21'
-import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=0a8f37ef2e'
-import { S, changed, face } from './store.js?v=62200dc351'
+import { noteAt } from './vault.js?v=2c3789a0a2'
+import { APART, apart } from './apart.js?v=0e47066475'
+import { SPOTACT, leave1, spot } from './watch.js?v=9774b71244'
+import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=92069ac70e'
+import { take } from './attach.js?v=ddb382518f'
+import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=38f5c07513'
+import { S, changed, face } from './store.js?v=7a4e8536ff'
 import { film, filmSize, stop as cut, touched } from './film1.js?v=d39a5193a7'
-import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=caa828fb53'
+import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=4f69d4cc13'
 
 export const W2 = { wide: '', clip: null, side: '', list: null, found: null, busy: '', picks: new Set(), pick: null, plugs: null, size: {}, over: null, open: false }
 const one = id => S.www?.tabs.find(t => t.id === id)

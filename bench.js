@@ -1,7 +1,7 @@
 // The workbench under Pheromones: cells of Python, R and text over what is kept, with every name that is set, every table and what is installed beside them. You and an AI write into the same one.
 import { TOKEN, get, h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { changed, mark, taps } from './store.js?v=62200dc351'
-import { L as LAB, loadLab } from './lab.js?v=6c4e40bedf'
+import { changed, mark, taps } from './store.js?v=7a4e8536ff'
+import { L as LAB, loadLab } from './lab.js?v=4b78ea1f03'
 import { closeHelp, editor, keys, paint, setHelp } from './code.js?v=d713baec4f'
 import { md } from './mdown.js?v=a1740e11dd'
 

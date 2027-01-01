@@ -1,6 +1,6 @@
 // Python, R and LaTeX for research: what is on this computer, every package in it, and a full set of ANTOPIA's own at one press.
 import { get, h, icon, post, toast } from './core.js?v=d3e30099f3'
-import { S, changed, taps } from './store.js?v=62200dc351'
+import { S, changed, taps } from './store.js?v=7a4e8536ff'
 
 export const L = { d: null, at: 0, open: '', q: '', all: false }
 let busy = false
