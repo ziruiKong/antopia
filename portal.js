@@ -19,7 +19,7 @@ const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector
 let at = -1, auto = !calm, seen = false
 const W = 1280, H = 835, held = (v, a, b) => Math.min(b, Math.max(a, v))
 // The window shows the whole interface, or goes near to where something happens: [x, y, how near, how long it takes].
-const place = (f, ms = 0) => { const s = win.clientWidth / W, [x, y, k] = f.near || [W / 2, H / 2, 1]; f.style.transition = ms ? `opacity .45s,transform ${ms}ms cubic-bezier(.6,0,.2,1)` : ''; f.style.transform = `translate(${s * held(W / 2 - x * k, W - W * k, 0)}px,${s * held(H / 2 - y * k, H - H * k, 0)}px) scale(${s * k})` }
+const place = (f, ms = 0) => { const s = win.clientWidth / W, [x, y, k] = f.near || [W / 2, H / 2, 1]; f.style.transition = ms ? `opacity .45s,transform ${ms}ms cubic-bezier(.6,0,.2,1)` : ''; if (ms) { f.style.willChange = 'transform'; clearTimeout(f.rest); f.rest = setTimeout(() => { f.style.willChange = '' }, ms + 60) } f.style.transform = `translate(${s * held(W / 2 - x * k, W - W * k, 0)}px,${s * held(H / 2 - y * k, H - H * k, 0)}px) scale(${s * k})` }
 const fit = () => { for (const f of win.querySelectorAll('iframe')) { f.style.width = W + 'px'; f.style.height = H + 'px'; place(f) } }
 function open(i) {
   const b = tabs[i]; if (b.frame && !b.frame.ran) return b.frame
@@ -35,7 +35,7 @@ function bringTab(behavior) {
   bar.scrollTo({ left, behavior })
 }
 const tell = () => tabs.forEach((b, i) => b.frame?.contentWindow?.postMessage({ seen: seen && i === at }, '*'))
-function front(f) { for (const x of win.querySelectorAll('iframe')) { x.classList.toggle('on', x === f); if (x !== f) setTimeout(() => { if (x.classList.contains('on') || x === tabs[at]?.frame) return; x.remove(); for (const b of tabs) if (b.frame === x) b.frame = null }, 700) } }
+function front(f) { setTimeout(() => { win.style.backgroundImage = 'none' }, 600); for (const x of win.querySelectorAll('iframe')) { x.classList.toggle('on', x === f); if (x !== f) setTimeout(() => { if (x.classList.contains('on') || x === tabs[at]?.frame) return; x.remove(); for (const b of tabs) if (b.frame === x) b.frame = null }, 700) } }
 function show(i) {
   drop.className = 'drop' + (at < 0 ? '' : i > at ? ' to-r' : ' to-l'); at = i
   tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1 })
