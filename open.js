@@ -4,19 +4,28 @@ const TAU = Math.PI * 2, k01 = x => Math.max(0, Math.min(1, x)), soft = (a, b, x
 const VERT = `attribute vec4 a;attribute float q;uniform vec3 S;varying float R,Q,A;void main(){gl_Position=vec4(a.x/S.x*2.-1.,1.-a.y/S.y*2.,0.,1.);R=a.z*S.z;gl_PointSize=R*2.+2.;Q=q;A=a.w;}`
 const FRAG = `precision mediump float;varying float R,Q,A;void main(){float d=length(gl_PointCoord-.5)*(R*2.+2.);float c=clamp(R+.5-d,0.,1.)*min(1.,R*1.6)*A;gl_FragColor=vec4(mix(vec3(.106,.098,.086),vec3(.878,.078,.176),Q)*c,c);}`
 const root = document.documentElement
-/** Where points stand so that they write the line: as close as `most` of them allow. */
-function spots(h1, most) {
+/** Where points stand so that they write the line: a fine regular lattice, each point as large as the letter leaves it room. */
+function spots(h1) {
   const F = 2, box = h1.getBoundingClientRect(), css = getComputedStyle(h1), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), pad = 30
   c.width = (box.width + pad * 2) * F; c.height = (box.height + pad * 2) * F; x.scale(F, F); x.translate(pad - box.left, pad - box.top)
   x.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`; x.fillStyle = '#000'; const up = x.measureText('H').fontBoundingBoxAscent, r = document.createRange(); let stop = null
   const walk = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT)
   for (let n; n = walk.nextNode();) { x.font = (s => `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`)(getComputedStyle(n.parentElement)); for (let i = 0; i < n.length; i++) { const ch = n.data[i]; if (!ch.trim()) continue; r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); x.fillText(ch, b.left, b.top + up); if (ch === '.') { const m = x.measureText('.'); stop = { x: b.left + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y: b.top + up - m.actualBoundingBoxAscent / 2, r: m.actualBoundingBoxAscent / 2 } } } }
-  const on = x.getImageData(0, 0, c.width, c.height).data, l = []
-  for (let z = 1.9; ; z += .1) {
-    l.length = 0
-    for (let j = 0, y = 0; y < c.height; j++, y = j * z * .866 * F) for (let i = (j & 1) * z * .5 * F; i < c.width; i += z * F) if (on[((y | 0) * c.width + (i | 0)) * 4 + 3] > 120) l.push([i / F - pad + box.left, y / F - pad + box.top, z * .56])
-    if (l.length <= most) return { l, stop }
+  const on = x.getImageData(0, 0, c.width, c.height).data, l = [], z = Math.max(2.05, parseFloat(css.fontSize) / 29), s = z * F, R = [-.36, -.18, 0, .18, .36]
+  for (let j = 0, y = 0; y < c.height; j++, y = j * s * .866) for (let i = (j & 1) * s * .5; i < c.width; i += s) {
+    let ink = 0; for (const a of R) for (const b of R) ink += on[((y + a * s | 0) * c.width + (i + b * s | 0)) * 4 + 3] || 0
+    ink /= 6375; if (ink > .2) l.push([i / F - pad + box.left, y / F - pad + box.top, z * .435 * Math.sqrt(Math.min(1, ink * 1.12))])
   }
+  return { l, stop }
+}
+/** The line in points, drawn where it stands; anew whenever its size changes. */
+let drawn = 0, placed = null
+export function dotted() {
+  const h1 = document.querySelector('.hero h1'), w = h1?.clientWidth; if (!w || w === drawn) return; drawn = w
+  placed = spots(h1); const { l } = placed, box = h1.getBoundingClientRect(), side = 6, pad = 30, d = Math.max(2, Math.min(3, devicePixelRatio || 1)), c = h1.querySelector('canvas') || document.createElement('canvas'), x = c.getContext('2d')
+  c.setAttribute('aria-hidden', 'true'); c.width = (box.width + side * 2) * d; c.height = (box.height + pad * 2) * d; c.style.cssText = `left:${-side}px;top:${-pad}px;width:${box.width + side * 2}px;height:${box.height + pad * 2}px`
+  x.scale(d, d); x.translate(side - box.left, pad - box.top); x.fillStyle = '#1b1916'; x.beginPath(); for (const [a, b, r] of l) { x.moveTo(a + r, b); x.arc(a, b, r, 0, TAU) } x.fill()
+  h1.append(c); h1.classList.add('dotted')
 }
 export async function opening(ready) {
   const end = () => { root.classList.add('opened'); root.classList.remove('opening'); setTimeout(() => ready?.(), 250) }
@@ -24,7 +33,7 @@ export async function opening(ready) {
   await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: true }); if (!gl) return end()
   const w = root.clientWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1); cv.className = 'opener'; cv.setAttribute('aria-hidden', 'true'); cv.width = w * d; cv.height = h * d; document.body.append(cv)
-  const { l, stop } = spots(h1, w < 760 ? 2600 : 6200), N = l.length, Cx = w / 2, Cy = h * .5, Ball = Math.min(w, h) * .165, unit = Ball / 98
+  dotted(); const { l, stop } = placed || spots(h1), N = l.length, Cx = w / 2, Cy = h * .5, Ball = Math.min(w, h) * .165, unit = Ball / 98
   const pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x) }
   gl.bindAttribLocation(pr, 0, 'a'); gl.bindAttribLocation(pr, 1, 'q'); gl.linkProgram(pr); gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); gl.uniform3f(gl.getUniformLocation(pr, 'S'), w, h, d)
   { const e = document.querySelector('.laptop'); e?.style.setProperty('--up', Math.max(0, e.offsetTop + e.offsetHeight - h * .93) + 'px') }

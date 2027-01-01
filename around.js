@@ -1,12 +1,18 @@
 // What surrounds one task: where its files are, what changed, who helps, and how much room is left.
 // Every number is read from this computer or reported by the platform. What nobody reports is not shown.
-import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=1fc1f17d13'
-import { S, STATE, changed, mark, plat, spent } from './store.js?v=1fc1f17d13'
-import { F, sort } from './files.js?v=1fc1f17d13'
-import { asidesOf, crewRow, partsOf } from './crew1.js?v=1fc1f17d13'
-import { context } from './ctx.js?v=1fc1f17d13'
+import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=d3e30099f3'
+import { S, STATE, changed, mark, plat, spent } from './store.js?v=62200dc351'
+import { F, sort } from './files.js?v=caa828fb53'
+import { asidesOf, crewRow, partsOf } from './crew1.js?v=b0c31e0f4b'
+import { MAC } from './keys.js?v=123a7032a5'
+import { context } from './ctx.js?v=9cd218fe92'
+import { prPanel } from './pr.js?v=c46adc48ee'
+import { W2, watching } from './surf.js?v=be32826b8f'
+import { trackerIssue } from './trackers.js?v=fd67d2fcdd'
+import { machineLabel } from './machines.js?v=2696fbf9e3'
 
-export const E = { on: localStorage.around !== '0', of: {}, at: 0, busy: false }
+// `mine`: whether you want it at all; `tight`: there is no room beside the words (sides.js); `held`: the window's width when you opened it all the same.
+export const E = { mine: localStorage.around !== '0', tight: false, held: 0, get on() { return this.mine && (!this.tight || !!this.held) }, of: {}, at: 0, busy: false }
 /** Read again while the panel is on screen. */
 export function look(id) {
   if (!id || !E.on || E.busy || now() - E.at < 3 && E.of[id]) return
@@ -78,7 +84,7 @@ export function around(t, f) {
   const help = f.spans.filter(s => s.kind === 'tool' && ['Agent', 'Task'].includes(s.name)), live = help.filter(s => s.t1 == null).length, met = f.spans.filter(s => s.kind === 'note' && ['ask', 'reply'].includes(s.name)).length
   const id = t.plays || t.engine, lim = d?.limits?.[id], ed = d && (d.editors.find(e => e.id === localStorage.editor) || d.editors[0])
   const open = S.wide['ev' + t.id] ?? help.length < 4
-  const list = todo(f.spans, t.plan), did = list.filter(x => x[1] === 'completed').length, crew = partsOf(t), cost = t.cost || t.est, key = 'el' + t.id, all1 = S.wide[key], term = S.terms && ['claude', 'codex'].includes(id)
+  const list = todo(f.spans, t.plan), did = list.filter(x => x[1] === 'completed').length, crew = partsOf(t), cost = t.cost || t.est, key = 'el' + t.id, all1 = S.wide[key], term = S.terms && !t.host && ['claude', 'codex'].includes(id)
   const checks = [...new Map(f.spans.filter(s => (s.check === 'test' || s.name === 'Check') && s.cmd && !s.refused).sort((a, b) => a.t0 - b.t0).map(s => [tested(s.cmd), s])).values()].slice(-5).reverse(), use = used1(f.spans), files = t.changed, allf = S.wide['ef' + t.id]
   const past = ['running', 'waiting', 'queued'].includes(t.state)
   const sideChats = S.terms && !t.lead && t.state !== 'queued'
@@ -90,14 +96,19 @@ export function around(t, f) {
   const planStart = all1 ? 0 : Math.max(0, Math.min(did - 1, list.length - 5))
   const pc = d?.pc && !over ? [['CPU', d.pc.cpu], ['Memory', d.pc.memory], ['Disk', d.pc.disk]].filter(([, v]) => v != null) : []
 
+  const web1 = watching(t.id)
+  if (web1 && W2.wide === t.id) return ''        // it has a column of its own
   return h`<button type="button" class="edge" data-act="env" data-k="edge" aria-expanded="${E.on}" aria-label="${E.on ? 'Put the details away' : 'Show the details'}"><i></i></button><div class="env0" data-k="env0" ${E.on ? '' : 'inert'}><aside class="beside env1" data-k="env" aria-label="Around this task">
     <div class="sb-scroll" data-k="content">
+      ${t.host ? h`<section class="mach-aside" data-k="machine">${machineLabel(t)}</section>` : ''}
+      ${web1 ? h`<section data-k="web">${web1}</section>` : ''}
       ${sec('run', 'This task', h`<span class="${stateTone}">${STATE[t.state]}</span>`, h`<div class="sb-stats">
         <div class="sb-stat" data-k="time"><b class="num cut">${dur(spent(t, 'running'))}</b><span>At work</span></div>
         ${cost ? h`<div class="sb-stat" data-k="cost" title="${t.cost ? 'As the platform reports it' : 'Worked out from its tokens at list price'}"><b class="num cut">${t.cost || cost < .01 ? '' : '≈ '}${money(cost)}</b><span>Cost</span></div>` : ''}
         ${context(t, f)}
         ${sbTimeline(f.spans)}
       </div>`, 'sb-summary')}
+      ${prPanel(t)}
       ${crew.length || sideChats ? h`<section data-k="people">
         <div class="sb-heading-row">
           ${crew.length ? sbHeading('crew', 'Parts', `${crew.filter(o => o.handed).length} of ${crew.length}`) : ''}
@@ -121,12 +132,12 @@ export function around(t, f) {
       ${sec('checks', 'Checks', '', checks.length && checks.map(s => h`<a class="sb-row" data-k="${s.id}" href="#/task/${t.id}/run" title="${s.cmd}">${s.t1 == null ? h`<span role="img" aria-label="Running"><i class="spin"></i></span>` : h`<span class="${s.ok ? 'work' : 'bad'}" role="img" aria-label="${s.ok ? 'Passed' : 'Failed'}">${icon(s.ok ? 'check' : 'x')}</span>`}<code class="cut sb-command">${tested(s.cmd)}</code><span class="sb-end num">${dur((s.t1 ?? now()) - s.t0)}</span></a>`))}
       ${sec('steps', 'Plan', list.length ? `${did} of ${list.length}` : '', list.length && h`<span class="sb-meter sb-plan"><i style="width:${did / list.length * 100}%"></i></span>
         ${(all1 ? list : list.slice(planStart, Math.max(5, did + 4))).map(([w, st], i) => h`<p class="sb-row ${st === 'completed' ? 'sb-quiet' : ''}" data-k="${w + (planStart + i)}" title="${w}">${st === 'completed' ? h`<span class="work">${icon('check')}</span>` : st === 'in_progress' ? h`<i class="spin"></i>` : h`<i class="sb-pending"></i>`}<span class="cut">${w}</span></p>`)}${list.length > 5 ? unfold(key, all1, list.length - 5, '') : ''}`)}
-      ${t.issue ? sec('issue', 'Issue', '', h`<a class="sb-row" href="${t.issue.url}" target="_blank" rel="noreferrer" title="${t.issue.title}">${icon('github')}<span class="cut">#${t.issue.n} ${t.issue.title}</span><span class="sb-end">${icon('out')}</span></a>${t.state === 'merged' && !t.issue.closed ? h`<button class="sb-row" data-act="hubclose" data-id="${t.id}">${icon('check')}<span class="cut">Close it on GitHub</span></button>` : t.issue.closed ? h`<p class="sb-row sb-quiet">${icon('check')}Closed on GitHub</p>` : ''}`) : ''}
+      ${t.issue ? sec('issue', 'Issue', '', trackerIssue(t)) : ''}
       ${use.length || t.passed || t.asked_you || lim?.session || lim?.week || d ? h`<div class="sb-tail" data-k="resources">
         ${sec('use', 'Used', '', use.length && use.map(u => h`<p class="sb-row sb-quiet" data-k="${u.k + u.n}" title="${u.n}">${icon(u.k)}<span class="cut">${u.n}</span>${u.c > 1 ? h`<span class="sb-end num">${u.c}</span>` : ''}</p>`))}
         ${t.passed || t.asked_you ? h`<a class="sb-row sb-quiet" data-k="permissions" href="#/approvals" title="${t.passed || 0} stayed in its own copy and went ahead. ${t.asked_you || 0} came to you">${icon('lock')}<span class="cut">Permissions</span><b class="sb-end num">${[t.asked_you && `${t.asked_you} asked`, t.passed && `${t.passed} passed`].filter(Boolean).join(', ')}</b></a>` : ''}
         ${lim?.session || lim?.week ? sec('plan', `${plat(t).name.replace(' (practice)', '')} plan`, '', h`${limit('clock', 'Session', lim.session)}${limit('trace', 'Week', lim.week)}`) : ''}
-        ${d ? h`<section data-k="o" class="sb-editor"><button class="sb-row sb-quiet" data-act="openin" data-id="${t.id}" data-v="${ed?.id || 'folder'}">${ed ? ed.id === 'cursor' ? mark('cursor') : h`<img src="/api/editor.svg?id=${ed.id}" alt="" width="16" height="16">` : icon('folder')}<span class="cut">${ed ? `Open in ${ed.name}` : 'Open the folder'}</span></button>${ed ? h`<label class="sel sb-action"><select data-pick="openin" data-id="${t.id}" aria-label="Open with">${d.editors.map(e => h`<option data-k="${e.id}" value="${e.id}" ${e === ed ? 'selected' : ''}>${e.name}</option>`)}<option value="folder">File Explorer</option>${S.terms ? h`<option value="term:shell">Terminal</option>${term ? h`<option value="term:${id}${t.session && !past ? ':on' : ''}">${id === 'claude' ? 'Claude Code' : 'Codex'} in a terminal</option>` : ''}` : ''}</select>${icon('down')}</label>` : ''}</section>` : ''}
+        ${d ? h`<section data-k="o" class="sb-editor"><button class="sb-row sb-quiet" data-act="openin" data-id="${t.id}" data-v="${ed?.id || 'folder'}">${ed ? ed.id === 'cursor' ? mark('cursor') : h`<img src="/api/editor.svg?id=${ed.id}" alt="" width="16" height="16">` : icon('folder')}<span class="cut">${ed ? `Open in ${ed.name}` : 'Open the folder'}</span></button>${ed ? h`<label class="sel sb-action"><select data-pick="openin" data-id="${t.id}" aria-label="Open with">${d.editors.map(e => h`<option data-k="${e.id}" value="${e.id}" ${e === ed ? 'selected' : ''}>${e.name}</option>`)}<option value="folder">${S.linux ? 'File manager' : MAC ? 'Finder' : 'File Explorer'}</option>${S.terms ? h`<option value="term:shell">Terminal</option>${term ? h`<option value="term:${id}${t.session && !past ? ':on' : ''}">${id === 'claude' ? 'Claude Code' : 'Codex'} in a terminal</option>` : ''}` : ''}</select>${icon('down')}</label>` : ''}</section>` : ''}
       </div>` : ''}
     </div>
     ${pc.length ? h`<section data-k="p" class="sb-computer">${pc.map(([n, v]) => h`<div data-k="${n}" title="${v}% of this computer's ${n === 'CPU' ? 'processor' : n.toLowerCase()} in use"><span>${n}</span><b class="num">${v}%</b><span class="sb-meter ${v >= 90 ? 'sb-high' : ''}"><i style="width:${v}%"></i></span></div>`)}</section>` : ''}

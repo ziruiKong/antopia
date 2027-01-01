@@ -18,7 +18,16 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=1fc1f17d13'
+export { md } from './mdown.js?v=a1740e11dd'
+
+// Older WebKit puts these floating boxes above the page with its usual stacking order.
+export function popover(el, display) {
+  if (el.showPopover) return { show: () => el.showPopover(), hide: () => el.hidePopover(), open: () => el.matches(':popover-open') }
+  el.setAttribute('popover', 'manual')
+  el.style.display = 'none'
+  el.style.zIndex = '10000'
+  return { show: () => { el.style.display = display }, hide: () => { el.style.display = 'none' }, open: () => el.style.display !== 'none' }
+}
 
 // ---- patch: change only what differs, so focus, scroll and typed text survive
 const keyOf = n => n.nodeType === 1 ? n.dataset.k || n.id || '' : ''
@@ -157,7 +166,7 @@ const P = {
   back: '<path d="M9.5 3.5L5 8l4.5 4.5"/>', right: '<path d="M6.5 3.5L11 8l-4.5 4.5"/>', down: '<path d="M3.5 6.5L8 11l4.5-4.5"/>',
   file: '<path d="M4.5 2.5h4.5l3 3v8h-7.5zM9 2.5v3h3"/>', skill: '<path d="M8 4.200C6.600 3.100 4.700 2.800 2.500 3v9.200c2.200-.2 4.100.1 5.500 1.200 1.400-1.100 3.300-1.400 5.500-1.200V3c-2.200-.2-4.100.1-5.500 1.200zM8 4.200v9.200"/>', terminal: '<path d="M3 5l3 3-3 3M8 11.5h5"/>',
   model: '<path d="M8 2.5v11M2.5 8h11M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>', sub: '<path d="M4 3v5a3 3 0 0 0 3 3h5M10 9l2 2-2 2"/>',
-  globe: '<circle cx="8" cy="8" r="5.6"/><path d="M2.600 8h10.800M8 2.400c2 1.700 2.700 3.600 2.700 5.600s-.7 3.900-2.700 5.600c-2-1.700-2.700-3.600-2.700-5.600s.7-3.900 2.700-5.600"/>',
+  film: '<rect x="2.200" y="3.200" width="11.600" height="9.600" rx="1.600"/><path d="M6.700 6v4l3.200-2z"/>', doc: '<path d="M4 2.500h5L12.500 6v7.500H4z"/><path d="M6 8h4.500M6 10.500h4.500"/>', puzzle: '<rect x="2.500" y="2.500" width="4.400" height="4.400" rx="1.100"/><rect x="2.500" y="9.100" width="4.400" height="4.400" rx="1.100"/><rect x="9.100" y="9.100" width="4.400" height="4.400" rx="1.100"/><path d="M11.300 2.300v4.800M8.900 4.700h4.800"/>', globe: '<circle cx="8" cy="8" r="5.6"/><path d="M2.600 8h10.800M8 2.400c2 1.700 2.700 3.600 2.700 5.600s-.7 3.900-2.700 5.600c-2-1.700-2.700-3.600-2.700-5.600s.7-3.900 2.700-5.600"/>',
   mic: '<rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.75 7.75a4.25 4.25 0 0 0 8.5 0M8 12v2"/>', search: '<circle cx="6.75" cy="6.75" r="4"/><path d="M9.6 9.6l3.65 3.65"/>', gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
   list: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>',
   flow: '<path d="M2.5 8h3.5c2.5 0 2.5-4 5-4h2.5M6 8c2.5 0 2.5 4 5 4h2.5"/><circle cx="13" cy="4" r=".6"/><circle cx="13" cy="12" r=".6"/>',
@@ -169,6 +178,9 @@ const P = {
   swarm: '<circle cx="5" cy="5" r="1.7"/><circle cx="11.2" cy="4.2" r="1.3"/><circle cx="11.5" cy="10.8" r="1.7"/><circle cx="4.6" cy="11.6" r="1.3"/><circle cx="8.2" cy="8" r="1"/>',
   up1: '<path d="M12.500 13V9.500a2.500 2.500 0 0 0-2.500-2.500H3.500M6.500 4l-3 3 3 3"/>',
   relay: '<path d="M2.500 5.200h11M10.900 2.600l2.600 2.600-2.600 2.600M13.500 10.800h-11M5.100 8.200l-2.600 2.600 2.600 2.600"/>',
+  toNote: '<path d="M13.2 7.2V4.400a1.800 1.800 0 0 0-1.800-1.800H4.600a1.800 1.800 0 0 0-1.800 1.800v7.200a1.800 1.800 0 0 0 1.800 1.800h2.800M5.600 5.800h4.800M5.600 8.400h2.200M11.600 9.600v4.400M9.400 11.800h4.400"/>',
+  zip: '<path d="M4 2.500h5L12.500 6v7.500H4z"/><path d="M6.200 2.800h1.600M7.800 4.600H6.200M6.200 6.400h1.600M7.800 8.200H6.200M6 10h2v1.700H6z"/>',
+  more: '<path d="M3.6 8h.01M8 8h.01M12.4 8h.01" stroke-width="2"/>',
   dots: '<path stroke-width="2.2" d="M3 13h.01M3 9.700h.01M6.300 13h.01M6.300 9.700h.01M6.300 6.400h.01M9.600 13h.01M9.600 9.700h.01M12.900 13h.01M12.900 9.700h.01M12.900 6.400h.01M12.900 3.100h.01"/>',
   tasks: '<path d="M6.5 4h7M6.5 8h7M6.5 12h7M2.5 4l.8.8 1.4-1.500M2.5 8l.8.8 1.4-1.500M2.5 12l.8.8 1.4-1.5"/>',
   you: '<circle cx="8" cy="5.4" r="2.5"/><path d="M3.2 13.200c.5-2.6 2.4-3.9 4.8-3.900s4.3 1.3 4.8 3.9"/>', to: '<path d="M3 8h10M9.5 4.500L13 8l-3.5 3.5"/>', out: '<path d="M5.5 10.500l5-5M6.5 5.500h4v4"/>',
@@ -181,7 +193,9 @@ const P = {
   repo: '<path d="M8 2.2l5 2.9v5.8l-5 2.9-5-2.9V5.1zM3.2 5.2L8 8l4.8-2.8M8 8v5.6"/>',
   plug: '<path d="M6 2.5v3M10 2.5v3M4.5 5.5h7v2a3.5 3.5 0 0 1-7 0zM8 11v2.5"/>',
   cost: '<circle cx="8" cy="8" r="5.700"/><path d="M9.900 6.200C9.500 5.500 8.800 5.200 8 5.200c-1.100 0-1.900.5-1.900 1.400 0 2 3.900.9 3.900 2.900 0 .9-.9 1.400-2 1.400-.9 0-1.700-.4-2.100-1.100M8 4v8"/>',
-  at: '<circle cx="8" cy="8" r="2.500"/><path d="M10.500 5.500v3.300a1.800 1.800 0 0 0 3.500 0V8a6 6 0 1 0-2.300 4.700"/>', slash: '<rect x="2.300" y="2.300" width="11.400" height="11.400" rx="3"/><path d="M9.700 5.200L6.300 10.800"/>', full: '<path d="M6 2.800H2.800V6M10 2.800h3.200V6M6 13.200H2.800V10M10 13.200h3.200V10"/>',
+  at: '<circle cx="8" cy="8" r="2.500"/><path d="M10.500 5.500v3.300a1.800 1.800 0 0 0 3.500 0V8a6 6 0 1 0-2.300 4.700"/>', code: '<path d="M5.600 4.500L2.200 8l3.400 3.500M10.400 4.500L13.800 8l-3.400 3.500"/>', below: '<rect x="2.300" y="2.800" width="11.400" height="10.400" rx="2"/><path d="M2.300 9.500h11.400"/>', drop: '<path d="M8 2.200c2.300 2.700 4.200 5 4.200 7.300a4.200 4.200 0 0 1-8.400 0C3.800 7.200 5.700 4.900 8 2.200z"/>', apart: '<path d="M8 2.200 13.500 5 8 7.800 2.500 5z"/><path d="M2.500 8 8 10.800 13.500 8M2.500 11 8 13.800 13.500 11"/>', flask: '<path d="M6.300 2.400h3.400M7 2.400v4L3.300 12a1.200 1.200 0 0 0 1 1.900h7.400a1.200 1.200 0 0 0 1-1.900L9 6.400v-4M5 10h6"/>', slash: '<rect x="2.300" y="2.300" width="11.400" height="11.400" rx="3"/><path d="M9.700 5.200L6.300 10.800"/>', full: '<path d="M6 2.800H2.800V6M10 2.800h3.200V6M6 13.200H2.800V10M10 13.200h3.200V10"/>',
+  twin: '<rect x="2.500" y="2.500" width="7.500" height="7.500" rx="1.500"/><path d="M13.500 6v5.500a2 2 0 0 1-2 2H6M6.250 4.750v3M4.750 6.250h3"/>', cols: '<rect x="2.500" y="3" width="11" height="10" rx="1.500"/><path d="M8 3v10"/>', rows: '<rect x="2.500" y="3" width="11" height="10" rx="1.500"/><path d="M2.500 8h11"/>', pin: '<path d="M8 10v4M4.500 10h7l-1.500-2.500V3.500h.500v-1h-5v1h.500v4z"/>',
+  link: '<path d="M6.800 9.200a2.700 2.700 0 0 0 3.800 0l2-2a2.700 2.700 0 0 0-3.800-3.800l-.8.8M9.200 6.800a2.700 2.700 0 0 0-3.800 0l-2 2a2.700 2.700 0 0 0 3.800 3.800l.8-.8"/>', parts: '<path d="M2.500 4h2.500M2.500 8h2.500M2.500 12h2.500M7.500 4h6M7.500 8h6M7.500 12h4"/>',
   image: '<rect x="2.5" y="3" width="11" height="10" rx="1.8"/><circle cx="5.8" cy="6.2" r="1"/><path d="M3 11.500l3.200-3 2.300 2 2-1.800 2.700 2.500"/>', clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', folder: '<path d="M2 5a1 1 0 0 1 1-1h3.2L8 6h5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>',
 }
 export const icon = n => new Html(`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${P[n] || ''}</svg>`)

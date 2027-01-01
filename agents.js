@@ -1,11 +1,11 @@
 // Every platform in one list, and the one you chosenAgent beside it: this app and that agent
 // on two tiles that come together when they are really connected.
-import { keys } from './keys.js?v=1fc1f17d13'
-import { ago, badge, dur, h, icon, many, money } from './core.js?v=1fc1f17d13'
-import { S, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=1fc1f17d13'
-import { ant } from './ant.js?v=1fc1f17d13'
-import { bots } from './bots.js?v=1fc1f17d13'
-import { score } from './score.js?v=1fc1f17d13'
+import { keys } from './keys.js?v=123a7032a5'
+import { ago, badge, dur, h, icon, many, money } from './core.js?v=d3e30099f3'
+import { S, STATE, all, mark, modelName, spent, tint, usable, usual } from './store.js?v=62200dc351'
+import { ant } from './ant.js?v=f1c65bae9c'
+import { bots } from './bots.js?v=122d55616f'
+import { score } from './score.js?v=9c22cd3460'
 
 export const G1 = { sel: '', q: '', busy: '', done: '', t: 0, view: 'join' }
 /** Whose sign-in it runs on. Each has its own, so they need not share an email. */
@@ -28,7 +28,8 @@ function record(a) {
   const l = all().filter(t => t.engine === a.id)
   if (!l.length) return ''
   const time = l.reduce((s, t) => s + spent(t, 'running'), 0), cost = l.reduce((s, t) => s + (t.cost || t.est || 0), 0)
-  return h`<dl class="ag5"><div><dt>Tasks</dt><dd>${l.length}</dd></div><div><dt>Merged</dt><dd>${l.filter(t => t.state === 'merged').length}</dd></div><div><dt>At work</dt><dd>${dur(time)}</dd></div>${cost ? h`<div><dt>Cost</dt><dd>${money(cost)}</dd></div>` : ''}<div><dt>Last</dt><dd>${ago(Math.max(...l.map(t => t.phases.at(-1)[0])))}</dd></div></dl>`
+  const over = l.filter(t => ['merged', 'discarded', 'failed'].includes(t.state)), good = over.filter(t => t.state === 'merged' && !t.undone).length, late = [...l].sort((a, b) => a.phases.at(-1)[0] - b.phases.at(-1)[0]).slice(-24)
+  return h`<div class="agrun" role="list" aria-label="Its latest tasks">${late.map(t => h`<a role="listitem" class="${t.undone ? 'discarded' : t.state}" href="#/task/${t.id}" data-k="${t.id}" title="${t.title}, ${(t.undone ? 'merge undone' : STATE[t.state] || t.state).toLowerCase()}" aria-label="${t.title}"></a>`)}</div><dl class="ag5">${over.length > 2 ? h`<div><dt>Kept</dt><dd>${Math.round(good / over.length * 100)}%</dd></div>` : ''}<div><dt>Tasks</dt><dd>${l.length}</dd></div><div><dt>Merged</dt><dd>${l.filter(t => t.state === 'merged').length}</dd></div><div><dt>At work</dt><dd>${dur(time)}</dd></div>${cost ? h`<div><dt>Cost</dt><dd>${money(cost)}</dd></div>` : ''}<div><dt>Last</dt><dd>${ago(Math.max(...l.map(t => t.phases.at(-1)[0])))}</dd></div></dl>`
 }
 
 function pair(a) {
@@ -36,7 +37,7 @@ function pair(a) {
   const word = busy ? 'Looking for it' : on ? 'Connected' : a.state === 'signed-out' ? 'Needs your sign-in' : a.state === 'off' ? 'Turned off' : a.id === 'local' ? 'Not running' : 'Not installed'
   return h`<div class="ag3 ${st}" data-k="p${a.id}" style="--b:${tint({ engine: a.id })}">
       <svg class="ag4" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[52, 92, 134, 180].map((r, i) => h`<circle cx="210" cy="95" r="${r}" style="--i:${i}"/>`)}</svg>
-      <span class="ag6 ag6a">${ant('Formica', 44)}</span><span class="ag7" aria-hidden="true">${st === 'on' ? icon('relay') : st === 'busy' ? h`<i></i><i></i><i></i>` : icon(st === 'no' ? 'x' : 'plug')}</span><span class="ag6 ag6b">${mark(a.id)}</span></div>
+      <span class="ag6 ag6a"><img src="icon.svg?v=78875de8ff" alt=""></span><span class="ag7" aria-hidden="true">${st === 'on' ? icon('relay') : st === 'busy' ? h`<i></i><i></i><i></i>` : icon(st === 'no' ? 'x' : 'plug')}</span><span class="ag6 ag6b">${mark(a.id)}</span></div>
     <div class="ag8" data-k="d${a.id}"><header><div><h2>ANTOPIA + ${a.name}</h2><p class="row small"><a class="mute" href="${a.url}" target="_blank" rel="noopener noreferrer">${site(a)}</a>${badge(busy ? 'info' : on ? 'ok' : a.state === 'signed-out' ? 'warn' : '', word, busy)}</p></div>
         ${on || a.state === 'off' ? h`<input type="checkbox" class="switch" data-act="useit" data-id="${a.id}" ${on ? 'checked' : ''} ${busy ? 'disabled' : ''} aria-label="Use ${a.name}" title="${on ? 'Turn it off here. Its sign-in stays' : 'Use it again'}">` : ''}</header>
       <ul>${can(a).map(x => h`<li>${icon('check')}${x}</li>`)}</ul>

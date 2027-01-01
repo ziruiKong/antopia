@@ -1,8 +1,8 @@
 // Sounds to work by, made on this computer (sounds.js): no recordings, nothing to fetch. They sink while the voice speaks.
-import { h, raw, toast } from './core.js?v=1fc1f17d13'
-import { changed } from './store.js?v=1fc1f17d13'
-import { weather } from './weather.js?v=1fc1f17d13'
-import { sound } from './sounds.js?v=1fc1f17d13'
+import { h, raw, toast } from './core.js?v=d3e30099f3'
+import { changed } from './store.js?v=62200dc351'
+import { weather } from './weather.js?v=a87284208b'
+import { sound } from './sounds.js?v=fe70d7a7dd'
 
 const KINDS = [['rain', 'Rain'], ['storm', 'Thunder'], ['waves', 'Waves'], ['stream', 'Stream'], ['wind', 'Wind'], ['birds', 'Birds'], ['night', 'Crickets'], ['fire', 'Fire'], ['train', 'Train'], ['bowls', 'Bowls'], ['soft', 'Soft noise'], ['deep', 'Deep noise']]
 const N = { on: false, open: false, wait: '' }

@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
-import { genus } from './genus.js?v=1fc1f17d13'
-import { rekey, get, h, now, raw, setClock, toast, money } from './core.js?v=1fc1f17d13'
-import { ant, tint as hue1 } from './ant.js?v=1fc1f17d13'
+import { genus } from './genus.js?v=1caa7d0ad0'
+import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=d3e30099f3'
+import { ant } from './ant.js?v=f1c65bae9c'
 export { now }
 
 export const S = {
@@ -62,11 +62,13 @@ function take(m) {
   else if (m.type === 'notes') S.notes = m.notes
   else if (m.type === 'bots') S.bots = m.bots
   else if (m.type === 'terms') S.terms = m.terms
-  else if (m.type === 'room') { const i = S.room.findIndex(e => e.id === m.entry.id); S.room = i < 0 ? [...S.room, m.entry].slice(-200) : S.room.with(i, m.entry) }
+  else if (m.type === 'www') { S.www = m.www; if (m.go && location.hash.startsWith('#/web/')) location.hash = '#/web/' + m.go }
+  else if (m.type === 'room') { const i = S.room.findIndex(e => e.id === m.entry.id); S.room = i < 0 ? [...S.room, m.entry].slice(-200) : S.room.with ? S.room.with(i, m.entry) : S.room.map((e, k) => k === i ? m.entry : e) }
   else if (m.type === 'scout') { const old = S.scout?.lines.at(-1); S.scout = m.scout; told1(old) }
   else if (m.type === 'typing') S.typing = { ...S.typing, [m.repo]: m.who }
   else if (m.type === 'swarm') { const i = S.swarms.findIndex(s => s.id === m.swarm.id); i < 0 ? S.swarms.push(m.swarm) : S.swarms[i] = m.swarm }
   else if (m.type === 'settings') S.settings = m.settings
+  else if (m.type === 'acct') S.acct = m.acct
   else if (m.type === 'agents') S.agents = m.agents
   else if (m.type === 'decision') S.decisions?.push(m.row)
   else if (m.type === 'far') S.far = m.far
@@ -77,7 +79,8 @@ function take(m) {
 /** The standing assistant wrote while you were in another window. News of a task is told by the task itself. */
 function told1(old) {
   const e = S.scout.lines.at(-1)
-  if (!e || e.id === old?.id || e.from !== 'scout' || e.news || !e.text || !document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
+  if (!e || e.id === old?.id || e.from !== 'scout' || e.news || !e.text || !document.hidden || localStorage.notify !== '1' || !S.linux?.notify && window.Notification?.permission !== 'granted') return
+  if (S.linux?.notify) { post('linux-notify', { title: S.scout.name, body: e.text.slice(0, 160) }).catch(() => {}); return }
   const n = new Notification(S.scout.name, { body: e.text.slice(0, 160), tag: 'scout' })
   n.onclick = () => { window.focus(); localStorage.teamsee = 'scout'; location.hash = '#/team'; n.close() }
 }
@@ -86,7 +89,8 @@ function nudge(t, was) {
   const [k, w] = t.state === 'waiting' && was.pending.length < t.pending.length ? ['ask', 'is waiting for you'] : t.state === was.state ? (t.remarks || 0) > (was.remarks || 0) ? ['visit', 'got a remark from another agent'] : [] : t.state === 'review' ? ['done', 'is ready for review'] : ['failed', 'stopped'].includes(t.state) ? ['fail', t.state === 'failed' ? 'ran into an error' : 'was stopped'] : []
   if (!k || S.told && !S.told(k)) return
   if (document.hidden || k !== 'visit') S.ding?.()
-  if (!document.hidden || window.Notification?.permission !== 'granted' || localStorage.notify !== '1') return
+  if (!document.hidden || localStorage.notify !== '1' || !S.linux?.notify && window.Notification?.permission !== 'granted') return
+  if (S.linux?.notify) { post('linux-notify', { title: `${t.call} ${w}`, body: t.title }).catch(() => {}); return }
   const n = new Notification(`${t.call} ${w}`, { body: t.title, tag: t.id })
   n.onclick = () => { window.focus(); location.hash = '#/task/' + t.id; n.close() }
 }
@@ -102,7 +106,10 @@ export async function connect() {
     if (S.made && d.made !== S.made) S.old = true
     S.made = d.made; renew()
     S.tasks = Object.fromEntries(d.tasks.map(t => [t.id, t]))
-    Object.assign(S, { bots: d.bots || [], terms: d.terms, crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, update: d.update || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
+    S.trackers = d.trackers
+    S.cliprogs = d.cliprogs
+    S.linux = d.linux
+    Object.assign(S, { bots: d.bots || [], terms: d.terms, www: d.www, crew: d.crew, settings: d.settings, agents: d.agents, log: d.log, notes: d.notes, room: d.room, watches: d.watches, acct: d.acct, scout: d.scout || null, sites: d.sites || [], swarms: d.swarms || [], far: d.far || {}, voice: d.voice || null, update: d.update || null, phone: d.phone || null, ear: d.ear || null, typing: d.typing || {}, ready: true, lost: false })
     for (const id of Object.keys(S.full)) S.tasks[id] ? openTask(id) : delete S.full[id]
     changed()
   }
@@ -114,7 +121,7 @@ export async function connect() {
     if (!S.lost) { S.lost = true; changed() }
     // The browser waits longer and longer between its own tries. One look a second finds the program as soon as it is back.
     es.close(); clearInterval(look1)
-    look1 = setInterval(() => fetch('/lost.js', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
+    look1 = setInterval(() => fetch('/lost.js?v=e9f3700d96', { cache: 'no-store' }).then(r => { if (r.ok && look1) { clearInterval(look1); look1 = 0; connect() } }).catch(() => { }), 1000)
   }
 }
 
@@ -173,10 +180,8 @@ export const usable = a => a.state === 'ready' || a.state === 'installed'
 export const LOGOS = ['claude', 'codex', 'deepseek', 'local', 'antigravity', 'gemini', 'qwen', 'kimi', 'cursor', 'copilot', 'opencode', 'grok', 'codebuddy', 'qoder', 'goose', 'vibe']
 export const ONE = ['local', 'cursor', 'copilot', 'goose', 'grok', 'opencode', 'kimi', 'qoder', 'deepseek']       // drawn in one colour, so it follows the theme
 /** The platform's own logo; the names and logos belong to their owners. */
-/** A bot where there is only room for a sign: a small ant, set point by point so that it stays clear. */
-const TINY = ['..x.....x..', '...x...x...', '....xxx....', 'x...xxx...x', '.xx..x..xx.', '...xxxxx...', '.xx..x..xx.', 'x...xxx...x', '...xxxxx...', '...xxxxx...', '....xxx....']
-const DOTS1 = TINY.flatMap((r, y) => [...r].map((c, x) => c === 'x' ? `M${x + .04} ${y + .5}a.46.46 0 1 0 .92 0a.46.46 0 1 0-.92 0` : '')).join('')
-const small1 = name => h`<svg class="bot9" viewBox="0 0 11 11" aria-hidden="true"><path d="${DOTS1}" fill="${hue1(name)}"/></svg>`
+/** A bot where there is only room for a sign: its face alone. */
+const small1 = name => ant(name, 11)
 export const mark = (id, off) => String(id).startsWith('bot:') ? h`<span class="mk antmk ${off ? 'off' : ''}">${small1(S.bots.find(b => 'bot:' + b.id === id)?.name || 'Atta')}</span>` : LOGOS.includes(id) ? h`<span class="mk logo ${ONE.includes(id) ? 'one' : ''} ${off ? 'off' : ''}" style="--src:url(${globalThis.LOGO?.[id] || `logos/${id}.svg`})" title="${agent(id).name}"></span>` : h`<span class="mk" title="${agent(id).name}">${agent(id).name.slice(0, 2)}</span>`
 const TINT = { claude: '#d97757', codex: '#7a86f7', deepseek: '#5b6472', local: '#2f8f6b', antigravity: '#3f86f5', gemini: '#4285f4', qwen: '#6950ef', kimi: '#3a8fd0', copilot: '#8957e5', opencode: '#7d8590', vibe: '#fa6a1e', codebuddy: '#5b5bf0', qoder: '#22a06b', goose: '#8a8f98', cursor: '#8a8f98', grok: '#8a8f98' }
 /** Who does a task. Small, it is the platform's logo; large, it is the ant itself, carrying that logo. */
@@ -248,7 +253,7 @@ export function onPage(cmd) {
   return m ? { verb: m[1], to: m[1] === 'go' ? m[2].trim().replace(/^"(.*)"$/s, '$1') : '', steps: d?.steps || [] } : null
 }
 /** Its steps in that window, one after the other. */
-export const presses = d => d?.steps.length ? h`<ol class="dk1">${d.steps.map(s => h`<li>${s.v !== 'press' && s.text ? h`<span>${s.on}</span><b>${s.text}</b>` : h`<b>${s.on.replace(/(.)Button$/, '$1')}</b>`}</li>`)}</ol>` : d?.task ? h`<p class="dk2">${d.task}</p>` : ''
+export const presses = d => d?.steps.length ? h`<ol class="stp1">${d.steps.map(s => h`<li>${s.v !== 'press' && s.text ? h`<span>${s.on}</span><b>${s.text}</b>` : h`<b>${s.on.replace(/(.)Button$/, '$1')}</b>`}</li>`)}</ol>` : d?.task ? h`<p class="dk2">${d.task}</p>` : ''
 
 export function wants(tool, r) {
   if (tool === 'Bash' || tool === 'PowerShell') {

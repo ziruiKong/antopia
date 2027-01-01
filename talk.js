@@ -1,26 +1,27 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=1fc1f17d13'
-import { noted } from './design.js?v=1fc1f17d13'
-import { S, all, mark, plat, queue, verdict } from './store.js?v=1fc1f17d13'
-import { next } from './home.js?v=1fc1f17d13'
-import { edited, lines } from './floor.js?v=1fc1f17d13'
-import { making } from './peek.js?v=1fc1f17d13'
-import { course } from './course.js?v=1fc1f17d13'
-import { R, broke } from './task.js?v=1fc1f17d13'
-import { F, sort } from './files.js?v=1fc1f17d13'
-import { isPage } from './deck.js?v=1fc1f17d13'
-import { attached } from './attach.js?v=1fc1f17d13'
-import { shown, writer } from './crew1.js?v=1fc1f17d13'
-import { art, isMade, linked, shelf, webPics } from './made.js?v=1fc1f17d13'
-import './shows.js?v=1fc1f17d13'
-import { ownWords, steps } from './run.js?v=1fc1f17d13'
-import { E, around } from './around.js?v=1fc1f17d13'
-import { earlier, joint, mine1 } from './before.js?v=1fc1f17d13'
-import { looking, passedOn, remark } from './visit.js?v=1fc1f17d13'
-import { SAYS, cell, opened, pill } from './skills.js?v=1fc1f17d13'
-import { listen } from './voice.js?v=1fc1f17d13'
-import { lanes } from './lanes.js?v=1fc1f17d13'
-import { live as working, using, waits } from './now.js?v=1fc1f17d13'
+import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=d3e30099f3'
+import { noted } from './design.js?v=6e1702a4ec'
+import { marked } from './marks.js?v=b2b20c35d3'
+import { S, all, mark, plat, queue, verdict } from './store.js?v=62200dc351'
+import { next } from './home.js?v=e2a08e4ad4'
+import { edited, lines } from './floor.js?v=262394a2dd'
+import { making } from './peek.js?v=0c7e8bef47'
+import { course } from './course.js?v=013f031cd5'
+import { R, broke } from './task.js?v=c9075ee5b6'
+import { F, sort } from './files.js?v=caa828fb53'
+import { isPage } from './deck.js?v=570c96b8a8'
+import { attached } from './attach.js?v=27727a1c21'
+import { shown, writer } from './crew1.js?v=b0c31e0f4b'
+import { art, isMade, linked, shelf, webPics } from './made.js?v=e9c31031e1'
+import './shows.js?v=431df66620'
+import { ownWords, steps } from './run.js?v=e2479ad65a'
+import { E, around } from './around.js?v=fd89767c3e'
+import { earlier, joint, mine1 } from './before.js?v=108626b6fa'
+import { looking, passedOn, remark } from './visit.js?v=fafc8c7625'
+import { SAYS, cell, opened, pill } from './skills.js?v=8a76c904a3'
+import { listen } from './voice.js?v=49de3e2319'
+import { lanes } from './lanes.js?v=f6f41361fc'
+import { live as working, using, waits } from './now.js?v=15aaa14731'
 
 const NAME = { WebFetch: ['globe', 'Open page'], WebSearch: ['search', 'Search web'], Bash: ['terminal', 'Run'], PowerShell: ['terminal', 'Run'] }
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
@@ -71,7 +72,7 @@ function turn(t, f, g, last, live, tail, news) {
     ${final ? h`${webPics(t.id, final.id, final.text, t.prompt + ' ' + g.said1)}<div class="saidit" data-k="${final.id}"><div class="it-says md">${md(wordsOnly(ownWords(final.text), g.l), { id: t.id, span: final.id })}</div>${acts(final)}</div>${refs(t, final, last && !live)}` : ''}
     ${art(t, g.l, g.id)}
     ${g.q ? h`<p class="ask1" data-k="q${g.q.id}">${g.q.label}</p>` : ''}
-    ${last && !live ? shelf(t, F.auto ? t.changed.filter(x => !isPage(x.path)) : t.changed) : ''}
+    ${last && !live ? shelf(t, t.changed) : ''}
     ${files.length ? h`<section class="rub fnl1" data-k="fin"><header><h2>${many(files.length, 'file')} changed</h2>${sum('add') + sum('del') ? grew(sum('add'), sum('del')) : ''}${t.verdict === 'docs' ? h`<span class="push"></span>` : h`<span class="push mute small">${vw}</span>`}${t.state !== 'review' ? '' : t.verdict === 'docs' ? h`<a class="cz9" href="#/task/${t.id}/review">${icon('eye')}Compare</a>${S.tasks[t.aside] && !['merged', 'discarded'].includes(S.tasks[t.aside].state) ? '' : h`<button class="cz9" data-act="merge" data-id="${t.id}" data-hold="" title="Puts ${files.length === 1 ? 'it' : 'them'} into ${t.repo_name}. You can undo it.">${icon('check')}Keep</button>`}` : h`<a class="cz9" href="#/task/${t.id}/review">${icon('eye')}Review</a>`}</header><div class="ruf">${files.filter(x => !isMade(x.path) || F.auto && isPage(x.path)).slice(0, 6).map(x => h`<button data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${sort(x.path)}<span class="cut">${file(x.path)} <span class="mute">${x.path.split('/').slice(0, -1).join('/')}</span></span>${grew(x.add, x.del)}</button>`)}</div>${t.state === 'review' ? held(t) : ''}</section>`
       : small.length && final && !busy ? h`<p class="cps" data-k="sm${g.id}">${small.map(x => h`<button class="cap1" data-act="file" data-id="${t.id}" data-path="${x.path}" data-k="${x.path}">${file(x.path)} <span class="pm"><b>+${x.add}</b>${x.del ? h` <i>−${x.del}</i>` : ''}</span></button>`)}</p>` : ''}
     ${g.v.map(s => remark(s, t))}${last ? looking(t) : ''}`
@@ -96,7 +97,7 @@ export function talk(t, f) {
       const [say, ...rest] = body.slice(back[0].length).split(/\n\n+/), more = rest.join('\n\n').trim(), key = 'bk' + id, open = S.wide[key], cmd = /^This check fails: (.+)$/.exec(say)
       return h`<section class="rub bk1" data-k="m${id}"><button class="tn2" data-act="wide" data-id="${key}" aria-expanded="${!!open}" ${more ? '' : 'disabled'}>${icon('back')}<b>${cmd ? 'Sent back, a check fails' : 'Sent back'}</b>${cmd ? h`<span class="cps"><code>${cmd[1]}</code></span>` : h`<span class="mute cut">${say}</span>`}<span class="push"></span>${more ? icon('down') : ''}</button><div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<pre class="bk2">${more}</pre>` : ''}</div></div></section>`
     }
-    const dn = noted(body)
+    const dn = noted(body) || marked(body)
     if (dn) return h`<div class="mine" data-k="m${id}">${dn}${s ? acts(s, t) : ''}</div>`
     const pk = SAYS.exec(body)
     return h`<div class="mine" data-k="m${id}"><div class="me">${pk ? cell(pk[1]) : ''}${mine1('ml' + id, String(body).replace(SAYS, ''), ticks)}</div>${attached(s?.att)}${s ? acts(s, t) : ''}</div>`

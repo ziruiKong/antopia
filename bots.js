@@ -1,7 +1,7 @@
 // Your bots: each has a name, a role and a memory of its own, and works through several platforms at once.
-import { ago, h, icon, many } from './core.js?v=1fc1f17d13'
-import { S, STATE, all, agent, mark, usable } from './store.js?v=1fc1f17d13'
-import { ant } from './ant.js?v=1fc1f17d13'
+import { ago, h, icon, many } from './core.js?v=d3e30099f3'
+import { S, STATE, all, agent, mark, usable } from './store.js?v=62200dc351'
+import { ant } from './ant.js?v=f1c65bae9c'
 
 export const B1 = { sel: '', ask: '' }
 export const bot = id => S.bots.find(b => b.id === id)
@@ -13,7 +13,7 @@ export function bots() {
   const b = bot(B1.sel) || S.bots[0]
   if (!b) return ''
   const jobs = all().filter(t => t.bot === b.id && !t.lead).sort((x, y) => y.created - x.created), on = S.agents.filter(usable), free = id => !b.use.length || b.use.includes(id)
-  return h`<section class="bt1"><div class="bt2" role="listbox" aria-label="Bots">${S.bots.map(x => { const n = all().filter(t => t.bot === x.id && ['running', 'waiting'].includes(t.state)).length; return h`<button role="option" data-act="botsel" data-id="${x.id}" data-k="${x.id}" aria-selected="${x === b}">${ant(x.name, 23)}<b class="cut">${x.name}</b>${n ? h`<i class="dot work push" title="${n} at work"></i>` : ''}</button>` })}<button data-act="botnew" data-k="new" class="mute">${icon('plus')}New bot</button></div>
+  return h`<section class="bt1"><div class="bt2" role="listbox" aria-label="Bots">${S.bots.map(x => { const n = all().filter(t => t.bot === x.id && ['running', 'waiting'].includes(t.state)).length; return h`<button role="option" data-act="botsel" data-id="${x.id}" data-k="${x.id}" aria-selected="${x === b}">${ant(x.name, 11)}<b class="cut">${x.name}</b>${n ? h`<i class="dot work push" title="${n} at work"></i>` : ''}</button>` })}<button data-act="botnew" data-k="new" class="mute">${icon('plus')}New bot</button></div>
     <div class="bt3" data-k="b${b.id}"><header>${ant(b.name, 41)}<input type="text" class="botname" data-bot="${b.id}" value="${b.name}" maxlength="24" aria-label="Name"><button class="btn go push" data-act="useagent" data-id="bot:${b.id}">New chat</button>${S.bots.length > 1 ? h`<button class="tool" data-act="botask" data-id="${b.id}" aria-label="Remove ${b.name}" title="Remove">${icon('trash')}</button>` : ''}</header>
       ${B1.ask === b.id ? h`<div class="pf12" role="alertdialog" aria-label="Remove ${b.name}"><p>What it remembers goes too. Its finished work stays.</p><button class="btn go" data-act="botdrop" data-id="${b.id}">Remove</button><button class="btn" data-act="botask" data-id="${b.id}">Cancel</button></div>` : ''}
       <h3>Role</h3><textarea class="botrole" data-bot="${b.id}" rows="3" maxlength="1200" placeholder="What it is good at, and how it should work for you" aria-label="Role">${b.role}</textarea>

@@ -1,5 +1,5 @@
 // The signs of a project's views: thin even lines, like the ones in the side bar. Drawn on 18 by 18, shown at 17.
-import { raw } from './core.js?v=1fc1f17d13'
+import { raw } from './core.js?v=d3e30099f3'
 const SIGN = {
   live: '<path d="M1.900 9.600h2.700l2.300-5.700 3.900 10.200 2.100-4.500h3.200"/>',
   graph: '<circle cx="4.200" cy="9" r="2"/><circle cx="13.300" cy="4.500" r="2"/><circle cx="13.300" cy="13.500" r="2"/><path d="M6.200 9h1.100c2.200 0 1.300-4.500 4-4.500M7.300 9c2.200 0 1.300 4.500 4 4.500"/>',

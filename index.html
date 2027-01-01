@@ -5,8 +5,8 @@
 <title>ANTOPIA: put a colony to work</title>
 <meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="portal.css?v=a544d40376">
+<link rel="icon" href="icon.svg?v=78875de8ff">
+<link rel="stylesheet" href="portal.css?v=9752aaa5e4">
 <script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
 <script>
 // The page always opens at its top. An address that still names a place further down counts only for a link from one of our own pages.
@@ -46,6 +46,9 @@
     <button role="tab" data-go="at=2&go=approvals" data-title="The approvals page">Ask you first</button>
     <button role="tab" data-go="at=3&go=task/{add coupons}/talk" data-title="A finished task and its conversation">Check the work</button>
     <button role="tab" data-go="at=9&go=in&see=replay" data-title="The replay of a finished run">Replay it all</button>
+    <button role="tab" data-go="demo=browser&at=2&go=web/shop" data-title="The agent browser at Corner Shop">Browse together</button>
+    <button role="tab" data-go="demo=vault&at=2" data-title="Corner Shop notes and a marked paper">Keep what it learns</button>
+    <button role="tab" data-go="demo=bench&at=2&go=data/lab" data-title="The workbench with Corner Shop orders">Run the numbers</button>
   </div></div>
   <div class="laptop"><div class="lid" data-perch><div class="win" id="window" role="tabpanel"></div><i class="cam" aria-hidden="true"></i></div><div class="base" aria-hidden="true"><i></i></div></div>
   <div class="land" data-land="0" aria-hidden="true"></div>
@@ -90,27 +93,27 @@
 <section class="folk in" aria-labelledby="folk" data-quiet>
   <h2 id="folk">Trusted by people at</h2>
   <div class="belt"><ul>
-    <li><img src="marks/toronto.webp?v=217e36859e" width="122" height="30" style="height:0.295rem" alt="University of Toronto" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/osu.webp?v=217e36859e" width="41" height="54" style="height:0.540rem" alt="Ohio State University" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/cmu.webp?v=217e36859e" width="84" height="54" style="height:0.535rem" alt="Carnegie Mellon University" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/columbia.webp?v=217e36859e" width="51" height="45" style="height:0.448rem" alt="Columbia University" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/ubc.webp?v=217e36859e" width="40" height="54" style="height:0.540rem" alt="University of British Columbia" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/umn.webp?v=217e36859e" width="62" height="37" style="height:0.371rem" alt="University of Minnesota Twin Cities" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/miami.webp?v=217e36859e" width="55" height="42" style="height:0.416rem" alt="Miami University, Oxford, Ohio" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/psu.webp?v=217e36859e" width="46" height="50" style="height:0.503rem" alt="Penn State" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/jhu.webp?v=217e36859e" width="46" height="50" style="height:0.496rem" alt="Johns Hopkins University" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/pku.webp?v=217e36859e" width="48" height="48" style="height:0.479rem" alt="Peking University" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/manchester.webp?v=217e36859e" width="86" height="27" style="height:0.267rem" alt="University of Manchester" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/rochester.webp?v=217e36859e" width="118" height="36" style="height:0.361rem" alt="University of Rochester" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/uci.webp?v=217e36859e" width="112" height="19" style="height:0.190rem" alt="UC Irvine" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/ucsd.webp?v=217e36859e" width="118" height="22" style="height:0.223rem" alt="UC San Diego" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/uw.webp?v=217e36859e" width="58" height="40" style="height:0.398rem" alt="University of Washington" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/usc.webp?v=217e36859e" width="86" height="34" style="height:0.345rem" alt="University of Southern California" fetchpriority="low" decoding="async"></li>
-    <li><img src="marks/umich.webp?v=217e36859e" width="56" height="41" style="height:0.413rem" alt="University of Michigan" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/toronto.webp?v=017c25cc11" width="122" height="30" style="height:0.295rem" alt="University of Toronto" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/osu.webp?v=7948606456" width="41" height="54" style="height:0.540rem" alt="Ohio State University" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/cmu.webp?v=2e0448ccf7" width="84" height="54" style="height:0.535rem" alt="Carnegie Mellon University" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/columbia.webp?v=a8c6b5521d" width="51" height="45" style="height:0.448rem" alt="Columbia University" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/ubc.webp?v=6c71677c11" width="40" height="54" style="height:0.540rem" alt="University of British Columbia" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/umn.webp?v=4b031cac77" width="62" height="37" style="height:0.371rem" alt="University of Minnesota Twin Cities" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/miami.webp?v=228632b399" width="55" height="42" style="height:0.416rem" alt="Miami University, Oxford, Ohio" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/psu.webp?v=5ac75cf228" width="46" height="50" style="height:0.503rem" alt="Penn State" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/jhu.webp?v=8b93f2a2e9" width="46" height="50" style="height:0.496rem" alt="Johns Hopkins University" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/pku.webp?v=7c95f2631c" width="48" height="48" style="height:0.479rem" alt="Peking University" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/manchester.webp?v=1823116f50" width="86" height="27" style="height:0.267rem" alt="University of Manchester" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/rochester.webp?v=c9acd4c2ea" width="118" height="36" style="height:0.361rem" alt="University of Rochester" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/uci.webp?v=3a0f453a9b" width="112" height="19" style="height:0.190rem" alt="UC Irvine" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/ucsd.webp?v=06443efadc" width="118" height="22" style="height:0.223rem" alt="UC San Diego" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/uw.webp?v=18d0220754" width="58" height="40" style="height:0.398rem" alt="University of Washington" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/usc.webp?v=21b775b7fa" width="86" height="34" style="height:0.345rem" alt="University of Southern California" fetchpriority="low" decoding="async"></li>
+    <li><img src="marks/umich.webp?v=77aaca74bf" width="56" height="41" style="height:0.413rem" alt="University of Michigan" fetchpriority="low" decoding="async"></li>
   </ul></div>
 </section>
 </main>
 <footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="portal.js?v=53bc4d771d"></script>
+<script type="module" src="portal.js?v=0b20d09fd3"></script>
 </body>
 </html>

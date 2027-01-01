@@ -1,7 +1,7 @@
 // The opening: the name comes out of one point, and the points become the edge of the message box. In full on the first visit
 // (welcome.js), short on the first one of each day, not at all after that or for people who want no motion.
-import { WORD } from './logo.js?v=1fc1f17d13'
-import { field } from './field.js?v=1fc1f17d13'
+import { WORD } from './logo.js?v=bee192d599'
+import { field } from './field.js?v=c42f75dcb0'
 
 const root = document.documentElement
 export const picture = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src })
@@ -49,6 +49,7 @@ export async function everyday() {
   layer.addEventListener('pointerdown', go); addEventListener('keydown', go, { once: true, capture: true })
   const F = await start(c)
   if (!F) { root.classList.remove('op', 'op0', 'opx'); return layer.remove() }
+  addEventListener('hashchange', () => { if (!layer.isConnected) return; root.classList.remove('op', 'op0', 'opx'); layer.remove(); F.stop(); go() }, { once: true })      // you went on to another page, so there is no box to form
   if (on) F.put('ant', 1); else await film(F, true, hurry)
   await land(F, layer, { quick: !on })
 }

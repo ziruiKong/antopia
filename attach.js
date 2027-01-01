@@ -1,7 +1,7 @@
 // Files for an agent: pick them, drop them on the box or paste them. They go up at once and leave with your message.
-import { TOKEN, h, icon, toast } from './core.js?v=1fc1f17d13'
-import { sort } from './files.js?v=1fc1f17d13'
-import { changed } from './store.js?v=1fc1f17d13'
+import { TOKEN, h, icon, toast } from './core.js?v=d3e30099f3'
+import { sort } from './files.js?v=caa828fb53'
+import { changed } from './store.js?v=62200dc351'
 
 export const U1 = {}
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i
@@ -22,7 +22,7 @@ const one = (x, end) => h`<span class="at1 ${PIC.test(x.name) ? 'at2' : ''}" dat
 export const tray = k => U1[k]?.length ? h`<div class="at0" data-k="tray">${U1[k].map(x => one(x, h`<button type="button" data-act="unattach" data-v="${k}" data-id="${x.id || x.key}" aria-label="Remove ${x.name}">${icon('x')}</button>`))}</div>` : ''
 export const attached = l => l?.length ? h`<div class="at0">${l.map(x => one(x))}</div>` : ''
 
-async function take(k, list) {
+export async function take(k, list) {
   for (const f of [...list].slice(0, 10 - (U1[k]?.length || 0))) {
     if (f.size > 25e6) { toast(`${f.name} is larger than 25 MB`, true); continue }
     const x = { key: Math.random().toString(36).slice(2), name: f.name || 'image.png', size: f.size };

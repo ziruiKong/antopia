@@ -1,5 +1,9 @@
 // A busy three weeks for the windows on the front page. All of it is made up: the shop, the bakery, the tasks and the
 // answers. The recorded run (tour.json) happens in the middle of it, so that every page has something to show.
+export { browserSample } from './sample-browser.js?v=dd2375918a'
+export { NOTE, vaultSample } from './sample-vault.js?v=0d635fd803'
+export { benchSample } from './sample-bench.js?v=71d2c52842'
+
 let x = 20261230
 const rnd = () => { x = Math.imul(x ^ x >>> 15, 2246822519) >>> 0; x = Math.imul(x ^ x >>> 13, 3266489917) >>> 0; return (x ^= x >>> 16, x >>> 0) / 4294967296 }
 const of = l => l[Math.floor(rnd() * l.length)], hex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(rnd() * 16)]).join('')

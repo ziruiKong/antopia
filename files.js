@@ -1,18 +1,21 @@
 // The files of a task, beside the conversation: tabs, the path, the text, and the tree.
 // What the agent changed is marked, and lines you pick can go into your next message.
-import { get, h, icon, many, toast } from './core.js?v=1fc1f17d13'
-import { designs } from './design.js?v=1fc1f17d13'
-import { sizes } from './preview.js?v=1fc1f17d13'
-import { S, changed } from './store.js?v=1fc1f17d13'
-import { code } from './floor.js?v=1fc1f17d13'
-import { look, openers, was } from './made.js?v=1fc1f17d13'
-import { K1, asCode, isPage, readable } from './deck.js?v=1fc1f17d13'
-import { cursors, edits, strike } from './write.js?v=1fc1f17d13'
-import { empty } from './void.js?v=1fc1f17d13'
+import { get, h, icon, many, toast } from './core.js?v=d3e30099f3'
+import { designs } from './design.js?v=6e1702a4ec'
+import { marks } from './marks.js?v=b2b20c35d3'
+import { sizes } from './preview.js?v=c99ef634e9'
+import { S, changed } from './store.js?v=62200dc351'
+import { code } from './floor.js?v=262394a2dd'
+import { look, openers, was } from './made.js?v=e9c31031e1'
+import { K1, asCode, isPage, readable } from './deck.js?v=570c96b8a8'
+import { cursors, edits, strike } from './write.js?v=12b12dd022'
+import { empty } from './void.js?v=d18ecd0d75'
 
 const set = (k, v) => { localStorage[k] = v ? '1' : '' }
-export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, auto: false, talk: false, get out() { return this.on || this.auto }, no: new Set((localStorage.pvno || '').split(' ').filter(Boolean)), saw: {}, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
+export const F = { on: localStorage.files === '1', tree: false, wrap: localStorage.wrap !== '', follow: false, auto: false, talk: false, get out() { return this.on }, tabs: {}, at: {}, list: {}, data: {}, open: {}, q: '', pick: null }
 const MAX = 3000
+/** Made to be looked at: it opens as a tab of its own (surf.js), not beside the conversation. */
+export const LOOKS = /\.(html?|pdf|pptx?|docx?|xlsx?|png|jpe?g|gif|webp|avif|svg|bmp|mp4|webm|mov|mp3|wav|m4a|ogg)$/i
 const base = p => p.slice(p.lastIndexOf('/') + 1)
 
 // ---- file types, as two letters in their usual colour
@@ -43,22 +46,11 @@ export function text(t, path) {
 }
 
 // ---- moving about
-/** The page a task made, if it made one: it stands beside the conversation by itself until you close it there. */
-const pageIn = t => { const l = t.changed.filter(c => isPage(c.path) && !(c.del && !c.add)).map(c => c.path); return l.find(p => /(^|\/)index\.html?$/i.test(p)) || l[0] || '' }
-export const beside1 = t => !!t && !t.old && t.state !== 'queued' && innerWidth >= 1100 && !F.no.has(t.id) && !!pageIn(t)
-const keepNo = (id, on) => { on ? F.no.add(id) : F.no.delete(id); localStorage.pvno = [...F.no].slice(-200).join(' ') }
+/** The page a task made, if it made one. */
+export const pageIn = t => { const l = t.changed.filter(c => isPage(c.path) && !(c.del && !c.add)).map(c => c.path); return l.find(p => /(^|\/)index\.html?$/i.test(p)) || l[0] || '' }
 /** Opens and closes the panel for the task you are on. */
-export function panel1(t) {
-  const has = t && !t.old && !!pageIn(t)
-  if (F.out) { F.on = false; if (has) keepNo(t.id, true) } else if (has && F.talk && innerWidth >= 1100) keepNo(t.id, false)
-  else F.on = true
-  set('files', F.on); changed()
-}
-export function openFile(t, path, line) {
-  if (t.old || !pageIn(t) || innerWidth < 1100 || !F.talk) { F.on = true; set('files', true) }
-  if (!t.old && F.no.has(t.id)) keepNo(t.id, false)
-  tab1(t, path, line)
-}
+export function panel1() { F.on = !F.on; set('files', F.on); changed() }
+export function openFile(t, path, line) { F.on = true; set('files', true); tab1(t, path, line) }
 function tab1(t, path, line) {
   F.tree = false
   const tabs = F.tabs[t.id] ||= []
@@ -91,7 +83,7 @@ export const picked = () => F.pick && `\`${F.pick.path}:${F.pick.a}${F.pick.b > 
 const shows1 = (path, c) => c && !asCode(path) && isPage(path) && c.text != null
 export function tools1(t, path, c) {
   const shows = shows1(path, c)
-  return h`${shows ? h`${sizes(t.id + path, c.wide)}${designs(t, path)}` : ''}${c?.text != null && readable(path) ? h`<button class="tool" data-act="srcview" data-path="${path}" aria-pressed="${!asCode(path)}" aria-label="Show it as it looks" title="${asCode(path) ? 'Show it as it looks' : 'Show the code'}">${icon('eye')}</button>` : ''}${c?.text != null && !shows ? h`<button class="tool" data-act="files" data-v="wrap" aria-pressed="${F.wrap}" aria-label="Wrap long lines" title="Wrap long lines">${icon('wrap')}</button><button class="tool" data-act="copyfile" data-id="${t.id}" data-path="${path}" aria-label="Copy the file" title="Copy">${icon(S.copied === path ? 'check' : 'copy')}</button>` : ''}
+  return h`${shows ? h`${sizes(t.id + path, c.wide)}${designs(t, path)}` : c?.made === 'picture' ? marks(t, path) : ''}${c?.text != null && readable(path) ? h`<button class="tool" data-act="srcview" data-path="${path}" aria-pressed="${!asCode(path)}" aria-label="Show it as it looks" title="${asCode(path) ? 'Show it as it looks' : 'Show the code'}">${icon('eye')}</button>` : ''}${c?.text != null && !shows ? h`<button class="tool" data-act="files" data-v="wrap" aria-pressed="${F.wrap}" aria-label="Wrap long lines" title="Wrap long lines">${icon('wrap')}</button><button class="tool" data-act="copyfile" data-id="${t.id}" data-path="${path}" aria-label="Copy the file" title="Copy">${icon(S.copied === path ? 'check' : 'copy')}</button>` : ''}
       ${shows && c.wide ? h`<button class="tool" data-act="zoom1" data-id="${t.id + path}" aria-pressed="${!!K1.full[t.id + path]}" title="${K1.full[t.id + path] ? 'Fit the panel' : 'Show at full size'}">${K1.full[t.id + path] ? 'Fit' : '100%'}</button>` : ''}${shows || ['picture', 'film'].includes(c?.made) ? h`<button class="tool" data-act="large1" aria-label="Full screen" title="Full screen">${icon('full')}</button>` : ''}${path && !c?.gone ? openers(t, path, c) : ''}`
 }
 export function body1(t, path, c) {
@@ -102,11 +94,9 @@ export function body1(t, path, c) {
 // ---- the panel
 export function files(t) {
   if (!t || !F.out) return ''
-  const pg = t.old ? '' : pageIn(t)
-  if (pg && F.saw[t.id] !== pg) { const first = !F.saw[t.id]; F.saw[t.id] = pg; if (!F.tabs[t.id]?.length || !first || live(t)) queueMicrotask(() => tab1(t, pg)) }
   const l = tree(t), d = F.follow && t.state === 'running' && ['Read', 'Edit', 'Write', 'MultiEdit'].includes(t.doing?.name) && t.doing.label
   if (d && F.at[t.id] !== d && l?.files.includes(d)) queueMicrotask(() => tab1(t, d))
-  if (!F.tabs[t.id]?.length && F.shut !== t.id && t.changed.length) queueMicrotask(() => { if (!F.tabs[t.id]?.length) tab1(t, t.changed[0].path) })
+  if (!F.tabs[t.id]?.length && F.shut !== t.id && t.changed.length) queueMicrotask(() => { if (!F.tabs[t.id]?.length) tab1(t, (t.changed.find(c => !LOOKS.test(c.path)) || t.changed[0]).path) })
   else if (!F.tabs[t.id]?.length && F.shut !== t.id && l?.files[0] && was(l.files[0])) queueMicrotask(() => { if (!F.tabs[t.id]?.length) tab1(t, l.files[0]) })
   const path = F.at[t.id], tabs = F.tabs[t.id] || [], c = path && text(t, path), parts = path && was(path) ? ['Earlier', base(path)] : (path || '').split('/')
   return h`<aside class="panel" data-k="panel" aria-label="Files">

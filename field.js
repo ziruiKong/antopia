@@ -10,7 +10,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 export function field(cv, word, edge) {
 let raf = 0, SIGNS = []
 const gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' })
-if (!gl) return null
+if (!gl || gl.isContextLost()) return null
 let W = 1, H = 1, P = 7.5, COLS = 1, ROWS = 1, OX = 0, OY = 0, DPR = 1, narrow = false
 let V = 0, C = 0                                   // the answer of a figure for one point: size and redness, both 0 to 1
 let vals = new Float32Array(1), reds = new Float32Array(1), buf = new Float32Array(5), used = 0

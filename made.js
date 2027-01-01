@@ -1,9 +1,10 @@
 // What an agent made that is not code: pictures, tables, notebooks and documents, shown where you read its answer.
-import { h, icon, many, md } from './core.js?v=1fc1f17d13'
-import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=1fc1f17d13'
-import { code } from './floor.js?v=1fc1f17d13'
-import { sort, text, tree } from './files.js?v=1fc1f17d13'
-import { S, changed } from './store.js?v=1fc1f17d13'
+import { h, icon, many, md } from './core.js?v=d3e30099f3'
+import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=570c96b8a8'
+import { code } from './floor.js?v=262394a2dd'
+import { sort, text, tree } from './files.js?v=caa828fb53'
+import { S, changed } from './store.js?v=62200dc351'
+import { figure } from './marks.js?v=b2b20c35d3'
 
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i, DRAWN = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg|xlsx|csv|tsv|zip|ipynb|pptx|docx|pdf|html?|mp4|webm|mov|mp3|wav|m4a|ogg)$/i, FILM = /\.(mp4|webm|mov)$/i
 export const isMade = p => DRAWN.test(p)
@@ -114,7 +115,7 @@ export function look(t, p, c) {
   if (reads(c) || c?.text != null && readable(p) && !asCode(p)) return h`<div class="mv4" data-k="v${p}">${show1(c, t.id + p, p, src(t, p, c), isPage(p) && ask1('page', t, p) + '&v=' + encodeURIComponent(c.mark || c.v || ''), t)}</div>`
   if (c?.made === 'film') return h`<div class="mv1 film1" data-k="v${p}">${FILM.test(p) ? h`<video controls src="${ask1('play', t, p)}"></video>` : h`<audio controls src="${ask1('play', t, p)}"></audio>`}</div>`
   if (!c?.made) return ''
-  if (c.made === 'picture') return h`<div class="mv1" data-k="v${p}"><img src="${src(t, p, c)}" alt="${base(p)}"></div>`
+  if (c.made === 'picture') return figure(t, p, c, src(t, p, c))
   if (c.pics?.length) { const rest = c.sheets[0].rows.slice(1).filter(r => !c.pics.includes(r[0]))
     return h`<div class="zp1" data-k="v${p}">${c.pics.map(n => h`<figure data-k="${n}"><img src="${src(t, p, c)}&in=${encodeURIComponent(n)}" alt="${n}" loading="lazy"><figcaption class="cut">${n}</figcaption></figure>`)}${rest.map(r => h`<p data-k="${r[0]}">${sort(r[0])}<span class="cut">${r[0]}</span><span class="mute num push">${r[1]}</span></p>`)}</div>` }
   if (c.made === 'table') {

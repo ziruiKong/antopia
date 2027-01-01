@@ -1,5 +1,5 @@
 // Shortcuts drawn as the keys you press. Point at a button to see its keys; press them and the caps go down.
-import { h } from './core.js?v=1fc1f17d13'
+import { h, popover } from './core.js?v=d3e30099f3'
 
 export const MAC = /Mac/.test(navigator.platform), ATSTART = MAC ? 'Open when you sign in' : 'Start with Windows'
 const mac = MAC, cap = k => mac ? { Ctrl: '⌘' }[k] || k : k
@@ -22,8 +22,10 @@ addEventListener('blur', () => document.querySelectorAll('kbd[data-down]').forEa
 
 const tip = Object.assign(document.createElement('div'), { id: 'keytip', popover: 'manual' })
 tip.setAttribute('role', 'tooltip'); document.body.append(tip)
+const float = popover(tip, 'flex')
+if (!tip.showPopover) Object.assign(tip.style, { alignItems: 'center', gap: '10px' })
 let over = null, wait = 0
-function hide() { clearTimeout(wait); over = null; if (tip.matches(':popover-open')) tip.hidePopover() }
+function hide() { clearTimeout(wait); over = null; if (float.open()) float.hide() }
 document.addEventListener('pointerover', e => {
   const b = e.target.closest?.('[data-keys]')
   if (b === over) return
@@ -33,7 +35,7 @@ document.addEventListener('pointerover', e => {
   wait = setTimeout(() => {
     if (!b.isConnected) return
     tip.innerHTML = String(h`<span>${b.getAttribute('aria-label')}</span>${keys(b.dataset.keys)}`)
-    tip.showPopover()
+    float.show()
     const r = b.getBoundingClientRect(), w = tip.offsetWidth, t = tip.offsetHeight
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'
     tip.style.top = (r.bottom + t + 14 > innerHeight ? r.top - t - 8 : r.bottom + 8) + 'px'

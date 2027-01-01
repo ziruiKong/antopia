@@ -1,13 +1,14 @@
 // Working on one project with other people: who is here, what their agents are on, and what goes out.
 // What comes from others is shown as text; nothing here runs because of it.
-import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=1fc1f17d13'
-import { github } from './github.js?v=1fc1f17d13'
-import { S, all, changed, face, mark, plat } from './store.js?v=1fc1f17d13'
+import { ago, h, icon, many, now, plainly, post, toast } from './core.js?v=d3e30099f3'
+import { A, askAccess, everyone, held, myFace, invite, row, rule } from './access.js?v=e4f597e618'
+import { github } from './github.js?v=64031e2e66'
+import { S, all, changed, face, mark, plat } from './store.js?v=62200dc351'
 
-import { doing } from './home.js?v=1fc1f17d13'
-import { people } from './team.js?v=1fc1f17d13'
-import { projects } from './start.js?v=1fc1f17d13'
-import { sigil } from './sigil.js?v=1fc1f17d13'
+import { doing } from './home.js?v=e2a08e4ad4'
+import { people } from './team.js?v=98dd5918e1'
+import { projects } from './start.js?v=1631d3acf2'
+import { sigil } from './sigil.js?v=9e8d544068'
 
 export const V = { on: false, busy: '', offer: {}, name: null, rm: null, facts: null, copied: false }
 const LIVE = ['running', 'waiting']
@@ -20,7 +21,7 @@ const letters = n => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w
 const here = p => now() - p.at < (far(p.repo)?.every || 90) * 2 + 20
 /** Your own face at GitHub, once it has been fetched. */
 export const mePic = id => id && id === (S.settings.me?.id || 'me') ? S.settings.face?.src : ''
-export const avatar = (name, id, state = '') => h`<span class="av1 ${mePic(id) ? 'pic' : ''}" style="--c:${hue(id)}" title="${name}">${mePic(id) ? h`<img src="${mePic(id)}" alt="">` : letters(name || '?')}${state ? h`<i class="${state}"></i>` : ''}</span>`
+export const avatar = (name, id, state = '', src = mePic(id)) => h`<span class="av1 ${src ? 'pic' : ''}" style="--c:${hue(id)}" title="${name}">${src ? h`<img src="${src}" alt="">` : letters(name || '?')}${state ? h`<i class="${state}"></i>` : ''}</span>`
 const stateOf = p => { const l = p.tasks.filter(t => LIVE.includes(t.state)); return !here(p) ? 'off' : l.some(t => t.state === 'waiting') ? 'ask' : 'on' }
 const line = p => { const l = p.tasks.filter(t => LIVE.includes(t.state)), r = p.tasks.filter(t => t.state === 'review').length
   return !here(p) ? `Last here ${ago(p.at)}` : l.length === 1 ? `${l[0].call} is on ${l[0].title}` : l.length ? `${l.length} agents at work` : r ? `Reviewing ${many(r, 'change')}` : 'No agent at work' }
@@ -36,7 +37,7 @@ export const clash = t => { const c = clashes(t.repo).find(c => c.t.id === t.id)
 const HERE1 = [...LIVE, 'review', 'stopped']
 const mineAt = repo => all().filter(t => t.repo === repo && HERE1.includes(t.state)).sort((a, b) => HERE1.indexOf(a.state) - HERE1.indexOf(b.state))
 /** Agents are square, people round, so nobody has to ask which is which. */
-const faces = (repo, l, ps, n = 4) => { const all_ = [...ps.map(p => avatar(p.name, p.id)), ...l.map(t => h`<span class="av1 sq" title="${t.call}">${plat(t).mark}</span>`)]; return h`<span class="avs">${avatar(S.settings.me?.name || 'You', S.settings.me?.id || 'me')}${all_.slice(0, n)}${all_.length > n ? h`<span class="av1 more">+${all_.length - n}</span>` : ''}</span>` }
+const faces = (repo, l, ps, n = 4) => { const all_ = [...ps.map(p => avatar(p.name, p.id)), ...l.map(t => h`<span class="av1 sq" title="${t.call}">${plat(t).mark}</span>`)]; return h`<span class="avs">${avatar(S.settings.me?.name || 'You', S.settings.me?.id || 'me', '', mePic(S.settings.me?.id || 'me') || myFace(repo) || undefined)}${all_.slice(0, n)}${all_.length > n ? h`<span class="av1 more">+${all_.length - n}</span>` : ''}</span>` }
 /** Everyone on this project, people and agents, on one button. Sharing with others starts here too. */
 export function together(repo) {
   if (!repo) return ''
@@ -72,18 +73,20 @@ const at1 = t => t.state === 'waiting' ? h`<span class="you">Needs your answer</
 function members(repo, on, l, ps, f) {
   const me = S.settings.me || {}, bad = clashes(repo), asks = l.filter(t => ['waiting', 'review'].includes(t.state)).length, room = !!document.getElementById('roommsg')
   const next = all().filter(t => t.repo === repo && t.state === 'queued'), free = room ? people(repo).filter(p => p.a) : [], ids = projects(), name = ids.find(([p]) => p === repo)?.[1]
-  const row = (k, pic, a, b, right = '', href = '') => h`${href ? h`<a class="shw" data-k="${k}" href="${href}">${pic}<span><b class="cut">${a}</b><small class="cut">${b}</small></span>${right}</a>` : h`<div class="shw" data-k="${k}">${pic}<span><b class="cut">${a}</b><small class="cut">${b}</small></span>${right}</div>`}`
+  const r = A.of[repo], git = r?.name || f?.remote?.split('/').slice(-2).join('/') || ''
   const agent1 = (t, k, href, line_) => row(k, h`<span class="shm">${face({ call: t.call, engine: t.engine, plays: t.plays }, true)}</span>`, t.call, line_, '', href)
-  const remote = f?.remote?.split('/').slice(-2).join('/')
-  return h`<header><b class="cut">${name}</b><span class="push">${faces(repo, l, ps, 4)}</span></header>
-    <div class="shl">${row('me', avatar(me.name || 'You', me.id || 'me', 'on'), me.name ? h`${me.name} <span class="mute">you</span>` : 'You', asks ? `${many(asks, 'thing')} to look at` : 'Nothing waits for you')}
-      ${l.slice(0, 12).map(t => agent1(t, t.id, `#/task/${t.id}`, at1(t)))}
-      ${ps.map(p => h`${row(p.id, avatar(p.name, p.id, stateOf(p)), p.name, line(p))}${p.tasks.filter(t => LIVE.includes(t.state)).slice(0, 4).map(t => agent1(t, p.id + t.id, '', t.state === 'waiting' ? `Waits for ${p.name.split(' ')[0]}` : t.title))}`)}
-      ${next.slice(0, 4).map(t => agent1(t, t.id, `#/task/${t.id}`, `Next: ${t.title}`))}
-      ${row('repo', h`<span class="av1 sq">${sigil(repo, ids.map(([p]) => p), 19)}</span>`, on ? remote || 'Remote' : name, f?.err ? h`<span class="bad">${f.err}</span>` : on ? `Repository, ${many(ps.length + 1, 'person', 'people')}, branch ${f?.branch || ''}` : 'Project, on this computer only', on && f && !f.err ? f.ahead ? h`<button class="btn small" data-act="shsend" data-repo="${repo}" ${V.busy ? 'disabled' : ''}>${V.busy === 'send' ? h`<i class="spin"></i>` : icon('send')}${f.ahead > 0 ? `Send ${many(f.ahead, 'commit')}` : 'Send branch'}</button>` : h`<span class="mute small">${f.behind ? `${f.behind} behind` : 'Up to date'}</span>` : '')}</div>
-    ${bad.length ? h`<p class="shc">${icon('warn')}<span><b>${bad[0].f[0].split('/').at(-1)}</b> is being changed by ${bad[0].t.call} and by ${bad[0].o.call} of ${bad[0].p.name}</span></p>` : ''}
-    ${free.length ? h`<div class="mem2"><span class="mute small">Bring in</span>${free.map(p => h`<button data-act="atname" data-v="${p.name}" title="${p.name}">${mark(p.a.id)}</button>`)}</div>` : ''}
-    <footer>${on ? h`<button class="btn" data-act="shinvite" data-repo="${repo}">${icon(V.copied ? 'check' : 'copy')}${V.copied ? 'Copied' : 'Copy invite'}</button>${f?.web ? h`<a class="btn quiet" href="${f.web}" target="_blank" rel="noopener">Give access${icon('out')}</a>` : ''}<button class="btn quiet push" data-act="shoff" data-repo="${repo}">Stop sharing</button>` : h`<button class="btn mem3" data-act="shout" data-repo="${repo}">${icon('people')}Share with people</button>`}</footer>`
+  const work = [...l.slice(0, 12).map(t => agent1(t, t.id, `#/task/${t.id}`, at1(t))), ...ps.flatMap(p => p.tasks.filter(t => LIVE.includes(t.state)).slice(0, 4).map(t => agent1(t, p.id + t.id, '', t.state === 'waiting' ? `Waits for ${p.name.split(' ')[0]}` : t.title))), ...next.slice(0, 4).map(t => agent1(t, t.id, `#/task/${t.id}`, `Next: ${t.title}`))]
+  const send = on && f && !f.err ? f.ahead ? held(repo) ? '' : h`<button class="btn small" data-act="shsend" data-repo="${repo}" ${V.busy ? 'disabled' : ''}>${V.busy === 'send' ? h`<i class="spin"></i>` : icon('send')}${f.ahead > 0 ? `Send ${many(f.ahead, 'commit')}` : 'Send branch'}</button>` : f.behind ? h`<span class="gpw">${f.behind} behind</span>` : '' : ''
+  return h`<header class="gph"><h3 class="cut">${name}</h3>${git ? h`<a class="cut" href="https://github.com/${git}${r?.change ? '/settings/access' : ''}" target="_blank" rel="noopener" title="Open on GitHub">${icon('github')}<span class="cut">${git}</span></a>` : r ? h`<span>On this computer only</span>` : h`<span>&nbsp;</span>`}</header>
+    ${invite(repo)}
+    <div class="gpb">${everyone(repo, me, asks ? `${many(asks, 'thing')} to look at` : '', ps, line, stateOf)}
+      ${work.length ? h`<h4>Agents</h4>${work}` : ''}
+      ${free.length ? h`<h4>Bring in</h4><div class="gpm">${free.map(p => h`<button data-act="atname" data-v="${p.name}" title="${p.name}">${mark(p.a.id)}</button>`)}</div>` : ''}</div>
+    ${bad.length ? h`<p class="gpl you">${icon('warn')}<span><b>${bad[0].f[0].split('/').at(-1)}</b> is being changed by ${bad[0].t.call} and by ${bad[0].o.call} of ${bad[0].p.name}</span></p>` : ''}
+    ${f?.err ? h`<p class="gpl you">${icon('warn')}<span>${f.err}</span></p>` : ''}
+    ${rule(repo)}
+    ${r && !git ? h`<footer class="gpf"><button class="btn go" data-act="shout" data-repo="${repo}">${icon('github')}Put it on GitHub</button></footer>`
+      : h`<footer class="gpf"><label class="gps"><span><b>Work side by side</b><small>${on ? 'Others see your agents’ tasks' : 'See each other’s agents, live'}</small></span><input type="checkbox" class="switch" data-act="shlive" data-repo="${repo}" ${on ? 'checked' : ''} ${V.busy ? 'disabled' : ''}></label>${on ? h`<div>${send}<button class="btn small" data-act="shinvite" data-repo="${repo}">${icon(V.copied ? 'check' : 'copy')}${V.copied ? 'Copied' : 'Copy instructions'}</button></div>` : ''}</footer>`}`
 }
 
 /** Other people's agents, under your own desks. */
@@ -117,12 +120,13 @@ export const SHARE = {
   shlogin(e, d) { github(() => look(d.repo)) },
   async publish(e, d) { await sent(d.repo, await ask('publish', { repo: d.repo, as: (V.as ?? V.offer[d.repo].as).trim(), private: !V.open }, 'pub')) },
   async shattach(e, d) { await sent(d.repo, await ask('attach', { repo: d.repo, url: V.url }, 'pub')) },
-  shopen() { V.on = !V.on; V.out = false; changed() },
+  shopen(e, d) { V.on = !V.on; V.out = false; changed(); if (V.on) askAccess(d.repo) },
   shout(e, d) { V.out = true; V.name = V.as = null; V.own = V.open = false; look(d.repo) },
   shback() { V.out = false; changed() },
   shlook: (e, d) => look(d.repo),
+  async shlive(e, d) { if (S.settings.shared?.includes(d.repo)) return SHARE.shoff(e, d); e.target.checked = false; return SHARE.shout(e, d) },
   shon: (e, d) => ask('together', { repo: d.repo, on: true, name: V.name ?? V.offer[d.repo].name }, 'on'),
-  async shoff(e, d) { if (await ask('together', { repo: d.repo, on: false }, 'off')) { V.on = false; toast('No longer shared') } },
+  async shoff(e, d) { if (await ask('together', { repo: d.repo, on: false }, 'off')) toast('No longer shared') },
   async shsend(e, d) { const r = await ask('sendcode', { repo: d.repo }, 'send'); if (r) r.ok ? toast('Sent') : toast(`${r.why}: ${r.files.join(', ')}. Nothing was changed. Merge the remote branch yourself, then send again.`, true) },
   async shinvite(e, d) {
     const o = V.offer[d.repo] || await post('offer', { repo: d.repo }), text = `Join me on ${far(d.repo)?.remote || o.remote}\n\n1. Accept the invitation to the repository.\n2. git clone ${o.clone}\n3. Open that folder in ANTOPIA and press Share.\n\nYou work with your own agents and your own accounts.`

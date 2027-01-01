@@ -1,11 +1,11 @@
 // The button that is on every page: say what you want. The assistant (scout.py) works this page, gives a job to an agent,
 // has something done on the computer itself, or just answers, in a sentence that is also spoken. Here it also brings up
 // what it offers by itself, with a yes and a no.
-import { h, icon, post, toast } from './core.js?v=1fc1f17d13'
-import { S, changed, taps } from './store.js?v=1fc1f17d13'
-import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=1fc1f17d13'
-import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=1fc1f17d13'
-import { seeing } from './hand.js?v=1fc1f17d13'
+import { h, icon, post, toast } from './core.js?v=d3e30099f3'
+import { S, changed, taps } from './store.js?v=62200dc351'
+import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=7ff4d71897'
+import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=49de3e2319'
+import { seeing } from './hand.js?v=dafca35c56'
 
 const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null, write: false, held: false }
 let box, away = 0, down = 0, turn = 0
@@ -85,7 +85,7 @@ async function start() {
   if (S.ear.ready) { T.wakes = true; face(); await listen('talkbox'); T.wakes = false; if (!T.on) return drop(); face(); if (!hearing()) later(12) }
 }
 /** A plain "open the settings" needs no model: it is there at once. */
-const PLACES = [['settings/voice', '语音设置|声音设置|voice settings?'], ['settings', '设置|settings?'], ['approvals', '审批|批准|approvals?'], ['team', 'scout|小队|团队|team'], ['agents', 'agents?|智能体|代理'], ['tools/canvas', 'canvas'], ['tools', '工具|集成|integrations?|tools?'], ['skills', '技能|skills?'], ['memory', '记忆|pheromones?|memory'], ['', '首页|主页|新对话|new chat|home']]
+const PLACES = [['settings/voice', '语音设置|声音设置|voice settings?'], ['settings', '设置|settings?'], ['approvals', '审批|批准|approvals?'], ['team', 'scout|小队|团队|team'], ['agents', 'agents?|智能体|代理'], ['tools/canvas', 'canvas'], ['tools', '工具|集成|integrations?|tools?'], ['skills', '技能|skills?'], ['data/memory', '记忆|memory'], ['data', '信息素|数据库|笔记|pheromones?|database|notes?'], ['', '首页|主页|新对话|new chat|home']]
 function place(text) {
   const m = /^(?:请|麻烦)?(?:帮我|给我)?(?:打开|进入|回到|去到?|切到|open|go to|show me)\s*(?:the |my )?(.+?)\s*(?:页面|界面|那一?页|page)?[吧。.!！\s]*$/i.exec(text)
   const p = m && PLACES.find(([, w]) => RegExp(`^(?:${w})$`, 'i').test(m[1])); return p

@@ -1,8 +1,8 @@
 // Answers read aloud by the voice on this computer (voice.py). The next sentence is made while one is heard.
-import { h, icon, now, post, toast } from './core.js?v=1fc1f17d13'
-import { S, changed, taps } from './store.js?v=1fc1f17d13'
-import { ownWords } from './run.js?v=1fc1f17d13'
-import { duck } from './noise.js?v=1fc1f17d13'
+import { h, icon, now, post, toast } from './core.js?v=d3e30099f3'
+import { S, changed, taps } from './store.js?v=62200dc351'
+import { ownWords } from './run.js?v=e2479ad65a'
+import { duck } from './noise.js?v=20c01459f0'
 
 const V = { id: '', on: false, ask: '', then: null, n: 0 }
 let ctx, line = Promise.resolve(), nodes = []
@@ -97,6 +97,8 @@ async function read(id, l) {
   p.push(l.join('\n'))
   return p.end()
 }
+/** A text of yours read aloud. */
+export const aloud = text => canSay() ? read('note', sentences(text)) : Promise.reject(Error('Get the voice in Settings first'))
 const textOf = id => { for (const f of Object.values(S.full)) { const s = f.spans.find(s => s.id === id); if (s) return s.text } return '' }
 const bars = h`<i class="vbar"><i></i><i></i><i></i><i></i></i>`, mb = n => Math.round(n / 1e6)
 /** The button under an answer. Without the voice here, it says what fetching it means, and fetches it on the next press. */

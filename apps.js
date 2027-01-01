@@ -1,9 +1,9 @@
 // Integrations: tools an agent can use while it works. A connection is written into the platform's own settings, by the platform's own command.
-import { empty } from './void.js?v=1fc1f17d13'
-import { get, h, icon, many, post, toast } from './core.js?v=1fc1f17d13'
-import { agent, changed, mark, usable } from './store.js?v=1fc1f17d13'
-import { brand, known } from './brands.js?v=1fc1f17d13'
-import { MAC } from './keys.js?v=1fc1f17d13'
+import { empty } from './void.js?v=d18ecd0d75'
+import { get, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
+import { agent, changed, mark, usable } from './store.js?v=62200dc351'
+import { brand, known } from './brands.js?v=d8ba5c7dfc'
+import { MAC } from './keys.js?v=123a7032a5'
 
 export const APPS = { d: null, busy: false, wait: new Set(), cat: '', doing: '', name: '', url: '', engine: '', sure: '', sign: new Set() }
 /** The list is there at once. Each platform then says what it has; that takes it some seconds, so they answer one by one. */
@@ -57,7 +57,7 @@ function aboutSchool(a) {
   return h`<form class="cn0" data-k="${on ? 'school' : 'join'}"><header><span class="cn1">${brand('canvas', 'Canvas')}</span><div><h1>Canvas</h1><p>${on ? s.name || a.text : a.text}</p></div>${on ? h`<input type="checkbox" class="switch" data-act="schooloff" aria-label="Disconnect Canvas" title="Disconnect" checked>` : ''}</header>
     ${on ? h`${part('u', 'Address', h`<div class="cn2"><span>${HTTP}</span><b class="cut">${s.host}</b><i class="ok" title="It answers">${icon('check')}</i></div>`)}${part('w', 'Who can use it', h`<a class="cn2" href="#/team" data-act="toscout">${mark('claude')}<b>Scout</b>${icon('right')}</a>`, 'It only reads. Agents that work on tasks never see it.')}`
       : h`${part('u', 'School address', h`<label class="cn2"><span>${HTTP}</span><input type="text" id="cvwhere" value="${s.host || ''}" placeholder="canvas.school.edu" aria-label="School address" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`)}
-    ${part('t', 'Access token', h`<label class="cn2"><input type="password" id="cvkey" aria-label="Access token" autocomplete="new-password" spellcheck="false"></label>`, 'Make one in Canvas under Account, Settings, New access token. It is only used to read and stays on this computer, locked to your ' + (MAC ? 'Mac' : 'Windows') + ' account.')}
+    ${part('t', 'Access token', h`<label class="cn2"><input type="password" id="cvkey" aria-label="Access token" autocomplete="new-password" spellcheck="false"></label>`, s.storage || 'Make one in Canvas under Account, Settings, New access token. It is only used to read and stays on this computer, locked to your ' + (MAC ? 'Mac' : 'Windows') + ' account.')}
     <footer>${APPS.bad ? h`<p class="bad" role="alert">${APPS.bad}</p>` : ''}<button class="btn go" data-act="schooljoin" ${APPS.doing ? 'disabled' : ''}>${APPS.doing === 'school' ? h`<i class="spin"></i>Connecting` : 'Connect'}</button></footer>`}</form>`
 }
 /** The key goes from the field straight to this computer's ANTOPIA. It is not kept on the page. */

@@ -1,7 +1,7 @@
 // A page with nothing on it: one moving drawing in points on a clean ground, and what you can go on with.
-import { h, icon, now } from './core.js?v=1fc1f17d13'
-import { S, STATE, face, sign } from './store.js?v=1fc1f17d13'
-import { signOf } from './emptysign.js?v=1fc1f17d13'
+import { h, icon, now } from './core.js?v=d3e30099f3'
+import { S, STATE, face, sign } from './store.js?v=62200dc351'
+import { signOf } from './emptysign.js?v=18cb83b2cf'
 
 const when = t => { const m = Math.max(0, now() - t) / 60; return m < 1 ? 'now' : m < 60 ? `${m | 0}m ago` : m < 1440 ? `${m / 60 | 0}h ago` : `${m / 1440 | 0}d ago` }
 const moved = t => t.ended || t.started || t.created || 0

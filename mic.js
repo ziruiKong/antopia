@@ -1,7 +1,8 @@
 // Speaking instead of typing. The words appear in the message box while you talk; a model on this computer writes them (ear.py).
-import { h, post, raw, toast } from './core.js?v=1fc1f17d13'
-import { S, changed, taps } from './store.js?v=1fc1f17d13'
-import { hush } from './voice.js?v=1fc1f17d13'
+import { h, post, raw, toast } from './core.js?v=d3e30099f3'
+import { S, changed, taps } from './store.js?v=62200dc351'
+import { MAC } from './keys.js?v=123a7032a5'
+import { hush } from './voice.js?v=49de3e2319'
 
 export const HOLD = 320
 export const STOP = /^(请|快|先|你|给我|赶紧|please |okay |ok )*(停+|停下来?|停一下|停止|停手|暂停|别动了?|不要动了?|住手|stop( it| now| please)?|halt|cancel)(吧|啊|了|停|\s|[，。！？,.!?])*$/i
@@ -131,9 +132,9 @@ const shut = () => { node?.disconnect(); stream?.getTracks().forEach(t => t.stop
 /** The microphone, or a word on why there is none. */
 async function open1() {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(localStorage.micdev ? { deviceId: { ideal: localStorage.micdev } } : {}), channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
-  catch (e) { toast(e.name === 'NotFoundError' ? 'No microphone was found' : 'The browser may not use the microphone. Allow it next to the address, then press again', true); return false }
+  catch (e) { toast(e.name === 'NotFoundError' ? 'No microphone was found' : (window.chrome?.webview?.mac ? 'Allow ANTOPIA under System Settings, Privacy & Security, Microphone, then press again' : 'The browser may not use the microphone. Allow it next to the address, then press again'), true); return false }
   while (busy) await new Promise(r => setTimeout(r, 60))
-  ctx = new AudioContext({ sampleRate: RATE }); await ctx.resume()
+  ctx = new AudioContext(MAC ? undefined : { sampleRate: RATE }); await ctx.resume()
   cur = []; size = 0; spoke = false; quiet = 0; queue = []; M.level = []
   node = ctx.createScriptProcessor(1024, 1, 1); node.onaudioprocess = e => { if (M.on || M.guard) took(e.inputBuffer.getChannelData(0)) }
   ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination)
@@ -177,7 +178,7 @@ function letGo(sent) {
   if (M.on) { go = sent; M.wait = sent ? M.on : ''; end(!sent) } else changed()
 }
 /** A key of your choice does the same from anywhere on the page: a tap to dictate, held to say it and have it done. */
-export const MICKEYS = [['', 'None'], ['ControlRight', 'Right Ctrl'], ['AltRight', 'Right Alt'], ['F2', 'F2'], ['F9', 'F9']]
+export const MICKEYS = [['', 'None'], ['ControlRight', MAC ? 'Right Control' : 'Right Ctrl'], ['AltRight', MAC ? 'Right Option' : 'Right Alt'], ['F2', 'F2'], ['F9', 'F9']]
 const mickey = () => localStorage.mickey ?? 'ControlRight'
 let keyed = 0
 const near1 = () => { const l = [...document.querySelectorAll('.mic9[data-act="mic"]')].filter(b => b.offsetParent), a = document.activeElement?.id; return (l.find(b => b.dataset.v === a) || l.find(b => b.dataset.v !== TALK))?.dataset.v }

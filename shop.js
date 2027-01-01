@@ -1,9 +1,9 @@
 // The front of the skill shop: one shown large, the kinds, the most liked, what is new, a shelf for each kind, and whose they are.
-import { get, h, icon, many } from './core.js?v=1fc1f17d13'
-import { changed } from './store.js?v=1fc1f17d13'
-import { KIND, emblem, kindOf } from './emblem.js?v=1fc1f17d13'
-import { cover } from './cover.js?v=1fc1f17d13'
-import { SK, kinds, link, mine, short, TICK } from './skills.js?v=1fc1f17d13'
+import { get, h, icon, many } from './core.js?v=d3e30099f3'
+import { changed } from './store.js?v=62200dc351'
+import { KIND, emblem, kindOf } from './emblem.js?v=b40d919412'
+import { cover } from './cover.js?v=02262e3ccc'
+import { SK, kinds, link, mine, short, TICK } from './skills.js?v=8a76c904a3'
 
 export const SHOP = { d: null, bad: '', at: 0, busy: false, all: '' }
 export async function stock(now) {
@@ -47,9 +47,10 @@ export function shop() {
     const fr = SHOP.all === 'new', at = fr ? l.filter(x => fresh.includes(x.repo)) : some(l, 60, 4)
     return h`<div class="shop" data-k="all"><section>${head(fr ? 'New this month' : 'Most liked', more('', 'Back to the shop'))}<div class="shop-l two">${at.slice(0, 60).map((x, i) => row(x, fr ? 0 : i + 1))}</div></section></div>`
   }
-  const news = some(l.filter(x => fresh.includes(x.repo)), 6, 2), shelves = ORDER.map(k => [k, some(by(k), 10, 2)]).filter(([, a]) => a.length > 3).slice(0, 5)
+  const picks = l.filter(x => x.pick).slice(0, 12), news = some(l.filter(x => fresh.includes(x.repo)), 6, 2), shelves = ORDER.map(k => [k, some(by(k), 10, 2)]).filter(([, a]) => a.length > 3).slice(0, 5)
   return h`<div class="shop" data-k="front">${first(l)}${strip}
     <section data-k="liked">${head('Most liked', more('top'))}<div class="shop-l">${some(l, 9).map((x, i) => row(x, i + 1))}</div></section>
+    ${picks.length ? h`<section data-k="picks">${head('Made for your notes and the web', turn('shelf-picks'))}<div class="shop-s" id="shelf-picks">${picks.map(tile)}</div></section>` : ''}
     ${shelves.slice(0, 2).map(([k, a]) => shelf1(k, a))}
     ${news.length > 2 ? h`<section data-k="new">${head('New this month', more('new'))}<div class="shop-l">${news.map(x => row(x))}</div></section>` : ''}
     ${shelves.slice(2).map(([k, a]) => shelf1(k, a))}

@@ -1,18 +1,21 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers have a page beside it. Both can be read and taken away, one by one.
-import { mic } from './mic.js?v=1fc1f17d13'
-import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=1fc1f17d13'
-import { S, agent, changed, face, mark } from './store.js?v=1fc1f17d13'
-import { plus } from './compose.js?v=1fc1f17d13'
-import { attached, tray, U1, uploading, lift } from './attach.js?v=1fc1f17d13'
-import { projects } from './start.js?v=1fc1f17d13'
-import { said } from './room.js?v=1fc1f17d13'
-import { soon } from './clock.js?v=1fc1f17d13'
-import { brand } from './brands.js?v=1fc1f17d13'
+import { mic } from './mic.js?v=7ff4d71897'
+import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=d3e30099f3'
+import { S, agent, changed, face, mark } from './store.js?v=62200dc351'
+import { plus } from './compose.js?v=e16ad5334c'
+import { attached, tray, U1, uploading, lift } from './attach.js?v=27727a1c21'
+import { projects } from './start.js?v=1631d3acf2'
+import { said } from './room.js?v=3155911f57'
+import { soon } from './clock.js?v=08261dde2c'
+import { brand } from './brands.js?v=d8ba5c7dfc'
+import { fan } from './fan.js?v=7e73bd5d53'
+import { letter, letterActs } from './letter.js?v=447f35f0c3'
+import { row, track } from './watch.js?v=44e133ea03'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const DID = { hands: 'On this computer', start: 'Started', tell: 'Sent on', goal: 'New goal', goal_done: 'Goal closed', schedule: 'Scheduled', remember: 'Remembers', forget: 'Forgot', rename: 'New name', page: 'On this page' }
+const DID = { hands: 'On this computer', start: 'Started', tell: 'Sent on', goal: 'New goal', goal_done: 'Goal closed', schedule: 'Scheduled', remember: 'Remembers', forget: 'Forgot', rename: 'New name', page: 'On this page', watch: 'Watches', unwatch: 'No longer watches', draft: 'Mail' }
 const KIND = { grade: 'Grade', course: 'Course', due: 'Due', message: 'Message', mail: 'Mail' }
 const STATE = { queued: 'Next in line', running: 'At work', waiting: 'Waits for you', review: 'Done', merged: 'Merged', failed: 'Failed', stopped: 'Stopped', discarded: 'Set aside' }
 const base = p => String(p || '').split(/[\\/]/).at(-1)
@@ -24,13 +27,19 @@ export const readScout = () => { const t = S.scout?.lines.at(-1)?.t; if (t && !d
 
 /** One thing it did, on one line, with what became of it. */
 function act(a) {
+  if (a.what === 'draft') return letter(a)
   const t = S.tasks[a.task], body = h`<span class="mute">${a.bad ? 'Did not work' : DID[a.what]}</span><span class="cut">${t && a.what === 'start' ? t.title : a.label}</span>`
   return a.bad ? h`<p class="scou3 bad" title="${a.bad}">${body}<b>${a.bad}</b></p>` : t ? h`<a class="scou3" href="#/task/${t.id}/talk">${face(t)}${body}<b>${STATE[t.state]}</b></a>` : h`<p class="scou3">${body}</p>`
+}
+/** What it did. Jobs that one sentence began stand side by side. */
+function several(e) {
+  const l = e.acts || [], own = a => a.what === 'start' && !a.bad && S.tasks[a.task], jobs = l.filter(own)
+  return jobs.length < 2 ? l.map(act) : h`${fan(jobs.map(a => S.tasks[a.task]))}${l.filter(a => !own(a)).map(act)}`
 }
 function line(e, same) {
   if (e.from === 'you') return h`<div class="tq1 tqy ${same ? 'on1st' : ''}" data-k="${e.id}"><div>${same ? '' : h`<p class="tq2"><time>${clock(e.t)}</time></p>`}<div class="tq8"><p>${said(e.text)}</p></div>${attached(e.att)}</div></div>`
   const t = e.news && S.tasks[e.task]
-  return h`<div class="tq1 ${same ? 'on1st' : ''}" data-k="${e.id}">${same ? h`<span></span>` : scoutFace(true)}<div>${same ? '' : h`<p class="tq2"><b>${scoutName()}</b><time>${clock(e.t)}</time></p>`}${e.text ? h`<p class="scou4">${plainly(e.text).split('\n').filter(x => x.trim()).map((x, i) => h`${i ? h`<br>` : ''}${ticks(x)}`)}</p>` : ''}${e.offer && e.offer.said == null && e === S.scout.lines.at(-1) ? h`<p class="offr"><button type="button" class="btn go" data-act="scoutoffer" data-id="${e.id}" data-v="1">${/[\u4e00-\u9fff]/.test(e.text) ? '好，帮我做' : 'Yes, do it'}</button><button type="button" class="btn" data-act="scoutoffer" data-id="${e.id}">${/[\u4e00-\u9fff]/.test(e.text) ? '先不用' : 'Not now'}</button></p>` : ''}${(e.acts || []).map(act)}${(e.mail || []).map(m => { const b = h`<span class="mute">${KIND[m.kind]}</span><span class="cut">${m.title}</span><b>${m.from}</b>`; return m.url ? h`<a class="scou3" href="${m.url}" target="_blank" rel="noreferrer" title="${m.when}">${b}</a>` : h`<p class="scou3" title="${m.when}">${b}</p>` })}${e.join && e.join !== 'canvas' ? h`<a class="scou3" href="#/tools">${brand('gmail', 'Gmail')}<span class="cut">Connect Gmail</span></a>` : ''}${e.join && S.scout.canvas && (e.join === 'canvas' || !S.scout.canvas.on) ? h`<a class="scou3" href="${/^(localhost|127\.)/.test(location.hostname) ? '#/tools/canvas' : S.scout.canvas.at}">${brand('canvas', 'Canvas')}<span class="cut">Connect Canvas</span></a>` : ''}${t ? h`<a class="scou3" href="#/task/${t.id}/${t.state === 'review' ? 'review' : 'talk'}">${face(t)}<span class="cut">${t.title}</span><b>${STATE[t.state]}</b></a>` : ''}</div></div>`
+  return h`<div class="tq1 ${same ? 'on1st' : ''}" data-k="${e.id}">${same ? h`<span></span>` : scoutFace(true)}<div>${same ? '' : h`<p class="tq2"><b>${scoutName()}</b><time>${clock(e.t)}</time></p>`}${e.text ? h`<p class="scou4">${plainly(e.text).split('\n').filter(x => x.trim()).map((x, i) => h`${i ? h`<br>` : ''}${ticks(x)}`)}</p>` : ''}${e.offer && e.offer.said == null && e === S.scout.lines.at(-1) ? h`<p class="offr"><button type="button" class="btn go" data-act="scoutoffer" data-id="${e.id}" data-v="1">${/[\u4e00-\u9fff]/.test(e.text) ? '好，帮我做' : 'Yes, do it'}</button><button type="button" class="btn" data-act="scoutoffer" data-id="${e.id}">${/[\u4e00-\u9fff]/.test(e.text) ? '先不用' : 'Not now'}</button></p>` : ''}${e.watch ? h`${track(e.watch.log)}<p class="offr"><button type="button" class="btn" data-act="weblink" data-url="${e.watch.url}">${icon('globe')}${/[\u4e00-\u9fff]/.test(e.text) ? '打开' : 'Open'}</button></p>` : ''}${several(e)}${(e.mail || []).map(m => { const b = h`<span class="mute">${KIND[m.kind]}</span><span class="cut">${m.title}</span><b>${m.from}</b>`; return m.url ? h`<a class="scou3" href="${m.url}" target="_blank" rel="noreferrer" title="${m.when}">${b}</a>` : h`<p class="scou3" title="${m.when}">${b}</p>` })}${e.join && e.join !== 'canvas' ? h`<a class="scou3" href="#/tools">${brand('gmail', 'Gmail')}<span class="cut">Connect Gmail</span></a>` : ''}${e.join && S.scout.canvas && (e.join === 'canvas' || !S.scout.canvas.on) ? h`<a class="scou3" href="${/^(localhost|127\.)/.test(location.hostname) ? '#/tools/canvas' : S.scout.canvas.at}">${brand('canvas', 'Canvas')}<span class="cut">Connect Canvas</span></a>` : ''}${t ? h`<a class="scou3" href="#/task/${t.id}/${t.state === 'review' ? 'review' : 'talk'}">${face(t)}<span class="cut">${t.title}</span><b>${STATE[t.state]}</b></a>` : ''}</div></div>`
 }
 const when = g => !g.on ? g.note || 'Paused' : !g.every ? g.note || (g.tasks.length ? `${g.tasks.length} ${g.tasks.length === 1 ? 'task' : 'tasks'} so far` : 'About to begin') : g.next ? `${{ once: '', hour: 'Hourly, ', day: 'Daily, ', work: 'Weekdays, ', week: DAYS[g.day] + 's, ' }[g.every]}${g.every === 'once' ? soon(g.next) : 'next ' + soon(g.next).replace(/^T/, 't')}` : g.note || 'Done'
 /** What it keeps going and what it knows, on a page of its own below Scout in the menu. */
@@ -38,9 +47,9 @@ export function scoutKeeps() {
   const s = S.scout
   const goal = g => h`<li data-k="${g.id}" class="${g.on ? '' : 'off1'}"><span><b title="${g.text}">${g.text}</b><small>${g.repo ? base(g.repo) + ', ' : ''}${when(g)}</small></span><input type="checkbox" class="switch" data-act="scouton" data-id="${g.id}" ${g.on ? 'checked' : ''} aria-label="Keep going: ${g.text}"><button type="button" class="tool" data-act="scoutdrop" data-id="${g.id}" aria-label="Remove this goal" title="Remove">${icon('x')}</button></li>`
   const fact = f => h`<li data-k="${f.id}"><span>${f.text}</span><button type="button" class="tool" data-act="scoutforget" data-id="${f.id}" aria-label="Forget this" title="Forget">${icon('x')}</button></li>`
-  return h`<div class="tm1" data-k="keeps"><section class="tmc"><div class="kps">${[['Goals', s.goals, goal, 'Tell ' + s.name + ' what to keep going'], ['Remembers', s.facts, fact, 'Nothing yet']].map(([w, l, f, no]) => h`<section data-k="${w}"><h2>${w}</h2>${l.length ? h`<ul>${l.map(f)}</ul>` : h`<p class="mute">${no}</p>`}</section>`)}</div></section></div>`
+  return h`<div class="tm1" data-k="keeps"><section class="tmc"><div class="kps">${[['Goals', s.goals, goal, 'Tell ' + s.name + ' what to keep going'], ...(S.watches ? [['Watches', S.watches, row, 'Open a page here and press the eye to have a place on it watched']] : []), ['Remembers', s.facts, fact, 'Nothing yet']].map(([w, l, f, no]) => h`<section data-k="${w}"><h2>${w}</h2>${l.length ? h`<ul>${l.map(f)}</ul>` : h`<p class="mute">${no}</p>`}</section>`)}</div></section></div>`
 }
-const ASK = () => { const p = projects()[0]?.[1]; return ['What needs me right now?', p ? `Keep going until every test in ${p} passes.` : 'Which of my projects needs work?', 'Any new grades or course news in my mail?', 'Remember that I like short answers.'] }
+const ASK = () => { const p = projects()[0]?.[1]; return ['What needs me right now?', p ? `Keep going until every test in ${p} passes.` : 'Which of my projects needs work?', 'Compare three note apps, draft a mail to my tutor, and list my open tasks.', 'Remember that I like short answers.'] }
 
 export function scoutRoom() {
   const s = S.scout, l = s.lines, ps = projects(), days = []
@@ -62,6 +71,7 @@ export function scoutRoom() {
 export const scoutActs = (run, held) => {
   const $ = id => document.getElementById(id), put = v => { const el = $('scoutmsg'); C2.text = v; if (el) { el.value = v; el.focus() } changed() }
   return {
+    ...letterActs(run),
     async scoutsend() {
       const text = C2.text.trim(), files = held('scoutmsg')
       if (!text && !files.length || C2.busy || !S.scout?.can.length || uploading('scoutmsg')) return $('scoutmsg')?.focus()

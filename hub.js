@@ -1,11 +1,12 @@
 // Your projects on GitHub, and their issues: press one and it opens here; tick some issues and agents start on all of them.
-import { ago, get, h, icon, md, post, toast } from './core.js?v=1fc1f17d13'
-import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=1fc1f17d13'
-import { sigil } from './sigil.js?v=1fc1f17d13'
-import { github } from './github.js?v=1fc1f17d13'
-import { projects } from './start.js?v=1fc1f17d13'
-import { botsNow } from './bots.js?v=1fc1f17d13'
-import { empty } from './void.js?v=1fc1f17d13'
+import { ago, get, h, icon, md, post, toast } from './core.js?v=d3e30099f3'
+import { S, all, changed, colonyOf, mark, sign, usable } from './store.js?v=62200dc351'
+import { sigil } from './sigil.js?v=9e8d544068'
+import { github } from './github.js?v=64031e2e66'
+import { projects } from './start.js?v=1631d3acf2'
+import { botsNow } from './bots.js?v=122d55616f'
+import { empty } from './void.js?v=d18ecd0d75'
+import { TRACKERACT, trackerPage, trackerSource, trackerSwitch } from './trackers.js?v=fd67d2fcdd'
 
 export const HB = { l: null, i: {}, q: '', bad: '', on: {}, open: '', who: '', busy: '' }
 const base = n => n.split('/')[1], when = t => t ? ago(Date.parse(t) / 1000) : ''
@@ -44,7 +45,7 @@ function repos1() {
     return h`<div class="hbr" data-k="${r.name}"><button class="hbn" data-act="hubopen" data-v="${r.name}" data-repo="${r.here}" ${at ? 'disabled' : ''}>${r.here ? sigil(r.here, [], 18) : icon(r.private ? 'lock' : 'repo')}<span class="hbt1"><b class="cut">${base(r.name)}</b>${r.about ? h`<small class="cut">${r.about}</small>` : ''}</span><span class="hb7 hide1">${r.lang}</span><span class="hb7 num">${when(r.pushed)}</span></button>
       ${at ? h`<span class="cz9 hbg"><i class="hbp"><em style="width:${Math.round(d.at * 100)}%"></em></i><span class="num">${Math.round(d.at * 100)}%</span></span>` : h`<button class="cz9" data-act="hubopen" data-v="${r.name}" data-repo="${r.here}">${icon(r.here ? 'to' : 'dl1')}${r.here ? 'Open' : 'Get'}</button>`}</div>` })}</div>` : blank('none', HB.q ? 'No project by that name' : 'No projects on GitHub yet')
 }
-const taskOf = (name, n) => all().filter(t => t.issue?.n === n && t.issue.name === name && t.state !== 'discarded').at(-1)
+const taskOf = (name, n) => all().filter(t => (t.issue?.source || 'github') === 'github' && t.issue?.n === n && t.issue.name === name && t.state !== 'discarded').at(-1)
 function issues1(repo) {
   const d = HB.i[repo]
   if (!d) { read(repo); return rows(6) }
@@ -57,17 +58,21 @@ function issues1(repo) {
       <div class="foldy" ${open ? 'data-open' : ''}><div>${open ? h`<div class="hbb"><p class="hb7"><b>${x.by}</b> wrote</p><div class="md">${x.body ? md(x.body) : 'No description.'}</div>${x.says.map(c => h`<p class="hb7"><b>${c.by}</b> added</p><div class="md">${md(c.text)}</div>`)}<a class="hb7" href="${x.url}" target="_blank" rel="noreferrer">Open on GitHub${icon('out')}</a></div>` : ''}</div></div></div>` })}</div>` : blank('i' + repo, HB.q ? 'No issue like that' : 'No open issues', HB.q ? '' : 'What people report on GitHub shows up here.', HB.q ? '' : h`<a class="vo6" href="https://github.com/${d.name}/issues/new" target="_blank" rel="noreferrer">Write one on GitHub${icon('out')}</a>`)
 }
 export function hub(route) {
+  const at = route[1] === 'issues' ? 'issues' : 'repos', source = at === 'issues' && trackerSource(route[2])
+  const tabs = h`<nav class="us6" aria-label="GitHub"><button data-act="hubtab" data-v="" aria-pressed="${at === 'repos'}">Projects</button><button data-act="hubtab" data-v="/issues" aria-pressed="${at === 'issues'}">Issues</button></nav>`
+  if (source) return trackerPage(source, tabs)
   if (!HB.l) load()
-  const ps = projects().filter(([p]) => HB.at?.includes(p)), at = route[1] === 'issues' ? 'issues' : 'repos', repo = at === 'issues' ? ps.find(([p]) => p === route[2])?.[0] || ps.find(([p]) => p === S.scope)?.[0] || ps[0]?.[0] || '' : ''
+  const ps = projects().filter(([p]) => HB.at?.includes(p)), repo = at === 'issues' ? ps.find(([p]) => p === route[2])?.[0] || ps.find(([p]) => p === S.scope)?.[0] || ps[0]?.[0] || '' : ''
   const picks = Object.keys(HB.on).filter(k => HB.on[k] && k.startsWith(repo)).map(k => +k.slice(repo.length)), ready = [...botsNow(), ...S.agents.filter(usable)], who = ready.find(a => a.id === (HB.who || localStorage.who)) || ready[0]
   const body = HB.bad ? sorry(HB.bad) : at === 'issues' ? repo ? issues1(repo) : HB.l ? blank('open', 'Get a project first', 'Then its issues are here.', h`<button class="vo6" data-act="hubtab" data-v="">Your projects</button>`) : rows(6) : repos1(), bare = String(body).includes('class="void')
-  return h`<div class="page wide hb0 ${bare ? 'hbv' : ''}"><header class="hbh"><nav class="us6" aria-label="GitHub"><button data-act="hubtab" data-v="" aria-pressed="${at === 'repos'}">Projects</button><button data-act="hubtab" data-v="/issues" aria-pressed="${at === 'issues'}">Issues</button></nav>
+  return h`<div class="page wide hb0 ${bare ? 'hbv' : ''}"><header class="hbh">${tabs}${at === 'issues' ? trackerSwitch('github') : ''}
       ${at === 'issues' && ps.length ? h`<label class="sel">${icon('folder')}<select data-pick="hubrepo" aria-label="Project">${ps.map(([p, n]) => h`<option value="${p}" data-sig="${p}" ${p === repo ? 'selected' : ''}>${n}</option>`)}</select>${icon('down')}</label>` : ''}<span class="push"></span>
       ${at === 'issues' && who && !bare ? h`<label class="sel">${mark(who.id)}<select data-pick="hubwho" aria-label="Who works on them">${ready.map(a => h`<option value="${a.id}" data-logo="${a.id}" ${a.id === who.id ? 'selected' : ''}>${a.name}</option>`)}</select>${icon('down')}</label>` : ''}${picks.length ? h`<button class="cz9" data-act="hubgo" data-repo="${repo}" data-n="${picks.join(',')}" ${HB.busy ? 'disabled' : ''}>${icon('play')}Start ${picks.length}</button>` : ''}
       ${HB.bad || bare && !HB.q ? '' : h`<label class="hbs">${icon('search')}<input type="text" data-in="hubq" id="hubq" value="${HB.q}" placeholder="Search" aria-label="Search" autocomplete="off"></label>`}<button class="tool" data-act="hubnew" data-repo="${repo}" aria-label="Refresh" title="Refresh">${icon('again1')}</button></header>
     ${body}</div>`
 }
 export const HUBACT = {
+  ...TRACKERACT,
   hubtab(e, d) { HB.q = ''; location.hash = '#/github' + d.v }, hubsign: () => github(() => { HB.l = null; HB.bad = ''; HB.i = {}; changed() }),
   hubnew(e, d) { if (d.repo) { delete HB.i[d.repo]; changed(); read(d.repo, true) } else { HB.l = null; HB.bad = ''; changed(); load(true) } },
   async hubopen(e, d) { if (d.repo) return void (location.hash = '#/' + colonyOf(d.repo)); HB.want = d.v; try { await post('hub', { do: 'open', name: d.v }); watch() } catch (x) { toast(x.message, true) } },

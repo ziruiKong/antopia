@@ -1,10 +1,10 @@
 // What the agents of one colony did, and when.
 // Every dot is something on record. Nothing here is made up to fill the picture.
-import { clock, get, h, icon, many, money, now } from './core.js?v=1fc1f17d13'
-import { S, changed, mark, median, midnight, mine } from './store.js?v=1fc1f17d13'
-import { dots, round } from './dots.js?v=1fc1f17d13'
-import { id } from './score.js?v=1fc1f17d13'
-import { actions } from './log.js?v=1fc1f17d13'
+import { clock, get, h, icon, many, money, now } from './core.js?v=d3e30099f3'
+import { S, changed, mark, median, midnight, mine } from './store.js?v=62200dc351'
+import { dots, round } from './dots.js?v=60ecd69ff1'
+import { id } from './score.js?v=9c22cd3460'
+import { actions } from './log.js?v=edec7a4dc8'
 
 export const O1 = { span: 'all', from: 0, to: 0, pick: 'steps', by: 'line', data: null, at: 0, w: 900, hit: null, open: false, a: 0, b: 0, month: 0 }
 const SPANS = [['all', 'Since the start', 0], ['hour', 'Last hour', 3600], ['day', 'Last 24 hours', 86400], ['week', 'Last 7 days', 7 * 86400], ['month', 'Last 30 days', 30 * 86400]]

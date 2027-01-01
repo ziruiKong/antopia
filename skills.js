@@ -1,10 +1,11 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
-import { apps } from './apps.js?v=1fc1f17d13'
-import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=1fc1f17d13'
-import { S, agent, changed, mark } from './store.js?v=1fc1f17d13'
-import { isMade, shelf } from './made.js?v=1fc1f17d13'
-import { KIND, emblem, emblems, kindOf } from './emblem.js?v=1fc1f17d13'
-import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=1fc1f17d13'
+import { apps } from './apps.js?v=287c653ffa'
+import { CLIPACT, cliPrograms } from './cliprogs.js?v=56dc3512e8'
+import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=d3e30099f3'
+import { S, agent, changed, mark } from './store.js?v=62200dc351'
+import { isMade, shelf } from './made.js?v=e9c31031e1'
+import { KIND, emblem, emblems, kindOf } from './emblem.js?v=b40d919412'
+import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=61eec24612'
 
 export const SK = { tab: '', q: '', kind: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path
@@ -85,7 +86,7 @@ export const link = x => '#/skills/' + (x.id || [x.repo, ...x.path ? [x.path] : 
 const keepPlace = () => { SK.y = document.getElementById('main')?.scrollTop || 0 }
 /** One skill: its moving picture, its name, what it is for, who has used it. */
 const card = (x, end, from) => { const k = kindOf(x), used = (x.used || []).map(i => S.tasks[i]).filter(Boolean), who = [...new Set(used.map(t => t.plays || t.engine))]; return h`<article class="skc ${x.id && !x.on ? 'off' : ''}" style="--kc:${KIND[k][1]}" data-k="${x.id || key(x)}"><a href="${link(x)}">${emblem(k, '', x.id && !x.on)}<b class="cut">${pretty(x.name)}</b><span class="skt">${x.text}</span></a>
-  ${from ? h`<footer>${who.length ? h`<span class="skw1">${who.slice(0, 4).map(e => mark(e))}</span><span class="num">${many(x.used.length, 'use')}</span>` : h`<span class="skw1">${icon(ours(x) ? 'skill' : 'github')}</span><span class="cut">${ours(x) ? 'Comes with ' + x.repo : x.repo}</span>`}<span class="push">${end}</span></footer>` : end ? h`<span class="skz">${end}</span>` : ''}</article>` }
+  ${from ? h`<footer>${who.length ? h`<span class="skw1">${who.slice(0, 4).map(e => mark(e))}</span><span class="num">${many(x.used.length, 'use')}</span>` : h`<span class="skw1">${icon(ours(x) ? 'skill' : 'github')}</span><span class="cut">${x.repo === LEARNED ? 'Learned here' : ours(x) ? 'Comes with ' + x.repo : x.repo}</span>`}<span class="push">${end}</span></footer>` : end ? h`<span class="skz">${end}</span>` : ''}</article>` }
 export const kinds = (l, on) => h`<div class="skk ${on ? 'one' : ''}" role="group" aria-label="Kinds">${l.map(([k, n]) => h`<button data-act="skkind" data-v="${k}" data-k="${k}" aria-pressed="${on === k}" title="${KIND[k][0]}" style="--kc:${KIND[k][1]}">${emblem(k, 'em2')}<span><b>${SHORT[k]}</b>${n ? h`<small class="num">${n}</small>` : ''}</span></button>`)}</div>`
 export const SHORT = { computer: 'Computer', space: '3D', art: 'Design', media: 'Media', papers: 'Docs', data: 'Data', safety: 'Safety', research: 'Research', writing: 'Writing', plan: 'Business', links: 'Apps', code: 'Code', other: 'Other' }
 // A tick, printed in the same fine points.
@@ -96,11 +97,12 @@ export const TICK = (() => {
   return raw(`<svg viewBox="0 0 11 9" aria-hidden="true">${o}</svg>`)
 })()
 const sw = x => h`<input type="checkbox" class="switch" data-act="skuse" data-id="${x.id}" ${x.on ? 'checked' : ''} aria-label="Offer ${x.name} to the agents" title="${x.on ? 'Offered to every agent' : 'Not offered'}">`
+const LEARNED = 'learned here'
 const ours = x => x.repo && !x.repo.includes('/')
 const fold = (repo, on, ends, body) => h`<section class="skr1" data-k="${repo}"><button data-act="skfold" data-v="${repo}" aria-expanded="${on}">${icon('github')}<b class="cut">${repo}</b>${ends}${icon('down')}</button>${on ? body() : ''}</section>`
 function one() {
   const a = SK.at, k = a.id || key(a), x = { ...a, ...SK.full[k] }, got = mine(x), old = got && !a.id && got.sha !== x.sha && x.sha, uses = (a.id && got?.used || []).map(id => S.tasks[id]).filter(Boolean), busy = SK.busy === key(x), stars = SHOP.d?.skills.find(y => y.repo === x.repo)?.stars, near = (SK.repos[x.repo]?.skills || SHOP.d?.skills.filter(y => y.repo === x.repo) || []).filter(y => y.path !== x.path).slice(0, 6), made = uses.filter(t => t.changed?.some(f => f.status !== 'deleted' && isMade(f.path))).slice(-3).reverse()
-  return h`<div class="page wide mm0"><header class="bar1 skn1"><a class="tool" href="#/skills" aria-label="Back to skills" title="Back">${icon('back')}</a><a class="skn2" href="#/skills">Skills</a><span class="lg9">${ours(x) ? h`${icon('skill')}<span class="cut">Comes with ${x.repo}</span>` : h`${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a>`}</span></header>
+  return h`<div class="page wide mm0"><header class="bar1 skn1"><a class="tool" href="#/skills" aria-label="Back to skills" title="Back">${icon('back')}</a><a class="skn2" href="#/skills">Skills</a><span class="lg9">${ours(x) ? h`${icon('skill')}<span class="cut">${x.repo === LEARNED ? 'Learned from a task of yours' : 'Comes with ' + x.repo}</span>` : h`${icon('github')}<a class="cut" href="https://github.com/${x.repo}${x.sha ? `/tree/${x.sha}/${x.path}` : ''}" target="_blank" rel="noreferrer">${x.repo}</a>`}</span></header>
   <article class="sk4" data-k="one${k}"><div class="skh"><div class="skb" data-k="b${k}">${emblem(x.name ? kindOf(x) : 'wait', '', got && !got.on)}</div><div><h1 title="${x.name || ''}">${pretty(x.name || x.path?.split('/').pop() || x.repo)}</h1><p>${x.text || ''}</p>
     <div class="sk5">${got && !old ? h`${got.on ? h`<button class="btn go" data-act="sktry" data-id="${got.id}">Use it</button>` : ''}<label class="sk6">${sw(got)}<span>${got.on ? 'Every agent can use it' : 'Switched off'}</span></label>${SK.news?.includes(got.id) && a.id ? h`<button class="btn" data-act="sknew" data-id="${got.id}">See the new version</button>` : ''}`
       : h`<button class="btn go" data-act="skadd" ${x.sha && x.body != null && !x.hidden && !busy ? '' : 'disabled'}>${busy ? h`<i class="spin"></i>${old ? 'Updating' : 'Adding'}` : h`${icon('plus')}${old ? 'Update to this version' : 'Add for every agent'}`}</button>`}</div></div></div>
@@ -109,7 +111,7 @@ function one() {
     <div class="skq"><div>${made.length ? h`<h4>Made with it</h4><div class="skm">${made.map(t => shelf(t, t.changed, 4, 'sk' + t.id))}</div>` : ''}
     <h4>What the agents read</h4>${x.why ? h`<p class="lg7">${x.why}</p>` : x.body == null ? h`<div class="sk0 sk7">${[90, 74, 82, 60, 78].map(w => h`<i style="--w:${w}%"></i>`)}</div>` : h`<div class="md sk3">${md(flow(ours(x) ? x.body.replace(/"[^"\n]*python[^"\n]*" "[^"\n]*[\\/](\w+\.py)"/g, '$1') : x.body))}</div>`}</div><aside>${got && a.id && x.runs?.length ? h`<label class="sk6 skr"><input type="checkbox" class="switch" data-act="sktrust" data-id="${got.id}" ${got.trust ? 'checked' : ''} aria-label="Run its scripts without asking"><span>${got.trust ? 'Its scripts run without asking' : 'You are asked before its scripts run'}</span></label>` : ''}${near.length ? h`<h4>More from this collection</h4><div class="shop-l one1">${near.map(y => row(y))}</div>` : ''}
     ${uses.length ? h`<h4>Where it was used</h4><div class="lg5">${uses.slice(-5).reverse().map(t => h`<a data-k="${t.id}" href="#/task/${t.id}">${mark(t.engine)}<span class="lgw"><span>${t.title}</span><small class="cut">${agent(t.engine).name}</small></span>${icon('right')}</a>`)}</div>` : ''}
-    ${got && a.id && !ours(x) ? h`<footer><button class="lgx ${SK.sure === got.id ? 'bad' : ''}" data-act="skdrop" data-id="${got.id}">${icon('trash')}${SK.sure === got.id ? 'Remove it?' : 'Remove'}</button></footer>` : ''}</aside></div></article></div>`
+    ${got && a.id && (!ours(x) || x.repo === LEARNED) ? h`<footer><button class="lgx ${SK.sure === got.id ? 'bad' : ''}" data-act="skdrop" data-id="${got.id}">${icon('trash')}${SK.sure === got.id ? 'Remove it?' : 'Remove'}</button></footer>` : ''}</aside></div></article></div>`
 }
 function library() {
   const q = SK.q.trim().toLowerCase(), l = SK.list.filter(x => !q || (x.name + ' ' + x.text + ' ' + KIND[kindOf(x)][0]).toLowerCase().includes(q))
@@ -131,9 +133,10 @@ function discover() {
 }
 /** `route` holds what stands after #/skills in the address: nothing, a name, or a place on GitHub. */
 export function skills(route = []) {
-  loadSkills(); emblems()
+  const programs = S.cliprogs && route[0] === 'skills' && route[1] === 'programs'
+  if (!programs) { loadSkills(); emblems() }
   if (route[1] === 'from' && route[2]) { if (!SK.repos[route[2]] && SK.from !== route[2]) { SK.from = route[2]; stock(); queueMicrotask(() => unfold(route[2])) } return from(route[2]) }
-  if (route[1] && SK.list) {
+  if (!programs && route[1] && SK.list) {
     const [, a, b = ''] = route, x = a.includes('/') ? { repo: a, path: b, ...SK.repos[a]?.skills?.find(s => s.path === b) } : SK.list.find(s => s.id === a), is = SK.at && (SK.at.id || key(SK.at))
     if (!x) return h`<div class="page"><div class="none1 sk8"><p>That skill is not in your library.</p><a class="btn" href="#/skills">See your skills</a></div></div>`
     if (is !== (x.id || key(x))) { SK.at = x; SK.sure = ''; queueMicrotask(() => show(x)) }
@@ -141,14 +144,14 @@ export function skills(route = []) {
   }
   SK.at = null
   if (SK.y) { const y = SK.y; SK.y = 0; requestAnimationFrame(() => document.getElementById('main')?.scrollTo(0, y)) }
-  const tab = route[0] === 'tools' ? 'tools' : SK.tab || 'top', on = tab === 'mine', find = on ? 'Search your skills' : tab === 'tools' ? 'Search tools' : 'Search the shop', front = !on && tab === 'top' && !SK.q.trim() && SK.list ? shop() : null
-  return h`<div class="page wide ${route[0] === 'tools' ? '' : 'mm0'}"><header class="bar1 skhd9"><h1 class="sr">Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['top', 'Shop'], ['mine', 'Library', SK.list?.length], ['tools', 'Tools']].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
+  const tab = programs ? 'programs' : route[0] === 'tools' ? 'tools' : SK.tab || 'top', on = tab === 'mine', find = programs ? 'Search programs' : on ? 'Search your skills' : tab === 'tools' ? 'Search tools' : 'Search the shop', front = !on && tab === 'top' && !SK.q.trim() && SK.list ? shop() : null
+  return h`<div class="page wide ${route[0] === 'tools' ? '' : 'mm0'}"><header class="bar1 skhd9"><h1 class="sr">Skills</h1><div class="glide seg" role="group" aria-label="Show">${[['top', 'Shop'], ['mine', 'Library', SK.list?.length], ['tools', 'Tools'], ...(S.cliprogs ? [['programs', 'Programs']] : [])].map(([k, w, n]) => h`<button data-act="sktab" data-v="${k}" aria-pressed="${tab === k}">${w}${n ? h`<span class="num">${n}</span>` : ''}</button>`)}</div>
       <span class="push row"><label class="bq">${icon('search')}<input type="text" id="skq" data-in="skq" value="${SK.q}" placeholder="${find}" aria-label="${find}" autocomplete="off"></label></span></header>
-    ${tab === 'tools' ? apps(route, SK.q) : h`<div class="lg1"><div class="lg2">${!SK.list ? h`<div class="skg">${wait(6)}</div>` : on ? h`${library()}${SK.q.trim() ? '' : maybe()}` : front || (queueMicrotask(() => { if (!SK.found[ask()] && !SK.why) search() }), discover())}</div></div>`}</div>`
+    ${programs ? cliPrograms(SK.q) : tab === 'tools' ? apps(route, SK.q) : h`<div class="lg1"><div class="lg2">${!SK.list ? h`<div class="skg">${wait(6)}</div>` : on ? h`${library()}${SK.q.trim() ? '' : maybe()}` : front || (queueMicrotask(() => { if (!SK.found[ask()] && !SK.why) search() }), discover())}</div></div>`}</div>`
 }
 const ASK = { computer: 'browser', space: '3d', art: 'design', media: 'video', papers: 'pdf', data: 'data', safety: 'security', research: 'research', writing: 'writing', plan: 'marketing', links: 'mcp', code: 'code' }
 export const SKACT = {
-  ...SHOPACT,
+  ...SHOPACT, ...CLIPACT,
   unpick(e, d) { delete PICK[d.v]; changed(); setTimeout(() => document.getElementById(d.v.startsWith('msg') ? 'msg' : d.v)?.focus()) },
   /** In your library a kind narrows what you see; elsewhere it is what GitHub is asked for. */
   skkind(e, d) {
@@ -156,7 +159,14 @@ export const SKACT = {
     SK.q = SK.kind ? ASK[SK.kind] : ''; const i = document.getElementById('skq'); if (i) i.value = SK.q
     changed(); search()
   },
-  sktab(e, d) { const at = location.hash.startsWith('#/tools'); if (d.v === 'tools' ? at : !at && SK.tab === d.v) return; if (d.v === 'tools') { location.hash = '#/tools' } else { if (at) location.hash = '#/skills'; SK.tab = d.v } SK.kind = ''; SK.q = ''; const i = document.getElementById('skq'); if (i) i.value = ''; changed(); if (d.v !== 'mine' && d.v !== 'tools') search() },
+  sktab(e, d) {
+    const at = location.hash.startsWith('#/tools'), programs = location.hash === '#/skills/programs'
+    if (d.v === 'tools' ? at : d.v === 'programs' ? programs : !at && !programs && SK.tab === d.v) return
+    if (d.v === 'tools' || d.v === 'programs') location.hash = d.v === 'tools' ? '#/tools' : '#/skills/programs'
+    else { if (at || programs) location.hash = '#/skills'; SK.tab = d.v }
+    SK.kind = ''; SK.q = ''; const i = document.getElementById('skq'); if (i) i.value = ''; changed(); clearTimeout(late)
+    if (d.v !== 'mine' && d.v !== 'tools' && d.v !== 'programs') search()
+  },
   skretry: () => search(),
   skfold(e, d) { if (SK.tab === 'mine') { SK.shut.has(d.v) ? SK.shut.delete(d.v) : SK.shut.add(d.v); return changed() } if (SK.open.has(d.v)) { SK.open.delete(d.v); changed() } else unfold(d.v) },
   skopen(e, d) { location.hash = '#/skills/' + d.id },
@@ -174,6 +184,6 @@ export const SKACT = {
     SK.sure = ''; changed()
   },
 }
-export const SKIN = { skq: v => { SK.q = v; if (location.hash.startsWith('#/tools')) return changed(); if (SK.tab !== 'mine') SK.kind = ''; changed(); clearTimeout(late); if (SK.tab !== 'mine') late = setTimeout(search, 600) } }
+export const SKIN = { skq: v => { SK.q = v; if (location.hash.startsWith('#/tools') || location.hash === '#/skills/programs') return changed(); if (SK.tab !== 'mine') SK.kind = ''; changed(); clearTimeout(late); if (SK.tab !== 'mine') late = setTimeout(search, 600) } }
 // Back from a skill you stand where you were in the list.
 document.addEventListener('click', e => { if (e.target.closest?.('.skc>a')) keepPlace() }, true)

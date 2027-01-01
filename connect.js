@@ -1,9 +1,9 @@
 // When an agent can't get somewhere, a card says what is missing and does as much of it as it may:
 // a sign-in, a key, an MCP server, Git. The line between the two joins once it works.
-import { h, icon, post, resetTime, toast } from './core.js?v=1fc1f17d13'
-import { github } from './github.js?v=1fc1f17d13'
-import { S, all, changed, mark, plat, taps, usable } from './store.js?v=1fc1f17d13'
-import { tickd } from './core.js?v=1fc1f17d13'
+import { h, icon, post, resetTime, toast } from './core.js?v=d3e30099f3'
+import { github } from './github.js?v=64031e2e66'
+import { S, all, changed, mark, plat, taps, usable } from './store.js?v=62200dc351'
+import { tickd } from './core.js?v=d3e30099f3'
 
 const later = new Set(JSON.parse(localStorage.later || '[]')), key = x => (x.t?.repo || '') + '|' + x.need.kind + '|' + x.need.engine
 export const C = { off: new Set(), own: null, state: '', why: '' }
@@ -30,7 +30,7 @@ export function connect() {
   if (!x) return ''
   const { t, need: n } = x, ok = C.state === 'ok', busy = C.state === 'busy', git = n.kind.startsWith('git')
   return h`<section class="link1 glass ${ok ? 'ok' : ''}" data-k="${n.id || n.engine + n.kind}" role="alertdialog" aria-label="${n.title}">
-    <button class="btn quiet small x1" data-act="linkoff" aria-label="Later" title="Later">${icon('x')}</button>
+    <button class="tool x1" data-act="linkoff" aria-label="Later" title="Later">${icon('x')}</button>
     <div class="join" aria-hidden="true"><span class="end1">${t ? plat(t).mark : icon('colony')}</span><svg viewBox="0 0 120 26"><g class="pl"><path d="M-40 13H42"/><circle class="sp" r="2.2" cy="13"/><path class="pin" d="M51 9h6M51 17h6"/><path class="bd" d="M51 6h-4a7 7 0 0 0 0 14h4z"/></g><g class="so"><path d="M78 13H160"/><path class="bd" d="M69 6h4a7 7 0 0 1 0 14h-4z"/></g></svg><span class="end1">${ok ? tickd(true) : n.kind === 'signin' || n.kind === 'key' || n.kind === 'install' || n.kind === 'limit' || n.kind === 'net' ? mark(n.engine) : icon(git ? 'git' : ICON[n.kind] || 'plug')}</span></div>
     <h2>${ok ? 'Connected' : n.title}</h2>
     <p class="${C.why && !ok ? 'you shake' : 'mute'}" data-k="say${ok ? 'ok' : C.why ? C.n : ''}">${ok ? t ? `${t.call} goes on.` : 'Ready to work.' : C.why ? `${C.why}. ${n.step && n.kind !== 'key' && !quiet(n) ? 'Run the command, then check again.' : 'Finish it, then check again.'}` : n.why}</p>

@@ -1,9 +1,8 @@
-// Each agent is an ant, shown the way a dot-matrix panel would: a fixed grid of points, some of
-// them lit. Its build follows the genus it is named after, drawn a little stronger than life so
-// that no two look alike: head, jaws, waist, back end, legs and its two colours are its own.
-// A name of your own gets a build and colours of its own too, the same every time.
-import { h, raw } from './core.js?v=1fc1f17d13'
-import { genus } from './genus.js?v=1fc1f17d13'
+// Every agent is a small ant of its own. How it looks is in antbot.js; here is where the app asks for it.
+// The builds below draw the same ant from above, as a flat sign: the swarms and backgrounds are made of those (points).
+import { raw } from './core.js?v=d3e30099f3'
+import { genus } from './genus.js?v=1caa7d0ad0'
+import { draw, look } from './antbot.js?v=18fa8491f9'
 
 // head [half width, half height, shape]  middle [w, h]  back [w, h, pattern]  legs [reach, pose]  jaws  feelers  colours [front, back]
 const BUILD = {
@@ -52,7 +51,7 @@ export function build(name) {
 /** A number that follows from a name, the same every time. */
 export const build1 = name => { let x = 2166136261; for (const c of name.toLowerCase()) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return (x ^ x >>> 11) >>> 0 }
 /** The colour that stands for an agent wherever it shows up. */
-export const tint = name => build(name).hue[0]
+export const tint = name => look(genus(name))[0]
 
 const seg = (px, py, [ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy) }
 const both = f => [-1, 1].flatMap(f)
@@ -93,26 +92,10 @@ export function points(name, n = 19) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = at(p, (i - m) * u, (j - m) * u + mid, u); if (v) out.push({ x: i - m, y: j - m, l: v[0], g: v[1] }) }
   return out
 }
-/** Without ants an agent has a badge: a plain figure in two rings, in the colours it has anyway. */
-const RIM = [(x, y) => Math.hypot(x, y), (x, y) => (Math.abs(x) + Math.abs(y)) * .86, (x, y) => Math.max(Math.abs(x), Math.abs(y)) * 1.14, (x, y) => (x ** 4 + y ** 4) ** .25 * 1.08]
-const badge = name => { const k = build1(name), rim = RIM[k % 4], core = RIM[(k >>> 3) % 4]; return (x, y) => { const d = rim(x, y), c = core(x, y); return c < .42 ? [c < .28 ? 0 : 1, 1] : d > .66 && d < .97 ? [d < .84 ? 0 : 1, 0] : null } }
 const kept = new Map()
-/** The panel: `n` points each way. Bright inside the body, less at its rim, least at legs and feelers. */
+/** The bot itself (antbot.js). Up to 18 points it is only its face, above that the whole ant. */
 export function ant(name, n = 19) {
-  const id = name + n, plain = globalThis.NOANTS && badge(name)
-  if (kept.has(id)) return kept.get(id)
-  const p = parts(name), m = (n - 1) / 2, rows = [], off = [], lines = [...p.legs, ...p.feel, ...p.jaws]
-  const ys = [...lines.flatMap(l => [l[1], l[3]]), p.gy + p.b.back[1], p.hy - p.b.head[1]], lo = Math.min(...ys), hi = Math.max(...ys), wide = Math.max(...lines.map(l => Math.abs(l[2])), p.b.head[0]), u = Math.max(hi - lo, wide * 2) / (n - 1.2), mid = (lo + hi) / 2
-  for (let j = 0; j < n; j++) {
-    const lit = {}
-    for (let i = 0; i < n; i++) {
-      const v = plain ? plain((i - m) / m, (j - m) / m) : at(p, (i - m) * u, (j - m) * u + mid, u)
-      v ? (lit[`d${v[0]}${v[1] ? ' g' : ''}`] ||= []).push(`M${i},${j}h0`) : off.push(`M${i},${j}h0`)
-    }
-    const ks = Object.keys(lit)
-    if (ks.length) rows.push(`<g style="--r:${j}">${ks.map(k => `<path class="${k}" d="${lit[k].join('')}"/>`).join('')}</g>`)
-  }
-  const [a, g] = p.b.hue, out = h`<svg class="antsvg" style="--a:${a};--g:${g}" viewBox="-1 -1 ${n + 1} ${n + 1}" aria-hidden="true">${raw(`${rows.join('')}`)}</svg>`
-  kept.set(id, out)
-  return out
+  const id = name + n
+  if (!kept.has(id)) kept.set(id, raw(draw(genus(name), n < 19 ? 11 : 64, true)))
+  return kept.get(id)
 }

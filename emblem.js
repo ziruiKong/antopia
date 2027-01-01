@@ -1,8 +1,8 @@
 // What a skill is for, seen at a glance: every kind of skill has a small solid thing of its own, lit from the upper left,
 // turning slowly and printed in fine points, the way a newspaper prints a photograph.
 // First the thing is drawn at one sample per point (a ray for each), then every sample becomes a point whose size is the shade.
-import { h } from './core.js?v=1fc1f17d13'
-import { resting } from './calm.js?v=1fc1f17d13'
+import { h } from './core.js?v=d3e30099f3'
+import { resting } from './calm.js?v=f19b84f326'
 
 const TOOLS = `precision highp float;uniform vec2 N;uniform float T,Q;varying vec2 v;
 float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -104,14 +104,15 @@ export function kindOf(x) {
   known.set(id, out); return out
 }
 /** The ant of a platform, in its colour. */
-export const walks = (id, c) => h`<canvas class="em1" data-em="${globalThis.NOANTS ? 'other' : ANT[id] ? id : 'ant'}" data-c="${/^#[0-9a-f]{6}$/i.test(c) ? c : '#5b6270'}" aria-hidden="true"></canvas>`
+export const walks = (id, c) => h`<canvas class="em1" data-em="${ANT[id] ? id : 'ant'}" data-c="${/^#[0-9a-f]{6}$/i.test(c) ? c : '#5b6270'}" aria-hidden="true"></canvas>`
 export const emblem = (kind, how = '', off) => h`<canvas class="em1 ${how}" data-em="${kind}" ${off ? 'data-off' : ''} aria-hidden="true"></canvas>`
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), dark = matchMedia('(prefers-color-scheme:dark)'), mem = new WeakMap(), made = {}
-let still = 0, gl, cv, raf = 0, last = 0, fresh = 0, none = false
+let still = 0, gl, cv, raf = 0, last = 0, fresh = 0, none = false, gone = 0
 const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'
 /** Asks for a program; it is built beside the page, and there once it is ready. */
 function program(id, frag) {
+  if (gl.isContextLost()) return null                    // the graphics card is gone: nothing is built until it is back
   let m = made[id]
   if (!m) {
     const P = gl.createProgram(), l = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]].map(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(P, x); return x })
@@ -123,9 +124,9 @@ function program(id, frag) {
   m.at = Object.fromEntries('NTQABGS'.split('').map(n => [n, gl.getUniformLocation(m.P, n)])); return m
 }
 function start() {
-  cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) { none = true; return }
+  cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl || gl.isContextLost() || gone > 3) { none = true; return }
   gl.side = gl.getExtension('KHR_parallel_shader_compile')
-  cv.addEventListener('webglcontextlost', () => { gl = null; for (const k in made) delete made[k] })
+  cv.addEventListener('webglcontextlost', () => { gl = null; gone++; for (const k in made) delete made[k] })
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)

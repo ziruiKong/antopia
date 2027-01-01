@@ -1,11 +1,10 @@
 // The windows on the front page are the real interface, main.js and everything it needs, unchanged. What stands in for
 // the server is this file: it plays a recorded practice run (record.py), and wherever that run needed a person, it waits
 // for the visitor. Nothing is stored and nothing is sent.
-const R = globalThis.TOUR || await (await fetch('tour.json')).json()
+const R = globalThis.TOUR || await (await fetch('tour.json?v=455afc7dba')).json()
 const Q = Object.fromEntries(new URLSearchParams(globalThis.TOURQ ?? location.search))
-if (Q.ants === '0') globalThis.NOANTS = true
 const sec = () => Date.now() / 1000
-import { sample } from './sample.js?v=1fc1f17d13'
+import { NOTE, benchSample, browserSample, sample, vaultSample } from './sample.js?v=575db59b3e'
 const inside = parent !== window && !globalThis.WHOLE       // a window on the front page, or the whole interface on a page of its own
 
 // ---- a storage of its own, so that a window here never touches the settings of the real app on the same address
@@ -77,6 +76,27 @@ let k = Q.at ? find(Q.at) : 1, ahead = +(Q.after || 0)
   for (let j = 0; j < k; j++) { shift[j] = t0; parts[j].done = 0; while (parts[j].done < parts[j].events.length && parts[j].events[parts[j].done][0] <= stop) run(j, parts[j].done++, false) }
 }
 const busy = sample(M, R, sec, take)
+const browser = Q.demo === 'browser' ? browserSample(M, tell, sec) : null
+const vault = ['vault', 'bench'].includes(Q.demo) ? vaultSample(sec, R.repo) : null
+const bench = Q.demo === 'bench' ? benchSample(sec, tell) : null
+if (browser) {
+  localStorage.tabs = JSON.stringify(browser.www.tabs.map(t => ({ at: 'web', id: t.id, hash: '#/web/' + t.id })))
+  // The browser's JPEG stream works without an RTC connection or an external page.
+  window.RTCPeerConnection = undefined
+  window.open = () => null
+}
+if (Q.demo === 'vault') {
+  M.notes.push(vault.fact)
+  localStorage.vaultopen = '["*library"]'
+}
+if (bench) {
+  localStorage.benchdock = 'plots'
+  localStorage.benchhigh = '215'
+}
+if (vault) globalThis.tourAsset = (path) => {
+  const u = new URL(path, 'https://practice.invalid')
+  return vault.image(u) || bench?.image(u) || ''
+}
 /** Play what follows an answer. Two stretches can run at once, as two agents do. */
 const playing = new Set()
 function play(j) { if (shift[j] != null && parts[j].done != null) return; parts[j].done = 0; shift[j] = sec() - R.zero - from(j); playing.add(j) }
@@ -84,6 +104,7 @@ if (!Q.at) playing.add(0)
 const stopped = () => Q.at || !playing.size ? null : 1
 let away = document.hidden ? sec() : 0, seen = true
 setInterval(() => {
+  browser?.tick(seen)
   if (!seen) return
   busy()
   for (const j of playing) {
@@ -109,6 +130,9 @@ const ends = (id, state) => { const t = M.tasks[id]; push(id, { state, doing: nu
 const span = (id, o) => take({ type: 'span', task: id, span: { lane: 'main', name: '', label: '', ok: null, id: 'v' + ++made, t0: sec(), t1: sec(), ...o } }, true)
 const later = (ms, f) => setTimeout(f, ms)
 const DO = {
+  ...vault?.post,
+  ...browser && { www: browser.post },
+  ...bench && { bench: bench.post },
   decide(b) {
     const j = gate('decide', b.task, b.req); if (j < 0) no('That was answered already')
     const p = parts[j], said = p.answers && Object.values(p.answers)[0], got = b.answers && Object.values(b.answers)[0]
@@ -161,7 +185,9 @@ const SHELF = [['release-notes', 'writing', 'Turn merged changes into notes a cu
   ['clean-table', 'data', 'Find doubled rows, broken dates and mixed units in a CSV file.', '1. Count before you change\n2. Keep the original\n3. Report what you removed', 5, 2, null], ['honest-chart', 'data', 'Choose a chart by the question and label it so it stands alone.', '- One question, one chart\n- Start bars at zero\n- Say where the numbers come from', 2, 0, null]]
   .map(([name, r, text, how, files, n, on]) => ({ id: name, name, repo: 'practice/' + r, path: 'skills/' + name, text, how, files, size: files * 2100, runs: Array(n).fill('check.py'), sha: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', on, used: [] }))
 const GET = {
-  state: () => ({ now: sec(), tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms }),
+  ...vault?.get,
+  ...bench?.get,
+  state: () => ({ now: sec(), tasks: Object.values(M.tasks), settings: M.settings, agents: R.agents, log: M.log, notes: M.notes, room: M.room, far: {}, crew: R.crew, swarms: M.swarms, ...browser && { www: browser.www } }),
   task: q => ({ viewed: {}, notes: [], rules: [], wt: `C:\\work\\.antopia\\wt\\${q.id}`, ...M.tasks[q.id], spans: usual(q.id) }),
   activity: () => Object.keys(M.tasks).flatMap(id => usual(id).filter(s => s.t1 && ['tool', 'model'].includes(s.kind)).map(s => [s.t1, s.kind === 'tool' ? +(s.ok !== false) : 2, s.cost || 0, id])).concat(M.acts).sort((a, b) => a[0] - b[0]),
   decisions: () => M.rows, sessions: () => R.sessions || [],
@@ -179,12 +205,28 @@ window.fetch = async (url, o = {}) => {
   try {
     if (o.method === 'POST') { await new Promise(r => setTimeout(r, 90)); return send((DO[m[1]] || (() => no(`${REC}. This works in ANTOPIA itself`)))(JSON.parse(o.body || '{}')) ?? { ok: true }) }
     const q = Object.fromEntries(u.searchParams)
+    const asset = globalThis.tourAsset?.(u.href)
+    if (asset) return reach(asset)
     if (GET[m[1]]) return send(GET[m[1]](q))
     const key = m[1] + '?' + Object.entries(q).map(([a, b]) => a + '=' + b).join('&')
     return M.got.has(key) ? send(M.got.get(key)) : send({ error: 'It is not there yet' }, 404)
   } catch (e) { return send({ error: e.message }, 400) }
 }
-window.EventSource = class { constructor() { lines.add(this); setTimeout(() => this.onopen?.(), 0) } close() { lines.delete(this) } }
+window.EventSource = class extends EventTarget {
+  constructor(path) {
+    super()
+    const u = new URL(path, 'https://practice.invalid')
+    if (u.pathname === '/api/events') {
+      lines.add(this)
+      this.end = () => lines.delete(this)
+    } else if (u.pathname === '/api/www' && !u.searchParams.has('film')) {
+      this.end = browser?.stream(u.searchParams.get('id'), this)
+    }
+    this.readyState = 0
+    this.opening = setTimeout(() => { this.readyState = 1; this.onopen?.() }, 0)
+  }
+  close() { clearTimeout(this.opening); this.readyState = 2; this.end?.() }
+}
 // Pictures are asked for by address, which nothing here can answer: they are put in place instead.
 new MutationObserver(l => { for (const m of l) for (const i of m.type === 'attributes' ? [m.target] : [...m.addedNodes].flatMap(n => n.querySelectorAll ? [n, ...n.querySelectorAll('img')] : [])) {
   const s = i.nodeName === 'IMG' ? i.getAttribute('src') || '' : ''; if (s.startsWith('/api/picture')) { const p = new URLSearchParams(s.split('?')[1]).get('path'); if (R.pictures[p]) i.src = R.pictures[p] }
@@ -192,23 +234,41 @@ new MutationObserver(l => { for (const m of l) for (const i of m.type === 'attri
 
 const task = n => Object.values(M.tasks).find(t => t.title.toLowerCase().includes(n))?.id
 if (Q.go) location.hash = '#/' + Q.go.replace(/\{(.+?)\}/, (_, n) => task(n))
+if (Q.demo === 'vault') location.hash = '#/data/n/' + encodeURIComponent(NOTE)
 
 // ---- on the front page a window stays on its one page: what the page shows can be used, the sidebar, the tabs above it
 // and links that lead elsewhere are only there to be seen
 if (inside) {
   const page = u => { const p = (u.split('#')[1] || '/').slice(1).split('/'); return p[0] === 'task' ? p[0] + '/' + p[1] : p[0] }, home = location.hash, here = page(home)
-  const css = document.createElement('style'); css.textContent = '.pane,.frame>:not(.work2){pointer-events:none}a[data-shut]{cursor:default}'; document.head.append(css)
-  const shut = () => { for (const e of document.querySelectorAll('.pane,.frame>:not(.work2)')) e.inert = true }
+  const css = document.createElement('style')
+  const frozen = browser ? '.pane,.frame>:not(.work2,.strip),.strip > :not(.tabs),.strip .tabs button' : '.pane,.frame>:not(.work2)'
+  css.textContent = frozen + '{pointer-events:none}a[data-shut]{cursor:default}'
+  if (Q.demo === 'vault') css.textContent +=
+    '.vroom:has(>.qm){grid-template-columns:170px minmax(0,1fr) 220px 245px}.vroom.v2:has(>.qm){grid-template-columns:170px minmax(0,1fr) 245px}.vroom>.qm{position:relative;width:auto;min-width:0;min-height:0}'
+  if (bench) css.textContent += '.bn:has(.bn-pl) .bn-out .bn-f{display:none}'
+  document.head.append(css)
+  const shut = () => { for (const e of document.querySelectorAll(frozen)) e.inert = true }
   new MutationObserver(shut).observe(document.getElementById('app'), { childList: true, subtree: true })
-  const leaves = a => a && (!a.getAttribute('href').startsWith('#') || page(a.href) !== here)
+  const allowed = url => {
+    if (Q.demo === 'vault') return /^#\/data(?:$|\/(?:n|graph|library)(?:\/|$))/.test(new URL(url).hash)
+    if (browser) return browser.www.tabs.some(t => page(url) === 'web' && new URL(url).hash === '#/web/' + t.id)
+    return page(url) === here
+  }
+  const leaves = a => a && !a.href.startsWith('data:') && (!a.getAttribute('href').startsWith('#') || !allowed(a.href))
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation() }
   addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (a) a.toggleAttribute('data-shut', leaves(a)) }, true)
   for (const n of ['click', 'auxclick']) addEventListener(n, e => { if (leaves(e.target.closest?.('a[href]'))) stop(e) }, true)
-  addEventListener('hashchange', e => { if (page(location.href) !== here) { stop(e); history.replaceState(null, '', home) } }, true)
+  addEventListener('hashchange', e => { if (!allowed(location.href)) { stop(e); history.replaceState(null, '', home) } }, true)
   addEventListener('keydown', e => {
     const box = e.target.closest?.('input,textarea,select,[contenteditable]'), mod = e.ctrlKey || e.metaKey
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=1fc1f17d13')
+await import('./main.js?v=4ee30770c6')
+if (Q.demo === 'vault') {
+  const { Q: mind } = await import('./mind.js?v=00aa23cd2d')
+  const { changed } = await import('./store.js?v=62200dc351')
+  Object.assign(mind, { on: true, m: vault.mind() })
+  changed()
+}
 inside && parent.postMessage({ tour: 'ready' }, '*')

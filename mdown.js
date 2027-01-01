@@ -1,6 +1,6 @@
 // The Markdown agents write, drawn: headings, lists in lists, tables, tasks, quotes, code, links.
 // Everything is escaped. Pictures and other pages are never loaded from it; a link opens only when you click it.
-import { h, icon } from './core.js?v=1fc1f17d13'
+import { h, icon } from './core.js?v=d3e30099f3'
 
 /** Blocks that are drawn instead of shown as code: name -> (what it holds, where it stands, whether it is complete). */
 export const DRAWN1 = {}
@@ -10,6 +10,8 @@ const TOKEN1 = new RegExp([
   /(`+)([\s\S]*?[^`])\1(?!`)/, /!\[([^\]\n]*)\]\(([^()\s]+)[^()\n]*\)/, /\[([^\]\n]+)\]\((<[^<>\n]+>|[^()\s<>]+(?:\([^()\s]*\)[^()\s<>]*)?)(?:\s+"[^"\n]*")?\)/,
   /\*\*(?=\S)([\s\S]+?)\*\*(?!\*)/, /(?<!\w)__(?=\S)([^\n]+?)__(?!\w)/, /(?<![\w*])\*(?=[^\s*])([^*\n]+?)\*(?!\w)/, /(?<!\w)_(?=[^\s_])([^_\n]+?)_(?!\w)/,
   /~~(?=\S)([^~\n]+?)~~/, /(https?:\/\/[^\s<>"'`|]+)/, /\\([\\`*_{}[\]()#+\-.!|~>])/, /(<br\s*\/?>)/].map(r => r.source).join('|'), 'g')
+/** In a note there is more: links between notes, marks, tags and remarks to yourself. */
+const TOKEN2 = new RegExp([TOKEN1.source, /(!?)\[\[([^\[\]\n]+)\]\]/.source, /==(?=\S)([^=\n]+?)==/.source, /(?<![\w/&#])#([^\s#.,;:!?'"()[\]{}<>`|=+*&%$@^\\]+)/.source, /(%%[\s\S]*?%%)/.source].join('|'), 'g')
 const web1 = u => /^(https?:\/\/|mailto:)/i.test(u)
 /** A link to a file on this computer opens it beside the conversation. */
 const file1 = u => /^(file:|\/?[a-z]:[\\/])/i.test(u) || !/^([a-z][\w+.-]*:|#|\/\/)/i.test(u) && /[^/\\]\.\w{1,8}([:#]L?\d+)?$/.test(u)
@@ -19,12 +21,17 @@ export function inline1(s) {
   s = String(s)
   const out = []
   let at = 0
-  for (const m of s.matchAll(TOKEN1)) {
+  for (const m of s.matchAll(of1?.vault ? TOKEN2 : TOKEN1)) {
     if (m.index > at) out.push(h`${s.slice(at, m.index)}`)
     at = m.index + m[0].length
     if (m[2] != null) out.push(h`<code>${m[2].replace(/^ (.+) $/, '$1')}</code>`)
-    else if (m[4] != null) out.push(web1(m[4]) ? out1(m[4], m[3] || m[4]) : file1(m[4]) ? near1(m[4], m[3] || m[4].split(/[\\/]/).pop()) : h`<code title="${m[4]}">${m[3] || m[4]}</code>`)
-    else if (m[6] != null) { const u = m[6].replace(/^<|>$/g, ''); out.push(web1(u) ? out1(u, inline1(m[5])) : file1(u) ? near1(u, inline1(m[5])) : h`<code title="${u}">${m[5].replace(/`/g, '')}</code>`) }
+    else if (m[16] != null) out.push(of1.vault.link(m[16], !!m[15]))
+    else if (m[17]) out.push(h`<mark>${inline1(m[17])}</mark>`)
+    else if (m[18]) out.push(/^[\d/_-]+$/.test(m[18]) ? h`${m[0]}` : of1.vault.tag(m[18]))
+    else if (m[19]) continue
+    else if (of1?.vault && (m[4] != null && !web1(m[4]) || m[6] != null && !web1(m[6].replace(/^<|>$/g, '')))) out.push(of1.vault.link(decodeURIComponent((m[4] ?? m[6]).replace(/^<|>$/g, '').replace(/%(?![\da-f]{2})/gi, '%25')) + (m[5] && m[4] == null ? '|' + m[5] : ''), m[4] != null))
+    else if (m[4] != null) out.push(web1(m[4]) ? out1(m[4], m[3] || m[4]) : !of1?.untrusted && file1(m[4]) ? near1(m[4], m[3] || m[4].split(/[\\/]/).pop()) : h`<code title="${m[4]}">${m[3] || m[4]}</code>`)
+    else if (m[6] != null) { const u = m[6].replace(/^<|>$/g, ''); out.push(web1(u) ? out1(u, inline1(m[5])) : !of1?.untrusted && file1(u) ? near1(u, inline1(m[5])) : h`<code title="${u}">${m[5].replace(/`/g, '')}</code>`) }
     else if (m[7] ?? m[8]) out.push(h`<b>${inline1(m[7] ?? m[8])}</b>`)
     else if (m[9] ?? m[10]) out.push(h`<em>${inline1(m[9] ?? m[10])}</em>`)
     else if (m[11]) out.push(h`<del>${inline1(m[11])}</del>`)
@@ -67,7 +74,7 @@ function blocks(ls, deep = 0) {
       for (i++; i < ls.length && !(ls[i].trim().startsWith(f[2]) && !ls[i].trim().replaceAll(f[2][0], '')); i++) body.push(ls[i].slice(0, cut).trim() ? ls[i] : ls[i].slice(cut))
       const whole = i < ls.length
       i++
-      const pic = !deep && DRAWN1[name]?.(body.join('\n'), of1, whole)
+      const pic = !deep && !of1?.untrusted && DRAWN1[name]?.(body.join('\n'), of1, whole)
       if (pic) { out.push(pic); continue }
       out.push(h`<div class="mdc">${f[3] ? h`<span class="mute">${f[3]}</span>` : ''}<button type="button" class="tool" data-act="copycode" aria-label="Copy the code" title="Copy">${icon('copy')}</button><pre class="cmd">${body.join('\n')}</pre></div>`)
       continue
@@ -85,6 +92,8 @@ function blocks(ls, deep = 0) {
     if (/^\s{0,3}>/.test(l)) {
       const q = []
       while (i < ls.length && (/^\s{0,3}>/.test(ls[i]) || q.length && ls[i].trim() && !starts(ls[i], ls[i + 1]))) q.push(ls[i++].replace(/^\s{0,3}> ?/, ''))
+      const co = of1?.vault && /^\[!([\w-]+)(?:\|[^\]]*)?\][-+]?\s*(.*)$/.exec(q[0])
+      if (co) { const k = co[1].toLowerCase(); out.push(h`<div class="vk" data-t="${/^(warn|caution|attention|danger|error|bug|fail|missing)/.test(k) ? 'warn' : /^(tip|hint|success|check|done|important)/.test(k) ? 'tip' : /^(quote|cite)/.test(k) ? 'quote' : 'note'}"><b>${inline1(co[2] || k[0].toUpperCase() + k.slice(1))}</b>${q.slice(1).some(x => x.trim()) && deep < 8 ? blocks(q.slice(1), deep + 1) : ''}</div>`); continue }
       out.push(h`<blockquote>${deep < 8 ? blocks(q, deep + 1) : q.join('\n')}</blockquote>`)
       continue
     }
@@ -107,7 +116,7 @@ function blocks(ls, deep = 0) {
         const t = /^\[([ xX])\]\s+/.exec(it.l[0]), l = t ? [it.l[0].slice(t[0].length), ...it.l.slice(1)] : it.l
         let k = 1; while (k < l.length && l[k].trim() && !starts(l[k], l[k + 1])) k++
         const more = l.slice(k)
-        return h`<li ${num ? h`class="n" data-n="${it.n}"` : t ? h`class="tk ${t[1] === ' ' ? '' : 'on'}"` : ''}>${t ? h`<i class="tkb" role="img" aria-label="${t[1] === ' ' ? 'To do' : 'Done'}">${t[1] === ' ' ? '' : icon('check')}</i>` : ''}${inline1(l.slice(0, k).join('\n'))}${more.some(x => x.trim()) && deep < 8 ? blocks(more, deep + 1) : ''}</li>` })}</ul>`)
+        return h`<li ${num ? h`class="n" data-n="${it.n}"` : t ? h`class="tk ${t[1] === ' ' ? '' : 'on'}"` : ''}>${t && of1?.vault ? h`<button type="button" class="tkb" data-act="vtick" data-n="${of1.k++}" role="checkbox" aria-checked="${t[1] !== ' '}" aria-label="Done">${t[1] === ' ' ? '' : icon('check')}</button>` : t ? h`<i class="tkb" role="img" aria-label="${t[1] === ' ' ? 'To do' : 'Done'}">${t[1] === ' ' ? '' : icon('check')}</i>` : ''}${inline1(l.slice(0, k).join('\n'))}${more.some(x => x.trim()) && deep < 8 ? blocks(more, deep + 1) : ''}</li>` })}</ul>`)
       continue
     }
     const p = [l.trim()]
@@ -118,7 +127,7 @@ function blocks(ls, deep = 0) {
 }
 /** `of` names the message, { id, span }, so that what it holds can be asked for. */
 export const md = (text, of) => {
-  of1 = of ? { ...of, n: 0 } : null
+  of1 = of ? { ...of, n: 0, k: 0 } : null
   // Small models put their whole answer into one fence; it is read as the text it is.
   text = String(text ?? '').replace(/^\s*```(?:markdown|md)\b[^\n]*\n(?:\s*<!--[^\n]*-->\s*\n)?([\s\S]*)$/, (all, x) => { const b = x.replace(/\n```\s*$/, ''); return /^```(.*)$/m.exec(b)?.[1].trim() === '' ? all : b })
   // Notes for machines are not part of the text; inside a fence they stay.

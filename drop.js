@@ -1,9 +1,9 @@
 // Every dropdown opens the same list, drawn here. The select itself stays in the page: it keeps
 // the value, the label and the focus, so screen readers and the code that listens to it are unchanged.
-import { WAY, esc, icon } from './core.js?v=1fc1f17d13'
-import { mark } from './store.js?v=1fc1f17d13'
-import { projects } from './start.js?v=1fc1f17d13'
-import { sigil } from './sigil.js?v=1fc1f17d13'
+import { WAY, esc, icon, popover } from './core.js?v=d3e30099f3'
+import { mark } from './store.js?v=62200dc351'
+import { projects } from './start.js?v=1631d3acf2'
+import { sigil } from './sigil.js?v=9e8d544068'
 
 // A frame round the field is for the keyboard; after a click it would only stay behind.
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.tap = '' }, true)
@@ -32,7 +32,7 @@ function open(el) {
   box.className = 'drop'; box.setAttribute('aria-hidden', 'true')
   box.innerHTML = `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.lamp ? `<i class="lamp ${o.dataset.lamp}"></i>` : o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.dataset.num ? `<b class="num">${esc(o.dataset.num)}</b>` : ''}${o.selected ? TICK : ''}</div>`).join('')}</div>`
   document.body.append(box)
-  box.popover = 'manual'; box.showPopover()             // above a card that lies over the page
+  box.popover = 'manual'; popover(box, 'block').show()             // above a card that lies over the page
   const r = (el.closest('.sel') || el).getBoundingClientRect()
   box.style.minWidth = Math.max(r.width, 150) + 'px'
   const h = box.offsetHeight, w = box.offsetWidth, under = innerHeight - r.bottom - 12, up = h > under && r.top > under

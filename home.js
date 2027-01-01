@@ -1,26 +1,26 @@
-import { sign } from './viewsigns.js?v=1fc1f17d13'
+import { sign } from './viewsigns.js?v=61e87d570d'
 // The colony: what needs you now, what everyone has been doing, all the work.
-import { tree } from './tree.js?v=1fc1f17d13'
-import { activity } from './view.js?v=1fc1f17d13'
-import { parting, showing } from './crew1.js?v=1fc1f17d13'
-import { projects } from './start.js?v=1fc1f17d13'
-import { sigil } from './sigil.js?v=1fc1f17d13'
-import { onto } from './onto.js?v=1fc1f17d13'
-import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=1fc1f17d13'
-import { brief } from './now.js?v=1fc1f17d13'
-import { floor, states } from './floor.js?v=1fc1f17d13'
-import { recap } from './recap.js?v=1fc1f17d13'
-import { road } from './road.js?v=1fc1f17d13'
-import { together } from './share.js?v=1fc1f17d13'
-import { graph, sw } from './graph.js?v=1fc1f17d13'
-import { relay } from './relay.js?v=1fc1f17d13'
-import { replay } from './replay.js?v=1fc1f17d13'
-import { scripted } from './skills.js?v=1fc1f17d13'
-import { stream } from './stream.js?v=1fc1f17d13'
-import { group } from './swarm.js?v=1fc1f17d13'
-import { proof, stops, threads, where } from './flow.js?v=1fc1f17d13'
-import { hint } from './keys.js?v=1fc1f17d13'
-import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=1fc1f17d13'
+import { tree } from './tree.js?v=7888b6b422'
+import { activity } from './view.js?v=df8fa2ba38'
+import { parting, showing } from './crew1.js?v=b0c31e0f4b'
+import { projects } from './start.js?v=1631d3acf2'
+import { sigil } from './sigil.js?v=9e8d544068'
+import { onto } from './onto.js?v=54820cf8ee'
+import { clock, dots, dur, grew, h, icon, many, md, money, names, now, raw, roll, since, tile } from './core.js?v=d3e30099f3'
+import { brief } from './now.js?v=15aaa14731'
+import { floor, states } from './floor.js?v=262394a2dd'
+import { recap } from './recap.js?v=be62e7a69f'
+import { road } from './road.js?v=c5f3824f30'
+import { together } from './share.js?v=9f4946effa'
+import { graph, sw } from './graph.js?v=a87d6ca914'
+import { relay } from './relay.js?v=f41a0b0585'
+import { replay } from './replay.js?v=145877c64e'
+import { scripted } from './skills.js?v=8a76c904a3'
+import { stream } from './stream.js?v=85ff4df510'
+import { group } from './swarm.js?v=8adc3e1301'
+import { proof, stops, threads, where } from './flow.js?v=be576105d9'
+import { hint } from './keys.js?v=123a7032a5'
+import { PRAC, S, STATE, agent, all, mine, queue, practice, current, desk, onPage, face, facts, mark, midnight, nm, plat, presses, spent, thinker, usable, verdict, wants, why } from './store.js?v=62200dc351'
 
 export function home() {
   const page = pages()
@@ -33,7 +33,7 @@ function pages() {
   const now_ = current(), away = S.scope && now_.cur && now_.cur.t.repo !== S.scope, cur = away ? null : now_.cur, rest = away ? [] : now_.rest
   const see = localStorage.see, view = !tasks.length && see !== 'graph' ? 'live' : [...VIEWS, ...TASKS].some(v => v[0] === see) ? see : 'live', inTasks = TASKS.some(v => v[0] === view), w = view === 'flow' && where()
   const head = h`<header class="bar1">${where1()}<div class="glide under vw1" role="group" aria-label="View">${VIEWS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k || k === 'plan' && inTasks}" title="${name}">${sign(k)}<span>${name}</span></button>`)}</div><span class="push row">${states()}${together(S.scope)}</span></header>
-    ${inTasks ? h`<div class="glide seg kinds" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}">${icon(ic)}${name}</button>`)}</div>${figures(tasks)}${sieve(tasks)}` : ''}`, show = inTasks ? kept(tasks) : tasks
+    ${inTasks ? h`${figures(tasks)}<div class="tk7">${sieve(tasks)}<div class="tk8" role="group" aria-label="Show tasks as">${TASKS.map(([k, ic, name]) => h`<button data-act="view" data-v="${k}" aria-pressed="${view === k}" title="${name}">${icon(ic)}<span>${name}</span></button>`)}</div></div>` : ''}`, show = inTasks ? kept(tasks) : tasks
   if (view === 'live') return h`<div class="page wide">${head}${recap()}<div class="rise" data-k="v-live">${floor()}</div></div>`
   if (view === 'activity') return h`<div class="page wide">${head}<div class="rise" data-k="v-activity">${activity()}</div></div>`
   if (view === 'graph') { return h`<div class="page wide">${head}<div class="rise" data-k="v-graph">${tree(S.scope || mine().at(-1)?.repo) || graph()}</div></div>` }
@@ -186,12 +186,12 @@ function stateOf(t) {
 }
 function work(tasks, cur, more) {
   const goals = new Map()
-  for (const t of tasks) (goals.get(t.goal.id) || goals.set(t.goal.id, []).get(t.goal.id)).push(t)
+  for (const t of tasks) { const k = t.goal?.id || t.id; (goals.get(k) || goals.set(k, []).get(k)).push(t) }          // a task may stand alone
   return h`<section class="plan" data-k="work"><div class="sec"><h2>Plan</h2><span class="mute small hint">Solid is merged, dashed is waiting</span>${tidy(tasks)}</div>
     <div class="job hd"><span></span><span>Task</span><span>Agent</span><span>Changes</span><span>State</span></div>
   ${[...goals.values()].reverse().map(g => {
     const done = g.filter(t => t.state === 'merged').length
-    return h`<div data-k="g${g[0].goal.id}"><div class="job gl" style="grid-template-columns:30px minmax(0,1fr) auto auto"><span></span><span class="cut">${g[0].goal.text}</span><span class="steps">${g.map(t => h`<i class="${t.state}"></i>`)}</span><span class="mute small" style="font-weight:400">${done} of ${g.length} merged</span></div>
+    return h`<div data-k="g${g[0].goal?.id || g[0].id}"><div class="job gl" style="grid-template-columns:30px minmax(0,1fr) auto auto"><span></span><span class="cut">${g[0].goal?.text || g[0].title}</span><span class="steps">${g.map(t => h`<i class="${t.state}"></i>`)}</span><span class="mute small" style="font-weight:400">${done} of ${g.length} merged</span></div>
     ${g.map((t, i) => {
       const on = cur?.t === t, [c, word] = stateOf(t), last = i === g.length - 1
       const rail = `${t.state === 'merged' ? 'solid' : ''} ${g.length === 1 ? 'none' : !i ? 'first' : last && !on ? 'last' : ''}`, hue = on ? h`style="--hue:var(--${t.state === 'failed' ? 'bad2' : 'focus'})"` : ''

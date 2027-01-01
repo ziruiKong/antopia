@@ -1,7 +1,7 @@
 // The database: tables the agents fill and you keep, beside the files and links that came out of your tasks.
-import { ago, get, h, icon, many, post, toast } from './core.js?v=1fc1f17d13'
-import { S, agent, all, changed, mark, usable } from './store.js?v=1fc1f17d13'
-import { chosen } from './plan.js?v=1fc1f17d13'
+import { ago, get, h, icon, many, post, toast } from './core.js?v=d3e30099f3'
+import { S, agent, all, changed, mark, usable } from './store.js?v=62200dc351'
+import { chosen } from './plan.js?v=e7fc6cdd6a'
 
 export const DB = { at: '', q: '', by: '', up: true, row: '', only: '', add: false, name: '', ask: '', cols: '', who: '', busy: false, sure: '', list: null, full: {}, seen: '' }
 const BUSY = ['queued', 'running', 'waiting'], WEB = /^https?:\/\/[^\s]+$/i, host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
@@ -16,7 +16,7 @@ const FIXED = {
     return out }) },
 }
 const working = x => x.jobs?.map(j => S.tasks[j.task]).find(t => t && BUSY.includes(t.state))
-const lists = () => [...(DB.list || []), ...Object.entries(FIXED).map(([id, x]) => ({ id, name: x.name, count: x.rows().length, fixed: true }))]
+export const lists = () => [...(DB.list || []), ...Object.entries(FIXED).map(([id, x]) => ({ id, name: x.name, count: x.rows().length, fixed: true }))]
 const here = () => { const l = lists(); return l.find(x => x.id === DB.at) || l.find(x => x.count || !x.fixed) || l[0] }
 const whole = x => x.fixed ? { ...x, cols: FIXED[x.id].cols, rows: FIXED[x.id].rows() } : { ...x, ...DB.full[x.id], rows: DB.full[x.id]?.rows || null }
 async function open(id) { try { DB.full[id] = await get('table?id=' + encodeURIComponent(id)) } catch { delete DB.full[id] } }
@@ -57,8 +57,8 @@ const form = () => h`<form class="db9" data-k="add"><input type="text" id="dbnam
 const flat = t => h`<div class="db0"><svg viewBox="0 0 96 48" width="96" height="48" aria-hidden="true">${[0, 1, 2, 3].flatMap(y => [0, 1, 2, 3, 4, 5, 6, 7].map(x => h`<circle cx="${6 + x * 12}" cy="${6 + y * 12}" r="${y ? (x * 7 + y * 5) % 4 * .9 + 1.2 : 3.6}"/>`))}</svg><b>${t}</b></div>`
 export function base_() {
   loadBase()
-  if (!DB.list) return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Database</h1></header></div>`
-  const l = lists(), x = whole(here()), busy = working(x), k = x.rows ? sorts(x) : [], q = DB.q.trim().toLowerCase(), i0 = x.cols?.indexOf(DB.by) ?? -1
+  if (!DB.list) return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Tables</h1></header></div>`
+  const x = whole(here()), busy = working(x), k = x.rows ? sorts(x) : [], q = DB.q.trim().toLowerCase(), i0 = x.cols?.indexOf(DB.by) ?? -1
   const [fc, fv] = DB.only ? JSON.parse(DB.only) : [], fi = x.cols?.indexOf(fc) ?? -1
   const rows = (x.rows || []).filter(r => (!q || r.v.some(v => v.toLowerCase().includes(q))) && (fi < 0 || r.v[fi] === fv))
   if (DB.by === '*') rows.sort((a, b) => a.t - b.t)
@@ -68,8 +68,8 @@ export function base_() {
   const at = rows.find(r => String(r.id) === DB.row), tags = k.flatMap((s, i) => s === 'tag' ? [i] : []), most = rows.slice(0, 500)
   const head = (c, key, cls) => h`<th class="${cls}" aria-sort="${DB.by === key ? DB.up ? 'ascending' : 'descending' : 'none'}"><button data-act="dbby" data-v="${key}">${c}${DB.by === key ? icon('down') : ''}</button></th>`
   const last = x.jobs?.at(-1)
-  return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Database</h1><div class="glide seg db1" role="group" aria-label="Table">${l.map(y => h`<button data-act="dbat" data-v="${y.id}" aria-pressed="${x.id === y.id}">${y.name}<span class="num">${y.count}</span></button>`)}</div>
-      <span class="push row"><label class="bq">${icon('search')}<input type="text" id="dbq" data-in="dbq" value="${DB.q}" placeholder="Search ${x.name}" aria-label="Search this table" autocomplete="off"></label><button class="btn" data-act="dbadd" aria-expanded="${DB.add}">${icon('plus')}New table</button></span></header>
+  return h`<div class="page wide mm0"><header class="bar1"><h1 class="sr">Tables</h1><b class="db1 cut">${x.name}</b>
+      <span class="push row"><label class="bq">${icon('search')}<input type="text" id="dbq" data-in="dbq" value="${DB.q}" placeholder="Search ${x.name}" aria-label="Search this table" autocomplete="off"></label></span></header>
     ${DB.add ? form() : ''}
     <div class="lg1 ${at ? 'two' : ''}"><div class="lg2 db2">
       ${busy ? h`<a class="db3" href="#/task/${busy.id}">${mark(busy.engine)}<b>${agent(busy.engine).name}</b><span>${busy.state === 'waiting' ? 'has a question for you' : 'is collecting'}</span><i class="spin"></i>${icon('right')}</a>` : last?.why && !x.rows?.length ? h`<a class="db3" href="#/task/${last.task}">${icon('warn')}<b>No table came back</b><span>See what the agent said</span>${icon('right')}</a>` : ''}

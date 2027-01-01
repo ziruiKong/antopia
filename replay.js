@@ -1,8 +1,8 @@
 // One goal played back: what each agent was doing at every moment, and what
 // they sent each other. The line above and the messages below share one clock.
-import { empty } from './void.js?v=1fc1f17d13'
-import { h, icon, many, now, plainly } from './core.js?v=1fc1f17d13'
-import { S, agent, face, mine, openTask, tint } from './store.js?v=1fc1f17d13'
+import { empty } from './void.js?v=d18ecd0d75'
+import { h, icon, many, now, plainly } from './core.js?v=d3e30099f3'
+import { S, agent, face, mine, openTask, tint } from './store.js?v=62200dc351'
 
 export const Y = { at: null, goal: null, play: null, w: 0 }
 const LANE = 62, GAP = 5, ASKED = new Set()

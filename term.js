@@ -1,14 +1,15 @@
 // Terminals: a shell or an agent's own program, as in any terminal, in the folder of a project or a task. Each is a tab.
-import { h, icon, post, toast } from './core.js?v=1fc1f17d13'
-import { S, changed, mark, usable } from './store.js?v=1fc1f17d13'
-import { Screen, VT } from './vt.js?v=1fc1f17d13'
+import { MAC } from './keys.js?v=123a7032a5'
+import { h, icon, post, toast } from './core.js?v=d3e30099f3'
+import { S, changed, mark, usable } from './store.js?v=62200dc351'
+import { Screen, VT } from './vt.js?v=b414409a1d'
 
 export const TM = { repo: '', list: null }
 const live = new Map()          // id → { vt, at, es, ended }: what each has written, kept while the page is open
 const el = () => document.getElementById('vt'), one = id => (S.terms || []).find(t => t.id === id)
 const folder = p => p.split(/[\\/]/).at(-1)
 export const termName = id => { const t = one(id); return t ? t.name : 'Terminal' }
-export const termSign = id => { const t = one(id); return t && t.what !== 'shell' ? mark(t.what) : icon('terminal') }
+export const termSign = id => { const t = one(id); return t && t.what !== 'shell' && !t.what.startsWith('ssh:') ? mark(t.what) : icon('terminal') }
 export const termGone = id => S.terms && !one(id)
 
 let screen = null, on = '', keys = Promise.resolve(), wait = '', sizing
@@ -88,10 +89,11 @@ function join(box) {
   field.onkeydown = e => {
     if (e.isComposing || ime || e.key === 'Process') return
     const ctrl = e.ctrlKey && !e.altKey, k = e.key.toLowerCase(), pick = marked()
-    if (ctrl && k === '`' || e.metaKey) return
+    if (MAC && e.metaKey && k === 'c' && pick) { e.preventDefault(); navigator.clipboard.writeText(pick); return }
+    if (ctrl && k === '`' && !MAC || e.metaKey) return
     e.stopPropagation()
-    if (ctrl && (k === 'c' && (pick || e.shiftKey))) { e.preventDefault(); if (pick) { navigator.clipboard.writeText(pick); getSelection().removeAllRanges(); field.focus() } return }
-    if (ctrl && k === 'v') return            // the paste follows
+    if (!MAC && ctrl && (k === 'c' && (pick || e.shiftKey))) { e.preventDefault(); if (pick) { navigator.clipboard.writeText(pick); getSelection().removeAllRanges(); field.focus() } return }
+    if (!MAC && ctrl && k === 'v') return            // the paste follows
     if (e.shiftKey && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); box.scrollTop += (e.key === 'PageUp' ? -1 : 1) * box.clientHeight * .9; return }
     const t = said(e, live.get(on)?.vt.mode || {})
     if (!t) return

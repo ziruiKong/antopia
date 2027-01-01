@@ -1,9 +1,9 @@
 // Work passed from one agent to another, like a relay: who has it, what came with it,
 // and whether it was checked before the next one built on it.
-import { h, icon, plainly, ticks, unfold } from './core.js?v=1fc1f17d13'
-import { S, all, mine, bill, face, mark, plat } from './store.js?v=1fc1f17d13'
-import { proofs, source } from './team.js?v=1fc1f17d13'
-import { sw } from './graph.js?v=1fc1f17d13'
+import { h, icon, plainly, ticks, unfold } from './core.js?v=d3e30099f3'
+import { S, all, mine, bill, face, mark, plat } from './store.js?v=62200dc351'
+import { proofs, source } from './team.js?v=98dd5918e1'
+import { sw } from './graph.js?v=a87d6ca914'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')
 const cut = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1) + '…' : s

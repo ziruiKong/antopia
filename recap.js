@@ -1,9 +1,9 @@
 // What happened while you were away, and a card with an agent's state when you point at its logo.
-import { badge, dur, grew, h, icon, many, now, patch, since } from './core.js?v=1fc1f17d13'
-import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=1fc1f17d13'
-import { md } from './mdown.js?v=1fc1f17d13'
-import { doing, next as ask } from './home.js?v=1fc1f17d13'
-import { brief } from './now.js?v=1fc1f17d13'
+import { badge, dur, grew, h, icon, many, now, patch, since, popover } from './core.js?v=d3e30099f3'
+import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=62200dc351'
+import { md } from './mdown.js?v=a1740e11dd'
+import { doing, next as ask } from './home.js?v=e2a08e4ad4'
+import { brief } from './now.js?v=15aaa14731'
 
 const GONE = 600
 const NOW = { review: ['ok', 'Finished'], waiting: ['warn', 'Needs you'], failed: ['err', 'Failed'], merged: ['ok', 'Merged'], running: ['info', 'Working'], stopped: ['', 'Stopped'], discarded: ['', 'Discarded'], queued: ['', 'Queued'] }
@@ -36,9 +36,9 @@ const OPEN = 420, CLOSE = 260
 const card = Object.assign(document.createElement('div'), { id: 'antcard', popover: 'manual' })
 document.body.append(card)
 let timer = 0, on = null, next = null, way = null, blocked = false, drawn = ''
-const isOpen = () => card.matches(':popover-open')
+const float = popover(card, 'grid'), isOpen = float.open
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms) }
-const shut = () => { clearTimeout(timer); way = null; on = next = null; if (isOpen()) card.hidePopover() }
+const shut = () => { clearTimeout(timer); way = null; on = next = null; if (isOpen()) float.hide() }
 const stay = () => { clearTimeout(timer); way = null }
 /** The smallest shape around some points, and whether a point lies in it. */
 function hull(p) {
@@ -77,8 +77,8 @@ const wants = el => el.dataset.ant === '*' ? queue()[0] : queue().find(x => x.t.
 function show(el) {
   if (!wants(el) && !S.tasks[el.dataset.ant] || !el.isConnected) return
   on = el; next = null; drawn = ''; way = null
-  if (isOpen()) card.hidePopover()
-  paintCard(); card.showPopover(); place()
+  if (isOpen()) float.hide()
+  paintCard(); float.show(); place()
 }
 /** While it is open it keeps up with the agent. */
 /** Finished work, said briefly: who, what came out, and the one thing to do. */

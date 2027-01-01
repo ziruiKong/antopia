@@ -1,7 +1,7 @@
-// What every platform used: a quiet line at the bottom of the window, and a page by day and by model. The counts come from
+// What every platform used: a ring at the foot of the side bar, and a page by day and by model. The counts come from
 // usage.py, which reads the platforms' own records on this computer.
-import { get, h, icon, now, resetTime, since } from './core.js?v=1fc1f17d13'
-import { S, agent, changed, mark, modelName, usable } from './store.js?v=1fc1f17d13'
+import { get, h, icon, now, resetTime } from './core.js?v=d3e30099f3'
+import { S, agent, changed, mark, modelName, usable } from './store.js?v=62200dc351'
 
 export const U = { d: null, days: 30, by: 'cost', at: 0, busy: false }
 const HUE = { codex: 1, claude: 2, antigravity: 3, gemini: 3, deepseek: 4, opencode: 5, copilot: 6, cursor: 7, kimi: 8 }
@@ -15,21 +15,23 @@ setInterval(() => loadUsage(), 60000)
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(Math.round(n))
 const usd = n => n >= 1000 ? '$' + Math.round(n).toLocaleString('en-US') : n >= 100 ? '$' + n.toFixed(0) : '$' + n.toFixed(2)
 const tokens = r => r[3] + r[4] + r[5] + r[6]
-const left = x => x.reset > now() ? `, resets ${resetTime(x.reset)}` : ''
-const lim = (w, x) => h`<span class="us2"><span class="us3">${w}</span><i><em class="${x.used > 85 ? 'hi' : ''}" style="width:${Math.min(100, x.used)}%"></em></i><b class="num">${Math.round(x.used)}%</b></span>`
-
-/** One line under everything: how much of each plan is used, and what today came to where a platform names no limit. */
-export function strip() {
+/** A ring beside Settings: how much of the fullest plan is used. Pressed, it says it for each platform. */
+export function meter() {
   loadUsage()
   const d = U.d
-  if (!d || !S.terms || localStorage.strip === '0') return ''
+  if (!d || !S.terms) return ''
   const day = {}; for (const r of d.rows) if (r[0] === d.today) day[r[1]] = (day[r[1]] || 0) + (r[7] || 0)
-  const ids = S.agents.filter(a => usable(a) && (d.limits[a.id] || day[a.id])).map(a => a.id)
-  if (!ids.length) return ''
-  return h`<a class="us0" href="#/settings/usage" data-k="usage" aria-label="Usage">${ids.map(id => { const l = d.limits[id], n = agent(id).name
-    const tip = [n, l?.session && `Session ${Math.round(l.session.used)}%${left(l.session)}`, l?.week && `Week ${Math.round(l.week.used)}%${left(l.week)}`, l && d.seen?.[id] && now() - d.seen[id] > 900 && `Seen ${since(d.seen[id], 'ago')}`, day[id] && `Today about ${usd(day[id])} at list prices`].filter(Boolean).join('\n')
-    return h`<span class="us1" data-k="${id}" data-tip="${tip}">${mark(id)}${l ? h`${l.session ? lim('5h', l.session) : ''}${l.week ? lim('Week', l.week) : ''}` : h`<span class="us3">Today</span><b class="num">${usd(day[id])}</b>`}</span>` })}</a>`
+  const on = S.agents.filter(a => usable(a) && (d.limits[a.id] || day[a.id]))
+  if (!on.length) return ''
+  const most = Math.min(100, Math.max(0, ...on.flatMap(a => [d.limits[a.id]?.session?.used || 0, d.limits[a.id]?.week?.used || 0])))
+  return h`<div class="um" data-k="um"><button class="nz0 um0" data-act="usageopen" aria-expanded="${!!U.open}" aria-label="Usage" title="Usage"><svg viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5"/>${most ? h`<circle class="um1" cx="8.5" cy="8.5" r="6.5" pathLength="100" stroke-dasharray="${Math.max(3, most)} 100" transform="rotate(-90 8.5 8.5)"/>` : ''}</svg></button>
+    ${U.open ? h`<div class="um2" role="group" aria-label="Usage">${on.map(a => { const l = d.limits[a.id]
+    return h`<section data-k="${a.id}"><h3>${mark(a.id)}<span class="cut">${a.name}</span>${day[a.id] ? h`<small class="num" title="At API list prices">${usd(day[a.id])} today</small>` : ''}</h3>${[['Session', l?.session], ['Week', l?.week]].map(([w, x]) => x ? h`<p><span>${w}</span><i><em class="${x.used > 85 ? 'hi' : ''}" style="width:${Math.min(100, x.used)}%"></em></i><b class="num">${Math.round(x.used)}%</b>${x.reset > now() ? h`<small>Resets ${resetTime(x.reset)}</small>` : ''}</p>` : '')}</section>` })}<a href="#/settings/usage">All usage${icon('right')}</a></div>` : ''}</div>`
 }
+const shutMeter = () => { if (U.open) { U.open = false; changed() } }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.um')) shutMeter() })
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shutMeter() })
+addEventListener('hashchange', shutMeter)
 
 const dates = d => { const out = [], end = new Date(d.today + 'T12:00'); for (let i = U.days - 1; i >= 0; i--) { const x = new Date(end); x.setDate(x.getDate() - i); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`) } return out }
 const nice = m => { if (!(m > 0)) return 1; const p = 10 ** Math.floor(Math.log10(m)), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 5 ? 5 : 10) * p }
@@ -55,4 +57,4 @@ export function usagePage() {
     <section data-k="models"><h2>By model</h2><div class="ust" role="table"><div role="row" class="usth"><span role="columnheader">Model</span><span role="columnheader">Answers</span><span role="columnheader">Read</span><span role="columnheader">Written</span><span role="columnheader">Cost</span></div>${list.map(m => h`<div role="row" data-k="${m[0]}${m[1]}"><span role="cell">${mark(m[0])}<span class="cut">${modelName(m[1]) || agent(m[0]).name}</span><i class="usb"><em style="width:${Math.max(1, m[5] / most * 100)}%;background:${hue(m[0])}"></em></i></span><span role="cell" class="num">${m[2].toLocaleString('en-US')}</span><span role="cell" class="num">${big(m[4])}</span><span role="cell" class="num">${big(m[3])}</span><span role="cell" class="num">${m[6] == null ? '–' : usd(m[6])}</span></div>`)}</div></section>` : d.busy ? '' : h`<p class="mute">Nothing was used in these days.</p>`}
     ${plans.length ? h`<section data-k="plans"><h2>Plans</h2><div class="pf1">${plans.map(a => { const l = d.limits[a.id]; return h`<div class="usp" data-k="${a.id}">${mark(a.id)}<b>${a.name}</b>${[['Session', l.session], ['Week', l.week]].map(([w, x]) => x ? h`<span class="us5"><span>${w}</span><i><em class="${x.used > 85 ? 'hi' : ''}" style="width:${Math.min(100, x.used)}%"></em></i><b class="num">${Math.round(x.used)}%</b><small>${x.reset > now() ? `until ${resetTime(x.reset)}` : ''}</small></span>` : h`<span class="us5"></span>`)}</div>` })}</div></section>` : ''}</div>`
 }
-export const USAGE = { usby(e, d) { U.by = d.v; changed() }, usdays(e, d) { U.days = +d.v; changed() } }
+export const USAGE = { usageopen() { U.open = !U.open; changed(); if (U.open) loadUsage(true) }, usby(e, d) { U.by = d.v; changed() }, usdays(e, d) { U.days = +d.v; changed() } }

@@ -1,15 +1,17 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=1fc1f17d13'
-import { NAME, get, h, icon, patch, post } from './core.js?v=1fc1f17d13'
-import { LOGOS, S, mark, usable } from './store.js?v=1fc1f17d13'
-import { ATSTART, MAC } from './keys.js?v=1fc1f17d13'
-import { wordmark } from './logo.js?v=1fc1f17d13'
-import { film, hush, land, opened, picture as pic, start } from './opening.js?v=1fc1f17d13'
+import { copyCode, letters } from './github.js?v=64031e2e66'
+import { G, GG, begin, end as endGoogle, file as gfile, look as glook, steps as gsteps } from './google.js?v=fb8e3f6916'
+import { NAME, get, h, icon, patch, post, raw } from './core.js?v=d3e30099f3'
+import { LOGOS, S, mark, usable } from './store.js?v=62200dc351'
+import { linuxFolder } from './linux.js?v=6eb41f9603'
+import { ATSTART, MAC } from './keys.js?v=123a7032a5'
+import { wordmark } from './logo.js?v=bee192d599'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=c89eb98f69'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
-const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'Account', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
-const order = () => Object.keys(NAMES).slice(W.link ? 0 : 1), place = () => order().indexOf(W.at)      // the program's own page needs no connection
+const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'GitHub', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }
+const order = () => W.must ? ['signin', 'account'] : Object.keys(NAMES).slice(W.link ? 0 : 1), place = () => order().indexOf(W.at)      // the program's own page needs no connection
 const HOW = [['ask', 'Ask me', {}], ['help', 'Help each other', { fix: true, visit: true }], ['auto', 'Autopilot', { fix: true, visit: true, cross: true, merge: true }]]
 const CAN = [['fix', 'Fix failed tests', 'Without waiting for you'], ['visit', 'Drop by', 'Another agent leaves a remark on each answer'], ['cross', 'Check each other', 'Before a larger change reaches you'], ['merge', 'Merge low-risk work', 'Tested, and you can undo it']]
 const root = Object.assign(document.createElement('div'), { id: 'welcome' }), left = document.createElement('div'), art = Object.assign(document.createElement('canvas'), { className: 'wlart' }), skip = Object.assign(document.createElement('button'), { className: 'wlskip', textContent: 'Skip' })
@@ -53,7 +55,11 @@ const bad = (w, t = '') => w ? h`<p class="wlbad" role="alert"><b>${w}</b>${t ? 
 const box = (label, v, ok) => h`<div class="wl3" data-k="${label}"><span>${label}</span><div class="wlbox"><span class="cut">${v}</span>${ok ? h`<i class="wlok">${icon('check')}</i>` : ''}</div></div>`
 
 function signin() {
-  return h`${head(`Sign in to ${NAME}`, 'With your GitHub account.')}<button class="wlgo" data-w="github">${icon('github')}Continue with GitHub</button>`
+  if (W.setup) return h`${head('Google needs to know this app', 'Once, for everyone who will use it.')}${gsteps()}${bad(GG.err)}<button class="wlback" data-w="nosetup">Back</button>`
+  if (GG.at === 'wait') return h`${head('Choose your account', 'Google’s page is open in your browser.')}<div class="wlwait"><i class="spin"></i></div>${GG.url ? h`<a class="wlback wla" href="${GG.url}" target="_blank" rel="noopener noreferrer">Open the page again</a>` : ''}<button class="wlback" data-w="nogoogle">Cancel</button>`
+  if (GG.at === 'ok') { const a = S.settings?.account || {}; return h`${head(`Hello${a.name ? `, ${a.name}` : ''}`, 'Signed in with Google.')}${box('E-mail', a.email || '', true)}${go('Continue', 'gdone')}` }
+  const kept = S.settings?.account || {}
+  return h`${head(`Sign in to ${NAME}`, GG.known ? 'GitHub comes after that.' : 'With an account you already have.')}<div class="wl2b">${GG.known || GG.own ? h`<button data-w="google">${G}<span>Google</span>${icon('right')}</button>` : ''}${GG.known ? '' : h`<button data-w="github">${icon('github')}<span>GitHub</span>${icon('right')}</button>`}</div>${GG.known || GG.own ? h`<p class="wlnt">Signing in with Google makes an ANTOPIA account with your name, e-mail and days of use. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>` : ''}${bad(GG.err)}${kept.email && (!GG.known || kept.via === 'google') ? h`<button class="wlback cut" data-w="gdone">Go on as ${kept.email}</button>` : ''}`
 }
 /** The window that Windows will show, drawn before it comes, so that nobody presses an unknown one. */
 const picture = () => h`<div class="wlwin" aria-hidden="true"><header><span>${NAME}</span><i>${icon('x')}</i></header><p><em>?</em><span>Let antopia.site use the agents on this computer?</span></p><footer><b>Yes</b><span>No</span></footer></div>`
@@ -74,19 +80,23 @@ function need() {
   return n ? `Fetches ${Math.max(1, Math.round(n / 1e6))} MB, once` : 'Already here'
 }
 function allow() {
+  const startupLabel = S.linux ? 'Open when you sign in' : ATSTART
   return h`${head(`What may ${NAME} use?`, 'You can change this in Settings.')}
     ${row('Run your agents', 'With your own sign-ins', h`<em>Required</em>`)}${row('Edit projects you choose', 'In a copy, until you merge', h`<em>Required</em>`)}
-    ${row(MAC ? 'Voice and listening' : 'Voice, listening and computer control', need(), h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row(ATSTART, '', sw('start', W.start, 'tog', ATSTART))}${window.Notification ? row('Notify me', '', sw('note', W.note, 'tog', 'Notify me')) : ''}
+    ${S.linux ? h`${row('Voice and listening', S.linux.voice || need(), '')}${row('Computer control', S.linux.control, '')}` : row(MAC ? 'Voice and listening' : 'Voice, listening and computer control', need(), h`<em>Required</em>`)}${row('Read past conversations', 'From Claude Code and Codex', sw('past', W.past, 'tog', 'Read past conversations'))}${row(startupLabel, '', sw('start', W.start, 'tog', startupLabel))}${(S.linux?.notify || window.Notification) ? row('Notify me', '', sw('note', W.note, 'tog', 'Notify me')) : ''}
     ${bad(W.err)}
     ${go('Allow access', 'allow', false, W.busy === 'allow')}`
 }
 /** The sign-in itself. GitHub's own tool does it, in a window and a page of its own; this only looks at the outcome. */
+const viaG = () => S.settings?.account?.via === 'google', later = () => viaG() ? h`<button class="wlback" data-w="ghnext">Later</button>` : ''
 function account() {
-  const a = W.acc
+  const a = W.acc, g = viaG()
+  if (g && a?.login) return h`${head('GitHub is connected', 'For your repositories and pull requests.')}${box('GitHub', a.login, true)}${go('Continue', 'ghnext')}`
+  if (g && !a) return h`${head('Connect GitHub', 'For your repositories and pull requests.')}<div class="wlwait"><i class="spin"></i></div>${bad(W.err)}${later()}`
   if (!a) return h`${head('Verify your e-mail', 'Asking GitHub.')}<div class="wlwait"><i class="spin"></i></div>${bad(W.err)}`
-  if (!a.tool) return h`${head('GitHub’s tool is missing', 'The sign-in needs it.')}<a class="wlgo" href="https://cli.github.com" target="_blank" rel="noreferrer">Get GitHub CLI${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
-  if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : 'Sign in at GitHub', W.err ? 'GitHub gives you a code for this.' : 'Enter this code on GitHub’s page.')}
-    ${a.login ? box('GitHub', a.login, true) : ''}${bad(W.err)}${W.err ? go('Get a new code', 'gh') : h`${letters(W.code)}<a class="wlgo" href="${W.url || '#'}" target="_blank" rel="noreferrer" data-w="open" ${W.code ? '' : 'aria-disabled="true"'}>${W.sent ? h`<i class="spin"></i>Waiting for GitHub` : h`Copy code and open GitHub${icon('out')}`}</a>${W.sent ? h`<button class="wlback" data-w="gh">Get a new code</button>` : ''}`}`
+  if (!a.tool) return h`${head('GitHub’s tool is missing', 'The sign-in needs it.')}<a class="wlgo" href="https://cli.github.com" target="_blank" rel="noreferrer">Get GitHub CLI${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>${later()}`
+  if (!a.login || !a.emails) return h`${head(a.login ? 'Verify your e-mail' : g ? 'Connect GitHub' : 'Sign in at GitHub', W.err ? 'GitHub gives you a code for this.' : 'Enter this code on GitHub’s page.')}
+    ${a.login ? box('GitHub', a.login, true) : ''}${bad(W.err)}${W.err ? go('Get a new code', 'gh') : h`${letters(W.code)}<a class="wlgo" href="${W.url || '#'}" target="_blank" rel="noreferrer" data-w="open" ${W.code ? '' : 'aria-disabled="true"'}>${W.sent ? h`<i class="spin"></i>Waiting for GitHub` : h`Copy code and open GitHub${icon('out')}`}</a>${W.sent ? h`<button class="wlback" data-w="gh">New code</button>` : ''}`}${later()}`
   if (!a.emails.length) return h`${head('Verify your e-mail', 'GitHub has no verified address of yours yet.')}${box('GitHub', a.login, true)}<a class="wlgo" href="https://github.com/settings/emails" target="_blank" rel="noreferrer">Open GitHub settings${icon('out')}</a><button class="wlback" data-w="acc">Look again</button>`
   return h`${head('Is this you?', 'Verified by GitHub.')}${box('GitHub', a.login, true)}
     ${a.emails.length === 1 ? box('E-mail', a.emails[0], true) : h`<div class="wl3" data-k="mails"><span>E-mail</span><div class="wlpick" role="radiogroup" aria-label="E-mail">${a.emails.slice(0, 5).map(e => h`<button role="radio" aria-checked="${W.mail === e}" data-w="mail" data-v="${e}" data-k="${e}"><span class="cut">${e}</span><i></i></button>`)}</div></div>`}
@@ -128,12 +138,18 @@ function kit() {
 const fetchKit = async (only = KIT.map(k => k[0])) => { W.kit = await get('kit').catch(() => W.kit); for (const [n, go1] of [['voice', () => post('voice', { do: 'get' })], ['ear', () => post('ear', { do: 'get' })], ['control', () => post('addprogram', { id: 'freefall' })]]) if (only.includes(n) && W.kit?.[n] && !W.kit[n].ready && !W.kit[n].say) go1().catch(() => {}) }
 let watch = 0
 const follow = async () => { clearTimeout(watch); if (!W.on) return; W.kit = await get('kit').catch(() => W.kit); draw(); const done = W.kit && KIT.every(([n]) => settled(W.kit[n])); if (!done) { ran = null; watch = setTimeout(follow, W.at === 'kit' ? 500 : 1500) } else if (W.at === 'kit' && KIT.every(([n]) => here(n)) && !ran) { ran = 1; await sleep(.6); if (W.at === 'kit') figure() } }
+/** What can be pressed stands in one line at the end: the next step first, the quiet ones beside it. */
+function inrow(body) {
+  const l = [], rest = String(body).replace(/<(a|button) class="(?:wlgo|wlback)\b[\s\S]*?<\/\1>/g, m => (l.push(m), ''))
+  l.sort((a, b) => /^<\w+ class="wlback/.test(a) - /^<\w+ class="wlback/.test(b))
+  return raw(rest + (l.length ? `<div class="wlact" data-k="act">${l.join('')}</div>` : ''))
+}
 function draw() {
   if (!W.on) return
   const body = { connect, signin, account, allow, agents: agents_, project, autonomy, kit }[W.at]
   const back = place() > (W.link ? 1 : 0)      // a connection that stands is not made again
   patch(left, h`<div class="wl0" role="dialog" aria-modal="true" aria-label="${NAMES[W.at]}"><header>${wordmark}</header>
-    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${body()}${back || W.again ? h`<button class="wlback" data-w="${back ? 'back' : 'shut'}">Back</button>` : ''}</section><p class="wlv">${W.at !== 'kit' && W.kit && !MUST.every(here) ? MUST.some(n => W.kit[n]?.bad) ? 'The voice is not here yet. It is tried again at the end.' : h`<i style="--at:${Math.round(part() * 100)}%"></i>Voice and listening are on their way, ${Math.round(part() * 100)}%` : ''}</p></div>`)
+    <section class="wl1" data-k="s${W.at}${W.state === 'window' ? 1 : ''}">${!W.must && (back || W.again) ? h`<button class="wlbk" data-w="${back ? 'back' : 'shut'}" aria-label="Back" title="Back">${icon('back')}</button>` : ''}${inrow(body())}</section><p class="wlv">${W.at !== 'kit' && W.kit && !MUST.every(here) ? MUST.some(n => W.kit[n]?.bad) ? 'The voice is not here yet. It is tried again at the end.' : h`<i style="--at:${Math.round(part() * 100)}%"></i>Voice and listening are on their way, ${Math.round(part() * 100)}%` : ''}</p></div>`)
   shape()
 }
 const load = async () => { const d = await get('state'); Object.assign(S, { settings: d.settings, agents: d.agents }); crewed(); W.repo ||= d.settings.repos?.[0] || '' }
@@ -144,7 +160,7 @@ async function look() {
   await crewed(); W.busy = ''; draw()
   get('sessions').then(l => { W.found = (Array.isArray(l) ? l : []).filter(f => f.path && base(f.path).toLowerCase() === String(f.name).toLowerCase()).map(f => f.path).slice(0, 5); draw() }).catch(() => {})
 }
-const to = n => { W.at = n; W.err = ''; W.state = ''; draw(); figure(W.from1); W.from1 = null; clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'allow') get('kit').then(k => { W.kit = k; draw() }, () => {}); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
+const to = n => { if (n === 'signin') glook().then(draw); W.at = n; W.err = ''; W.state = ''; draw(); figure(W.from1); W.from1 = null; clearTimeout(ask); if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } if (n === 'account') { W.acc = null; W.busy = ''; draw(); who() } if (n === 'agents') look(); if (n === 'allow') get('kit').then(k => { W.kit = k; draw() }, () => {}); if (n === 'kit') { W.busy = ''; fetchKit().then(() => setTimeout(follow, 300)) } root.querySelector('.wl1')?.scrollTo(0, 0) }
 
 let ask = 0
 /** Looks who is signed in. When nobody is, GitHub is asked for a code at once. */
@@ -152,7 +168,8 @@ async function who() {
   const a = await get('account').catch(e => { W.err = e.message; return null })
   if (!W.on || W.at !== 'account') return
   if (a) { W.acc = a; W.mail = a.emails?.includes(W.mail) ? W.mail : a.emails?.[0] || '' }
-  if (a?.login && a.emails) { W.busy = ''; W.err = '' } else if (a?.tool && !W.err) return DO.gh()
+  if (a?.login && viaG() && W.must) return DO.ghnext()
+  if (a?.login && (a.emails || viaG())) { W.busy = ''; W.err = '' } else if (a?.tool && !W.err) return DO.gh()
   draw()
 }
 /** While GitHub's page is open. */
@@ -192,7 +209,8 @@ async function permit() {
     await load()
     await post('settings', { past: W.past }).catch(() => {})
     await post('startup', { on: W.start }).catch(() => {})
-    if (W.note && window.Notification) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
+    if (W.note && S.linux?.notify) localStorage.notify = '1'
+    else if (W.note && window.Notification) localStorage.notify = await Notification.requestPermission().catch(() => '') === 'granted' ? '1' : '0'
     fetchKit()          // it arrives while the next questions are answered
     if (F) { F.K.open = 1; await sleep(1) }
     W.busy = ''; to('agents')
@@ -207,16 +225,16 @@ async function finish(auto) {
   localStorage.met = '1'; opened()
   clearInterval(tick); clearTimeout(poll); clearTimeout(watch); W.on = false
   if (!F || F.calm) { close(); return W.done?.(W.repo) }
-  left.classList.add('gone')
+  left.classList.add('gone'); endGoogle()
   if (W.link) { sessionStorage.land = '1'; await sleep(.3); return W.done?.(W.repo) }
   hush(); document.body.classList.remove('wl'); W.done?.(W.repo)
   const f = F; F = null; await land(f, root, { from: W.from1 }); clear()
 }
-function close() { W.on = false; clearInterval(tick); clearTimeout(poll); clearTimeout(watch); run++; root.classList.add('bye'); document.body.classList.remove('wl'); setTimeout(() => { F?.stop(); F = null; root.remove(); clear() }, 450) }
+function close() { if (W.code) { W.code = ''; post('ghstop').catch(() => {}) } clearTimeout(ask); W.on = false; endGoogle(); clearInterval(tick); clearTimeout(poll); clearTimeout(watch); run++; root.classList.add('bye'); document.body.classList.remove('wl'); setTimeout(() => { F?.stop(); F = null; root.remove(); clear() }, 450) }
 const clear = () => { left.textContent = ''; left.className = 'wlhost'; root.className = ''; signs = ''; ran = null }
 
 const DO = {
-  github() { to('account') }, join, start() { W.began = true; W.late = false; setTimeout(draw, 50); setTimeout(() => { if (W.on && W.err === 'off') { W.began = false; W.late = true; draw() } }, 15000) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
+  github() { endGoogle(); to('account') }, google() { if (!GG.known) { W.setup = true; return draw() } begin(draw) }, nosetup() { W.setup = false; GG.err = ''; draw() }, nogoogle() { endGoogle(); draw() }, gdone() { endGoogle(); viaG() ? to('account') : W.link && S.settings.met ? W.done?.() : to('allow') }, ghnext() { W.must ? close() : W.link && S.settings.met ? W.done?.() : to('allow') }, join, start() { W.began = true; W.late = false; setTimeout(draw, 50); setTimeout(() => { if (W.on && W.err === 'off') { W.began = false; W.late = true; draw() } }, 15000) }, acc() { W.acc = null; draw(); who() }, mail(b) { W.mail = b.dataset.v; draw() },
   async gh(b) { clearTimeout(ask); W.err = W.code = ''; W.sent = false; W.busy = 'gh'; draw(); try { const r = await post('ghlogin', { fresh: !!b }); if (!W.on || W.at !== 'account') return; W.code = r.code; W.url = r.url; draw(); wait() } catch (e) { W.busy = ''; W.err = e.message; draw() } },
   open() { if (W.code) { copyCode(W.code); W.sent = true; setTimeout(draw, 50) } },
   async keep() { W.busy = 'keep'; draw(); try { await post('account', { email: W.mail }); W.busy = ''; W.link && S.settings.met ? W.done?.() : to('allow') } catch (e) { W.busy = ''; W.err = e.message; draw() } }, back() { to(order()[place() - 1]) }, next() { to(order()[place() + 1]) },
@@ -224,7 +242,7 @@ const DO = {
   shut: () => close(),
   repo(b) { W.repo = b.dataset.v; W.err = ''; draw() }, how(b) { W.can = { ...HOW.find(x => x[0] === b.dataset.v)[2] }; draw() }, from(b) { W.from = b.dataset.v; W.err = ''; draw(); if (W.from === 'new') root.querySelector('#wmk')?.focus() },
   async pick() {
-    const i = await post('pick').catch(e => ({ why: 'x', text: e.message }))
+    const i = await linuxFolder('pick')?.catch(e => ({ why: 'x', text: e.message })) || { why: 'cancelled' }
     if (i.why === 'cancelled') return
     if (i.path && !i.ok && i.why !== 'missing') await post('begin', { path: i.path }).catch(e => { W.err = e.message })
     if (i.path && !W.err) { W.repo = i.path; W.found = [i.path, ...W.found] } else W.err ||= i.text || 'That folder can’t be used'
@@ -238,23 +256,25 @@ const DO = {
 root.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b || b.disabled || b.matches('input')) return; e.stopPropagation(); if (b.getAttribute('aria-disabled') === 'true') return e.preventDefault(); const q = b.getBoundingClientRect(); W.from1 = { x: q.left + q.width / 2, y: q.top + q.height / 2 }; F?.wave(W.from1.x, W.from1.y); if (b.dataset.w === 'repo' && F) { F.now.grow = .42; F.K.grow = 1 } DO[b.dataset.w]?.(b) })
 root.addEventListener('input', e => { if (e.target.id === 'wmk') { W.mk = e.target.value; draw() } })
 root.addEventListener('change', async e => {
+  if ('gg' in e.target.dataset) return gfile(e.target.files[0], () => { if (GG.known && !GG.err) { W.setup = false; begin(draw) } draw() })
   const { w, v } = e.target.dataset, q = e.target.getBoundingClientRect(); F?.wave(q.left + q.width / 2, q.top + q.height / 2, .5)
   if (w === 'can') { W.can = { ...W.can, [v]: e.target.checked }; draw() }
   if (w === 'tog') { W[v] = e.target.checked; draw() }
   if (w === 'agent') { const a = await post('useagent', { engine: v, on: e.target.checked }).catch(() => null); if (a) S.agents = a; draw() }
 })
-root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' && W.again) return close(); if (e.key === 'Enter' && e.target.matches('input[type=text]')) root.querySelector('.wlgo:not(:disabled)')?.click() })
+root.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' && W.again && !W.must) return close(); if (e.key === 'Enter' && e.target.matches('input[type=text]')) root.querySelector('.wlgo:not(:disabled)')?.click() })
 document.addEventListener('keydown', e => { if (W.on && !root.contains(e.target)) e.stopImmediatePropagation() }, true)
 
 /** link: how the public page reaches the program; without it this is the program's own page. */
 export function welcome(o = {}) {
-  Object.assign(W, { on: true, at: o.link ? 'connect' : 'signin', began: false, late: false, link: o.link || null, done: o.done, again: !!S.settings?.met, err: o.err || '', state: '', busy: '', past: S.settings?.past !== false })
+  endGoogle(); W.setup = false
+  Object.assign(W, { on: true, at: o.link ? 'connect' : 'signin', began: false, late: false, link: o.link || null, done: o.done, must: !!o.must, again: !!S.settings?.met, err: o.err || '', state: '', busy: '', past: S.settings?.past !== false })
   root.append(art, left, skip); document.body.append(root); document.body.classList.add('wl')
-  const first = !localStorage.filmed && !W.err; localStorage.filmed = '1'
+  const first = !localStorage.filmed && !W.err && !W.must; localStorage.filmed = '1'
   if (first) root.classList.add('film')
   draw()
   if (W.err === 'off') again()
-  if (!W.link) { fetchKit(MUST).then(() => setTimeout(follow, 300)); }
+  if (!W.link) { glook().then(draw); fetchKit(MUST).then(() => setTimeout(follow, 300)); }
   let go2; const hurry = new Promise(r => { go2 = r }); skip.onclick = () => go2()
   start(art).then(async f => {
     if (!W.on) return f?.stop()
@@ -262,4 +282,10 @@ export function welcome(o = {}) {
     if (F && first && !F.calm) await film(F, false, hurry)
     crewed(); figure(); setTimeout(() => root.classList.remove('film'), first ? 850 : 0)      // the questions come when the points have left their place
   })
+}
+
+/** Nobody works here without a Google account, once Google knows the app. Whoever came before that is asked now; their tasks go on meanwhile. */
+export function googled() {
+  if (W.on || !S.settings || S.settings.met !== true || !S.acct?.known || S.settings.account?.via === 'google' || GG.at === 'wait') return
+  welcome({ must: true })
 }

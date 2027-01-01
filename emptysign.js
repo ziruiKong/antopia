@@ -52,12 +52,36 @@ function sea(c, t) {
   }
   for (const k in sets) { const l = sets[k]; g.globalAlpha = k === 'h' ? .7 : k / 9; g.fillStyle = k === 'h' ? '#f0641e' : ink; g.beginPath(); for (let i = 0; i < l.length; i += 3) { g.moveTo(l[i] + l[i + 2], l[i + 1]); g.arc(l[i], l[i + 1], l[i + 2], 0, 6.3) } g.fill() }
 }
+// The web: a globe of points that turns, with what is on its way from place to place.
+let ball1
+const ball = () => ball1 ||= (() => { const l = []; for (let i = 0; i <= 12; i++) { const a = (i / 12 - .5) * Math.PI, n = Math.round(150 * Math.cos(a)) || 1; for (let j = 0; j < n; j++) l.push([Math.cos(a) * Math.cos(j / n * 6.2832), Math.sin(a), Math.cos(a) * Math.sin(j / n * 6.2832)]) } for (let j = 0; j < 12; j++) for (let i = 1; i < 74; i++) { const a = (i / 74 - .5) * Math.PI, b = j / 12 * 6.2832; l.push([Math.cos(a) * Math.cos(b), Math.sin(a), Math.cos(a) * Math.sin(b)]) } return l })()
+const WAYS = [[.3, .5, 2.1, -.3], [1.6, -.5, 3.4, .35], [3.0, .25, 4.6, .6], [4.4, -.2, 5.9, .4], [5.4, .7, 7.0, -.1]].map(([a, b, c, d]) => [[Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a)], [Math.cos(d) * Math.cos(c), Math.sin(d), Math.cos(d) * Math.sin(c)]])
+function globe3(g, t, ink) {
+  const a = t * .22, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(.38), sb = Math.sin(.38), R = 100, sets = {}
+  const at = ([x, y, z], up = 1) => { const X = x * ca + z * sa, Z = z * ca - x * sa; return [W3 / 2 + X * R * up, H3 / 2 + (y * cb - Z * sb) * R * up, y * sb + Z * cb] }
+  for (const p of ball()) { const [x, y, z] = at(p), k = z < 0 ? 1 : 2 + Math.min(3, Math.floor(z * 4)); (sets[k] ||= []).push(x, y) }
+  const put = (l, r) => { g.beginPath(); for (let i = 0; i < l.length; i += 2) { g.moveTo(l[i] + r, l[i + 1]); g.arc(l[i], l[i + 1], r, 0, 6.3) } g.fill() }
+  g.fillStyle = ink
+  for (const k in sets) { g.globalAlpha = [0, .1, .4, .58, .76, .92][k]; put(sets[k], k < 2 ? .7 : .75 + k * .09) }
+  g.fillStyle = '#f0641e'
+  WAYS.forEach(([p, q], i) => {
+    const w = Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2]))), head = (t * .28 + i * .37) % 1.5
+    for (let j = 0; j <= 46; j++) {
+      const s = j / 46, back = head - s
+      if (back < 0 || back > .5) continue
+      const m = Math.sin((1 - s) * w) / Math.sin(w), n = Math.sin(s * w) / Math.sin(w), [x, y, z] = at([0, 1, 2].map(e => p[e] * m + q[e] * n), 1 + Math.sin(s * Math.PI) * .22)
+      if (z < -.1) continue
+      g.globalAlpha = 1 - back / .5; put([x, y], back < .025 ? 2.4 : 1.3)
+    }
+  })
+}
 const jobs = new Map()
 let run = 0
 function draw(c, kind, t) {
   if (kind === 'sea') return sea(c, t)
-  const g = c.getContext('2d'), git = kind === 'git', w = git ? W3 : COLS * GAP, ht = git ? H3 : ROWS * GAP, k = c.width / w, ink = getComputedStyle(c).color
+  const g = c.getContext('2d'), git = kind === 'git' || kind === 'web', w = git ? W3 : COLS * GAP, ht = git ? H3 : ROWS * GAP, k = c.width / w, ink = getComputedStyle(c).color
   g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, ht)
+  if (kind === 'web') return globe3(g, t, ink)
   if (git) return mark3(g, t, ink)
   for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) { const v = DRAW.wave.f(x, y, t); if (v) { g.globalAlpha = v; g.fillStyle = ink; g.beginPath(); g.arc((x + .5) * GAP, (y + .5) * GAP, v > .5 ? 2.2 : 1.3, 0, 7); g.fill() } }
 }
@@ -67,7 +91,7 @@ function step(now) {
   if (jobs.size && localStorage.calm !== '1' && !matchMedia('(prefers-reduced-motion:reduce)').matches) run = requestAnimationFrame(step)
 }
 export function emptySigns() {
-  for (const c of document.querySelectorAll('canvas.vo7')) if (!jobs.has(c)) { const s = Math.max(1.5, Math.min(2, devicePixelRatio || 1)), git = c.dataset.kind === 'git'; c.width = (git ? W3 : COLS * GAP) * s; c.height = (git ? H3 : ROWS * GAP) * s; jobs.set(c, { kind: c.dataset.kind, last: 0 }); draw(c, c.dataset.kind, 1.4) }
+  for (const c of document.querySelectorAll('canvas.vo7')) if (!jobs.has(c)) { const s = Math.max(1.5, Math.min(2, devicePixelRatio || 1)), git = c.dataset.kind === 'git' || c.dataset.kind === 'web'; c.width = (git ? W3 : COLS * GAP) * s; c.height = (git ? H3 : ROWS * GAP) * s; jobs.set(c, { kind: c.dataset.kind, last: 0 }); draw(c, c.dataset.kind, 1.4) }
   for (const c of document.querySelectorAll('canvas.vo8')) if (!jobs.has(c)) { jobs.set(c, { kind: 'sea', last: 0 }); draw(c, 'sea', 1.4) }
   if (jobs.size && !run) run = requestAnimationFrame(step)
 }

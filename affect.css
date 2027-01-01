@@ -246,6 +246,8 @@ h1{font:650 26px/28px var(--head);letter-spacing:-.014em}.top p{margin-top:3px}
 .ant.running .antsvg g{animation:band 1.9s linear infinite;animation-delay:calc(var(--r)*46ms - 1.9s)}@keyframes band{0%,34%,100%{opacity:1}8%{opacity:.28}18%{opacity:.62}}
 .ant.waiting{box-shadow:0 0 0 1.5px var(--need)}.ant.waiting .antsvg g{animation:breath 1.8s ease-in-out infinite;animation-delay:calc(var(--r)*22ms)}@keyframes breath{50%{opacity:.62}}.ant.failed{box-shadow:0 0 0 1.5px var(--no)}
 .ant.merged,.ant.discarded,.ant.stopped{filter:saturate(.35)}.ant.discarded{opacity:.55}
+/* a bot at work, or under the pointer, blinks now and then */
+@media(prefers-reduced-motion:no-preference){.ant.running .antsvg .e,.cw2:hover .antsvg .e{animation:antblink 4.6s step-end infinite}@keyframes antblink{0%,94.9%,98.1%,100%{}95%,98%{stroke:#ffe2bd}}}
 @media(prefers-reduced-motion:reduce){.antsvg *{animation:none!important}}
 /* trace rows stay inside the page */
 .wf{margin-left:0;padding:0 8px;min-width:0}.wf .lb{min-width:0;overflow:hidden}.under>*{flex:none}.under{overflow-x:auto}

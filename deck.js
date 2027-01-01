@@ -1,9 +1,9 @@
 // Slides, documents, PDFs and pages, drawn here from what the file says. Sizes are shares of the slide's
 // width, so a thumbnail and a full screen are the same drawing. Close to the original, not the same.
-import { h, icon, loader, many } from './core.js?v=1fc1f17d13'
-import { md } from './mdown.js?v=1fc1f17d13'
-import { page2 } from './preview.js?v=1fc1f17d13'
-import { changed } from './store.js?v=1fc1f17d13'
+import { h, icon, loader, many } from './core.js?v=d3e30099f3'
+import { md } from './mdown.js?v=a1740e11dd'
+import { page2 } from './preview.js?v=c99ef634e9'
+import { changed } from './store.js?v=62200dc351'
 
 export const K1 = { at: {}, src: {}, size: {}, full: {} }
 const u = n => (+n || 0) + 'cqw'
@@ -52,10 +52,9 @@ export const reads = c => c?.made === 'slides' || c?.made === 'paper' || c?.made
 function deck(c, key) {
   const n = c.slides.length, i = Math.min(K1.at[key] ?? 0, n - 1)
   if (!n) return h`<p class="mute none1">This file has no slides.</p>`
-  return h`<div class="dk1" data-k="dk${key}" tabindex="0" data-deck="${key}" data-n="${n}"><div class="dks">${slide(c.slides[i], c.ratio)}</div>
-    <div class="dkb"><button class="tool" data-act="slideto" data-id="${key}" data-i="${i - 1}" ${i ? '' : 'disabled'} aria-label="Slide before" title="Slide before">${icon('back')}</button><span class="num">${i + 1} / ${n}</span><button class="tool" data-act="slideto" data-id="${key}" data-i="${i + 1}" ${i < n - 1 ? '' : 'disabled'} aria-label="Next slide" title="Next slide">${icon('right')}</button>
-      <span class="push mute" title="Drawn here from the file. Fonts, charts and effects can differ from PowerPoint">Simplified preview</span><button class="tool" data-act="slidefull" aria-label="Full screen" title="Full screen">${icon('full')}</button></div>
-    ${n > 1 ? h`<div class="dkt">${c.slides.map((s, k) => h`<button data-k="${k}" data-act="slideto" data-id="${key}" data-i="${k}" ${k === i ? h`aria-current="true"` : ''} aria-label="Slide ${k + 1}">${slide(s, c.ratio)}<span class="num">${k + 1}</span></button>`)}</div>` : ''}${c.more ? h`<p class="mute small">${many(c.more, 'more slide')} not shown.</p>` : ''}</div>`
+  return h`<div class="dk1" data-k="dk${key}" tabindex="0" data-deck="${key}" data-n="${n}" style="--ar:${c.ratio}"><div class="dks" title="Drawn here from the file. Fonts, charts and effects can differ from PowerPoint">${slide(c.slides[i], c.ratio)}</div>
+    <div class="dkb"><span><button class="tool" data-act="slideto" data-id="${key}" data-i="${i - 1}" ${i ? '' : 'disabled'} aria-label="Slide before" title="Slide before">${icon('back')}</button><span class="num">${i + 1} / ${n}</span><button class="tool" data-act="slideto" data-id="${key}" data-i="${i + 1}" ${i < n - 1 ? '' : 'disabled'} aria-label="Next slide" title="Next slide">${icon('right')}</button></span><button class="tool" data-act="slidefull" aria-label="Full screen" title="Full screen">${icon('full')}</button></div>
+    ${n > 1 ? h`<div class="dkt">${c.slides.map((s, k) => h`<button data-k="${k}" data-act="slideto" data-id="${key}" data-i="${k}" ${k === i ? h`aria-current="true"` : ''} aria-label="Slide ${k + 1}">${slide(s, c.ratio)}${k + 1}</button>`)}</div>` : ''}${c.more ? h`<p class="mute small">${many(c.more, 'more slide')} not shown.</p>` : ''}</div>`
 }
 const runs1 = l => l.map(r => r.b || r.i || r.u ? h`<span style="${r.b ? 'font-weight:650;' : ''}${r.i ? 'font-style:italic;' : ''}${r.u ? 'text-decoration:underline' : ''}">${r.t}</span>` : h`${r.t}`)
 const paper = c => h`<div class="pap1">${c.blocks.map(b => b.k === 'table' ? h`<div class="mdt"><table><tbody>${b.rows.map((r, i) => h`<tr>${r.map(x => i ? h`<td>${x.join('\n')}</td>` : h`<th>${x.join('\n')}</th>`)}</tr>`)}</tbody></table></div>` : b.k === 'pic' ? h`<img src="${b.src}" alt="">` : h`<p class="${b.k === 'h' ? `mdh h${Math.min(4, b.n)}` : b.k}" ${b.al ? h`style="text-align:${b.al}"` : ''}>${runs1(b.runs)}</p>`)}</div>`
