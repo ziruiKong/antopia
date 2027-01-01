@@ -1,7 +1,7 @@
 // The windows on the front page are the real interface, main.js and everything it needs, unchanged. What stands in for
 // the server is this file: it plays a recorded practice run (record.py), and wherever that run needed a person, it waits
 // for the visitor. Nothing is stored and nothing is sent.
-const R = globalThis.TOUR || await (await fetch('tour.json?v=455afc7dba')).json()
+const R = globalThis.TOUR || await (await fetch('tour.json?v=3d1aaec741')).json()
 const Q = Object.fromEntries(new URLSearchParams(globalThis.TOURQ ?? location.search))
 const sec = () => Date.now() / 1000
 import { NOTE, benchSample, browserSample, sample, vaultSample } from './sample.js?v=575db59b3e'
