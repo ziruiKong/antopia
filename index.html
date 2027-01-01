@@ -6,8 +6,20 @@
 <meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="portal.css?v=3549ee8733">
+<link rel="stylesheet" href="portal.css?v=a544d40376">
 <script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
+<script>
+// The page always opens at its top. An address that still names a place further down counts only for a link from one of our own pages.
+(() => {
+  const l = location, r = document.documentElement, how = performance.getEntriesByType('navigation')[0]?.type, ours = how === 'navigate' && document.referrer.startsWith(l.origin), at = l.hash
+  if (how === 'back_forward') { history.scrollRestoration = 'auto'; return }
+  history.scrollRestoration = 'manual'
+  if (at) history.replaceState(null, '', l.pathname + l.search)
+  if (at && at !== '#top' && ours) { globalThis.GOTO = at.slice(1); return }
+  if (ours || l.search.includes('view=') || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+  r.classList.add('opening'); setTimeout(() => r.classList.remove('opening'), 7000)
+})()
+</script>
 </head>
 <body>
 <canvas id="glass" aria-hidden="true"></canvas>
@@ -35,7 +47,7 @@
     <button role="tab" data-go="at=3&go=task/{add coupons}/talk" data-title="A finished task and its conversation">Check the work</button>
     <button role="tab" data-go="at=9&go=in&see=replay" data-title="The replay of a finished run">Replay it all</button>
   </div></div>
-  <div class="laptop"><div class="lid" data-perch><i class="cam" aria-hidden="true"></i><div class="win" id="window" role="tabpanel"></div></div><div class="base" aria-hidden="true"><i></i></div></div>
+  <div class="laptop"><div class="lid" data-perch><div class="win" id="window" role="tabpanel"></div><i class="cam" aria-hidden="true"></i></div><div class="base" aria-hidden="true"><i></i></div></div>
   <div class="land" data-land="0" aria-hidden="true"></div>
 </section>
 
@@ -99,6 +111,6 @@
 </section>
 </main>
 <footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="portal.js?v=07916615d4"></script>
+<script type="module" src="portal.js?v=53bc4d771d"></script>
 </body>
 </html>

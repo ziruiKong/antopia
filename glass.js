@@ -113,7 +113,7 @@ export function glass(canvas, amount) {
   }
   function draw(now) {
     requestAnimationFrame(draw)
-    if (document.hidden) return
+    if (document.hidden || document.documentElement.matches('.opening:not(.opened)')) return
     // It lies in the page and goes along by itself, so it is drawn anew only every other time, or when the page has run far ahead of it.
     if (now - drawn < 30 && Math.abs(scrollY - low) < 70) return
     drawn = now; low = scrollY
