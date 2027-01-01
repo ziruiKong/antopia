@@ -147,23 +147,23 @@ const FILM = {
   } },
 }
 
+const LV = 24
 function print(cv, { long, draw: film }) {
-  const c = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d', { willReadFrequently: true }), o = kit(g); let w = 0, h = 0, n = 0, m = 0, ox = 0, oy = 0, on = false, raf = 0, from = 0
+  const c = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d', { willReadFrequently: true }), o = kit(g); let w = 0, h = 0, n = 0, m = 0, ox = 0, oy = 0, on = false, raf = 0, from = 0, dots, D = 1, last = 0
   const still = long * .62; let P = 3, U = 4
   const size = () => {
     const d = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; if (!w) return; const s = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100; U = 4 * s; P = 3 * s; if ('big' in cv.dataset) { U = Math.max(U, h / 46); P = (U / s > 7 ? 5 : U / s > 5 ? 4 : 3) * s } cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0)
+    // Every point is a copy of one of these. Thousands of circles drawn anew in each frame made the page hesitate while it scrolled.
+    D = d; dots = document.createElement('canvas'); dots.width = LV * 8 * d; dots.height = 16 * d; const q = dots.getContext('2d'); q.scale(d, d)
+    for (const [j, colour] of [INK, '#e0142d'].entries()) for (let i = 0; i < LV; i++) { q.fillStyle = colour; q.beginPath(); q.arc(i * 8 + 4, j * 8 + 4, (.42 + (i + .5) / LV * .98) * P / 3, 0, TAU); q.fill() }
     n = low.width = Math.floor(w / P); m = low.height = Math.floor(h / P); ox = (w - (n - 1) * P) / 2; oy = (h - (m - 1) * P) / 2; cv.style.backgroundImage = 'radial-gradient(circle,#e9e4dd .4px,transparent .8px)'; cv.style.backgroundSize = `${P}px ${P}px`; cv.style.backgroundPosition = `${ox - P / 2}px ${oy - P / 2}px`; show(calm || !from ? still : (performance.now() - from) / 1000 % long)
   }
   function show(t) {
     if (!n) return; g.clearRect(0, 0, n, m); g.lineWidth = 1; g.lineCap = g.lineJoin = 'round'; g.imageSmoothingQuality = 'high'; g.save(); g.scale(U / P, U / P); film(g, t, w / U, h / U, o); g.restore(); g.globalAlpha = 1
     const p = g.getImageData(0, 0, n, m).data; c.clearRect(0, 0, w, h)
-    for (const [colour, red] of [[INK, false], ['#e0142d', true]]) {
-      c.fillStyle = colour; c.beginPath()
-      for (let i = 0, k = 0; i < p.length; i += 4, k++) { const a = p[i + 3]; if (a < 16 || (p[i] > 110) !== red) continue; const x = ox + (k % n) * P, y = oy + Math.floor(k / n) * P, r = (.42 + a / 255 * .98) * P / 3; c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU) }
-      c.fill()
-    }
+    for (let i = 0, k = 0; i < p.length; i += 4, k++) { const a = p[i + 3]; if (a < 16) continue; c.drawImage(dots, (a * LV >> 8) * 8 * D, p[i] > 110 ? 8 * D : 0, 8 * D, 8 * D, ox + (k % n) * P - 4, oy + Math.floor(k / n) * P - 4, 8, 8) }
   }
-  const tick = now => { raf = 0; if (!on) return; from ||= now; show((now - from) / 1000 % long); raf = requestAnimationFrame(tick) }
+  const tick = now => { raf = 0; if (!on) return; from ||= now; if (now - last > 30) { last = now; show((now - from) / 1000 % long) } raf = requestAnimationFrame(tick) }
   new ResizeObserver(size).observe(cv); if (calm) return
   new IntersectionObserver(([e]) => { if (on === e.isIntersecting) return; on = e.isIntersecting; if (on) from = 0; if (on && !raf) raf = requestAnimationFrame(tick) }, { threshold: .3 }).observe(cv)
   cv.show = t => { on = false; show(t) }

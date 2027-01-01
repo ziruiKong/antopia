@@ -5,7 +5,7 @@ import { bar as head } from './bar.js?v=b456610d2f'
 import { list, tile } from './news.js?v=55804f151c'
 import { off } from './noants.js?v=4e0e736f74'
 import { opening, dotted } from './open.js?v=16a19d26bc'
-import { cards } from './portal-film.js?v=58afd5c18e'
+import { cards } from './portal-film.js?v=48a4430826'
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 $('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('')
 

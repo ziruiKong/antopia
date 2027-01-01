@@ -16,7 +16,7 @@ h1,h2,h3{font-family:var(--head);text-wrap:balance}h1{font-size:clamp(.33rem,4.0
 .word1{display:block;height:.19rem;width:auto;fill:currentColor}
 
 /* Two groups of chips with the name in the middle; the bar and the name get a little smaller once the page moves. */
-.nav{position:fixed;z-index:9;inset:0 0 auto;transition:background-color .3s,box-shadow .3s}.nav.stuck{background:rgb(252 250 247/.86);-webkit-backdrop-filter:blur(.2rem) saturate(1.4);backdrop-filter:blur(.2rem) saturate(1.4);box-shadow:0 1px 0 rgb(72 58 34/.1)}
+.nav{position:fixed;z-index:9;inset:0 0 auto;transition:background-color .3s,box-shadow .3s}.nav.stuck{background:rgb(252 250 247/.96);box-shadow:0 1px 0 rgb(72 58 34/.1)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(12rem,100% - .64rem);height:.84rem;margin:auto;transition:height .45s var(--ease)}.stuck .bar{height:.62rem}.bar nav,.end{display:flex;gap:.08rem}.end{justify-content:flex-end}
 .chip{display:inline-flex;align-items:center;gap:.08rem;height:.34rem;padding:0 .16rem;border-radius:.17rem;font-size:.14rem;font-weight:520;white-space:nowrap;background:rgb(255 253 248/.82);box-shadow:0 0 0 1px rgb(72 58 34/.13);transition:background-color .15s,color .15s}.chip:hover{background:#fffdf9;box-shadow:0 0 0 1px rgb(72 58 34/.3)}.chip.dark,.chip[aria-expanded=true]{color:#fff;background:var(--ink);box-shadow:none}.chip.dark:hover{background:#3d3831}.chip.square{width:.34rem;padding:0;justify-content:center;border-radius:.1rem}
 .has{position:relative}.more{display:none}
