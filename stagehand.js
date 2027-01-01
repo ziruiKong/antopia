@@ -11,7 +11,6 @@ const B = document.body, view = () => new DOMMatrix(getComputedStyle(B).transfor
 const mid = (e, x = .5, y = .5) => { const r = e.getBoundingClientRect(), m = view(); return [(r.left + r.width * x - m.e) / m.a, (r.top + r.height * y - m.f) / m.a] }
 /** The picture goes near: to a part of the page, `k` times as large. Without a part it goes back to the whole. */
 function near(e, k = 1.6, ms = 1100, x = .5, y = .5) {
-  parent.postMessage({ near: !!e }, '*')
   const W = innerWidth, H = innerHeight, [a, b] = e ? mid(e, x, y) : [0, 0], z = e ? k : 1, was = view().toString()
   const to = `matrix(${z}, 0, 0, ${z}, ${held(W / 2 - a * z, W - W * z)}, ${held(H / 2 - b * z, H - H * z)})`
   B.style.transformOrigin = '0 0'; B.style.transform = to; const t = B.animate([{ transform: was }, { transform: to }], { duration: ms, easing: 'cubic-bezier(.6,0,.2,1)' })

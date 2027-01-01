@@ -290,17 +290,4 @@ const sign = d => `<button type="button" tabindex="-1"><svg viewBox="0 0 16 16">
 own.id = 'own'; own.setAttribute('aria-hidden', 'true'); document.documentElement.classList.add('ownwin')
 own.innerHTML = '<i></i>' + sign('M3.5 8h9') + sign('M4.6 3.5h6.8a1.1 1.1 0 0 1 1.1 1.1v6.8a1.1 1.1 0 0 1-1.1 1.1H4.6a1.1 1.1 0 0 1-1.1-1.1V4.6a1.1 1.1 0 0 1 1.1-1.1z') + sign('M4 4l8 8M12 4l-8 8').replace('type=', 'data-own="close" type=')
 document.body.append(own)
-// The laptop's camera sits in the middle of the top bar (portal.css, .cam). Tabs keep clear of it, as menus do on the real one: what would lie under it goes on to its right.
-if (inside) {
-  const rule = document.head.appendChild(document.createElement('style')), L = 606, END = 674; let due = 0
-  const clear = () => {
-    due = 0; rule.textContent = ''
-    const m = new DOMMatrix(getComputedStyle(document.body).transform), x = v => (v - m.e) / m.a, k = [...document.querySelectorAll('.strip .tabs>*')], i = k.findIndex(e => { const r = e.getBoundingClientRect(); return r.width && x(r.right) > L && x(r.left) < END })
-    if (i < 0) return
-    const tab = k[i], r = tab.getBoundingClientRect()
-    rule.textContent = `.strip .tabs>:nth-child(${i + 1}){margin-left:${Math.round(END - x(r.left) + (parseFloat(getComputedStyle(tab).marginLeft) || 0))}px!important}`
-  }
-  const soon = () => { due ||= requestAnimationFrame(clear) }
-  new MutationObserver(soon).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); addEventListener('resize', soon); document.addEventListener('transitionend', e => e.target.closest?.('.pane,.strip') && soon()); soon()
-}
-if (inside && Q.act) { const hand = await import('./stagehand.js?v=a60a2ef5db'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }
+if (inside && Q.act) { const hand = await import('./stagehand.js?v=d92852a0da'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }
