@@ -1,18 +1,18 @@
 // The top bar: what you have open, as tabs. A task or a past session opens one; it stays until you close it.
-import { talk } from './sayit.js?v=c612ddfb7f'
+import { talk } from './sayit.js?v=3327565e68'
 import { newer } from './update.js?v=8d66fc7580'
-import { speaking } from './voice.js?v=60a706709e'
+import { speaking } from './voice.js?v=47fd149d90'
 import { h, icon, roll } from './core.js?v=d3e30099f3'
-import { E } from './around.js?v=07387cf5a8'
+import { E } from './around.js?v=12a49260c9'
 import { S, face, mark, plat, queue } from './store.js?v=7a4e8536ff'
 import { called, seek } from './trace.js?v=c062c1382b'
-import { F } from './files.js?v=4f69d4cc13'
+import { F } from './files.js?v=d48bc40cea'
 import { missing } from './connect.js?v=0fc7b558f5'
 import { termGone, termName, termSign, shutTerm } from './term.js?v=f4e0ef108a'
-import { noteGone, noteName } from './vault.js?v=2c3789a0a2'
-import { texGone, texName } from './tex.js?v=353a81c71d'
+import { noteGone, noteName } from './vault.js?v=a7da295bd3'
+import { texGone, texName } from './tex.js?v=e41cc1a08b'
 import { PANE } from './split.js?v=63e6fe13f0'
-import { seeName, seeOwner, seeSign, shutWeb, webGone, webName, webSign } from './surf.js?v=1270a5b4d8'
+import { seeName, seeOwner, seeSign, shutWeb, webGone, webName, webSign } from './surf.js?v=cafe608f59'
 
 let open = []
 try { open = JSON.parse(localStorage.tabs || '[]') } catch { }

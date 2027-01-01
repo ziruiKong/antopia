@@ -1,7 +1,7 @@
 // Memory: everything the agents are told before they start, where each of it came from, and who has read it.
 import { ago, h, icon, many, post, ticks, toast } from './core.js?v=d3e30099f3'
 import { S, agent, changed, mark } from './store.js?v=7a4e8536ff'
-import { projects } from './start.js?v=16f55e1c10'
+import { projects } from './start.js?v=31237e95e1'
 import { sigil } from './sigil.js?v=9e8d544068'
 
 export const MM = { only: 'all', q: '', at: '', add: false, text: '', to: '', shut: new Set(), sure: '' }

@@ -1,8 +1,8 @@
 // What an agent made that is not code: pictures, tables, notebooks and documents, shown where you read its answer.
 import { h, icon, many, md } from './core.js?v=d3e30099f3'
 import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=67acdb2d9f'
-import { code } from './floor.js?v=9492186bd1'
-import { sort, text, tree } from './files.js?v=4f69d4cc13'
+import { code } from './floor.js?v=36204d1812'
+import { sort, text, tree } from './files.js?v=d48bc40cea'
 import { S, changed } from './store.js?v=7a4e8536ff'
 import { figure } from './marks.js?v=57d5e2996d'
 

@@ -1,11 +1,11 @@
 // Skills: ways of doing a job, written once and offered to every agent. New ones come from GitHub; you read one before you add it.
 import { apps } from './apps.js?v=d61e9c5720'
-import { CLIPACT, cliPrograms } from './cliprogs.js?v=a19616304c'
+import { CLIPACT, cliPrograms } from './cliprogs.js?v=4ec37f1c0a'
 import { ago, get, h, icon, many, md, post, raw, toast } from './core.js?v=d3e30099f3'
 import { S, agent, changed, mark } from './store.js?v=7a4e8536ff'
-import { isMade, shelf } from './made.js?v=8b7a0d4541'
+import { isMade, shelf } from './made.js?v=95cfc16605'
 import { KIND, emblem, emblems, kindOf } from './emblem.js?v=b40d919412'
-import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=4c625620fa'
+import { SHOP, SHOPACT, from, maybe, pretty, row, shop, some, stock } from './shop.js?v=effeb08e3c'
 
 export const SK = { tab: '', q: '', kind: '', at: null, list: null, found: {}, repos: {}, open: new Set(), shut: new Set(), full: {}, busy: '', sure: '', why: '', news: null }
 const key = x => x.repo + '|' + x.path

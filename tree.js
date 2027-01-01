@@ -60,9 +60,9 @@ let was = ''
 export function paintTree() {
   const st = document.getElementById('tree'), svg = document.getElementById('trsvg')
   if (!st) { was = ''; return }
-  const o = st.getBoundingClientRect(), box = e => { const r = e.getBoundingClientRect(); return { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height, on: e.classList.contains('running'), hue: getComputedStyle(e).getPropertyValue('--h') || '#5b8def' } }
+  const o = st.getBoundingClientRect(), z = o.width / st.offsetWidth || 1, box = e => { const r = e.getBoundingClientRect(); return { x: (r.x - o.x) / z, y: (r.y - o.y) / z, w: r.width / z, h: r.height / z, on: e.classList.contains('running'), hue: getComputedStyle(e).getPropertyValue('--h') || '#5b8def' } }
   const top = st.querySelector('.trl>.tr3'), A = box(top), cx = A.x + A.w / 2, foot = A.y + A.h, cols = [...st.querySelectorAll('.trq')], out = [], ends = [[cx, foot, '']]
-  const y0 = cols.length ? cols[0].getBoundingClientRect().y - o.y : foot, mid = y0 - 24
+  const y0 = cols.length ? (cols[0].getBoundingClientRect().y - o.y) / z : foot, mid = y0 - 24
   for (const q of cols) [...q.children].forEach((b, i) => {
     const c = box(b.firstElementChild), x = c.x + c.w / 2, g = c.x - 13
     if (!i) out.push([Math.abs(x - cx) < 2 ? [[cx, foot], [x, c.y]] : [[cx, foot], [cx, mid], [x, mid], [x, c.y]], c.on, ''])

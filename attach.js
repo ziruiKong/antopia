@@ -1,6 +1,6 @@
 // Files for an agent: pick them, drop them on the box or paste them. They go up at once and leave with your message.
 import { TOKEN, h, icon, toast } from './core.js?v=d3e30099f3'
-import { sort } from './files.js?v=4f69d4cc13'
+import { sort } from './files.js?v=d48bc40cea'
 import { changed } from './store.js?v=7a4e8536ff'
 
 export const U1 = {}

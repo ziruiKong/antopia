@@ -4,8 +4,8 @@ import { S, agent, changed, taps } from './store.js?v=7a4e8536ff'
 import { cover } from './cover.js?v=02262e3ccc'
 import { KIND, emblem, emblems } from './emblem.js?v=b40d919412'
 import { SIGN, SIGNOF } from './progsigns.js?v=44ed1f4507'
-import { line } from './shop.js?v=4c625620fa'
-import { SHORT, TICK } from './skills.js?v=038917a5f6'
+import { line } from './shop.js?v=effeb08e3c'
+import { SHORT, TICK } from './skills.js?v=3d9d77b142'
 
 const CP = { rows: null, kind: '', ask: '', copy: '', error: '', loading: false, again: false, stale: true, at: 0, pending: new Set() }
 const cliViewOpen = () => location.hash === '#/skills/programs'

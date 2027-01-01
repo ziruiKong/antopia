@@ -1,16 +1,16 @@
 // One past session. Above: what it used, and every turn as a bar in the order it happened.
 // Below: the turns on the left, and on the right the one you picked, so nothing sends you back and forth.
 import { empty } from './void.js?v=cf16714831'
-import { fileList, filesPage } from './shown.js?v=fa8d8a56ca'
-import { oldOne } from './files.js?v=4f69d4cc13'
+import { fileList, filesPage } from './shown.js?v=91384bca8c'
+import { oldOne } from './files.js?v=d48bc40cea'
 import { ago, count, day, dur, h, icon, many, md, money, now, unfold, waits } from './core.js?v=d3e30099f3'
 import { S, changed, mark, usable } from './store.js?v=7a4e8536ff'
 import { called, seek, waterfall } from './trace.js?v=c062c1382b'
 import { head } from './head.js?v=7a5ddefaca'
-import { earlier } from './before.js?v=b4b475742c'
-import { handTo } from './floor.js?v=9492186bd1'
-import { N, aim1, goBox, unaim } from './start.js?v=16f55e1c10'
-import { OLDV, scene1 } from './scene.js?v=00574e97cf'
+import { earlier } from './before.js?v=8412a1495c'
+import { handTo } from './floor.js?v=36204d1812'
+import { N, aim1, goBox, unaim } from './start.js?v=31237e95e1'
+import { OLDV, scene1 } from './scene.js?v=92fdbace8c'
 
 const homeOf = id => (S.sessions || []).find(f => f.chats.some(c => c.id === id) || [...f.jobs, ...f.chats.flatMap(c => c.jobs)].some(j => j.people.some(p => p.runs.some(r => r.id === id))))
 /** The same views as a project has, one row of them under the name. */

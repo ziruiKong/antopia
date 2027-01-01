@@ -2,7 +2,7 @@
 // and your own notes know of it (wiki.py). Only the word is looked up; the sentence stays here until you ask an agent.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
 import { S, changed } from './store.js?v=7a4e8536ff'
-import { noteAt } from './vault.js?v=2c3789a0a2'
+import { noteAt } from './vault.js?v=a7da295bd3'
 
 const C = { d: null, i: 0, mean: '', busy: '', kept: '' }
 let asked = 0, wait = 0, off = 0, ask = null

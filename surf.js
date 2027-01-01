@@ -3,15 +3,15 @@
 import { D2, DOWNS, list, round } from './downs.js?v=1e244e1afa'
 import { collect } from './gather.js?v=3053fe4b52'
 import { h, icon, many, post, toast } from './core.js?v=d3e30099f3'
-import { noteAt } from './vault.js?v=2c3789a0a2'
-import { APART, apart } from './apart.js?v=0e47066475'
+import { noteAt } from './vault.js?v=a7da295bd3'
+import { APART, apart } from './apart.js?v=2fad2c1428'
 import { SPOTACT, leave1, spot } from './watch.js?v=9774b71244'
 import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=92069ac70e'
-import { take } from './attach.js?v=ddb382518f'
-import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=38f5c07513'
+import { take } from './attach.js?v=474e263667'
+import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=6e08e355f0'
 import { S, changed, face } from './store.js?v=7a4e8536ff'
 import { film, filmSize, stop as cut, touched } from './film1.js?v=d39a5193a7'
-import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=4f69d4cc13'
+import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=d48bc40cea'
 
 export const W2 = { wide: '', clip: null, side: '', list: null, found: null, busy: '', picks: new Set(), pick: null, plugs: null, size: {}, over: null, open: false }
 const one = id => S.www?.tabs.find(t => t.id === id)

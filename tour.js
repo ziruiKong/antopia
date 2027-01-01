@@ -269,7 +269,7 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=91ccea6fe9')
+await import('./main.js?v=a6aaa0f183')
 if (Q.demo === 'vault') {
   const { Q: mind } = await import('./mind.js?v=109515c549')
   const { changed } = await import('./store.js?v=7a4e8536ff')
@@ -277,4 +277,4 @@ if (Q.demo === 'vault') {
   changed()
 }
 inside && parent.postMessage({ tour: 'ready' }, '*')
-if (inside && Q.act) { const hand = await import('./stagehand.js?v=1879c15e1c'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }
+if (inside && Q.act) { const hand = await import('./stagehand.js?v=a5803541c4'); globalThis.HAND = hand; hand.play(Q.act, () => seen).then(() => globalThis.HAND && globalThis.HANDOFF()) }

@@ -3,7 +3,7 @@ import { get, h, icon, many } from './core.js?v=d3e30099f3'
 import { changed } from './store.js?v=7a4e8536ff'
 import { KIND, emblem, kindOf } from './emblem.js?v=b40d919412'
 import { cover } from './cover.js?v=02262e3ccc'
-import { SK, kinds, link, mine, short, TICK } from './skills.js?v=038917a5f6'
+import { SK, kinds, link, mine, short, TICK } from './skills.js?v=3d9d77b142'
 
 export const SHOP = { d: null, bad: '', at: 0, busy: false, all: '' }
 export async function stock(now) {

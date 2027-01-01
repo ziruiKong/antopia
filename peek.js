@@ -2,7 +2,7 @@
 // this moment. A few lines each, so that you can follow along; the whole of it is behind the step's fold.
 import { grew, h, icon } from './core.js?v=d3e30099f3'
 import { S } from './store.js?v=7a4e8536ff'
-import { edited, lines } from './floor.js?v=9492186bd1'
+import { edited, lines } from './floor.js?v=36204d1812'
 
 const file = p => String(p || '').split(/[\\/]/).at(-1)
 const tail = (text, n) => { const l = String(text || '').replace(/\r(?!\n)/g, '\n').split('\n').map(x => x.trimEnd()).filter(Boolean); return [l.slice(-n), Math.max(0, l.length - n)] }

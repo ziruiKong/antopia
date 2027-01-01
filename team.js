@@ -1,18 +1,18 @@
 // The team's room: one channel per project where you and every agent write in turn, whatever
 // platform it runs on. Name someone with @ and it is theirs; name a platform with no work here and it starts.
-import { mic } from './mic.js?v=462915a15b'
+import { mic } from './mic.js?v=63fac6c25a'
 import { empty, fresh } from './void.js?v=cf16714831'
 import { grew, h, icon, now, plainly, toEnd } from './core.js?v=d3e30099f3'
-import { DID, RM, answering, line1, said, writing } from './room.js?v=9cabae9241'
-import { plus } from './compose.js?v=45c812e55a'
+import { DID, RM, answering, line1, said, writing } from './room.js?v=7473fcda51'
+import { plus } from './compose.js?v=110f77c218'
 import { S, all, face, mark, plat, practice, usable } from './store.js?v=7a4e8536ff'
-import { tree } from './tree.js?v=5b579e4f29'
-import { code, edited } from './floor.js?v=9492186bd1'
+import { tree } from './tree.js?v=10c4b91a64'
+import { code, edited } from './floor.js?v=36204d1812'
 import { sigil } from './sigil.js?v=9e8d544068'
-import { farSaid, together } from './share.js?v=9a7884f6b5'
-import { projects } from './start.js?v=16f55e1c10'
-import { scoutFace, scoutKeeps, scoutName, scoutRoom, unreadScout } from './scout.js?v=be3c700b7e'
-import { U1, tray, uploading } from './attach.js?v=ddb382518f'
+import { farSaid, together } from './share.js?v=c1e51a788a'
+import { projects } from './start.js?v=31237e95e1'
+import { scoutFace, scoutKeeps, scoutName, scoutRoom, unreadScout } from './scout.js?v=1fcfdb9f6a'
+import { U1, tray, uploading } from './attach.js?v=474e263667'
 
 export const M = { repo: '', text: '', at: null, i: 0, sent: {} }
 const HERE = ['running', 'waiting', 'review', 'stopped']

@@ -2,7 +2,7 @@
 // (what kind of part it is, in one line). And the same note as a map that opens and folds.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
 import { changed } from './store.js?v=7a4e8536ff'
-import { V, NOTE, split } from './vault.js?v=2c3789a0a2'
+import { V, NOTE, split } from './vault.js?v=a7da295bd3'
 
 const HUE = ['#257de0', '#f47230', '#00b894', '#6a4ce2', '#ee7fac', '#c98a00', '#008a17', '#ec4647']
 const $ = id => document.getElementById(id)

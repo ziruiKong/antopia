@@ -3,8 +3,8 @@
 // what it offers by itself, with a yes and a no.
 import { h, icon, post, toast } from './core.js?v=d3e30099f3'
 import { S, changed, taps } from './store.js?v=7a4e8536ff'
-import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=462915a15b'
-import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=60a706709e'
+import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=63fac6c25a'
+import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=47fd149d90'
 import { seeing } from './hand.js?v=c694bc2e18'
 
 const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null, write: false, held: false }

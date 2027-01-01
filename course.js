@@ -2,10 +2,10 @@
 // looked at, a command that took long on a line of its own. What is under way is laid open; the rest opens on a press.
 import { dur, grew, h, icon, md, now } from './core.js?v=d3e30099f3'
 import { S } from './store.js?v=7a4e8536ff'
-import { edited } from './floor.js?v=9492186bd1'
-import { ownWords } from './run.js?v=c0abaf649b'
-import { peek } from './peek.js?v=c66ac06d42'
-import { GONE } from './made.js?v=8b7a0d4541'
+import { edited } from './floor.js?v=36204d1812'
+import { ownWords } from './run.js?v=b53c9fe9a4'
+import { peek } from './peek.js?v=30b24812bd'
+import { GONE } from './made.js?v=95cfc16605'
 
 const WHO = { help: 'swarm', team: 'chat', you: 'ask', brief: 'file', note: 'star', desk: 'eye' }
 const LONG = 20, PIC = /\.(png|jpe?g|gif|webp|svg)$/i

@@ -3,8 +3,8 @@ import { ago, dur, h, icon, now } from './core.js?v=d3e30099f3'
 import { S, STATE, plat, spent } from './store.js?v=7a4e8536ff'
 import { ant } from './ant.js?v=211607d159'
 import { brief } from './now.js?v=15aaa14731'
-import { lines } from './floor.js?v=9492186bd1'
-import { partsOf } from './crew1.js?v=6622f7853e'
+import { lines } from './floor.js?v=36204d1812'
+import { partsOf } from './crew1.js?v=7a5d491805'
 
 const tail = (s, n) => String(s || '').replace(/\r(?!\n)/g, '\n').split('\n').map(x => x.trimEnd()).filter(Boolean).slice(-n)
 /** The last lines of what it has in hand: a file as it is written, what a command prints, or its words. */

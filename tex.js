@@ -1,9 +1,9 @@
 // A paper in LaTeX: its files and outline, the source, and the PDF beside it. tex.py keeps the files and typesets.
 import { TOKEN, get, h, icon, loader, many, post, toast } from './core.js?v=d3e30099f3'
 import { S, changed, face } from './store.js?v=7a4e8536ff'
-import { insert } from './compose.js?v=45c812e55a'
-import { owner } from './files.js?v=4f69d4cc13'
-import { alias } from './tabs.js?v=2293926b8d'
+import { insert } from './compose.js?v=110f77c218'
+import { owner } from './files.js?v=d48bc40cea'
+import { alias } from './tabs.js?v=9d3c3bc3ee'
 import { editor, signFor } from './texed.js?v=3c9b885c97'
 
 export const X = { key: '', d: null, at: '', go: 0, text: null, lost: '', show: 'text', probs: false, prob: null, list: false, menu: false, q: '', hits: null, find: null, clash: null, bad: '', page: 1, zoom: 1, here: 0, run: null }

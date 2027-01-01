@@ -6,15 +6,22 @@ const shown = e => e && e.getClientRects().length > 0 && e.getBoundingClientRect
 const all = s => [...document.querySelectorAll(s)].filter(shown), one = s => all(s)[0]
 const word = (s, w) => all(s).find(e => (e.textContent + '|' + (e.ariaLabel || '')).replace(/\s+/g, ' ').toLowerCase().includes(w.toLowerCase()))
 async function till(f, most = 4000) { for (let n = 0; n < most; n += 50) { const e = f(); if (e) return e; await nap(50) } (globalThis.HANDLOG ||= []).push('nothing: ' + f); throw OFF }
-const mid = (e, x = .5, y = .5) => { const r = e.getBoundingClientRect(); return [r.left + r.width * x, r.top + r.height * y] }
+// The camera is a transform of the page itself: the graphics card only enlarges what is drawn already. All places are those of the page as a whole.
+const B = document.body, view = () => new DOMMatrix(getComputedStyle(B).transform), held = (v, a) => Math.min(0, Math.max(a, v))
+const mid = (e, x = .5, y = .5) => { const r = e.getBoundingClientRect(), m = view(); return [(r.left + r.width * x - m.e) / m.a, (r.top + r.height * y - m.f) / m.a] }
 /** The picture goes near: to a part of the page, `k` times as large. Without a part it goes back to the whole. */
-function near(e, k = 1.6, ms = 1100, x = .5, y = .5) { const [a, b] = e ? mid(e, x, y) : [640, 417]; parent.postMessage({ near: [a, b, e ? k : 1, ms] }, '*') }
+function near(e, k = 1.6, ms = 1100, x = .5, y = .5) {
+  const W = innerWidth, H = innerHeight, [a, b] = e ? mid(e, x, y) : [0, 0], z = e ? k : 1, was = view().toString()
+  const to = `matrix(${z}, 0, 0, ${z}, ${held(W / 2 - a * z, W - W * z)}, ${held(H / 2 - b * z, H - H * z)})`
+  B.style.transformOrigin = '0 0'; B.style.transform = to; const t = B.animate([{ transform: was }, { transform: to }], { duration: ms, easing: 'cubic-bezier(.6,0,.2,1)' })
+  if (!e) t.onfinish = () => { if (B.style.transform === to) B.style.transform = '' }
+}
 async function go(e, x = .5, y = .5) {
   const to = mid(e, x, y), d = Math.hypot(to[0] - at[0], to[1] - at[1]), ms = Math.min(950, 260 + d * .9), bow = Math.min(70, d * .14), nx = -(to[1] - at[1]) / (d || 1), ny = (to[0] - at[0]) / (d || 1), l = []
   for (let i = 0; i <= 24; i++) { const k = i / 24, q = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, s = Math.sin(Math.PI * q) * bow; l.push({ transform: `translate(${at[0] + (to[0] - at[0]) * q + nx * s}px,${at[1] + (to[1] - at[1]) * q + ny * s}px)` }) }
   hand.animate(l, { duration: ms, fill: 'forwards' }); at = to; await nap(ms + 40)
 }
-const ev = (T, n, e, o) => e.dispatchEvent(new T(n, { bubbles: true, cancelable: true, composed: true, view: window, clientX: at[0], clientY: at[1], button: 0, detail: 1, pointerType: 'mouse', isPrimary: true, ...o }))
+const ev = (T, n, e, o) => { const m = view(); return e.dispatchEvent(new T(n, { bubbles: true, cancelable: true, composed: true, view: window, clientX: at[0] * m.a + m.e, clientY: at[1] * m.a + m.f, button: 0, detail: 1, pointerType: 'mouse', isPrimary: true, ...o })) }
 const down = e => { hand.classList.add('dn'); ev(PointerEvent, 'pointerdown', e, { buttons: 1 }); ev(MouseEvent, 'mousedown', e, { buttons: 1 }) }
 const up = e => { hand.classList.remove('dn'); ev(PointerEvent, 'pointerup', e); ev(MouseEvent, 'mouseup', e) }
 async function press(f, x, y) { let e = typeof f === 'function' ? await till(f) : f; await go(e, x, y); if (typeof f === 'function') e = f() || e; down(e); await nap(110); up(e); e.click(); await nap(160) }
@@ -67,12 +74,12 @@ const PLAY = {
   }],
 }
 export const secs = n => PLAY[n][0]
-export function stop() { if (off) return; off = true; hand?.remove(); parent.postMessage({ near: [640, 417, 1, 500] }, '*') }
+export function stop() { if (off) return; off = true; hand?.remove(); near(null, 1, 500) }
 export async function play(n, look) {
   seen = look; const css = document.createElement('style')
   css.textContent = '#shand{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;transform:translate(700px,560px)}#shand svg{display:block;width:25px;height:31px;margin:-2px 0 0 -3px;transform-origin:3px 2px;transition:transform .13s;filter:drop-shadow(0 2px 3px rgb(20 20 30/.28))}#shand i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:rgb(224 20 45/.3);transform:scale(0);opacity:0;transition:transform .35s,opacity .35s}#shand.dn svg{transform:scale(.84)}#shand.dn i{transform:scale(1);opacity:1;transition-duration:.1s}'
   document.head.append(css); hand = document.createElement('div'); hand.id = 'shand'; hand.setAttribute('aria-hidden', 'true')
-  hand.innerHTML = '<i></i><svg viewBox="0 0 20 25"><path d="M2.500 2v17.200l4.300-3.800 2.700 6.300 3.300-1.400-2.700-6.100h6z" fill="#17171a" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></svg>'; document.documentElement.append(hand)
+  hand.innerHTML = '<i></i><svg viewBox="0 0 20 25"><path d="M2.500 2v17.200l4.300-3.800 2.700 6.300 3.300-1.400-2.700-6.100h6z" fill="#17171a" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></svg>'; document.documentElement.style.overflow = 'hidden'; B.append(hand)
   addEventListener('pointerdown', e => e.isTrusted && stop(), true)
   const t0 = performance.now(); parent.postMessage({ act: PLAY[n][0] * 1000 }, '*')
   try { await PLAY[n][1](); (globalThis.HANDLOG ||= []).push(((performance.now() - t0) / 1000).toFixed(1)); parent.postMessage({ done: true }, '*') } catch (e) { if (e !== OFF) throw e; if (!off) parent.postMessage({ done: true }, '*') }

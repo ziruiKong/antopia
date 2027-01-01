@@ -1,15 +1,15 @@
 // Two things an agent can put to you while it works: a sample to look at, and an offer to share the work out.
 // And the box you write in, the same one a new chat starts from.
-import { mic } from './mic.js?v=462915a15b'
-import { picked } from './skills.js?v=038917a5f6'
-import { plus } from './compose.js?v=45c812e55a'
+import { mic } from './mic.js?v=63fac6c25a'
+import { picked } from './skills.js?v=3d9d77b142'
+import { plus } from './compose.js?v=110f77c218'
 import { FOLD } from './sigil.js?v=9e8d544068'
 import { reach } from './apps.js?v=d61e9c5720'
-import { clip, tray } from './attach.js?v=ddb382518f'
+import { clip, tray } from './attach.js?v=474e263667'
 import { autopilot } from './auto.js?v=ea313b05b1'
 import { get, h, hintKey, icon, toEnd } from './core.js?v=d3e30099f3'
 import { isPage, readable, reads, show1, slide } from './deck.js?v=67acdb2d9f'
-import { tools } from './compose.js?v=45c812e55a'
+import { tools } from './compose.js?v=110f77c218'
 import { STATE, S, agent, all, changed, face, mark, modelName, plat, usable, usual } from './store.js?v=7a4e8536ff'
 
 const base = p => String(p).split(/[\\/]/).at(-1), PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i

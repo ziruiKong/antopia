@@ -2,7 +2,7 @@
 import { ago, get, h, icon, md, post, toast } from './core.js?v=d3e30099f3'
 import { S, all, changed, mark, sign, taps, usable } from './store.js?v=7a4e8536ff'
 import { botsNow } from './bots.js?v=ef6f660408'
-import { projects } from './start.js?v=16f55e1c10'
+import { projects } from './start.js?v=31237e95e1'
 
 const NAMES = { github: 'GitHub', linear: 'Linear', jira: 'Jira' }
 const KEYS = { linear: 'https://linear.app/settings/account/security', jira: 'https://id.atlassian.com/manage-profile/security/api-tokens' }

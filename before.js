@@ -2,10 +2,10 @@
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
 import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=d3e30099f3'
 import { S, changed, mark, midnight, plat } from './store.js?v=7a4e8536ff'
-import { ownWords, step, steps } from './run.js?v=c0abaf649b'
-import { inner } from './talk.js?v=59ef709768'
-import { oldOne } from './files.js?v=4f69d4cc13'
-import { linked, shelf, webPics } from './made.js?v=8b7a0d4541'
+import { ownWords, step, steps } from './run.js?v=b53c9fe9a4'
+import { inner } from './talk.js?v=51e37860aa'
+import { oldOne } from './files.js?v=d48bc40cea'
+import { linked, shelf, webPics } from './made.js?v=95cfc16605'
 import './shows.js?v=e1deb5f3f9'
 
 export const B1 = {}

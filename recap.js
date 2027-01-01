@@ -2,7 +2,7 @@
 import { badge, dur, grew, h, icon, many, now, patch, since, popover } from './core.js?v=d3e30099f3'
 import { S, STATE, face, plat, queue, spent, mine, verdict } from './store.js?v=7a4e8536ff'
 import { md } from './mdown.js?v=a1740e11dd'
-import { doing, next as ask } from './home.js?v=501e9061c4'
+import { doing, next as ask } from './home.js?v=b30551bf2c'
 import { brief } from './now.js?v=15aaa14731'
 
 const GONE = 600

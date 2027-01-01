@@ -1,15 +1,15 @@
 // The floor: every agent at its desk, what is on its screen this second, and what
 // they tell each other. You can answer, talk to one, talk to all, or move the work.
-import { clash, elsewhere } from './share.js?v=9a7884f6b5'
+import { clash, elsewhere } from './share.js?v=c1e51a788a'
 import { gateWord, passed as checked } from './auto.js?v=ea313b05b1'
 import { badge, brief1, clock, dur, grew, h, icon, lean, loader, many, md, now, since, tickd, ticks, tile } from './core.js?v=d3e30099f3'
 import { S, all, handed, mark, mine, modelName, tint, usual, agent, face, facts, plat, spent, usable, verdict, wants, practice } from './store.js?v=7a4e8536ff'
 import { called } from './name.js?v=7c47f247cc'
 import { emblems, walks } from './emblem.js?v=b40d919412'
-import { ownWords } from './run.js?v=c0abaf649b'
-import { holdText } from './home.js?v=501e9061c4'
+import { ownWords } from './run.js?v=b53c9fe9a4'
+import { holdText } from './home.js?v=b30551bf2c'
 import { group, seats } from './swarm.js?v=1e4c26db62'
-import { projects } from './start.js?v=16f55e1c10'
+import { projects } from './start.js?v=31237e95e1'
 import { sigil } from './sigil.js?v=9e8d544068'
 
 // ---- what is on a screen

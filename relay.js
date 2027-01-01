@@ -2,7 +2,7 @@
 // and whether it was checked before the next one built on it.
 import { h, icon, plainly, ticks, unfold } from './core.js?v=d3e30099f3'
 import { S, all, mine, bill, face, mark, plat } from './store.js?v=7a4e8536ff'
-import { proofs, source } from './team.js?v=fd96faf6e8'
+import { proofs, source } from './team.js?v=454a4227da'
 import { sw } from './graph.js?v=867ae239d9'
 
 const bald = s => s.replace(/\*\*|^#+ /gm, '')

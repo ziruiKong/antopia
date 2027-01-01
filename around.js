@@ -2,13 +2,13 @@
 // Every number is read from this computer or reported by the platform. What nobody reports is not shown.
 import { day, dur, get, grew, h, icon, money, now, unfold } from './core.js?v=d3e30099f3'
 import { S, STATE, changed, mark, plat, spent } from './store.js?v=7a4e8536ff'
-import { F, sort } from './files.js?v=4f69d4cc13'
-import { asidesOf, crewRow, partsOf } from './crew1.js?v=6622f7853e'
+import { F, sort } from './files.js?v=d48bc40cea'
+import { asidesOf, crewRow, partsOf } from './crew1.js?v=7a5d491805'
 import { MAC } from './keys.js?v=123a7032a5'
 import { context } from './ctx.js?v=eefcf4916d'
 import { prPanel } from './pr.js?v=f002e9879d'
-import { W2, watching } from './surf.js?v=1270a5b4d8'
-import { trackerIssue } from './trackers.js?v=717d75a3be'
+import { W2, watching } from './surf.js?v=cafe608f59'
+import { trackerIssue } from './trackers.js?v=246d5dbf6c'
 import { machineLabel } from './machines.js?v=07527b0ca0'
 
 // `mine`: whether you want it at all; `tight`: there is no room beside the words (sides.js); `held`: the window's width when you opened it all the same.

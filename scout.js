@@ -1,12 +1,12 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers have a page beside it. Both can be read and taken away, one by one.
-import { mic } from './mic.js?v=462915a15b'
+import { mic } from './mic.js?v=63fac6c25a'
 import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=d3e30099f3'
 import { S, agent, changed, face, mark } from './store.js?v=7a4e8536ff'
-import { plus } from './compose.js?v=45c812e55a'
-import { attached, tray, U1, uploading, lift } from './attach.js?v=ddb382518f'
-import { projects } from './start.js?v=16f55e1c10'
-import { said } from './room.js?v=9cabae9241'
+import { plus } from './compose.js?v=110f77c218'
+import { attached, tray, U1, uploading, lift } from './attach.js?v=474e263667'
+import { projects } from './start.js?v=31237e95e1'
+import { said } from './room.js?v=7473fcda51'
 import { soon } from './clock.js?v=2424c08d7e'
 import { brand } from './brands.js?v=d8ba5c7dfc'
 import { fan } from './fan.js?v=74319b7f51'

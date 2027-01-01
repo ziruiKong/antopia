@@ -2,8 +2,8 @@
 import { h, icon, patch, toast } from './core.js?v=d3e30099f3'
 import { changed } from './store.js?v=7a4e8536ff'
 import { beside } from './split.js?v=63e6fe13f0'
-import { NOTE, V, noteAt } from './vault.js?v=2c3789a0a2'
-import { TABS } from './tabs.js?v=2293926b8d'
+import { NOTE, V, noteAt } from './vault.js?v=a7da295bd3'
+import { TABS } from './tabs.js?v=9d3c3bc3ee'
 
 let box = null, items = [], back = null
 const enc = encodeURIComponent

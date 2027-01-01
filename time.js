@@ -1,7 +1,7 @@
 // The timeline of Pheromones: every note at the day it was made, on the trails of its tags. Newest on top. A trail runs
 // as long as its tag kept coming back, so you see what you were at, when it began, and what ran beside it.
 import { h, icon } from './core.js?v=d3e30099f3'
-import { V, noteAt } from './vault.js?v=2c3789a0a2'
+import { V, noteAt } from './vault.js?v=a7da295bd3'
 
 const HUE = ['#257de0', '#f47230', '#00b894', '#6a4ce2', '#ee7fac', '#c98a00', '#008a17', '#ec4647'], DAY = 864e5, LANE = 30, ROW = 30, LEFT = 74
 const T = { only: '', sign: '', more: 1 }
