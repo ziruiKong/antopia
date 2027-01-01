@@ -13,7 +13,7 @@ $('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('')
 glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), end = $('get').getBoundingClientRect().top < innerHeight * .9; return Math.max(.30, top * .62, end ? .5 : 0) })
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
-// One window, eight views of the product.
+// One window, five views of the product.
 const tourPage = new URL('./tour.html?v=d57d0955fb', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
 let at = -1, auto = !calm, seen = false, timer = 0
@@ -38,7 +38,7 @@ function show(i) {
   thumb(); bringTab(calm ? 'instant' : 'smooth'); tell(); clock()
 }
 // It turns the pages by itself until somebody takes over.
-function clock() { clearTimeout(timer); drop.classList.remove('run'); if (!auto || !seen || !tabs[at]?.frame?.ready) return; void drop.offsetWidth; const ms = tabs[at].dataset.go.startsWith('demo=') ? 14000 : 11000; drop.style.setProperty('--turn', ms + 'ms'); drop.classList.add('run'); timer = setTimeout(() => show((at + 1) % tabs.length), ms) }
+function clock() { clearTimeout(timer); drop.classList.remove('run'); if (!auto || !seen || !tabs[at]?.frame?.ready) return; void drop.offsetWidth; const ms = 11000; drop.style.setProperty('--turn', ms + 'ms'); drop.classList.add('run'); timer = setTimeout(() => show((at + 1) % tabs.length), ms) }
 const mine = () => { auto = false; clock() }
 tabs.forEach((b, i) => { b.onclick = () => { mine(); show(i) } })
 bar.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); mine(); show((at + d + tabs.length) % tabs.length); tabs[at].focus() })
