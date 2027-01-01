@@ -1,7 +1,7 @@
 // Places on web pages that are looked at for you: point at one in the browser, say when you want to hear of it, and see what it did since.
-import { h, icon, post, toast } from './core.js?v=6fda234961'
-import { S, changed, taps } from './store.js?v=c024a580d3'
-import { soon } from './clock.js?v=4af52d7cbc'
+import { h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { S, changed, taps } from './store.js?v=4742d021c3'
+import { soon } from './clock.js?v=721babd635'
 
 const X = { id: '', step: '', got: null, when: 'change', want: '', every: 'hour', busy: false }
 const here = () => location.hash.split('/')[2], tab = () => S.www?.tabs.find(t => t.id === X.id)
@@ -44,16 +44,16 @@ export const row = w => h`<li class="wt-r ${w.on ? '' : 'off1'}" data-k="${w.id}
 export function spot(t) {
   if (X.id !== t.id && X.step) { X.step = ''; X.got = null }
   const l = S.watches || [], g = X.got
-  if (X.step === 'aim') return h`<div class="wb-empty ap-0"><p>Press what you want watched</p><small>A price, a number, a line of text. Alt and the wheel choose more or less of it</small><button class="btn quiet" data-act="spotpage">The whole page</button></div>`
+  if (X.step === 'aim') return h`<div class="wb-empty ap-0">${icon('eye')}<h3>Press what you want watched</h3><small>A price, a number, a line of text. Alt and the wheel choose more or less of it</small><div class="ap-g"><button data-act="spotpage">The whole page</button></div></div>`
   if (X.step === 'set') {
     const num = g.n != null && !g.whole, can = g.whole ? ['change', 'says'] : num ? ['change', 'less', 'below', 'above', 'says'] : ['change', 'says'], field = ['below', 'above', 'says'].includes(X.when)
     return h`<div class="wb6 wt-1"><p class="wt-g ${g.text.length > 40 || g.whole ? 'long' : ''}">${g.whole ? g.title : g.text.slice(0, 240)}</p>
       <label class="cl-p"><span>Tell me</span><label class="wb-sz"><select data-spot="when" aria-label="When you want to hear of it">${can.map(k => h`<option value="${k}" ${k === X.when ? 'selected' : ''}>${WHEN[k]}</option>`)}</select>${icon('down')}</label></label>
       ${field ? h`<label class="cl-p" data-k="want"><span>${X.when === 'says' ? 'Words' : 'Number'}</span><input type="text" id="spotwant" data-spot="want" data-own data-k="w${X.when}" value="${X.want}" placeholder="${X.when === 'says' ? 'in stock' : g.n}" autocomplete="off" spellcheck="false"></label>` : ''}
       <label class="cl-p"><span>Look</span><label class="wb-sz"><select data-spot="every" aria-label="How often it is looked at">${EVERY.map(([k, w]) => h`<option value="${k}" ${k === X.every ? 'selected' : ''}>${w}</option>`)}</select>${icon('down')}</label></label></div>
-      <footer class="ap-g"><button class="btn quiet" data-act="spotaim">Another place</button><button class="btn go" data-act="spotkeep" ${X.busy || field && !X.want.trim() ? 'disabled' : ''}>Watch</button></footer>`
+      <footer class="ap-g"><button data-act="spotaim">Another place</button><button class="go" data-act="spotkeep" ${X.busy || field && !X.want.trim() ? 'disabled' : ''}>Watch</button></footer>`
   }
-  return h`<div class="wb6 wt-1">${l.length ? h`<ul class="wt-l">${l.map(row)}</ul>` : ''}</div><footer class="ap-g one"><button class="btn go" data-act="spotaim">Watch a place here</button></footer>`
+  return h`<div class="wb6 wt-1">${l.length ? h`<ul class="wt-l">${l.map(row)}</ul>` : ''}</div><footer class="ap-g one"><button class="go" data-act="spotaim">Watch a place here</button></footer>`
 }
 export const SPOTACT = side => ({
   webspot() { if (side() === 'spot') { leave1(); side(''); return changed() } side('spot'); X.id = here(); if ((S.watches || []).some(w => w.url === tab()?.url)) { X.step = ''; changed() } else aim() },

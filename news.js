@@ -1,6 +1,9 @@
 // The news, newest first. A new entry at the top appears on the front page (the first three) and on news.html by itself.
 const HUB = 'https://github.com/ziruiKong/antopia/releases/latest'
 export const NEWS = [
+  { id: 'one-search', kind: 'Release', date: '2027-01-01', film: 'check', title: 'ANTOPIA 1.0.6', sum: 'One search for everything that was said, and a VPN in the browser.',
+    links: [['Download', './#get'], ['What changed', HUB]],
+    text: [['Find any sentence again.', 'One field looks through all your conversations, whichever agent you had them with, and opens at the very place. The index is made on your computer and stays there.'], ['Browse from your own server.', 'Add a server of yours and change places with one press. You see the country, the speed and what it has used. When the server is lost, the pages stop instead of going on without it.'], ['Choose what you look at.', 'Eighteen moving pictures for the first page, six small stories and twelve landscapes, all drawn in points.'], ['Nothing is handed on behind your back.', 'When an agent gives a part of its work to another one, that part stands under the task. Watch it, say something, or stop it.']] },
   { id: 'windows', kind: 'Release', date: '2026-12-31', film: 'window', title: 'ANTOPIA 1.0 for Windows', sum: 'An installer, a window of its own, and updates with one press.',
     links: [['Download for Windows', HUB + '/download/ANTOPIA-Setup.exe'], ['What changed', HUB]],
     text: [['It installs like any other program.', 'Windows 10 or 11, no administrator needed. Python, voice and listening come with it. Git and the agents are yours to install.'], ['Updates take one press.', 'Nothing is fetched before you press. The new part is checked against the published file, and if it doesn’t start, the old version comes back. Your data is not touched.'], ['One warning to expect.', 'The installer is not signed yet, so Windows may speak of an unknown publisher.']] },

@@ -1,6 +1,6 @@
 // The map of a project: its files as points, what leans on what as lines. Press one to read what it is for, what it holds and what a change to it reaches.
-import { get, h, icon, toast } from './core.js?v=6fda234961'
-import { S, changed } from './store.js?v=c024a580d3'
+import { get, h, icon, toast } from './core.js?v=06a6512a7f'
+import { S, changed } from './store.js?v=4742d021c3'
 import { net } from './net.js?v=c4f1f7acf2'
 
 export const M = { repo: '', d: null, busy: false, at: '', one: null, bad: '', q: '' }

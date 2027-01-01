@@ -1,6 +1,6 @@
 // What runs by itself after an agent finishes, and what it did for one task.
-import { h, icon, many } from './core.js?v=6fda234961'
-import { S, agent, handed, mine, mark, verdict } from './store.js?v=c024a580d3'
+import { h, icon, many } from './core.js?v=06a6512a7f'
+import { S, agent, handed, mine, mark, verdict } from './store.js?v=4742d021c3'
 
 export const A = { on: false, ask: null }       // ask: which of the two you are looking at, when it is not the one that is on
 const START = { fix: true, cross: false, merge: false, visit: true, talk: true, alone: false }

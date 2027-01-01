@@ -1,5 +1,5 @@
 // A small, serious code editor on top of a plain text field: colours, line numbers, names that can stand here, brackets, indents.
-import { icon, h } from './core.js?v=6fda234961'
+import { icon, h } from './core.js?v=06a6512a7f'
 
 const WORDS = {
   python: ['False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case', 'print len range list dict set tuple str int float bool open enumerate zip map filter sorted sum min max abs round any all isinstance type super self display input repr iter next reversed'],

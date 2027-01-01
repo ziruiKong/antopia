@@ -1,22 +1,23 @@
 // Settings: one line for one thing, its control at the right, no explanations. Every line is a switch of something that works.
-import { versionRow } from './update.js?v=0d8cabebe1'
-import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=6fda234961'
-import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=c024a580d3'
-import { H } from './herd.js?v=d4eb28ed46'
-import { naturals, voiced } from './voice.js?v=79a8fc1ac6'
-import { ATSTART, LIST, MAC, keys } from './keys.js?v=cc06e13d26'
-import { F } from './files.js?v=605624622f'
-import { MICKEYS, mic } from './mic.js?v=0bb75ac62a'
-import { commands } from './compose.js?v=716a5b4080'
-import { botsNow } from './bots.js?v=fe203c820c'
-import { prPrefs } from './pr.js?v=06ce682d45'
-import { trackerConnections } from './trackers.js?v=b17c36bd4f'
-import { linuxFolder } from './linux.js?v=6b1d57ed22'
-import { labPage } from './lab.js?v=a4a633b554'
-import { machinesAvailable, machineSettings } from './machines.js?v=6b1c346687'
-import { cloudAvailable, cloudSettings } from './cloud.js?v=e17fd5701b'
-import { usersAvailable, usersPage } from './users.js?v=36d1b3a47d'
-import { G, GG, begin, end, file as gfile, look as glook, steps as gsteps } from './google.js?v=0cc9d9eb31'
+import { vpnRows } from './vpn.js?v=c5173eab52'
+import { versionRow } from './update.js?v=a0a7596db7'
+import { NAME, get, h, icon, now, post, raw, resetTime, since, solid, toast } from './core.js?v=06a6512a7f'
+import { S, taps, changed, modelName, usable, usual, mark } from './store.js?v=4742d021c3'
+import { H } from './herd.js?v=b076c46e62'
+import { naturals, voiced } from './voice.js?v=c1893eedc7'
+import { ATSTART, LIST, MAC, keys } from './keys.js?v=918934352c'
+import { F } from './files.js?v=a6188e0996'
+import { MICKEYS, mic } from './mic.js?v=808c466242'
+import { commands } from './compose.js?v=6d0bf6b1f4'
+import { botsNow } from './bots.js?v=7db2dce336'
+import { prPrefs } from './pr.js?v=bcb8efa24a'
+import { trackerConnections } from './trackers.js?v=b3b780c255'
+import { linuxFolder } from './linux.js?v=8f4f718f3f'
+import { labPage } from './lab.js?v=26900a9dfb'
+import { machinesAvailable, machineSettings } from './machines.js?v=df2a941911'
+import { cloudAvailable, cloudSettings } from './cloud.js?v=376aa541f9'
+import { usersAvailable, usersPage } from './users.js?v=7a4908c2a4'
+import { G, GG, begin, end, file as gfile, look as glook, steps as gsteps } from './google.js?v=5a1e197d80'
 
 export const PF = { about: null, q: '', busy: false, cm: null, ce: null, mics: null }
 /** A choice that belongs to this page alone. */
@@ -65,6 +66,7 @@ const near = a => a.state !== 'missing' || (st().off || []).includes(a.id)
 const AUTO = [['fix', 'Fix failed tests', 'send failures back'], ['cross', 'Have another platform check changes', 'cross-check review'], ['merge', 'Merge what passes', 'automatic'], ['visit', 'Let agents comment on each other’s work', 'drop-by remark'], ['talk', 'Let agents talk in Team', 'room chat']]
 const week = () => Object.values(S.tasks).filter(t => t.phases[0][0] > now() - 7 * 86400)
 const SECTIONS = {
+  browser: ['Browser', 'globe', () => [['VPN', vpnRows(r)]]],
   general: ['General', 'gear', () => [['', [
     r('Theme', 'appearance light white dark warm yellow eyes eye care 主题 白色 深色 护眼', themes(), { wide: true }),
     r('Buttons and links', 'theme accent colour color orange blue green purple pink 颜色 橙色 蓝色', accents()),
@@ -179,8 +181,8 @@ const SECTIONS = {
 SECTIONS.machines = ['Machines', 'host1', () => []]
 SECTIONS.cloud = ['Cloud', 'globe', () => []]
 SECTIONS.people = ['Users', 'people', () => []]
-const GROUPS = [['You', ['general', 'profile', 'notifications', 'voice', 'listen', 'shortcuts']], ['Agents', ['agents', 'work', 'security', 'commands', 'connections', 'usage']], ['This computer', ['terminal', 'machines', 'cloud', 'phone', 'privacy', 'about']], ['ANTOPIA', ['people']]]
-export const isSection = k => k in SECTIONS && (k !== 'machines' || machinesAvailable()) && (k !== 'cloud' || cloudAvailable()) && (k !== 'people' || usersAvailable())
+const GROUPS = [['You', ['general', 'browser', 'profile', 'notifications', 'voice', 'listen', 'shortcuts']], ['Agents', ['agents', 'work', 'security', 'commands', 'connections', 'usage']], ['This computer', ['terminal', 'machines', 'cloud', 'phone', 'privacy', 'about']], ['ANTOPIA', ['people']]]
+export const isSection = k => k in SECTIONS && (k !== 'browser' || !!S.www) && (k !== 'machines' || machinesAvailable()) && (k !== 'cloud' || cloudAvailable()) && (k !== 'people' || usersAvailable())
 
 /** Who is signed in here. It can be left and taken up again; the work on this computer stays either way. */
 function account() {

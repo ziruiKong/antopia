@@ -1,8 +1,8 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
-import { ant } from './ant.js?v=e9897e9224'
-import { wordmark } from './logo.js?v=b824ffa4f6'
-import { dune } from './dune.js?v=612ea4bbe1'
-import { flock, LAST } from './flock.js?v=08da6e0708'
+import { ant } from './ant.js?v=e730bf95da'
+import { wordmark } from './logo.js?v=2c109510ad'
+import { dune } from './dune.js?v=fe340e862b'
+import { flock, LAST } from './flock.js?v=ff569f0dee'
 import { frames } from './frames.js?v=a7f15209e7'
 
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)]

@@ -1,7 +1,8 @@
 // What was done before, by every agent on this computer: ANTOPIA's own finished tasks and the
 // conversations Claude Code, Codex and the others keep themselves, in one list, newest first.
-import { get, h, icon, many, now, flat, toast } from './core.js?v=6fda234961'
-import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=c024a580d3'
+import { get, h, icon, many, now, flat, toast } from './core.js?v=06a6512a7f'
+import { S, agent, all, changed, mark, lamp, midnight, plat, taskLamp } from './store.js?v=4742d021c3'
+import { givenRows } from './given.js?v=eeb6b14256'
 
 export const Y = { by: '', max: 40, at: 0, busy: false }
 /** Ask again when the last answer is old. Agents outside ANTOPIA don't tell it when they work. */
@@ -26,7 +27,7 @@ export function foundOf([id, l], at) {
   const key = 'at' + id, on = S.wide[key] ?? true, max = Y['m' + id] || 6
   return h`<div data-k="${key}" class="sgrp projs"><div class="gh2"><button class="gh" data-act="wide" data-id="${key}" data-was="1" aria-expanded="${on}"><span class="hy7">${mark(id)}${agent(id).name}</span>${icon('down')}</button></div><div class="foldy" ${on ? 'data-open' : ''}><div>${l.slice(0, max).map(f => {
     const k = 'f' + f.key, wide = S.wide[k] ?? false, fam = family(f.chats), one = fam.length === 1, c = fam[0].c, in_ = h`<span class="cut">${f.name}</span>${f.chats.some(x => now() - x.t < 90) ? lamp('yellow', 'Open now') : ''}`
-    return h`<div data-k="${k}"><div class="pj">${one ? h`<a class="it txt" href="#/traces/${encodeURIComponent(c.id)}" title="${c.title}" ${at === c.id ? h`aria-current="true"` : ''}>${in_}</a>` : h`<button class="it txt" data-act="wide" data-id="${k}" data-was="" aria-expanded="${wide}" title="${f.path}">${in_}</button>`}<button class="tool add" data-act="goon1" data-path="${f.path}" data-place="${f.place}" aria-label="New chat in ${f.name}" title="New chat here">${icon('plus')}</button></div>${one ? kidRows(fam[0].under, at) : h`<div class="foldy" ${wide ? 'data-open' : ''}><div class="in3">${wide ? fam.slice(0, 12).map(x => famRow(x, at)) : ''}</div></div>`}</div>`
+    return h`<div data-k="${k}"><div class="pj">${one ? h`<a class="it txt" href="#/traces/${encodeURIComponent(c.id)}" title="${c.title}" ${at === c.id ? h`aria-current="true"` : ''}>${in_}</a>` : h`<button class="it txt" data-act="wide" data-id="${k}" data-was="" aria-expanded="${wide}" title="${f.path}">${in_}</button>`}<button class="tool add" data-act="goon1" data-path="${f.path}" data-place="${f.place}" aria-label="New chat in ${f.name}" title="New chat here">${icon('plus')}</button></div>${one ? kidRows(fam[0].under, at, c.id) : h`<div class="foldy" ${wide ? 'data-open' : ''}><div class="in3">${wide ? fam.slice(0, 12).map(x => famRow(x, at)) : ''}</div></div>`}</div>`
   })}${l.length > max ? h`<button class="hy5" data-act="fhmore" data-id="${id}" data-k="more">${icon('down')}<span>Show more</span></button>` : ''}</div></div></div>`
 }
 
@@ -38,8 +39,11 @@ export function family(l) {
   return tops.map(c => { const under = all_(c); return { c, under, t: Math.max(c.t, ...under.map(([k]) => k.t)) } }).sort((a, b) => b.t - a.t)
 }
 /** The sessions started from one, on a line that comes down from it. */
-export const kidRows = (under, at) => under.length ? h`<div class="kids1">${under.slice(0, 12).map(([k, n]) => h`<div data-k="k${k.id}" ${n > 1 ? 'data-deep' : ''}>${chatRow(k, at)}</div>`)}</div>` : ''
-const famRow = (f, at) => h`<div data-k="fm${f.c.id}">${chatRow(f.c, at)}${kidRows(f.under, at)}</div>`
+export function kidRows(under, at, top) {
+  const more = top ? givenRows(top, at, under.map(([k]) => k.id)) : []
+  return under.length || more.length ? h`<div class="kids1">${more}${under.slice(0, 12).map(([k, n]) => h`<div data-k="k${k.id}" ${n > 1 ? 'data-deep' : ''}>${chatRow(k, at)}</div>`)}</div>` : ''
+}
+const famRow = (f, at) => h`<div data-k="fm${f.c.id}">${chatRow(f.c, at)}${kidRows(f.under, at, f.c.id)}</div>`
 
 const HM1 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }), DM1 = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 const when = t => (t >= midnight() ? HM1 : DM1).format(t * 1000)

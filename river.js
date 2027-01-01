@@ -1,6 +1,6 @@
 // The first page of Pheromones: the trails, what one of them is and hangs on, and under them the scale of time, which can be drawn back and let run.
-import { h, icon } from './core.js?v=6fda234961'
-import { S, agent, changed, mark } from './store.js?v=c024a580d3'
+import { h, icon } from './core.js?v=06a6512a7f'
+import { S, agent, changed, mark } from './store.js?v=4742d021c3'
 import { HOLLOW, SHAPE } from './trails.js?v=7e1cd92aff'
 
 export const O = { at: '', off: new Set(JSON.parse(localStorage.skyoff || '[]')), cut: 1, run: 0, day: 0, month: 0 }
@@ -61,14 +61,16 @@ function scale() {
 const cut = v => { O.cut = Math.max(0, Math.min(1, v)); N?.show(O.cut > .995 ? Infinity : at(), O.off); scale(); head(); names() }
 /** Who and what was not there yet by then stands back. */
 function names() { for (const el of document.querySelectorAll('.tr-n')) { const p = N?.lanes.find(x => x.n.id === el.dataset.trail); if (!p) continue; const c = N.count(p.n), s = el.lastElementChild; if (s.textContent !== String(c)) s.textContent = c; el.style.opacity = c ? '' : .28 } }
-/** The month, one point a day, larger the more was done. Press a day to see what it left. */
+/** The month as a small card: today large, then the days. A point stands under each day that left something; press it to see what. */
 export function month(l = N?.nodes || []) {
-  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + O.month, 1), y = d.getFullYear(), m = d.getMonth(), c = {}
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + O.month, 1), y = d.getFullYear(), m = d.getMonth(), c = {}, long = (x, o) => x.toLocaleDateString('en-GB', o)
   for (const n of l) if (n.t && !O.off.has(n.sort)) { const x = new Date(n.t * 1000); if (x.getFullYear() === y && x.getMonth() === m) c[x.getDate()] = (c[x.getDate()] || 0) + 1 }
-  const lead = (d.getDay() + 6) % 7, many = new Date(y, m + 1, 0).getDate()
-  return h`<section class="mo1" data-k="month"><header><b>${d.toLocaleDateString('en-GB', { month: 'long' })}</b><span class="num">${y}</span><button class="tool" data-act="skymonth" data-v="-1" aria-label="Month before">${icon('left')}</button><button class="tool" data-act="skymonth" data-v="1" aria-label="Month after" ${O.month < 0 ? '' : 'disabled'}>${icon('right')}</button></header>
-    <div class="mo2">${Array.from({ length: lead }, () => h`<span></span>`)}${Array.from({ length: many }, (_, i) => { const t = new Date(y, m, i + 1).getTime() / 1000, n = c[i + 1] || 0, say = `${when(t)}${n ? ', ' + n : ''}`; return h`<button data-act="skyday" data-v="${t}" data-k="d${i}" class="${n > 9 ? 'm3' : n > 3 ? 'm2' : n ? 'm1' : t > now / 1000 ? 'on0' : ''} ${!O.month && i + 1 === now.getDate() ? 'now' : ''}" aria-pressed="${O.day === t}" ${n ? '' : 'disabled'} aria-label="${say}" data-tip="${say}"></button>` })}</div></section>`
+  const lead = (d.getDay() + 6) % 7, many = new Date(y, m + 1, 0).getDate(), at = O.day ? new Date(O.day * 1000) : null, big = at && at.getFullYear() === y && at.getMonth() === m ? at : O.month ? null : now, n = big ? c[big.getDate()] || 0 : Object.values(c).reduce((a, b) => a + b, 0)
+  return h`<section class="mo1" data-k="month"><header><b class="num">${big ? big.getDate() : long(d, { month: 'short' })}</b><div><strong>${big ? long(big, { weekday: 'long' }) : y}</strong><small class="num">${long(d, { month: 'long' })}${n ? `, ${many1(n)}` : ''}</small></div><span><button class="tool" data-act="skymonth" data-v="-1" aria-label="Month before">${icon('left')}</button><button class="tool" data-act="skymonth" data-v="1" aria-label="Month after" ${O.month < 0 ? '' : 'disabled'}>${icon('right')}</button></span></header>
+    <div class="mo3" aria-hidden="true">${[...'MTWTFSS'].map(x => h`<span>${x}</span>`)}</div>
+    <div class="mo2">${Array.from({ length: lead }, () => h`<span></span>`)}${Array.from({ length: many }, (_, i) => { const t = new Date(y, m, i + 1).getTime() / 1000, n = c[i + 1] || 0, say = `${when(t)}${n ? ', ' + many1(n) : ''}`; return h`<button data-act="skyday" data-v="${t}" data-k="d${i}" class="num ${n ? 'has' : ''} ${(lead + i) % 7 > 4 ? 'wkd' : ''} ${!O.month && i + 1 === now.getDate() ? 'now' : ''}" aria-pressed="${O.day === t}" ${n ? '' : 'disabled'} aria-label="${say}" ${n ? h`data-tip="${say}"` : ''}>${i + 1}</button>` })}</div></section>`
 }
+const many1 = n => n === 1 ? '1 thing' : n + ' things'
 function run(t) {
   if (!O.run || !$('skyriver')) { O.run = 0; return }
   const d = O.last ? Math.min(60, t - O.last) : 16; O.last = t; cut(O.cut + d / 10000)

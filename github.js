@@ -1,6 +1,6 @@
 // Signing in to GitHub, on this page: GitHub's own tool gives a code, you type it on GitHub's page, and this goes on by itself.
-import { get, h, icon, post } from './core.js?v=6fda234961'
-import { changed } from './store.js?v=c024a580d3'
+import { get, h, icon, post } from './core.js?v=06a6512a7f'
+import { changed } from './store.js?v=4742d021c3'
 
 export const GH = { on: false, code: '', url: '', state: '', why: '', copied: false, then: null }
 let ask = 0

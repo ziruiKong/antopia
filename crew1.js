@@ -1,16 +1,16 @@
 // Two things an agent can put to you while it works: a sample to look at, and an offer to share the work out.
 // And the box you write in, the same one a new chat starts from.
-import { mic } from './mic.js?v=0bb75ac62a'
-import { picked } from './skills.js?v=8388e1888e'
-import { plus } from './compose.js?v=716a5b4080'
-import { FOLD } from './sigil.js?v=724d59e705'
-import { reach } from './apps.js?v=1a4354f44b'
-import { clip, tray } from './attach.js?v=28fe5e427f'
-import { autopilot } from './auto.js?v=108a217771'
-import { get, h, hintKey, icon, toEnd } from './core.js?v=6fda234961'
-import { isPage, readable, reads, show1, slide } from './deck.js?v=4f8608db3c'
-import { tools } from './compose.js?v=716a5b4080'
-import { STATE, S, agent, all, changed, face, mark, modelName, plat, usable, usual } from './store.js?v=c024a580d3'
+import { mic } from './mic.js?v=808c466242'
+import { picked } from './skills.js?v=4de3abc5ad'
+import { plus } from './compose.js?v=6d0bf6b1f4'
+import { FOLD } from './sigil.js?v=53d131741d'
+import { reach } from './apps.js?v=c149041019'
+import { clip, tray } from './attach.js?v=c300c8323b'
+import { autopilot } from './auto.js?v=55256ba8b6'
+import { get, h, hintKey, icon, toEnd } from './core.js?v=06a6512a7f'
+import { isPage, readable, reads, show1, slide } from './deck.js?v=4a5ddf65f5'
+import { tools } from './compose.js?v=6d0bf6b1f4'
+import { STATE, S, agent, all, changed, face, mark, modelName, plat, usable, usual } from './store.js?v=4742d021c3'
 
 const base = p => String(p).split(/[\\/]/).at(-1), PIC = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i
 /** Kept files, as they were when they were shown. */

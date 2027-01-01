@@ -1,12 +1,12 @@
 // A conversation held earlier, drawn like any other: your words, what it did, its answer. The same turns
 // stand on the old session's own page and above whatever goes on from it, so going on never leaves them.
-import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=6fda234961'
-import { S, changed, mark, midnight, plat } from './store.js?v=c024a580d3'
-import { ownWords, step, steps } from './run.js?v=57f092d57e'
-import { inner } from './talk.js?v=4a3a0ea7a5'
-import { oldOne } from './files.js?v=605624622f'
-import { linked, shelf, webPics } from './made.js?v=08ff67bd97'
-import './shows.js?v=d6e825a8ef'
+import { clock, dur, get, h, icon, many, md, now, unfold, waits } from './core.js?v=06a6512a7f'
+import { S, changed, mark, midnight, plat } from './store.js?v=4742d021c3'
+import { ownWords, step, steps } from './run.js?v=582a2db0eb'
+import { inner } from './talk.js?v=d85f5a7915'
+import { oldOne } from './files.js?v=a6188e0996'
+import { linked, shelf, webPics } from './made.js?v=95f76b5ada'
+import './shows.js?v=7dfd6e98bd'
 
 export const B1 = {}
 const whenDay = t => t >= midnight() ? 'Today' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -45,6 +45,23 @@ async function whole(id, until) {
 /** Read it again when you come back to it: it may have gone on elsewhere. */
 export async function readOn(id) { const b = B1[key1(id)]; if (!b || b.error || now() - b.t > 20 && b.l?.length <= 12) { await load(id); changed() } }
 
+/** One that is at work is read again every few seconds while you look at it; only its newest turns change. */
+let eye = 0
+export function follow(id) {
+  if (eye) return
+  eye = setTimeout(async () => {
+    const b = B1[key1(id)], here = () => decodeURIComponent(location.hash).endsWith('/' + id)
+    if (here() && !document.hidden && b?.l && !b.busy && !b.part) try {
+      const r = await get(url(id, '&talk=1')), part = r.part ? '&part=1' : '', m = document.getElementById('main'), low = m && m.scrollHeight - m.scrollTop - m.clientHeight < 90, was = JSON.stringify(b.l.at(-1))
+      for (const g of r.turns) { const i = b.l.findIndex(x => x.t0 === g.t0); if (i < 0) { if (g.t0 > (b.l.at(-1)?.t0 || 0)) b.l.push({ ...g, n: (b.l.at(-1)?.n ?? -1) + 1 }) } else b.l[i] = { ...g, n: b.l[i].n } }
+      const end = b.l.at(-1), from = r.turns.at(-1); b.t = now(); b.live = true
+      if (from && end?.t0 === from.t0 && (S.wide['bt' + id + end.n] ?? true) && (!b.spans[end.n] || was !== JSON.stringify(end))) b.spans[end.n] = (await get(url(id, '&turn=' + from.n + part))).spans
+      if (here() && was !== JSON.stringify(b.l.at(-1))) { changed(); if (low) requestAnimationFrame(() => requestAnimationFrame(() => { m.scrollTop = m.scrollHeight })) }
+    } catch { }
+    eye = 0; if (here()) changed()
+  }, 2500)
+}
+
 /** What you wrote. Something long that you pasted is folded, with a way to see all of it. */
 export function mine1(key, text, draw = x => x) {
   const long = text.length > 1400 || text.split('\n').length > 16, all = S.wide[key]
@@ -53,11 +70,11 @@ export function mine1(key, text, draw = x => x) {
 const files1 = (id, g) => { const t = oldOne(id), l = linked(t, g.said), a = (g.art || []).map(p => ({ path: 'earlier:/' + p.replace(/\\/g, '/') })), all = [...a, ...l.filter(x => !a.some(y => y.path.toLowerCase() === x.path.toLowerCase()))]; return all.length ? shelf(t, all, 24, 'b' + g.n) : '' }
 const only = g => g.art?.length ? ownWords(g.said).split('\n').filter(x => !g.art.includes(x.trim())).join('\n') : ownWords(g.said)
 function turn1(id, b, g) {
-  const key = 'bt' + id + g.n, open = S.wide[key] ?? false, l = b.spans[g.n], final = l?.findLast(s => s.kind === 'model' && s.lane === 'main' && ownWords(s.text))
+  const key = 'bt' + id + g.n, live = b.live && g === b.l.at(-1), open = S.wide[key] ?? live, l = b.spans[g.n], final = l?.findLast(s => s.kind === 'model' && s.lane === 'main' && ownWords(s.text))
   if (open && !l && !b['w' + g.n]) { b['w' + g.n] = true; const part = !!b.part; get(url(id, '&turn=' + g.n + (part ? '&part=1' : ''))).then(r => { if (part === !!b.part) b.spans[g.n] = r.spans; changed() }).catch(() => { b.spans[g.n] = [] }) }
   const t = { id: 'b' + id, state: 'merged', changed: [], pending: [] }
   return h`${g.auto ? '' : h`<div class="mine" data-k="bm${g.n}"><div class="me">${mine1('bl' + id + g.n, g.ask?.replace(/\\$/gm, '') || (g.pics ? '' : 'No words'))}${g.pics ? h`<p class="pic2 row small mute">${icon('image')}${many(g.pics, 'picture')}</p>` : ''}</div></div>`}
-    ${g.tools ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="" aria-expanded="${open}"><b>Worked</b><span class="num">${dur(g.secs)}</span><span class="num tn5">${many(g.tools, 'action')}</span>${icon('down')}</button>
+    ${g.tools ? h`<section class="rub tn1 ${open ? 'opn1' : ''}" data-k="${key}"><button class="tn2" data-act="wide" data-id="${key}" data-was="${live ? 1 : ''}" aria-expanded="${open}"><b>${live && !g.said ? 'Working' : 'Worked'}</b><span class="num">${dur(g.secs)}</span><span class="num tn5">${many(g.tools, 'action')}</span>${icon('down')}</button>
       <div class="foldy" ${open ? 'data-open' : ''}><div>${!open ? '' : l ? h`<ol>${steps(t, l.filter(s => s !== final), l, false).map(x => step(t, x, inner))}</ol>` : h`<div class="hush"><i></i><i></i><i></i></div>`}</div></div></section>` : ''}
     ${g.said ? h`${webPics('old:' + id, g.sid, g.said, g.ask)}<div class="saidit" data-k="bs${g.n}"><div class="it-says md">${md(only(g), { id: 'old:' + id, span: g.sid })}</div></div>` : ''}${g.said || g.art?.length ? files1(id, g) : ''}`
 }

@@ -1,8 +1,8 @@
 // Issue trackers on the GitHub page, with a project chosen here for each outside issue.
-import { ago, get, h, icon, md, post, toast } from './core.js?v=6fda234961'
-import { S, all, changed, mark, sign, taps, usable } from './store.js?v=c024a580d3'
-import { botsNow } from './bots.js?v=fe203c820c'
-import { projects } from './start.js?v=c224f4dcdf'
+import { ago, get, h, icon, md, post, toast } from './core.js?v=06a6512a7f'
+import { S, all, changed, mark, sign, taps, usable } from './store.js?v=4742d021c3'
+import { botsNow } from './bots.js?v=7db2dce336'
+import { projects } from './start.js?v=065ec1481f'
 
 const NAMES = { github: 'GitHub', linear: 'Linear', jira: 'Jira' }
 const KEYS = { linear: 'https://linear.app/settings/account/security', jira: 'https://id.atlassian.com/manage-profile/security/api-tokens' }

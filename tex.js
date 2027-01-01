@@ -1,10 +1,10 @@
 // A paper in LaTeX: its files and outline, the source, and the PDF beside it. tex.py keeps the files and typesets.
-import { TOKEN, get, h, icon, loader, many, post, toast } from './core.js?v=6fda234961'
-import { S, changed, face } from './store.js?v=c024a580d3'
-import { insert } from './compose.js?v=716a5b4080'
-import { owner } from './files.js?v=605624622f'
-import { alias } from './tabs.js?v=65c368fe97'
-import { editor, signFor } from './texed.js?v=f4be58944a'
+import { TOKEN, get, h, icon, loader, many, post, toast } from './core.js?v=06a6512a7f'
+import { S, changed, face } from './store.js?v=4742d021c3'
+import { insert } from './compose.js?v=6d0bf6b1f4'
+import { owner } from './files.js?v=a6188e0996'
+import { alias } from './tabs.js?v=831ac5455f'
+import { editor, signFor } from './texed.js?v=e419d26e05'
 
 export const X = { key: '', d: null, at: '', go: 0, text: null, lost: '', show: 'text', probs: false, prob: null, list: false, menu: false, q: '', hits: null, find: null, clash: null, bad: '', page: 1, zoom: 1, here: 0, run: null }
 const $ = id => document.getElementById(id), enc = encodeURIComponent, base = p => p.slice(p.lastIndexOf('/') + 1), say = e => toast(e.message, true)

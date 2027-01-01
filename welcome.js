@@ -1,13 +1,13 @@
 // The first visit: who you are, what the site may do on this computer, your agents, a project, how much goes on without you.
 // The public page connects to the program on your computer before anything else: the sign-in and the agents live there. The program asks you there itself.
-import { copyCode, letters } from './github.js?v=054b457bd1'
-import { G, GG, begin, end as endGoogle, file as gfile, look as glook, steps as gsteps } from './google.js?v=0cc9d9eb31'
-import { NAME, get, h, icon, patch, post, raw } from './core.js?v=6fda234961'
-import { LOGOS, S, mark, usable } from './store.js?v=c024a580d3'
-import { linuxFolder } from './linux.js?v=6b1d57ed22'
-import { ATSTART, MAC } from './keys.js?v=cc06e13d26'
-import { wordmark } from './logo.js?v=b824ffa4f6'
-import { film, hush, land, opened, picture as pic, start } from './opening.js?v=5f66fdf6b2'
+import { copyCode, letters } from './github.js?v=515722f74d'
+import { G, GG, begin, end as endGoogle, file as gfile, look as glook, steps as gsteps } from './google.js?v=5a1e197d80'
+import { NAME, get, h, icon, patch, post, raw } from './core.js?v=06a6512a7f'
+import { LOGOS, S, mark, usable } from './store.js?v=4742d021c3'
+import { linuxFolder } from './linux.js?v=8f4f718f3f'
+import { ATSTART, MAC } from './keys.js?v=918934352c'
+import { wordmark } from './logo.js?v=2c109510ad'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=70a0c63bbb'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'GitHub', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }

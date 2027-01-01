@@ -1,23 +1,23 @@
 // One task: what it claims beside what was recorded, then the change itself.
-import { empty, fresh } from './void.js?v=abd96cabd5'
-import { glyph } from './dots.js?v=b462c7e17a'
-import { fileList, filesPage } from './shown.js?v=06f1d35214'
-import { hint } from './keys.js?v=cc06e13d26'
-import { head } from './head.js?v=e680280230'
-import { machineLabel, machineNotice } from './machines.js?v=6b1c346687'
-import { cloudLabel, cloudNotice } from './cloud.js?v=e17fd5701b'
-import { run } from './run.js?v=57f092d57e'
-import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold, waits } from './core.js?v=6fda234961'
-import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=c024a580d3'
-import { gate } from './auto.js?v=108a217771'
-import { code, hand } from './floor.js?v=26fc3bcfb9'
-import { projects } from './start.js?v=c224f4dcdf'
-import { sigil } from './sigil.js?v=724d59e705'
-import { isMade, look } from './made.js?v=08ff67bd97'
-import { text } from './files.js?v=605624622f'
-import { talk } from './talk.js?v=4a3a0ea7a5'
-import { waterfall } from './trace.js?v=216ac0dd8c'
-import { prButtons, prPanel } from './pr.js?v=06ce682d45'
+import { empty, fresh } from './void.js?v=590ada289d'
+import { glyph } from './dots.js?v=1b2cc3f1de'
+import { fileList, filesPage } from './shown.js?v=b1ac0f8037'
+import { hint } from './keys.js?v=918934352c'
+import { head } from './head.js?v=6325725aff'
+import { machineLabel, machineNotice } from './machines.js?v=df2a941911'
+import { cloudLabel, cloudNotice } from './cloud.js?v=376aa541f9'
+import { run } from './run.js?v=582a2db0eb'
+import { badge, dur, grew, h, icon, many, md, money, now, resetTime, since, ticks, unfold, waits } from './core.js?v=06a6512a7f'
+import { S, STATE, agent, all, face, flags, mark, modelName, sign, spent, thinker, tint, verdict, practice, plat } from './store.js?v=4742d021c3'
+import { gate } from './auto.js?v=55256ba8b6'
+import { code, hand } from './floor.js?v=03a97bc7c1'
+import { projects } from './start.js?v=065ec1481f'
+import { sigil } from './sigil.js?v=53d131741d'
+import { isMade, look } from './made.js?v=95f76b5ada'
+import { text } from './files.js?v=a6188e0996'
+import { talk } from './talk.js?v=d85f5a7915'
+import { waterfall } from './trace.js?v=37cfdf4ef2'
+import { prButtons, prPanel } from './pr.js?v=bcb8efa24a'
 
 export const R = { shut: {}, note: null }
 
@@ -31,10 +31,10 @@ export function task(id, tab) {
   tab = tabOf(t, tab)
   const closed = ['merged', 'discarded'].includes(t.state)
   return h`<div class="page" data-k="task${id}">
-    ${head({ k: id, title: t.title, who: face(t, true), state: h`<span class="sta1 ${t.pending.length ? 'waiting' : t.undone ? 'discarded' : t.state}">${t.undone ? icon('undo') : sign(t)}${t.resume_at ? `Goes on at ${resetTime(t.resume_at)}` : t.pending.length ? 'Needs you' : t.undone ? 'Merge undone' : STATE[t.state]}</span>`,
+    ${head({ k: id, title: t.title, who: h`<span class="hw1" title="${t.call}, ${plat(t).name}">${plat(t).mark}</span>`, state: h`<span class="sta1 ${t.pending.length ? 'waiting' : t.undone ? 'discarded' : t.state}">${t.undone ? icon('undo') : sign(t)}${t.resume_at ? `Goes on at ${resetTime(t.resume_at)}` : t.pending.length ? 'Needs you' : t.undone ? 'Merge undone' : STATE[t.state]}</span>`,
       facts: [machineLabel(t), cloudLabel(t), S.tasks[t.lead] && h`<a href="#/task/${t.lead}/talk" title="This task is one part of it">${icon('up1')}<span class="cut">Part of ${S.tasks[t.lead].title}</span></a>`, S.tasks[t.aside] && h`<a href="#/task/${t.aside}/talk" title="You left that conversation for this one">${icon('aside')}<span class="cut">Side chat of ${S.tasks[t.aside].title}</span></a>`, of(t), t.engine === 'demo' && !/practice/i.test(t.repo_name) && practice(t)],
       time: !closed && t.state !== 'queued' ? dur(spent(t, 'running')) : '',
-      tabs: t.state === 'queued' ? '' : [['talk', 'chat', 'Conversation'], ['run', 'tasks', 'Run'], ['files', 'file', 'Files'], ['review', 'eye', 'Review'], ['trace', 'trace', 'Trace']].map(([k, ic, w]) => h`<button aria-pressed="${tab === k}" data-act="tab" data-id="${id}" data-v="${k}">${icon(ic)}${w}${k === 'files' && fileList(t).length ? h`<small class="num">${fileList(t).length}</small>` : ''}</button>`),
+      tabs: t.state === 'queued' ? '' : [['talk', 'chat', 'Conversation'], ['run', 'tasks', 'Run'], ['files', 'file', 'Files'], ['review', 'eye', 'Review'], ['trace', 'trace', 'Trace']].map(([k, ic, w]) => h`<button aria-pressed="${tab === k}" data-act="tab" data-id="${id}" data-v="${k}" title="${w}">${icon(ic)}<span>${w}</span>${k === 'files' && fileList(t).length ? h`<small class="num">${fileList(t).length}</small>` : ''}</button>`),
       acts: h`${backTo(t)}${S.terms && !t.lead && t.state !== 'queued' ? h`<button class="hib" data-act="asidenew" data-id="${id}" data-tip="Side chat" aria-label="New side chat">${icon('aside')}</button>` : ''}${hand(t, true)}${t.state === 'running' && tab !== 'talk' ? h`<button class="hib" data-act="stop" data-id="${id}" data-tip="Stop" aria-label="Stop">${icon('stop')}</button>` : t.state === 'queued' ? h`<button class="btn quiet" data-act="discard" data-id="${id}" data-quiet="1">Remove</button><button class="btn go" data-act="force" data-id="${id}">Start now</button>` : t.state === 'merged' && !t.undone ? h`<button class="hib" data-act="undo" data-id="${id}" data-tip="Undo the merge" aria-label="Undo the merge">${icon('undo')}</button>` : ''}${['review', 'merged'].includes(t.state) && t.engine !== 'demo' && !t.undone ? t.taught ? h`<a class="hib" href="#/skills/${t.taught}" data-tip="Its skill" aria-label="The skill made of this task">${icon('skill')}</a>` : h`<button class="hib" data-act="learn" data-id="${id}" ${LEARN.has(id) ? 'disabled' : ''} data-tip="${LEARN.has(id) ? 'Writing the skill' : 'Make a skill of this'}" aria-label="Make a skill of this">${LEARN.has(id) ? h`<i class="spin"></i>` : icon('skill')}</button>` : ''}` })}
     ${t.state === 'waiting' && tab !== 'talk' ? h`<div class="banner">${icon('lock')}<span style="flex:1">${t.call} has been stopped for ${since(t.pending[0]?.t || now())}.</span><a class="btn" href="#/" data-act="focus" data-key="${t.pending[0]?.id}">Answer</a></div>` : ''}
     ${machineNotice(t)}${cloudNotice(t)}

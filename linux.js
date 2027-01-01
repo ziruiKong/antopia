@@ -1,5 +1,5 @@
-import { post } from './core.js?v=6fda234961'
-import { S } from './store.js?v=c024a580d3'
+import { post } from './core.js?v=06a6512a7f'
+import { S } from './store.js?v=4742d021c3'
 
 export const typed = () => new Promise(done => {
   const box = Object.assign(document.createElement('dialog'), { className: 'lxd', ariaLabel: 'Folder' })

@@ -1,7 +1,7 @@
 // SSH machines in Settings and where a task is written or read.
-import { get, h, icon, post, toast } from './core.js?v=6fda234961'
-import { S, changed, mark } from './store.js?v=c024a580d3'
-import { openTerm } from './term.js?v=0c12f1cc3d'
+import { get, h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { S, changed, mark } from './store.js?v=4742d021c3'
+import { openTerm } from './term.js?v=4cdd73cc2d'
 
 const active = new Set()
 const labels = { git: 'Git', python3: 'Python', claude: 'Claude Code', codex: 'Codex' }

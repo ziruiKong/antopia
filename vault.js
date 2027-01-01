@@ -1,25 +1,26 @@
 // Your notes: Markdown files with [[links]] between them, written where they are read, and the web they make.
-import { TOKEN, clock, get, h, icon, many, post, flat, toast } from './core.js?v=6fda234961'
-import { S, agent, changed, tint } from './store.js?v=c024a580d3'
-import { again } from './hist.js?v=1427104c2f'
-import { DB, base_, lists, loadBase } from './base.js?v=4882864156'
-import { md } from './mdown.js?v=8bb6846d5d'
-import { empty } from './void.js?v=abd96cabd5'
+import { TOKEN, clock, get, h, icon, many, post, flat, toast } from './core.js?v=06a6512a7f'
+import { S, agent, changed, tint } from './store.js?v=4742d021c3'
+import { again } from './hist.js?v=70686f527a'
+import { DB, base_, lists, loadBase } from './base.js?v=5bd8003c32'
+import { md } from './mdown.js?v=4881168421'
+import { empty } from './void.js?v=590ada289d'
 import { sky } from './sky.js?v=7346c416c9'
-import { sigil } from './sigil.js?v=724d59e705'
-import { READACT, drawTree, readPage, treePage } from './read.js?v=049fd12820'
-import { aloud } from './voice.js?v=79a8fc1ac6'
-import { drawTime, timePage } from './time.js?v=ff7978046e'
-import { BENCHACT, BENCHIN, W as BN, benchPage, drawBench } from './bench.js?v=12de8848ea'
-import { MINDACT, Q as MIND, askMind, drawMind, mindPanel } from './mind.js?v=03e720a749'
-import { RIVER, TRAILS, drawRiver, month, river } from './river.js?v=a083247fd0'
+import { sigil } from './sigil.js?v=53d131741d'
+import { READACT, drawTree, readPage, treePage } from './read.js?v=f03995035f'
+import { aloud } from './voice.js?v=c1893eedc7'
+import { drawTime, timePage } from './time.js?v=4fd95c5366'
+import { BENCHACT, BENCHIN, W as BN, benchPage, drawBench } from './bench.js?v=6c05ac985d'
+import { MINDACT, Q as MIND, askMind, drawMind, mindPanel } from './mind.js?v=a42062f769'
+import { RIVER, TRAILS, drawRiver, month, river } from './river.js?v=81ec9e90e7'
 import { trails } from './trails.js?v=7e1cd92aff'
-import { MM, factAt, factName, facts, memory } from './memory.js?v=21611abe64'
-import { M, drawMap, mapOf, mapPage, repos } from './atlas.js?v=91b533086f'
-import { L, LIBACT, libraryPage, loadLibrary } from './library.js?v=009a81dc19'
-import { typed } from './linux.js?v=6b1d57ed22'
-import { GA, GAACT, GAIN, gathering } from './gather.js?v=d39c502e0c'
-import { B, BRACT, BRIN, bringing, choosing, dropped, picker } from './bring.js?v=0456df5f0e'
+import { MM, factAt, factName, facts, memory } from './memory.js?v=e6638b15e2'
+import { M, drawMap, mapOf, mapPage, repos } from './atlas.js?v=cff15e1474'
+import { L, LIBACT, libraryPage, loadLibrary } from './library.js?v=3d28903169'
+import { typed } from './linux.js?v=8f4f718f3f'
+import { sessions } from './finder.js?v=8e56570009'
+import { GA, GAACT, GAIN, gathering } from './gather.js?v=b57317b842'
+import { B, BRACT, BRIN, bringing, choosing, dropped, picker } from './bring.js?v=afc992f1ba'
 
 export const V = { d: null, sign: '', at: '', parts: [], m: '', backs: [], edit: -1, source: false, q: '', hits: null, open: new Set(JSON.parse(localStorage.vaultopen || '[]')), menu: false, clash: null, peek: {}, find: '', sug: null, put: null }
 const $ = id => document.getElementById(id), enc = encodeURIComponent, base = p => p.slice(p.lastIndexOf('/') + 1), title = p => base(p).replace(/\.md$/i, ''), folder = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : ''
@@ -166,6 +167,7 @@ function tree(at) {
 // ---- all that is kept, in one list: what agents remember, papers, tables, projects, and your notes
 const PAPERS = 'Library', repoName = p => p.replace(/[\\/]+$/, '').split(/[\\/]/).pop()
 const KINDS = {
+  sessions: { w: 'Sessions', ic: 'chats', n: () => S.sessions?.length || '', kids: () => [] },
   memory: { w: 'Remembered', ic: 'drop', n: () => facts().length, kids: () => [] },
   library: { w: 'Papers', ic: 'skill', n: () => L.d?.refs.length || 0, kids: () => { const c = new Set(L.own); for (const r of L.d?.refs || []) for (const x of r.collections || []) for (let p = x; p; p = folder(p)) c.add(p); return [...c].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(p => ({ id: p, w: base(p), deep: p.split('/').length, on: L.f.k === 'collections' && L.f.v === p })) } },
   tables: { w: 'Tables', ic: 'grid', n: () => lists().length, kids: () => lists().map(x => ({ id: x.id, w: x.name, n: x.count, on: DB.at === x.id })) },
@@ -195,13 +197,13 @@ const list = at => {
   const other = V.hits ? found() : []
   return h`<div class="vlist"><header><label class="bq">${icon('search')}<input type="text" id="vq" data-in="vq" value="${V.q}" placeholder="Search or ask" aria-label="Search everything that is kept, or ask" autocomplete="off"><button class="tool" data-act="mind" aria-pressed="${MIND.on}" aria-label="Ask AI" title="Ask AI, or let it do something here">${icon('chat')}</button></label><span class="vmw"><button class="tool" data-act="vmenu" data-v="new" aria-expanded="${V.menu === 'new'}" aria-label="New" title="New">${icon('plus')}</button>${V.menu === 'new' ? h`<div class="vmenu vmenul"><button data-act="vnew">${icon('write')}Note</button><button data-act="vday">${icon('clock')}Today's note</button><button data-act="vadd" data-v="memory">${icon('drop')}Something to remember</button><button data-act="vadd" data-v="library">${icon('skill')}Paper</button><button data-act="vadd" data-v="tables">${icon('grid')}Table</button><button data-act="vfolder">${icon('folder')}Folder</button><hr><button data-act="vbring">${icon('file')}Bring in files</button><button data-act="gather">${icon('globe')}Collect a website</button></div>` : ''}</span><span class="vmw"><button class="tool" data-act="vmenu" data-v="more" aria-expanded="${V.menu === 'more'}" aria-label="More" title="More">${icon('more')}</button>${V.menu === 'more' ? h`<div class="vmenu"><button data-act="vwhole">${icon('fork')}The whole graph</button><button data-act="vreveal">${icon('out')}Show the files</button><hr>${V.d.known.filter(k => k !== V.d.root).slice(0, 6).map(k => h`<button data-act="vuse" data-at="${k}" title="${k}">${icon('folder')}<span class="cut">${base(k.replace(/\\/g, '/'))}</span></button>`)}<button data-act="vpick">${icon('grid')}Open another folder</button></div>` : ''}</span></header>
     ${V.hits ? h`<div class="vtree"><button class="vhit vho" data-act="vasks" data-k="ask">${icon('chat')}<span><b class="cut">${V.q}</b><small>Ask AI</small></span></button>${other.map(x => h`<button class="vhit vho" data-act="${x.act}" data-v="${x.v}" data-id="${x.id}" data-k="o${x.v}${x.id}">${icon(x.ic)}<span><b class="cut">${x.w}</b>${x.more ? h`<small>${x.more}</small>` : ''}</span></button>`)}${V.hits.map(x => h`<a class="vhit" href="${noteAt(x.p)}" data-k="h${x.p}" ${x.p === V.at && at === 'notes' ? h`aria-current="page"` : ''}><b class="cut">${title(x.p)}</b>${x.line ? h`<small>${x.line}</small>` : ''}</a>`)}${V.hits.length + other.length ? '' : h`<p class="vnone">Nothing found</p>`}</div>`
-      : h`${kinds(at)}<nav class="vtree" data-drop="" aria-label="Notes"><section class="vk2" data-k="nts"><h3>${flat('paper')}Notes<button class="tool" data-act="vnew" aria-label="New note" title="New note">${icon('plus')}</button></h3>${tree(at)}</section></nav>`}${bringing()}${gathering()}${month(kept())}</div>`
+      : h`${month(kept())}${kinds(at)}<nav class="vtree" data-drop="" aria-label="Notes"><section class="vk2" data-k="nts"><h3>${flat('paper')}Notes<button class="tool" data-act="vnew" aria-label="New note" title="New note">${icon('plus')}</button></h3>${tree(at)}</section></nav>`}${bringing()}${gathering()}</div>`
 }
 
 // ---- the page
 /** The tab of one note, at the very top. */
 export const noteName = p => title(p), noteGone = p => V.d && !notes.has(p)
-const KEPT = { memory: 'memory', library: 'library', tables: 'tables', graph: 'graph', map: 'map', lab: 'lab', time: 'time' }
+const KEPT = { sessions: 'sessions', memory: 'memory', library: 'library', tables: 'tables', graph: 'graph', map: 'map', lab: 'lab', time: 'time' }
 export const vaultPage = r => h`${room(r)}${picker()}`
 const graph = (at, more = '') => h`<div class="vlocw" data-k="loc"><canvas class="vlocal" id="vlocal" data-own data-small role="img" aria-label="What this is linked to"></canvas><button class="tool" data-act="vwhole" aria-label="The whole graph" title="The whole graph">${icon('full')}</button></div>${more}`
 function room(r) {
@@ -211,6 +213,7 @@ function room(r) {
   loadBase()
   const all = (body, cls = '') => h`<div class="tmf" data-k="vt"><div class="tmrm vroom ${r[1] ? 'in' : ''} ${cls}">${list(r[1] ? at : 'graph')}${body}${mindPanel()}</div></div>`
   if (at === 'memory') { if (r[2] && V.want !== r[2]) { V.want = r[2]; MM.at = r[2]; MM.only = 'all'; MM.q = '' } return all(h`<div class="vmid vtab" data-k="mm">${memory()}</div>`, 'v2') }
+  if (at === 'sessions') return all(h`<div class="vmid vfin" data-k="fn">${sessions()}</div>`, 'v2')
   if (at === 'library') return all(h`<div class="vmid vlib" data-k="lib">${libraryPage(r)}</div>`, 'v2')
   if (at === 'tables') { if (r[2] && DB.at !== r[2]) Object.assign(DB, { at: r[2], q: '', by: '', up: true, row: '', only: '', sure: '' }); return all(h`<div class="vmid vtab" data-k="tb">${base_()}</div>`, 'v2') }
   if (['read', 'tree'].includes(r[1]) && r[2]) { show(r[2]); return all(V.gone ? h`<div class="vmid" data-k="nt">${note()}</div>` : r[1] === 'read' ? h`<div class="vmid" data-k="rdp">${readPage()}</div>` : h`<div class="vmid vtree1" data-k="mmp">${treePage()}</div>`, 'v2') }

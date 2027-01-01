@@ -1,8 +1,8 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
-import { glass } from './glass.js?v=d179e0c61f'
-import { ants, walkers } from './ants.js?v=e0640ddf88'
+import { glass } from './glass.js?v=f368a3bb20'
+import { ants, walkers } from './ants.js?v=38513da416'
 import { bar as head } from './bar.js?v=b456610d2f'
-import { list, tile } from './news.js?v=55804f151c'
+import { list, tile } from './news.js?v=ca44fcac33'
 import { off } from './noants.js?v=4e0e736f74'
 import { opening, dotted } from './open.js?v=16a19d26bc'
 import { cards } from './portal-film.js?v=48a4430826'
@@ -14,7 +14,7 @@ glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), en
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 
 // One window, five views of the product.
-const tourPage = new URL('./tour.html?v=4cd9744dad', location.href)
+const tourPage = new URL('./tour.html?v=a9e5b16e45', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
 let at = -1, auto = !calm, seen = false
 const W = 1280, H = 835, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }

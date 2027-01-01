@@ -1,5 +1,5 @@
 // What an agent does this moment, in plain words. One place for the conversation, the lists and the label at its pointer.
-import { h, loader, dur, now } from './core.js?v=6fda234961'
+import { h, loader, dur, now } from './core.js?v=06a6512a7f'
 
 const base = p => String(p || '').split(/[\\/]/).at(-1).slice(0, 48)
 const page = u => { try { const x = new URL(u), p = decodeURIComponent(x.pathname).split('/').filter(Boolean).at(-1); return x.hostname.replace(/^www\./, '') + (p ? ` · ${p.replace(/_/g, ' ')}` : '') } catch { return String(u || '') } }
@@ -16,6 +16,7 @@ export function using(name, label = '', why = '') {
     case 'WebSearch': return ['Searching the web', label]
     case 'ToolSearch': return ['Getting its tools ready', '']
     case 'Skill': return ['Reading a skill', f]
+    case 'AskUserQuestion': return ['Asking you', label]
     case 'TodoWrite': return ['Updating its list of steps', '']
     case 'Check': return ['Running the check', label]
     case 'Picture': return ['Making a picture', '']

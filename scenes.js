@@ -458,3 +458,6 @@ export function scenes() { for (const el of document.querySelectorAll('canvas.sc
 } }
 const less = matchMedia('(prefers-reduced-motion:reduce)'), still1 = () => document.documentElement.toggleAttribute('data-calm', less.matches)
 still1(); less.addEventListener('change', still1)
+/** One of the scenes, small and still, for the choice of backgrounds. */
+export function small(c, n) { const d = devicePixelRatio || 1, P = 2.6 * d, w = c.width = c.clientWidth * d, h = c.height = c.clientHeight * d, g = c.getContext('2d'), s = S[n % S.length], k = 2.1 / min(w / P, h / P * 1.25), a = s.hue.map(x => typeof x === 'string' ? [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)) : x); Z = [0, 0, .001, .001]
+  for (let y = P / 2; y < h; y += P) for (let x = P / 2; x < w; x += P) { s.at((x - w / 2) / P * k, (y - h / 2) / P * k, 6, w / h); if (V < .03) continue; g.fillStyle = `rgb(${a[0].map((v, i) => v + (a[1][i] - v) * C).join()})`; g.globalAlpha = .6 + .4 * min(1, V); g.beginPath(); g.arc(x, y, P * .54 * sqrt(min(1, V * 1.3)), 0, 7); g.fill() } }

@@ -1,11 +1,11 @@
 // The button that is on every page: say what you want. The assistant (scout.py) works this page, gives a job to an agent,
 // has something done on the computer itself, or just answers, in a sentence that is also spoken. Here it also brings up
 // what it offers by itself, with a yes and a no.
-import { h, icon, post, toast } from './core.js?v=6fda234961'
-import { S, changed, taps } from './store.js?v=c024a580d3'
-import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=0bb75ac62a'
-import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=79a8fc1ac6'
-import { seeing } from './hand.js?v=f5f0a2df85'
+import { h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { S, changed, taps } from './store.js?v=4742d021c3'
+import { HOLD, MIC9, STOP, drop, finish, guard, hearing, level, listen } from './mic.js?v=808c466242'
+import { canSay, hush, inTalk, local, sayNow, speaker, spoken1 } from './voice.js?v=c1893eedc7'
+import { seeing } from './hand.js?v=1a6944b4ac'
 
 const T = { on: false, says: false, wakes: false, busy: false, text: '', sent: 0, offer: null, job: '', get: false, key: '', live: false, p: null, write: false, held: false }
 let box, away = 0, down = 0, turn = 0

@@ -54,9 +54,9 @@ float dot1(vec2 p){vec2 g=IN*p/P,c=floor(g);vec4 f=texture2D(F,(c-O+.5)/Z);float
 void main(){
   vec2 p=vec2(gl_FragCoord.x,S.y*D-gl_FragCoord.y)/D;p.y+=Y;
   float dd=drops(p),dp=panes(p),d=min(dd,dp);
-  vec3 ground=vec3(.973,.957,.925),ink=vec3(.18,.157,.135);
+  vec3 ground=vec3(.9686,.9647,.9529),ink=vec3(.165,.16,.152);
   vec3 col=ground;
-  if(dp<-90.&&dd>0.){gl_FragColor=vec4(1.,.992,.976,1.);return;}
+  if(dp<-90.&&dd>0.){gl_FragColor=vec4(1.,.998,.992,1.);return;}
   if(d>0.)col=mix(col,ink,dot1(p));
   else{
     // Flat glass: a clear sheet that bends only at its rim. No bulge, no shadow, one fine line round it.
@@ -67,7 +67,7 @@ void main(){
     vec2 o=n*k*rim*.92;
     float r=dot1(p-o*1.03),g=dot1(p-o),b=dot1(p-o*.97);
     float milk=pane?mix(.70,.07,smoothstep(0.,22.,deep)):.80;
-    col=mix(mix(ground,vec3(1.,.994,.98),pane?.80:.55),ink,vec3(r,g,b)*milk);
+    col=mix(mix(ground,vec3(1.,.998,.992),pane?.80:.55),ink,vec3(r,g,b)*milk);
     float up=dot(n,normalize(vec2(-.6,-.8)));
     col=mix(col,vec3(1.),smoothstep(3.6,1.2,deep)*.8);
     col=mix(col,vec3(.70,.64,.57),smoothstep(1.25,.45,deep)*(.62-.22*up));

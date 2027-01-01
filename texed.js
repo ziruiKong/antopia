@@ -1,6 +1,6 @@
 // The source of a paper: a plain text field over a layer that holds the same letters in colour. The field keeps the
 // browser's own undo; the layer gives the height, the line numbers and the place of the caret on the screen.
-import { h, icon } from './core.js?v=6fda234961'
+import { h, icon } from './core.js?v=06a6512a7f'
 
 const TEX = /(%.*$)|(\\(?:begin|end)\s*)\{([^{}]*)\}|(\\(?:[a-zA-Z]*cite[a-zA-Z]*|[a-zA-Z]*ref|label|input|include|includegraphics|bibliography|bibliographystyle|addbibresource|usepackage|documentclass)\*?(?:\[[^\]]*\])*)\{([^{}]*)\}|(\$(?:\\.|[^$\\])*\$)|(\\(?:[a-zA-Z@]+\*?|.))|([{}[\]&])/g
 const BIB = /(%.*$)|(@\w+)\s*\{\s*([^,{}\s]*)|(^\s*[\w-]+)(?=\s*=)|([{}])/g

@@ -1,6 +1,6 @@
 // Every agent is a small ant of its own. How it looks is in antbot.js; here is where the app asks for it.
 // The builds below draw the same ant from above, as a flat sign: the swarms and backgrounds are made of those (points).
-import { raw } from './core.js?v=6fda234961'
+import { raw } from './core.js?v=06a6512a7f'
 import { genus } from './genus.js?v=1caa7d0ad0'
 import { draw, look } from './antbot.js?v=454bd526f2'
 

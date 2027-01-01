@@ -1,7 +1,7 @@
 // Notes on a picture: circle a part of a figure or point at it, say what should change, and the agent gets the words, the places and a copy with your marks on it.
 // Every state the picture had is kept beside it, so you can see what a change did.
-import { TOKEN, get, h, icon, many, post, toast } from './core.js?v=6fda234961'
-import { S, changed } from './store.js?v=c024a580d3'
+import { TOKEN, get, h, icon, many, post, toast } from './core.js?v=06a6512a7f'
+import { S, changed } from './store.js?v=4742d021c3'
 
 export const K = { on: '', notes: [], now: null, busy: false, vs: {}, at: {} }
 const enc = encodeURIComponent, base = p => p.slice(p.lastIndexOf('/') + 1), key = (t, p) => t.id + '|' + p

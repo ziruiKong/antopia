@@ -1,7 +1,7 @@
 // Two pages side by side. The second one is this same site in a frame without its bars, so anything can stand there:
 // a note beside a page of the web, a conversation beside a terminal, a text beside its own structure.
-import { h, icon } from './core.js?v=6fda234961'
-import { changed } from './store.js?v=c024a580d3'
+import { h, icon } from './core.js?v=06a6512a7f'
+import { changed } from './store.js?v=4742d021c3'
 
 export const PANE = location.pathname === '/pane'
 export const SP = { on: null }

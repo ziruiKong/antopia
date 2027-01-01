@@ -1,27 +1,28 @@
 // One task as a conversation: your words, its answer, and between them one card with the steps.
-import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=6fda234961'
-import { noted } from './design.js?v=47a454e2b5'
-import { marked } from './marks.js?v=b2bf984aa2'
-import { S, all, mark, plat, queue, verdict } from './store.js?v=c024a580d3'
-import { next } from './home.js?v=850048643c'
-import { edited, lines } from './floor.js?v=26fc3bcfb9'
-import { making } from './peek.js?v=1f68b28fc8'
-import { course } from './course.js?v=3ef0418b8f'
-import { R, broke } from './task.js?v=9629f62d32'
-import { F, sort } from './files.js?v=605624622f'
-import { isPage } from './deck.js?v=4f8608db3c'
-import { attached } from './attach.js?v=28fe5e427f'
-import { shown, writer } from './crew1.js?v=f804db0865'
-import { art, isMade, linked, shelf, webPics } from './made.js?v=08ff67bd97'
-import './shows.js?v=d6e825a8ef'
-import { ownWords, steps } from './run.js?v=57f092d57e'
-import { E, around } from './around.js?v=f3ee50797a'
-import { earlier, joint, mine1 } from './before.js?v=a6709ed92a'
-import { looking, passedOn, remark } from './visit.js?v=9d9b536143'
-import { SAYS, cell, opened, pill } from './skills.js?v=8388e1888e'
-import { listen } from './voice.js?v=79a8fc1ac6'
-import { lanes } from './lanes.js?v=7d6d1f0ab0'
-import { live as working, using, waits } from './now.js?v=7ed7aec809'
+import { givenStrip } from './given.js?v=eeb6b14256'
+import { clock, dur, grew, h, icon, many, md, now, tickd, ticks, unfold } from './core.js?v=06a6512a7f'
+import { noted } from './design.js?v=49a73ffedb'
+import { marked } from './marks.js?v=26635bf68d'
+import { S, all, mark, plat, queue, verdict } from './store.js?v=4742d021c3'
+import { next } from './home.js?v=6f8e4728af'
+import { edited, lines } from './floor.js?v=03a97bc7c1'
+import { making } from './peek.js?v=cd000b014b'
+import { course } from './course.js?v=71e85e9ebf'
+import { R, broke } from './task.js?v=ce889877cd'
+import { F, sort } from './files.js?v=a6188e0996'
+import { isPage } from './deck.js?v=4a5ddf65f5'
+import { attached } from './attach.js?v=c300c8323b'
+import { shown, writer } from './crew1.js?v=8e509c34df'
+import { art, isMade, linked, shelf, webPics } from './made.js?v=95f76b5ada'
+import './shows.js?v=7dfd6e98bd'
+import { ownWords, steps } from './run.js?v=582a2db0eb'
+import { E, around } from './around.js?v=047949bb05'
+import { earlier, joint, mine1 } from './before.js?v=a078993086'
+import { looking, passedOn, remark } from './visit.js?v=f333762afe'
+import { SAYS, cell, opened, pill } from './skills.js?v=4de3abc5ad'
+import { listen } from './voice.js?v=c1893eedc7'
+import { lanes } from './lanes.js?v=fdc6713dd2'
+import { live as working, using, waits } from './now.js?v=fbbf5445c0'
 
 const NAME = { WebFetch: ['globe', 'Open page'], WebSearch: ['search', 'Search web'], Bash: ['terminal', 'Run'], PowerShell: ['terminal', 'Run'] }
 const KIND = { Read: 'r', Grep: 'r', Glob: 'r', Edit: 'e', Write: 'e', MultiEdit: 'e' }
@@ -137,5 +138,5 @@ export function talk(t, f) {
     ${x ? h`<div class="solo" data-k="ask" style="--hue:var(--focus)">${next(x, 0, true)}</div>` : ''}
     ${lanes(t)}${t.state === 'running' ? h`${making(t)}${working(t)}` : ''}${later.length ? h`${later}${waits(t)}` : ''}${broke(t)}</div>
     ${around(t, f)}</div>
-    ${open ? writer(t) : ''}`
+    ${open ? h`${givenStrip('task:' + t.id)}${writer(t)}` : ''}`
 }

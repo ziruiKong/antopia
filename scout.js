@@ -1,17 +1,17 @@
 // Scout, the standing assistant, as a conversation of its own: what you wrote, what it did, and what it brings you by itself.
 // Its goals and what it remembers have a page beside it. Both can be read and taken away, one by one.
-import { mic } from './mic.js?v=0bb75ac62a'
-import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=6fda234961'
-import { S, agent, changed, face, mark } from './store.js?v=c024a580d3'
-import { plus } from './compose.js?v=716a5b4080'
-import { attached, tray, U1, uploading, lift } from './attach.js?v=28fe5e427f'
-import { projects } from './start.js?v=c224f4dcdf'
-import { said } from './room.js?v=fe79844d64'
-import { soon } from './clock.js?v=4af52d7cbc'
-import { brand } from './brands.js?v=0270ad7531'
-import { fan } from './fan.js?v=1d585b099c'
-import { letter, letterActs } from './letter.js?v=985730e433'
-import { row, track } from './watch.js?v=d2bfe7f989'
+import { mic } from './mic.js?v=808c466242'
+import { clock, h, icon, now, plainly, ticks, toEnd } from './core.js?v=06a6512a7f'
+import { S, agent, changed, face, mark } from './store.js?v=4742d021c3'
+import { plus } from './compose.js?v=6d0bf6b1f4'
+import { attached, tray, U1, uploading, lift } from './attach.js?v=c300c8323b'
+import { projects } from './start.js?v=065ec1481f'
+import { said } from './room.js?v=228b1568a2'
+import { soon } from './clock.js?v=721babd635'
+import { brand } from './brands.js?v=2ac0af62fa'
+import { fan } from './fan.js?v=f2ff014cdc'
+import { letter, letterActs } from './letter.js?v=9e726a3106'
+import { row, track } from './watch.js?v=8dfcdd29d8'
 
 export const C2 = { text: '', repo: '', busy: false, on: '' }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

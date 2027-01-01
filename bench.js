@@ -1,9 +1,9 @@
 // The workbench under Pheromones: cells of Python, R and text over what is kept, with every name that is set, every table and what is installed beside them. You and an AI write into the same one.
-import { TOKEN, get, h, icon, post, toast } from './core.js?v=6fda234961'
-import { changed, mark, taps } from './store.js?v=c024a580d3'
-import { L as LAB, loadLab } from './lab.js?v=a4a633b554'
-import { closeHelp, editor, keys, paint, setHelp } from './code.js?v=f97e5bf86a'
-import { md } from './mdown.js?v=8bb6846d5d'
+import { TOKEN, get, h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { changed, mark, taps } from './store.js?v=4742d021c3'
+import { L as LAB, loadLab } from './lab.js?v=26900a9dfb'
+import { closeHelp, editor, keys, paint, setHelp } from './code.js?v=2e3ff02a53'
+import { md } from './mdown.js?v=4881168421'
 
 export const W = { d: null, lang: localStorage.benchlang || 'python', code: localStorage.benchcode || '', at: '', side: 'names', cur: '', docs: [], doc: '', dock: localStorage.benchdock ?? 'console', high: +localStorage.benchhigh || 0, by: {}, sheets: {}, edit: '' }
 const $ = id => document.getElementById(id), here = () => location.hash.startsWith('#/data/lab'), fail = e => toast(e.message, true), field = id => document.querySelector(`.c-in[data-bn="${id}"]`)

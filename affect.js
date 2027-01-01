@@ -27,12 +27,13 @@ export function rolls() {
 // A scrollbar is a thin line that shows while you scroll and then fades. It widens when the
 // pointer comes to the edge, and can be dragged. Scrolling itself stays the browser's own.
 const bars = matchMedia('(forced-colors: active)').matches ? [] : [0, 1].map(i => document.body.appendChild(Object.assign(document.createElement('div'), { className: 'thumb ' + 'yx'[i] })))
+const BARE = '.wbm,.bk2,.drop,.mn,.br-g,.tx-sug,[role=menu],[role=listbox]'     // small sheets roll without one
 const last = new WeakMap()
 let touched = 0, drag = null
 for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, () => { touched = performance.now() }, { passive: true, capture: true })
 function put(el, i, near) {
   const b = bars[i], y = !i, full = y ? el.scrollHeight : el.scrollWidth, see = y ? el.clientHeight : el.clientWidth
-  if (!b || full <= see + 1 || !/auto|scroll/.test(getComputedStyle(el)[y ? 'overflowY' : 'overflowX'])) return false
+  if (!b || full <= see + 1 || el.closest(BARE) || !/auto|scroll/.test(getComputedStyle(el)[y ? 'overflowY' : 'overflowX'])) return false
   const r = el.getBoundingClientRect(), pad = 7, track = see - 2 * pad, len = Math.max(26, track * see / full), at = pad + (y ? el.scrollTop : el.scrollLeft) / (full - see) * (track - len)
   Object.assign(b, { el, room: (track - len) / (full - see) })
   b.style[y ? 'height' : 'width'] = len + 'px'

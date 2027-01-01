@@ -1,7 +1,7 @@
 // The last thirty days and what is left of each plan, drawn in points under the first page's field.
-import { h, now, resetTime } from './core.js?v=6fda234961'
-import { S, agent, mark, usable } from './store.js?v=c024a580d3'
-import { U, daily, loadUsage } from './usage.js?v=f6687e34e9'
+import { h, now, resetTime } from './core.js?v=06a6512a7f'
+import { S, agent, mark, usable } from './store.js?v=4742d021c3'
+import { U, daily, loadUsage } from './usage.js?v=339d9f626d'
 
 const R = 7, G = 11, N = 10
 const at = l => l.map(([x, y]) => `M${x * G + 5.5} ${y * G + 5.5}h0`).join('')

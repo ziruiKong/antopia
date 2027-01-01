@@ -1,9 +1,9 @@
 // Design Mode: point at a part of a page in its preview, say what should change, and its agent gets both.
 // The page runs shut in (pages.py); a small program in it draws the frames and tells here what was picked.
-import { h, icon, many, post, toast } from './core.js?v=6fda234961'
-import { K1 } from './deck.js?v=4f8608db3c'
-import { tint } from './ant.js?v=e9897e9224'
-import { S, changed } from './store.js?v=c024a580d3'
+import { h, icon, many, post, toast } from './core.js?v=06a6512a7f'
+import { K1 } from './deck.js?v=4a5ddf65f5'
+import { tint } from './ant.js?v=e730bf95da'
+import { S, changed } from './store.js?v=4742d021c3'
 
 export const D1 = { on: '', id: '', path: '', now: null, notes: [], sent: null }
 const KIND = { h1: 'Heading', h2: 'Heading', h3: 'Heading', h4: 'Heading', h5: 'Heading', h6: 'Heading', p: 'Text', span: 'Text', b: 'Text', strong: 'Text', em: 'Text', a: 'Link', button: 'Button', img: 'Picture', picture: 'Picture', svg: 'Drawing', path: 'Drawing', canvas: 'Drawing', video: 'Film', nav: 'Navigation', input: 'Field', textarea: 'Field', select: 'Field', label: 'Label', ul: 'List', ol: 'List', li: 'List item', table: 'Table', td: 'Cell', th: 'Cell', tr: 'Row', header: 'Header', footer: 'Footer', body: 'Whole page' }

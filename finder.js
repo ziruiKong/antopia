@@ -1,8 +1,9 @@
 // Past sessions as a file manager: folders by project, inside them your conversations and the runs
 // they started. One click shows what a thing is, a second click opens it.
-import { ago, day, h, icon, many, now } from './core.js?v=6fda234961'
-import { S, agent, changed, mark, midnight } from './store.js?v=c024a580d3'
-import { post, toast } from './core.js?v=6fda234961'
+import { ago, day, h, icon, many, now } from './core.js?v=06a6512a7f'
+import { S, agent, changed, mark, midnight } from './store.js?v=4742d021c3'
+import { post, toast } from './core.js?v=06a6512a7f'
+import { finds, recall } from './recall.js?v=e221edcf2d'
 
 export const W = { more: [], drag: null, over: '', path: [], sel: null, back: [], fwd: [], list: localStorage.asList === '1' }
 const size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'
@@ -42,7 +43,7 @@ function inside() {
   // A folder of your own holds projects and conversations; the files themselves stay where they are.
   const own = shelves(), top = x => ({ ...folder(x), key: x.key }), g = own.find(g => 's:' + g.id === fk), held = new Set(own.flatMap(g => g.items))
   if (g) return { name: g.name, g, items: all.filter(x => g.items.includes(x.key)).map(top) }
-  if (!f) return { name: 'Past sessions', root: true, items: [...own.map(g => shelf(g, all.filter(x => g.items.includes(x.key)))).filter(Boolean), ...all.filter(x => !held.has(x.key)).map(top)].sort((a, b) => b.t - a.t) }
+  if (!f) return { name: 'Sessions', root: true, items: [...own.map(g => shelf(g, all.filter(x => g.items.includes(x.key)))).filter(Boolean), ...all.filter(x => !held.has(x.key)).map(top)].sort((a, b) => b.t - a.t) }
   const j = jn != null && [...f.jobs, ...f.chats.flatMap(c => c.jobs)].find(j => j.name === jn)
   if (j) return { name: j.name, up: f.name, f, items: runsOf(j).sort((a, b) => b.t - a.t).map(r => run(r, f)) }
   return { name: f.name, f, items: [...f.chats.map(c => chat(c, f)), ...[...f.jobs, ...f.chats.flatMap(c => c.jobs)].map(j => j.n === 1 ? run(runsOf(j)[0], f) : job(j, f))].sort((a, b) => b.t - a.t) }
@@ -68,16 +69,16 @@ const row = (x, i) => h`<button class="${W.list ? 'frow1' : 'fcell'}" data-k="${
 
 let seen = []
 export function sessions() {
-  const q = (S.find || '').trim().toLowerCase(), at = inside(), items = seen = q ? found(q).slice(0, 200) : at.items, sel = items.find(x => x.id === W.sel)
+  const q = (S.find || '').trim().toLowerCase(), at = inside(), items = seen = q ? found(q).slice(0, 60) : at.items, sel = items.find(x => x.id === W.sel)
   const groups = !W.path.length && !q ? [['Today', midnight(), Infinity], ['This week', midnight() - 6 * 86400, midnight()], ['Earlier', -Infinity, midnight() - 6 * 86400]].map(([w, a, b]) => [w, items.filter(x => x.t >= a && x.t < b)]) : [['', items]]
-  const last = Math.max(0, ...items.map(x => x.t))
+  const last = Math.max(0, ...items.map(x => x.t)); recall(q)
   return h`<div class="fin1" data-k="finder"><header><button class="tool" data-act="fback" ${W.back.length ? '' : 'disabled'} aria-label="Back" title="Back">${icon('back')}</button><button class="tool" data-act="ffwd" ${W.fwd.length ? '' : 'disabled'} aria-label="Forward" title="Forward">${icon('right')}</button>
-      <div class="ft1" ${at.g ? 'data-out' : ''}>${at.g ? h`<button class="link mute" data-act="fhome">Past sessions</button><i class="mute">/</i>` : ''}<b class="cut">${q ? `Results for “${S.find.trim()}”` : at.name}</b><span class="mute small cut">${!S.sessions ? 'Sorting your sessions' : at.f && !q ? place(at.f.path) : last ? `Last used ${ago(last)}` : ''}</span></div>
+      <div class="ft1" ${at.g ? 'data-out' : ''}>${at.g ? h`<button class="link mute" data-act="fhome">Sessions</button><i class="mute">/</i>` : ''}<b class="cut">${q ? `Results for “${S.find.trim()}”` : at.name}</b><span class="mute small cut">${!S.sessions ? 'Sorting your sessions' : at.f && !q ? place(at.f.path) : last ? `Last used ${ago(last)}` : ''}</span></div>
       <span class="push"></span>${W.more.length > 1 && !at.g ? h`<button class="btn" data-act="fgather">${icon('folder')}Group ${W.more.length}</button>` : ''}<div class="glide seg"><button data-act="fview" data-v="" aria-pressed="${!W.list}" aria-label="Icons" title="Icons">${icon('grid')}</button><button data-act="fview" data-v="1" aria-pressed="${W.list}" aria-label="List" title="List">${icon('list')}</button></div>
-      <span class="fq">${icon('search')}<input type="text" id="find" data-in="find" placeholder="Search" value="${S.find || ''}" aria-label="Search sessions"></span></header>
-    <div class="fmid"><div class="fitems" data-k="${q ? 'q' : W.path.join('>') || 'root'}" id="fitems">${!S.sessions ? h`<div class="calm"><b>Sorting your sessions…</b>The first time takes a few seconds.</div>` : !items.length ? h`<div class="calm"><b>${q ? 'No match' : 'Nothing here'}</b>${q ? '' : 'Sessions appear here after you use an agent on this computer.'}</div>`
-      : groups.map(([w, l]) => l.length ? h`<section data-k="g${w}">${w ? h`<h3>${w}</h3>` : ''}<div class="${W.list ? 'flist' : 'fgrid'}">${l.map(row)}</div></section>` : '')}</div>
-      <aside class="fprev">${W.more.length > 1 ? h`<div class="rise" data-k="many"><div class="stagep">${pic({ kind: 'folder', n: W.more.length }, true)}</div><h2>${W.more.length} selected</h2>${at.g ? h`<button class="btn go" data-act="ftake">Take out of ${at.name}</button>` : h`<button class="btn go" data-act="fgather">Put into one folder</button>`}</div>` : sel ? about(sel, at) : h`<p class="mute small none2">Choose something to see what it is. Drag one thing onto another to put them in a folder.</p>`}</aside></div>
+      <span class="fq">${icon('search')}<input type="text" id="find" data-in="find" placeholder="Search everything that was said" value="${S.find || ''}" aria-label="Search sessions"></span></header>
+    <div class="fmid ${sel || W.more.length > 1 ? '' : 'alone'}"><div class="fitems" data-k="${q ? 'q' : W.path.join('>') || 'root'}" id="fitems">${!S.sessions ? h`<div class="calm"><b>Sorting your sessions…</b>The first time takes a few seconds.</div>` : !items.length && q.length < 2 ? h`<div class="calm"><b>${q ? 'No match' : 'Nothing here'}</b>${q ? '' : 'Sessions appear here after you use an agent on this computer.'}</div>`
+      : groups.map(([w, l]) => l.length ? h`<section data-k="g${w}">${w ? h`<h3>${w}</h3>` : ''}<div class="${W.list ? 'flist' : 'fgrid'}">${l.map(row)}</div></section>` : '')}${q ? finds() : ''}</div>
+      <aside class="fprev">${W.more.length > 1 ? h`<div class="rise" data-k="many"><div class="stagep">${pic({ kind: 'folder', n: W.more.length }, true)}</div><h2>${W.more.length} selected</h2>${at.g ? h`<button class="btn go" data-act="ftake">Take out of ${at.name}</button>` : h`<button class="btn go" data-act="fgather">Put into one folder</button>`}</div>` : sel ? about(sel, at) : ''}</aside></div>
     <footer class="mute small num"><span>${many(items.length, 'item')}${items.some(x => x.live) ? `, ${items.filter(x => x.live).length} open now` : ''}</span><span class="push">Read on this computer, sent nowhere</span></footer></div>`
 }
 /** Pick up a conversation where it stopped. Its folder has to be there still. */

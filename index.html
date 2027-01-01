@@ -6,7 +6,7 @@
 <meta name="description" content="Run Claude Code, Codex, DeepSeek and other agents on one project at once. They ask each other, check each other, and you decide what gets in.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg?v=78875de8ff">
-<link rel="stylesheet" href="portal.css?v=924b50d2f9">
+<link rel="stylesheet" href="portal.css?v=070b3bbc8d">
 <script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
 <script>
 // The page always opens at its top. An address that still names a place further down counts only for a link from one of our own pages.
@@ -62,6 +62,23 @@
   </div>
 </section>
 
+<section class="fresh in" id="new">
+  <h2 data-quiet>New in this version</h2>
+  <div class="cards">
+    <article data-perch class="w4"><div class="ui u-find" aria-hidden="true"><div class="uf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg><span>coupon</span><em>3 conversations</em></div>
+      <div class="ur"><img src="logos/claude.svg" alt=""><b>Checkout for the shop</b><time>2h ago</time><p>Two <mark>coupon</mark>s on one order: the better one counts.</p></div>
+      <div class="ur"><img src="logos/codex.svg" alt=""><b>Prices and rounding</b><time>Tuesday</time><p>The <mark>coupon</mark> comes off first, then shipping is added.</p></div>
+      <div class="ur"><img src="logos/gemini.svg" alt=""><b>Newsletter for spring</b><time>12 Dec</time><p>Put the <mark>coupon</mark> code above the picture.</p></div></div>
+      <p><b>Search everything that was said.</b> One field for all your conversations, on every platform. It opens at the very sentence.</p></article>
+    <article data-perch class="w2"><div class="ui u-vpn" aria-hidden="true"><div class="uv on"><img src="flags/kr.svg" alt=""><b>Seoul</b><small>38 ms</small><u></u></div><div class="uv"><img src="flags/hk.svg" alt=""><b>Hong Kong</b><small>21 ms</small></div><div class="uv"><img src="flags/ca.svg" alt=""><b>Toronto</b><small>186 ms</small></div><div class="uv"><img src="flags/cn.svg" alt=""><b>Home</b><small>9 ms</small></div></div>
+      <p><b>A VPN in the browser.</b> Add your own server and change places with one press.</p></article>
+    <article data-perch class="w3"><div class="ui u-sub" aria-hidden="true"><div class="us"><img src="logos/claude.svg" alt=""><b>Add gift cards</b><i class="ring"></i></div><div class="us in2"><img src="logos/codex.svg" alt=""><span>Write the tests</span><small>12 of 18 pass</small><i class="ring"></i></div><div class="us in2"><img src="logos/gemini.svg" alt=""><span>Draw the card</span><small>Needs you</small><i class="dot k"></i></div><div class="us in2"><img src="logos/claude.svg" alt=""><span>Find where totals are made</span><small>Done</small><i class="dot"></i></div></div>
+      <p><b>Work that is handed on stays in view.</b> When an agent gives a part to another one, you can watch it, speak up or stop it.</p></article>
+    <article data-perch class="w3"><div class="ui u-cal" aria-hidden="true"><div class="ch"><b>1</b><span>Friday<small>January, 8 things</small></span></div><div class="cg"><em>M</em><em>T</em><em>W</em><em>T</em><em>F</em><em>S</em><em>S</em><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">1</span><span class="we">2</span><span class="we">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="we">9</span><span class="we">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="we">16</span><span class="we">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="we">23</span><span class="we">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="we">30</span><span class="we">31</span></div></div>
+      <p><b>Every day is kept.</b> Press a date to see the conversations, notes and papers from it.</p></article>
+  </div>
+</section>
+
 <section class="news in" id="news">
   <div class="top"><h2 data-quiet>News</h2><a class="chip" href="news">All news</a></div>
   <div class="tiles" id="newest"></div>
@@ -81,9 +98,9 @@
 <section class="get" id="get">
   <h2 data-quiet>Open, Sesame!</h2>
   <ul class="acts">
-    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-Setup.exe"><svg><use href="#win"/></svg>Download for Windows</a><span>Windows 10 or 11</span></li>
-    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-mac-apple.dmg"><svg><use href="#mac"/></svg>Download for Mac</a><span>Apple chip, or <a href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-mac-intel.dmg">Intel</a></span></li>
-    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-linux-x86_64.tar.gz"><svg><use href="#tux"/></svg>Download for Linux</a><span>tar.gz, or <a href="https://github.com/ziruiKong/antopia/releases/latest/download/ANTOPIA-linux-amd64.deb">.deb</a></span></li>
+    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/download/v1.0.5/ANTOPIA-Setup.exe"><svg><use href="#win"/></svg>Download for Windows</a><span>Windows 10 or 11</span></li>
+    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/download/v1.0.5/ANTOPIA-mac-apple.dmg"><svg><use href="#mac"/></svg>Download for Mac</a><span>Apple chip, or <a href="https://github.com/ziruiKong/antopia/releases/download/v1.0.5/ANTOPIA-mac-intel.dmg">Intel</a></span></li>
+    <li><a class="pill" href="https://github.com/ziruiKong/antopia/releases/download/v1.0.5/ANTOPIA-linux-x86_64.tar.gz"><svg><use href="#tux"/></svg>Download for Linux</a><span>tar.gz, or <a href="https://github.com/ziruiKong/antopia/releases/download/v1.0.5/ANTOPIA-linux-amd64.deb">.deb</a></span></li>
   </ul>
   <div class="land" data-land="1.2" aria-hidden="true"></div>
 </section>
@@ -110,7 +127,7 @@
   </ul></div>
 </section>
 </main>
-<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="portal.js?v=0f3cc46c5f"></script>
+<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="#new">New</a><a href="#how">How it works</a><a href="#faq">Questions</a><a href="careers">Careers</a></nav></footer>
+<script type="module" src="portal.js?v=2d3ba02cdb"></script>
 </body>
 </html>

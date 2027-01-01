@@ -277,10 +277,10 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=81dbd463b0')
+await import('./main.js?v=f167f441ef')
 if (Q.demo === 'vault') {
-  const { Q: mind } = await import('./mind.js?v=03e720a749')
-  const { changed } = await import('./store.js?v=c024a580d3')
+  const { Q: mind } = await import('./mind.js?v=a42062f769')
+  const { changed } = await import('./store.js?v=4742d021c3')
   Object.assign(mind, { on: true, m: vault.mind() })
   changed()
 }

@@ -1,7 +1,7 @@
 // Reading a paper closely: its pages, marks in four colours, and beside them each mark with its translation, an agent's remark and your own.
-import { get, h, icon, post, toast } from './core.js?v=6fda234961'
-import { changed, taps } from './store.js?v=c024a580d3'
-import { MINDACT } from './mind.js?v=03e720a749'
+import { get, h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { changed, taps } from './store.js?v=4742d021c3'
+import { MINDACT } from './mind.js?v=a42062f769'
 
 export const P = { key: '', d: null, lines: {}, sel: null, busy: '', at: '', off: new Set(), zoom: 1 }
 const C = { yellow: ['#e3b11d', 'Claim'], blue: ['#4a7fe0', 'Method'], green: ['#31a06d', 'Finding'], red: ['#dc5a4a', 'Doubt'] }

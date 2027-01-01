@@ -1,10 +1,10 @@
 // Every dropdown opens the same list, drawn here. The select itself stays in the page: it keeps
 // the value, the label and the focus, so screen readers and the code that listens to it are unchanged.
-import { WAY, esc, icon, popover } from './core.js?v=6fda234961'
-import { mark } from './store.js?v=c024a580d3'
-import { projects } from './start.js?v=c224f4dcdf'
-import { sigil } from './sigil.js?v=724d59e705'
-import { U } from './usage.js?v=f6687e34e9'
+import { WAY, esc, get, icon, popover, post } from './core.js?v=06a6512a7f'
+import { S, mark } from './store.js?v=4742d021c3'
+import { projects } from './start.js?v=065ec1481f'
+import { sigil } from './sigil.js?v=53d131741d'
+import { U } from './usage.js?v=339d9f626d'
 
 // A frame round the field is for the keyboard; after a click it would only stay behind.
 document.addEventListener('pointerdown', () => { document.documentElement.dataset.tap = '' }, true)
@@ -18,7 +18,7 @@ const opts = () => [...sel.options].filter(o => !o.hidden)
 const lit = i => {
   at = i
   box.querySelectorAll('.dr').forEach((e, k) => e.toggleAttribute('data-at', k === i))
-  box.querySelectorAll('.dr')[i]?.scrollIntoView({ block: 'nearest' })
+  box.querySelectorAll('.dr')[i]?.scrollIntoView({ block: 'nearest' }); foot()
 }
 export function shutDrop() {
   if (!box) return
@@ -26,15 +26,34 @@ export function shutDrop() {
   sel.removeAttribute('aria-expanded'); sel.closest('.sel')?.removeAttribute('data-open'); sel = null
   b.classList.add('off'); setTimeout(() => b.remove(), 130)
 }
-/** A row for each platform and a square for each of its models: the number of the version, then its name. */
-function squares() {
+// What each choice costs, how fast it was on this computer, and where its maker places it.
+let K = null, asked = 0
+async function know() {
+  const old = Date.now() - asked, thin = !K || box && opts().some(o => o.value && !(o.value in K) && o.value.includes('|') && !o.dataset.logo.startsWith('bot')) || !Object.values(K).some(c => c.pace)
+  if (old < (thin ? 4000 : 6e5)) return
+  asked = Date.now(); try { K = await get('models') } catch { K ||= {} }
+  if (box?.matches('.dg0')) { box.querySelectorAll('.dr').forEach((e, i) => { const m = marks(K[opts()[i]?.value]); e.querySelectorAll('.ml3').forEach((x, k) => { x.outerHTML = bars(m[k]) }) }); foot() }
+}
+setTimeout(know, 2500)
+const step = (v, l) => v == null ? 0 : 1 + l.filter(x => v >= x).length
+const marks = c => [c?.pace ? step(c.pace[0], [30, 55, 90, 150]) : 0, c?.place || 0, c?.price ? step(c.price[1], [1, 6, 13, 26]) : 0]
+const bars = n => `<span class="ml3" ${n ? '' : 'data-none'}>${[1, 2, 3, 4, 5].map(i => `<i ${i <= n ? 'data-f' : ''}></i>`).join('')}</span>`
+const cash = n => '$' + (n < 1 ? n.toFixed(2) : String(n))
+const THINK = [['', 'Usual'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Highest']]
+/** One line for each model, under its platform, with the same three measures for all of them. */
+function table() {
   const by = new Map(); opts().forEach((o, i) => { const k = o.dataset.logo; by.has(k) ? by.get(k).push([o, i]) : by.set(k, [[o, i]]) })
-  const wide = [...by.values()].some(l => l.length > 1)
-  return `<div class="dg1 ${wide ? '' : 'slim'}">${[...by].map(([id, l]) => { const o = l[0][0], w = l.length > 1 ? U.d?.limits?.[id]?.week : null, one = l.length < 2
-    const cell = ([o, i]) => { const own = !o.value.slice(id.length + 1) && o.text === o.dataset.name, full = own ? 'Default' : o.text, v = /\bV?(\d+(?:\.\d+)*)/i.exec(full), n = full.replace(v?.[0] || '', '').replace(/^(GPT|DeepSeek)[-\s]*/i, '').replace(/\s+/g, ' ').trim()
-      return `<div class="dr dg4" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} title="${esc(own ? 'The model it uses by itself' : o.text)}"><small class="num">${v ? v[1] : own ? '' : 'Latest'}</small><b class="cut">${esc(n || full)}</b></div>` }
-    return one ? `<div class="dr dg2 dg5" data-n="${l[0][1]}" ${o.selected ? 'data-on' : ''}>${mark(id)}<span class="cut">${esc(o.dataset.name)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.selected ? TICK : ''}</div>`
-      : `<div class="dg2">${mark(id)}<span class="cut">${esc(o.dataset.name)}<small>${o.dataset.note ? esc(o.dataset.note) : w ? `${Math.round(w.used)}% of the week used` : ''}</small></span></div><div class="dg3">${l.map(cell).join('')}</div>` }).join('')}</div>`
+  const line = ([o, i], lone) => { const own = !o.value.split('|')[1] && o.text === o.dataset.name, m = marks(K?.[o.value])
+    return `<div class="dr ml2 ${lone ? 'ml7' : ''}" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''}>${lone ? mark(o.dataset.logo) : ''}<span class="cut">${esc(lone ? o.dataset.name : own ? 'Default' : o.text)}${lone && o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${lone && !m.some(Boolean) ? '' : m.map(bars).join('')}${o.selected ? TICK : '<i></i>'}</div>` }
+  const on = opts().find(o => o.selected), think = ['claude', 'codex'].includes(on?.dataset.logo) ? on.dataset.logo : '', now = S.settings.effort?.[think] || ''
+  return `<div class="ml0"><div class="ml1"><span>Model</span><span>Speed</span><span>Tier</span><span>Cost</span><i></i></div><div class="ml4">${[...by].map(([id, l]) => { const w = U.d?.limits?.[id]?.week
+    return l.length < 2 ? line(l[0], true) : `<div class="ml5">${mark(id)}<b>${esc(l[0][0].dataset.name)}</b><small class="num">${esc(l[0][0].dataset.note || (w ? `${Math.round(w.used)}% of the week used` : ''))}</small></div>${l.map(x => line(x)).join('')}` }).join('')}</div>
+    ${think ? `<div class="ml8"><span>Thinking</span><div>${THINK.map(([v, w]) => `<button type="button" tabindex="-1" data-think="${v}" data-id="${think}" ${v === now ? 'data-on' : ''}>${w}</button>`).join('')}</div></div>` : ''}<p class="ml6 num"></p></div>`
+}
+/** Under the list: what the three measures of the lit line stand for. */
+function foot() {
+  const p = box?.querySelector('.ml6'), o = opts()[at], c = K?.[o?.value]; if (!p) return
+  p.textContent = !c ? '' : [c.price ? `${cash(c.price[0])} in, ${cash(c.price[1])} out per M tokens` : 'Price not listed', c.pace ? `${Math.round(c.pace[0])} tokens a second on this computer` : 'Speed not measured yet'].join('   ·   ')
 }
 function open(el) {
   shutDrop(); sel = el; typed = ''
@@ -42,13 +61,13 @@ function open(el) {
   const ids = projects().map(([p]) => p)
   const grid = 'grid' in el.dataset
   box.className = grid ? 'drop dg0' : 'drop'; box.setAttribute('aria-hidden', 'true')
-  box.innerHTML = grid ? squares() : `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.lamp ? `<i class="lamp ${o.dataset.lamp}"></i>` : o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.dataset.num ? `<b class="num">${esc(o.dataset.num)}</b>` : ''}${o.selected ? TICK : ''}</div>`).join('')}</div>`
-  document.body.append(box)
+  box.innerHTML = grid ? table() : `<div>${opts().map((o, i) => `<div class="dr" data-n="${i}" ${o.disabled ? 'data-no' : ''} ${o.selected ? 'data-on' : ''} ${'cut' in o.dataset ? 'data-cut' : ''}>${o.dataset.lamp ? `<i class="lamp ${o.dataset.lamp}"></i>` : o.dataset.ic ? icon(o.dataset.ic) : o.dataset.way ? `<svg class="way1" viewBox="0 0 32 26" aria-hidden="true">${WAY[o.dataset.way]}</svg>` : o.dataset.logo ? mark(o.dataset.logo) : o.dataset.sig ? sigil(o.dataset.sig, ids, 22) : ''}<span class="cut">${esc(o.text)}${o.dataset.note ? `<small>${esc(o.dataset.note)}</small>` : ''}</span>${o.dataset.num ? `<b class="num">${esc(o.dataset.num)}</b>` : ''}${o.selected ? TICK : ''}</div>`).join('')}</div>`
+  document.body.append(box); if (grid) know()
   box.popover = 'manual'; popover(box, 'block').show()             // above a card that lies over the page
   const r = (el.closest('.sel') || el).getBoundingClientRect()
   box.style.minWidth = Math.max(r.width, 150) + 'px'
   const h = box.offsetHeight, w = box.offsetWidth, under = innerHeight - r.bottom - 12, up = h > under && r.top > under
-  box.style.maxHeight = Math.min(420, up ? r.top - 12 : under) + 'px'
+  box.style.maxHeight = Math.min(grid ? 600 : 420, up ? r.top - 12 : under) + 'px'
   box.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'
   if (up) box.style.bottom = innerHeight - r.top + 4 + 'px'; else box.style.top = r.bottom + 4 + 'px'
   box.dataset.up = up ? 1 : 0
@@ -87,7 +106,8 @@ document.addEventListener('mousedown', e => { if (e.target.closest?.('.sel,.drop
 document.addEventListener('touchstart', e => { if (e.cancelable && e.target.closest?.('.sel')) e.preventDefault() }, { capture: true, passive: false })
 document.addEventListener('click', e => {
   if (e.target.closest?.('label.sel')) e.preventDefault()
-  const d = box && e.target.closest?.('.dr')
+  const d = box && e.target.closest?.('.dr'), k = box && e.target.closest?.('[data-think]')
+  if (k) { e.stopPropagation(); k.parentElement.querySelectorAll('button').forEach(x => x.toggleAttribute('data-on', x === k)); return post('settings', { effort: { [k.dataset.id]: k.dataset.think } }).catch(() => { }) }
   if (d && box.contains(d)) { e.stopPropagation(); take(+d.dataset.n) }
 }, true)
 document.addEventListener('pointermove', e => { const d = box && e.target.closest?.('.dr'); if (d && +d.dataset.n !== at) lit(+d.dataset.n) }, { passive: true })

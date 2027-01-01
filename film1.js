@@ -1,6 +1,6 @@
 // The page of the built-in browser as a film (live.py): a video while something moves, and once it rests one picture with every
 // point as it is, laid over it. Until the film runs, and wherever it can't, surf.js shows single pictures.
-import { post } from './core.js?v=6fda234961'
+import { post } from './core.js?v=06a6512a7f'
 
 let pc = null, rest = 0
 const H264 = c => /h264/i.test(c.mimeType), rank = c => H264(c) ? /profile-level-id=64/.test(c.sdpFmtpLine) ? 0 : 1 : 2

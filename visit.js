@@ -1,6 +1,6 @@
 // An agent on another platform drops by, looks at the answer and leaves a word.
-import { h, icon, money, ticks } from './core.js?v=6fda234961'
-import { agent, mark } from './store.js?v=c024a580d3'
+import { h, icon, money, ticks } from './core.js?v=06a6512a7f'
+import { agent, mark } from './store.js?v=4742d021c3'
 
 const TAKE = { agree: ['check', 'Holds up'], doubt: ['ask', 'Has a doubt'], idea: ['star', 'Has an idea'] }
 const PASSED = /^(.+?) dropped by and said: ([\s\S]+?)\n\n[\s\S]*It may be wrong, so check it first\./

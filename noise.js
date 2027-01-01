@@ -1,6 +1,6 @@
 // Sounds to work by, made on this computer (sounds.js): no recordings, nothing to fetch. They sink while the voice speaks.
-import { h, raw, toast } from './core.js?v=6fda234961'
-import { changed } from './store.js?v=c024a580d3'
+import { h, raw, toast } from './core.js?v=06a6512a7f'
+import { changed } from './store.js?v=4742d021c3'
 import { weather } from './weather.js?v=a87284208b'
 import { sound } from './sounds.js?v=fe70d7a7dd'
 

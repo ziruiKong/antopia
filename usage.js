@@ -1,8 +1,8 @@
 // What every platform used: a ring at the foot of the side bar, and a page by day and by model. The counts come from
 // usage.py, which reads the platforms' own records on this computer.
-import { get, h, icon, now, resetTime } from './core.js?v=6fda234961'
-import { points } from './pulse.js?v=37f8e4e918'
-import { S, agent, changed, mark, modelName, usable } from './store.js?v=c024a580d3'
+import { get, h, icon, now, resetTime } from './core.js?v=06a6512a7f'
+import { points } from './pulse.js?v=afc8ee5877'
+import { S, agent, changed, mark, modelName, usable } from './store.js?v=4742d021c3'
 
 /** What was read last time, so that the first page has its picture at once. */
 const before = () => { try { const d = JSON.parse(localStorage.usage || ''); return Array.isArray(d.rows) && d.limits && d.today ? { ...d, busy: false, asking: false } : null } catch { return null } }

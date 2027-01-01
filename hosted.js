@@ -78,14 +78,14 @@ if (key) {
 if (on) {
   connect()
   await navigator.serviceWorker?.register('bridge.js').then(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 3000))])).catch(() => {})
-  await import('./main.js?v=81dbd463b0')
+  await import('./main.js?v=f167f441ef')
 } else {
   const first = top1 && box && !sessionStorage.look
-  if (first) (await import('./welcome.js?v=caaa652cc4')).welcome({ link: steps, err: key || await asleep() ? 'off' : '', done: () => { location.hash = '#/'; location.reload() } })
+  if (first) (await import('./welcome.js?v=302dfc3613')).welcome({ link: steps, err: key || await asleep() ? 'off' : '', done: () => { location.hash = '#/'; location.reload() } })
   else {
     const store = sessionStorage
     globalThis.WHOLE = 1; globalThis.TOURQ = 'around=0&see=live'
-    await import('./tour.js?v=827e786a90')
+    await import('./tour.js?v=d33e6f767f')
     if (top1 && box) {
       const b = Object.assign(document.createElement('button'), { id: 'mine', textContent: 'Sign in', title: 'Practice agents work on this page. Sign in, and your own agents do.' })
       b.onclick = () => { store.removeItem('look'); location.reload() }

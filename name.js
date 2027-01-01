@@ -1,7 +1,7 @@
 // Names: click one to change it, anywhere it stands beside its agent.
-import { h, icon } from './core.js?v=6fda234961'
-import { ant } from './ant.js?v=e9897e9224'
-import { S, agent, all, mark } from './store.js?v=c024a580d3'
+import { h, icon } from './core.js?v=06a6512a7f'
+import { ant } from './ant.js?v=e730bf95da'
+import { S, agent, all, mark } from './store.js?v=4742d021c3'
 import { genus } from './genus.js?v=1caa7d0ad0'
 import { KINDS, lore } from './lore.js?v=8a94f1c72c'
 

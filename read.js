@@ -1,8 +1,8 @@
 // A note read by its structure: every part under its own heading with what it says first, and what an agent makes of it
 // (what kind of part it is, in one line). And the same note as a map that opens and folds.
-import { h, icon, post, toast } from './core.js?v=6fda234961'
-import { changed } from './store.js?v=c024a580d3'
-import { V, NOTE, split } from './vault.js?v=ee878584e8'
+import { h, icon, post, toast } from './core.js?v=06a6512a7f'
+import { changed } from './store.js?v=4742d021c3'
+import { V, NOTE, split } from './vault.js?v=d3c4401810'
 
 const HUE = ['#257de0', '#f47230', '#00b894', '#6a4ce2', '#ee7fac', '#c98a00', '#008a17', '#ec4647']
 const $ = id => document.getElementById(id)

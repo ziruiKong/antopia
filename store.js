@@ -1,7 +1,7 @@
 // What the page knows, and the words it uses for it.
 import { genus } from './genus.js?v=1caa7d0ad0'
-import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=6fda234961'
-import { ant } from './ant.js?v=e9897e9224'
+import { rekey, get, h, now, post, raw, setClock, toast, money } from './core.js?v=06a6512a7f'
+import { ant } from './ant.js?v=e730bf95da'
 export { now }
 
 export const S = {
@@ -56,7 +56,8 @@ function take(m) {
       if (print(was) !== print(m.task)) refreshDiff(m.task.id)
     }
     if (was) nudge(m.task, was)
-  } else if (m.type === 'now') {
+  } else if (m.type === 'sent') S.again?.(0)
+  else if (m.type === 'now') {
     if (S.tasks[m.task]) S.tasks[m.task].now = m.now
     if (S.full[m.task]) S.full[m.task].now = m.now
   } else if (m.type === 'span') {

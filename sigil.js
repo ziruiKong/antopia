@@ -1,6 +1,6 @@
 // A project's own sign: a small thing in two colours, drawn in dots like the signs of the pages, nine by nine.
 // Which one it gets starts from its folder and is then kept, so it is the same everywhere; no two share one while there are enough.
-import { raw } from './core.js?v=6fda234961'
+import { raw } from './core.js?v=06a6512a7f'
 
 // "#" is a dot of the first colour, "+" one of the second.
 const FIGURES = [

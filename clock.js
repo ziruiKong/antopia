@@ -1,6 +1,6 @@
 // Work that starts by itself: a time set in the message box, and the list of what is planned below it.
-import { h, icon } from './core.js?v=6fda234961'
-import { S, all, mark } from './store.js?v=c024a580d3'
+import { h, icon } from './core.js?v=06a6512a7f'
+import { S, all, mark } from './store.js?v=4742d021c3'
 
 export const T1 = { every: '', at: localStorage.clockat || '09:00', day: new Date().getDay() || 7 }
 const WHEN = [['', 'Now', 'Starts when you send it'], ['once', 'Once', 'At the next time you set'], ['hour', 'Every hour', ''], ['day', 'Every day', ''], ['work', 'Weekdays', 'Monday to Friday'], ['week', 'Every week', 'On one day']]

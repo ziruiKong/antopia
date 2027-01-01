@@ -1,7 +1,7 @@
 // Several jobs from one sentence, side by side. Each sign is made of points that rise out of a slot while its agent works, and turns into a tick when it is done.
-import { h, icon } from './core.js?v=6fda234961'
-import { S } from './store.js?v=c024a580d3'
-import { brief } from './now.js?v=7ed7aec809'
+import { h, icon } from './core.js?v=06a6512a7f'
+import { S } from './store.js?v=4742d021c3'
+import { brief } from './now.js?v=fbbf5445c0'
 import { resting } from './calm.js?v=f19b84f326'
 
 const W = 132, H = 96, SLOT = H - 9, N = 23, STEP = 2.9

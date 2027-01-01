@@ -1,18 +1,19 @@
 // Pages as tabs of the bar on top: a page of the web, drawn by the browser that works behind it (www.py), and a file
 // a task made, as it looks. Both have the same thin row of tools.
-import { D2, DOWNS, list, round } from './downs.js?v=2a845812a0'
-import { collect } from './gather.js?v=d39c502e0c'
-import { h, icon, many, post, toast } from './core.js?v=6fda234961'
-import { noteAt } from './vault.js?v=ee878584e8'
-import { APART, apart } from './apart.js?v=e4ed5316a4'
-import { SPOTACT, leave1, spot } from './watch.js?v=d2bfe7f989'
-import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=8ac9a03201'
-import { take } from './attach.js?v=28fe5e427f'
-import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=8327c96905'
-import { S, changed, face } from './store.js?v=c024a580d3'
-import { film, filmSize, stop as cut, touched } from './film1.js?v=4b7a26d831'
-import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=605624622f'
-import { away as elsewhere, coming, hearPage, place, real, take as hold1, toPage } from './real.js?v=214ae4d893'
+import { D2, DOWNS, list, round } from './downs.js?v=6d8476f59c'
+import { VPNACT, vpnButton, vpnMenu, vpnSeen } from './vpn.js?v=c5173eab52'
+import { collect } from './gather.js?v=b57317b842'
+import { h, icon, many, post, toast } from './core.js?v=06a6512a7f'
+import { noteAt } from './vault.js?v=d3c4401810'
+import { APART, apart } from './apart.js?v=2f3fa9e6b4'
+import { SPOTACT, leave1, spot } from './watch.js?v=8dfcdd29d8'
+import { D as DEV, HERE, INSIDE, inside as behind } from './inside.js?v=53306f6310'
+import { take } from './attach.js?v=c300c8323b'
+import { WIKIACT, card, cards, leave, look as lookup, rest, shut as shutCard } from './wiki.js?v=0a1034a7e1'
+import { S, changed, face } from './store.js?v=4742d021c3'
+import { film, filmSize, stop as cut, touched } from './film1.js?v=91c03a68a5'
+import { body1, sort, text, tools1, F, LOOKS, owner } from './files.js?v=a6188e0996'
+import { away as elsewhere, coming, hearPage, place, real, take as hold1, toPage } from './real.js?v=eb816cc536'
 
 export const W2 = { wide: '', clip: null, side: '', list: null, found: null, busy: '', picks: new Set(), pick: null, plugs: null, size: {}, over: null, open: false }
 const one = id => S.www?.tabs.find(t => t.id === id)
@@ -98,7 +99,8 @@ function hear(id) {
     el.getContext('2d', { alpha: false }).drawImage(pic, 0, 0); pic.close(); el.style.visibility = ''
   }
   es.addEventListener('bad', e => { mine.close(); toast(JSON.parse(e.data), true) })
-  for (const k of ['end', 'gone']) es.addEventListener(k, () => mine.close())
+  es.addEventListener('gone', () => mine.close())
+  es.addEventListener('end', () => { mine.close(); setTimeout(() => es === mine && on === id && !real(one(id)) && hear(id), 250) })
   es.onerror = () => { mine.close(); if (es === mine && on === id && one(id)) setTimeout(() => es === mine && hear(id), 900) }
 }
 // ---- the video or picture under the pointer: its button stands on it, and Alt and a click save it at once
@@ -250,11 +252,12 @@ export function web(id) {
   if (!t) return h`<div class="wb0 wb-none"><p>This tab is closed.</p><button class="vo6" data-act="webnew">${icon('globe')}Open a page</button></div>`
   if (t.who) return h`<div class="wb0 wbfull" data-k="webw${id}">${watch(t, true)}</div>`
   if (elsewhere(t)) return h`<div class="wb0 wb-none"><p>This page is open in the ANTOPIA window.</p></div>`
+  vpnSeen()
   const blank = t.url === 'about:blank', mine = real(t)
-  if (blank) return h`<div class="wb0" data-k="web${id}"><div class="wb-start"><canvas class="vo7" data-own data-k="sgweb" data-kind="web" aria-hidden="true"></canvas><span class="wb2" data-own data-k="at0"><input type="text" id="wbat" data-web placeholder="Search or type an address" aria-label="Address" autocomplete="off" spellcheck="false"></span></div></div>`
+  if (blank) return h`<div class="wb0" data-k="web${id}"><div class="wb-start"><canvas class="vo7" data-own data-k="sgweb" data-kind="web" aria-hidden="true"></canvas><div class="vpn-start"><span class="wb2" data-own data-k="at0"><input type="text" id="wbat" data-web placeholder="Search or type an address" aria-label="Address" autocomplete="off" spellcheck="false"></span>${vpnButton()}${vpnMenu()}</div></div></div>`
   return h`<div class="wb0" data-k="webp${id}"><header class="wb1"><button class="tool" data-act="webdo" data-v="back" aria-label="Back" title="Back" ${t.back ? '' : 'disabled'}>${icon('left')}</button><button class="tool" data-act="webdo" data-v="fwd" aria-label="Forward" title="Forward" ${t.fwd ? '' : 'disabled'}>${icon('right')}</button>${t.busy ? h`<button class="tool" data-act="webdo" data-v="stop" data-k="st" aria-label="Stop" title="Stop">${icon('x')}</button>` : h`<button class="tool" data-act="webdo" data-v="again" data-k="ag" aria-label="Load again" title="Load again">${icon('again1')}</button>`}
       <span class="wb2" data-own data-k="at"><input type="text" id="wbat" data-web placeholder="Search or type an address" aria-label="Address" autocomplete="off" spellcheck="false"><button class="tool" data-act="webout" aria-label="Open in your own browser" title="Open in your own browser">${icon('out')}</button></span>
-      ${round()}<span class="wbh"><button class="tool" data-act="webmenu" data-v="more" aria-expanded="${D2.open === 'more'}" aria-label="More" title="More">${icon('more')}</button></span>${D2.open === 'more' ? more1(t) : list()}</header>
+      ${vpnButton()}${round()}<span class="wbh"><button class="tool" data-act="webmenu" data-v="more" aria-expanded="${D2.open === 'more'}" aria-label="More" title="More">${icon('more')}</button></span>${D2.open === 'vpn' ? vpnMenu() : D2.open === 'more' ? more1(t) : list()}</header>
     <div class="wb3 ${DEV.on.has(id) ? DEV.right ? 'dvr' : 'dvd' : ''}"><div class="wb4"><div class="wbox" id="wbox" data-own data-k="box${id}"></div><textarea id="wbkeys" data-own data-k="keys" aria-label="Type into the page" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
       ${W2.over && !aims() ? over1(W2.over) : ''}
       ${!aims() && !W2.over ? card(box?.clientWidth || 1000, box?.clientHeight || 700) : ''}
@@ -328,7 +331,7 @@ function found(t) {
 }
 
 export const WEBACT = {
-  ...INSIDE, ...APART, ...DOWNS, ...SPOTACT(v => v === undefined ? W2.side : W2.side = v), ...WIKIACT,
+  ...INSIDE, ...APART, ...DOWNS, ...VPNACT, ...SPOTACT(v => v === undefined ? W2.side : W2.side = v), ...WIKIACT,
   webnew: () => openWeb(''),
   weblink: (e, d) => openWeb(d.url),
   webdo: (e, d) => go({ do: d.v }),

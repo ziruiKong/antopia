@@ -1,10 +1,10 @@
 // Everybody at work on one job, side by side: what each is writing, running or saying this moment, and what they tell each other.
-import { ago, dur, h, icon, now } from './core.js?v=6fda234961'
-import { S, STATE, plat, spent } from './store.js?v=c024a580d3'
-import { ant } from './ant.js?v=e9897e9224'
-import { brief } from './now.js?v=7ed7aec809'
-import { lines } from './floor.js?v=26fc3bcfb9'
-import { partsOf } from './crew1.js?v=f804db0865'
+import { ago, dur, h, icon, now } from './core.js?v=06a6512a7f'
+import { S, STATE, plat, spent } from './store.js?v=4742d021c3'
+import { ant } from './ant.js?v=e730bf95da'
+import { brief } from './now.js?v=fbbf5445c0'
+import { lines } from './floor.js?v=03a97bc7c1'
+import { partsOf } from './crew1.js?v=8e509c34df'
 
 const empty = s => !String(s || '').replace(/["'`\s{}[\]]/g, '')             // "" is nothing to show
 const tail = (s, n) => String(s || '').replace(/\r(?!\n)/g, '\n').split('\n').map(x => x.trimEnd()).filter(Boolean).slice(-n)

@@ -1,10 +1,10 @@
 // What an agent made that is not code: pictures, tables, notebooks and documents, shown where you read its answer.
-import { h, icon, many, md } from './core.js?v=6fda234961'
-import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=4f8608db3c'
-import { code } from './floor.js?v=26fc3bcfb9'
-import { sort, text, tree } from './files.js?v=605624622f'
-import { S, changed } from './store.js?v=c024a580d3'
-import { figure } from './marks.js?v=b2bf984aa2'
+import { h, icon, many, md } from './core.js?v=06a6512a7f'
+import { asCode, isPage, page1, readable, reads, show1, slide } from './deck.js?v=4a5ddf65f5'
+import { code } from './floor.js?v=03a97bc7c1'
+import { sort, text, tree } from './files.js?v=a6188e0996'
+import { S, changed } from './store.js?v=4742d021c3'
+import { figure } from './marks.js?v=26635bf68d'
 
 const PIC = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i, DRAWN = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg|xlsx|csv|tsv|zip|ipynb|pptx|docx|pdf|html?|mp4|webm|mov|mp3|wav|m4a|ogg)$/i, FILM = /\.(mp4|webm|mov)$/i
 export const isMade = p => DRAWN.test(p)

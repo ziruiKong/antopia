@@ -1,7 +1,7 @@
 // Who may do what with a project. GitHub keeps it and checks every push; this shows it, and changes it there when you press.
-import { h, icon, many, post, toast } from './core.js?v=6fda234961'
-import { avatar } from './share.js?v=3e43eeb60b'
-import { changed } from './store.js?v=c024a580d3'
+import { h, icon, many, post, toast } from './core.js?v=06a6512a7f'
+import { avatar } from './share.js?v=736cbbe11b'
+import { changed } from './store.js?v=4742d021c3'
 
 export const A = { of: {}, busy: '', who: '', role: 'write', sure: '', turn: 0 }
 const NAME = { read: 'Can read', triage: 'Can sort issues', write: 'Can write', maintain: 'Can maintain', admin: 'Admin' }

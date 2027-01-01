@@ -1,10 +1,11 @@
 // The first page: say what should happen. Nothing else is on it.
-import { h } from './core.js?v=6fda234961'
-import { all } from './store.js?v=c024a580d3'
-import { N, hero } from './start.js?v=c224f4dcdf'
-import { P } from './plan.js?v=8569920495'
-import { pulse } from './pulse.js?v=37f8e4e918'
-import { wordmark } from './logo.js?v=b824ffa4f6'
+import { h } from './core.js?v=06a6512a7f'
+import { all } from './store.js?v=4742d021c3'
+import { N, hero } from './start.js?v=065ec1481f'
+import { P } from './plan.js?v=b4875bcfc7'
+import { pulse } from './pulse.js?v=afc8ee5877'
+import { wordmark } from './logo.js?v=2c109510ad'
+import { back, choice, pictured } from './backs.js?v=4f04574f55'
 
-export const dash = () => h`<div class="page dash"><canvas id="field" class="fld scene9" data-home data-own data-k="fld" aria-hidden="true"></canvas><div class="hb2">${wordmark}</div>${hero()}${N.split || N.swarm || N.many || P.answer ? '' : pulse()}
+export const dash = () => h`<div class="page dash ${pictured() ? 'pic' : ''}">${back()}${choice()}<div class="hb2">${wordmark}</div>${hero()}${N.split || N.swarm || N.many || P.answer ? '' : pulse()}
   ${all().length ? '' : h`<p class="hb5 mute"><button class="link" data-act="practice">Practise first</button> with scripted agents. It costs nothing.</p>`}</div>`

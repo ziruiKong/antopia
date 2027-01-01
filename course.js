@@ -1,11 +1,11 @@
 // How a turn went, as it goes: a line with a point for every step, its own words and the pictures it looked at between them.
 // What is under way is laid open; the rest opens on a press.
-import { dur, grew, h, icon, md, now } from './core.js?v=6fda234961'
-import { S } from './store.js?v=c024a580d3'
-import { edited } from './floor.js?v=26fc3bcfb9'
-import { ownWords } from './run.js?v=57f092d57e'
-import { peek } from './peek.js?v=1f68b28fc8'
-import { GONE, SHAPE } from './made.js?v=08ff67bd97'
+import { dur, grew, h, icon, md, now } from './core.js?v=06a6512a7f'
+import { S } from './store.js?v=4742d021c3'
+import { edited } from './floor.js?v=03a97bc7c1'
+import { ownWords } from './run.js?v=582a2db0eb'
+import { peek } from './peek.js?v=cd000b014b'
+import { GONE, SHAPE } from './made.js?v=95f76b5ada'
 
 const LONG = 20, PIC = /\.(png|jpe?g|gif|webp|svg)$/i
 const base = p => String(p || '').split(/[\\/]/).at(-1), uniq = l => [...new Set(l)], n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`

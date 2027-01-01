@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>自己搭一条 VPN 线路</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light;--ink:#17171a;--mute:#6c6c70;--line:#e3e3df;--fill:#f4f4f1;--acc:#c94f0a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fdfdfc;color:var(--ink);font:16px/1.75 "Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:64px 40px 96px}
+a{color:inherit;text-decoration-color:#bdbdb8;text-underline-offset:4px}a:hover{text-decoration-color:currentColor}
+h1{margin:0;font-size:52px;line-height:1.14;font-weight:680;letter-spacing:-.025em}
+.lead{max-width:35em;margin:18px 0 0;font-size:18px;color:#3a3a3d}
+.way{display:flex;align-items:center;margin:44px 0 0;font-size:14px}.way div{flex:none}.way b{display:block;font-size:17px;line-height:1.4}.way span{color:var(--mute)}
+.way i{flex:1;height:5px;margin:0 20px;background:radial-gradient(circle at 2.5px 2.5px,var(--ink) 2px,#0000 2.4px) 0 0/12px 5px repeat-x}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 40px;margin-top:56px;padding-top:22px;border-top:1px solid var(--line)}
+h2{margin:0;font-size:21px;line-height:1.4;font-weight:650}h2 small{display:block;font-size:14px;font-weight:450;color:var(--mute)}
+h3{margin:26px 0 4px;font-size:16px}section>div>:first-child{margin-top:0}
+p{margin:10px 0;max-width:42em}ol,ul{margin:10px 0;padding-left:1.35em;max-width:42em}li{margin:5px 0}li::marker{color:var(--mute)}
+pre{margin:12px 0;padding:13px 17px;border-radius:12px;background:var(--fill);font:14px/1.65 Consolas,"SF Mono",Menlo,monospace;overflow-x:auto}code{padding:1px 6px;border-radius:5px;background:var(--fill);font:.9em Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+table{width:100%;margin:12px 0;border-collapse:collapse;font-size:15px;line-height:1.6}th{font-weight:550;color:var(--mute);font-size:14px}th,td{padding:10px 18px 10px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}tr>:first-child{white-space:nowrap}td:first-child{font-weight:600}
+.flag{margin-right:11px;border-radius:8px;box-shadow:0 0 0 .5px rgb(0 0 0/.14);vertical-align:middle}
+.mute{color:var(--mute)}.src{margin-top:16px;font-size:13.5px;color:var(--mute)}
+@media(max-width:800px){main{padding:40px 22px}h1{font-size:38px}section{grid-template-columns:1fr;gap:12px}}
+html::-webkit-scrollbar{width:10px;height:10px;background:#0000}html::-webkit-scrollbar-button,html::-webkit-scrollbar-corner{display:none}html::-webkit-scrollbar-thumb{border:3px solid #0000;border-radius:9px;background:rgb(128 128 128/.38) padding-box}html::-webkit-scrollbar-thumb:hover{border-width:2px;background:rgb(128 128 128/.62) padding-box}</style>
+</head>
+<body><main>
+<h1>自己搭一条 VPN 线路</h1>
+<p class="lead">租一台小服务器，用 SSH 连上它。服务器上不用装任何软件，做一次大约半小时，以后在 ANTOPIA 里按一下就能切换。</p>
+<div class="way" aria-hidden="true"><div><b>你的电脑</b><span>ANTOPIA 内置浏览器</span></div><i></i><div><b>你的服务器</b><span>SSH 加密</span></div><i></i><div><b>要看的网站</b><span>看到的是服务器的 IP</span></div></div>
+
+<section><h2>选地区<small>Where</small></h2><div>
+<p>想让网站以为你在哪里，服务器就租在哪里。</p>
+<table><tr><th>地区</th><th>适合</th><th>可以去哪里租</th></tr>
+<tr><td><img class="flag" src="flags/kr.svg" alt="" width="28" height="28">韩国</td><td>从国内访问国外网站，距离近</td><td>Oracle（首尔、春川）、AWS、Google Cloud</td></tr>
+<tr><td><img class="flag" src="flags/hk.svg" alt="" width="28" height="28">香港</td><td>距离最近；部分 AI 网站不对香港开放</td><td>阿里云、腾讯云、AWS、Google Cloud</td></tr>
+<tr><td><img class="flag" src="flags/us.svg" alt="" width="28" height="28">美国</td><td>学术网站和 AI 工具限制最少</td><td>Oracle、Google Cloud、AWS</td></tr>
+<tr><td><img class="flag" src="flags/ca.svg" alt="" width="28" height="28">加拿大</td><td>北美的另一个选择</td><td>Oracle（多伦多）、AWS（蒙特利尔）</td></tr>
+<tr><td><img class="flag" src="flags/cn.svg" alt="" width="28" height="28">大陆</td><td>人在国外，要用国内的网站</td><td>阿里云、腾讯云的大陆机房，或家里一台开着的电脑</td></tr></table>
+<p class="mute">视频网站常会认出机房的 IP 并拒绝播放，也可能在条款里禁止这样观看。用家里的宽带成功率更高，但不能保证。</p></div></section>
+
+<section><h2>免费的线路<small>Free tiers</small></h2><div>
+<p>这两家有长期免费额度。注册要手机号，通常还要一张信用卡验证身份。</p>
+<table><tr><th></th><th>Oracle Cloud</th><th>Google Cloud</th></tr>
+<tr><td>免费的机器</td><td>最多 2 台小型 AMD 机器，每台 1 GB 内存</td><td>1 台 e2-micro</td></tr>
+<tr><td>每月流出流量</td><td>10 TB</td><td>1 GB，不含发往中国大陆和澳大利亚的流量</td></tr>
+<tr><td>地区</td><td>只能在注册时选的主区域，之后不能换</td><td>只有美国三个地区：俄勒冈、爱荷华、南卡罗来纳</td></tr>
+<tr><td>要注意</td><td>连续 7 天几乎没用会被收回；热门地区常常没有空位</td><td>公网 IP 可能另收费，约每小时 0.005 美元，一个月约 3.65 美元</td></tr></table>
+<p><b>建议先试 Oracle，主区域选首尔、春川或美国。</b>Google 的 1 GB 只够看文字网页。</p>
+<p>不要用网上公开分享的“免费节点”。你不知道谁在运行它，对方能看到你访问了哪些网站。</p>
+<p class="src">2027 年 1 月 1 日查阅：<a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Oracle 免费额度</a>，<a href="https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm">Oracle 地区</a>，<a href="https://docs.cloud.google.com/free/docs/free-cloud-features">Google 免费额度</a>，<a href="https://cloud.google.com/vpc/network-pricing">Google IP 价格</a>。额度会变，注册前再看一眼。</p></div></section>
+
+<section><h2>1　做一把钥匙<small>SSH key</small></h2><div>
+<p>在 Windows 的 PowerShell 里运行。它会问两次密码（passphrase），都直接按回车。</p>
+<pre>ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\antopia"</pre>
+<p>会得到两个文件：<code>antopia</code> 是私钥，只留在你的电脑上，不要发给任何人；<code>antopia.pub</code> 是公钥，交给服务器。显示公钥：</p>
+<pre>Get-Content "$env:USERPROFILE\.ssh\antopia.pub"</pre></div></section>
+
+<section><h2>2　租服务器<small>Server</small></h2><div>
+<ol><li>在云服务商网站新建一台最小的机器，系统选 <b>Ubuntu</b>。它是一种免费的 Linux 系统，只装在服务器上，你自己的电脑不用动。</li>
+<li>在 SSH key 一栏粘贴刚才显示的那一行公钥。</li>
+<li>防火墙（安全组）只开放 <b>22</b> 端口。</li>
+<li>建好后记下它的<b>公网 IP</b>。</li></ol>
+<p>用户名一般是 <code>ubuntu</code>。Google Cloud 的用户名是公钥末尾 <code>@</code> 前面的名字，阿里云通常是 <code>root</code>，以网站上显示的为准。</p></div></section>
+
+<section><h2>3　先试一次<small>Test</small></h2><div>
+<pre>ssh -i "$env:USERPROFILE\.ssh\antopia" ubuntu@服务器的IP</pre>
+<p>第一次会问是否信任这台服务器，输入 <code>yes</code>。看到欢迎文字就成功了，输入 <code>exit</code> 退出。</p></div></section>
+
+<section><h2>4　填进 ANTOPIA<small>Settings, Browser, VPN</small></h2><div>
+<table><tr><td>Name</td><td>随便起，例如“首尔”</td></tr><tr><td>Type</td><td>SSH</td></tr><tr><td>Host</td><td>服务器的公网 IP</td></tr><tr><td>Port</td><td>22</td></tr><tr><td>User name</td><td>第 2 步的用户名，例如 <code>ubuntu</code></td></tr><tr><td>Key file</td><td>私钥的完整路径，例如 <code>C:\Users\你的用户名\.ssh\antopia</code></td></tr></table>
+<p>保存后打开任意网页，点右上角的盾牌，再点这台服务器。第一次会显示服务器的指纹，确认后就连上了。以后点一下就切换。</p></div></section>
+
+<section><h2>5　省流量<small>Only for sites that need it</small></h2><div>
+<p>打开这个开关后，软件会自动分开走：</p>
+<ul><li>服务器在国外：国内网站直连，国外网站走服务器。</li><li>服务器在大陆：只有国内网站走服务器，其他直连。</li></ul>
+<p>面板里能看到速度、延迟、今天和本月的用量。服务器断开时，要走它的网页会停住，不会悄悄改用你自己的网络。</p></div></section>
+
+<section><h2>连不上时<small>Trouble</small></h2><div>
+<table><tr><td>一直没有回应</td><td>防火墙没开 22 端口，或 IP 填错。大陆网络有时会封锁个别 IP，换一个 IP 或地区再试。</td></tr>
+<tr><td>Permission denied</td><td>用户名不对，或私钥选错了文件（要选没有 <code>.pub</code> 的那个）。</td></tr>
+<tr><td>指纹变了</td><td>如果你刚重装过服务器，删掉这条再加一次；如果没有，先不要连。</td></tr>
+<tr><td>能连但很慢</td><td>换近一点的地区，韩国和香港通常比北美快。</td></tr></table></div></section>
+
+<section><h2>使用前知道<small>Good to know</small></h2><div>
+<ul><li>它只管 ANTOPIA 内置浏览器里的网页，不影响电脑上的其他软件。Windows 自带的浏览器组件仍可能直接联系微软。</li>
+<li>查论文先试学校图书馆的校外访问或学校 VPN，很多数据库只认学校的 IP。</li>
+<li>中国大陆对跨境联网有规定，未经批准的通道可能违规，向别人提供服务更是如此。这条线路只给自己用，并遵守当地法律和学校规定。</li>
+<li>网站仍能通过登录账号认出你。VPN 换的是 IP，不是身份。</li></ul></div></section>
+</main></body></html>

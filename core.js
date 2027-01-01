@@ -18,7 +18,7 @@ const put = v => v == null ? '' : Array.isArray(v) ? v.map(put).join('') : v ins
 /** Everything placed in the template is escaped unless it is itself h`…`. */
 export const h = (parts, ...vals) => new Html(parts.reduce((a, p, i) => a + put(vals[i - 1]) + p))
 
-export { md } from './mdown.js?v=8bb6846d5d'
+export { md } from './mdown.js?v=4881168421'
 
 // Older WebKit puts these floating boxes above the page with its usual stacking order.
 export function popover(el, display) {
@@ -239,7 +239,7 @@ const L = {
 export const solid = n => L[n] ? new Html(`<svg class="i li1" viewBox="0 0 16 16" aria-hidden="true">${L[n]}</svg>`) : new Html(`<svg class="i so" viewBox="0 0 16 16" aria-hidden="true">${F[n]}</svg>`)
 
 /** Flat signs in two tones: one full shape on one light one (.b), both cut from the same sixteen squares. */
-const FLAT = {
+export const FLAT = {
   glass: '<path class="b" d="M3.500 1.900h2.400a1.300 1.300 0 0 1 1.300 1.300v3.600a4.400 4.400 0 0 0-5.300.300l.400-4.100a1.200 1.200 0 0 1 1.200-1.100zM12.500 1.900h-2.400a1.300 1.300 0 0 0-1.300 1.300v3.600a4.400 4.400 0 0 1 5.300.300l-.400-4.100a1.200 1.200 0 0 0-1.200-1.100z"/><circle cx="4.400" cy="11" r="3.300"/><circle cx="11.600" cy="11" r="3.300"/>',
   gate: '<path d="M7.600 1.500v13C4.400 13.100 2.500 10.800 2.500 7.500V4.400a1.300 1.300 0 0 1 .850-1.220z"/><path class="b" d="M8.400 1.500v13c3.200-1.400 5.100-3.700 5.100-7V4.400a1.300 1.300 0 0 0-.850-1.220z"/>',
   plug: '<rect class="b" x="7.250" y="1.500" width="1.500" height="2.900" rx=".750"/><rect class="b" x=".700" y="7.700" width="1.500" height="3.600" rx=".750"/><rect class="b" x="13.800" y="7.700" width="1.500" height="3.600" rx=".750"/><path fill-rule="evenodd" d="M5.600 5.100h4.800A2.600 2.600 0 0 1 13 7.700v3.600a2.600 2.600 0 0 1-2.600 2.600H5.600A2.600 2.600 0 0 1 3 11.300V7.700a2.600 2.600 0 0 1 2.600-2.600zM6.100 8.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zM9.900 8.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z"/>',
@@ -252,6 +252,7 @@ const FLAT = {
   skill: '<rect class="b" x="5.800" y="1.700" width="8" height="10" rx="1.700"/><rect x="2.200" y="4.300" width="8" height="10" rx="1.700"/>',
   grid: '<rect x="1.800" y="2.400" width="12.400" height="3.500" rx="1.300"/><rect class="b" x="1.800" y="7.100" width="5.600" height="6.500" rx="1.300"/><rect class="b" x="8.600" y="7.100" width="5.600" height="6.500" rx="1.300"/>',
   flask: '<path class="b" d="M5.600 1.600h4.800a.800.800 0 0 1 0 1.600h-.100v2.900l.800 1.300H4.900l.800-1.300V3.200h-.100a.800.800 0 0 1 0-1.600z"/><path d="M4.300 8.400h7.400l2 3.300a1.800 1.800 0 0 1-1.500 2.700H3.800a1.800 1.800 0 0 1-1.500-2.700z"/>',
+  chats: '<path class="b" d="M6.400 2.200h6.200a1.800 1.800 0 0 1 1.800 1.800v3.700a1.800 1.800 0 0 1-1.800 1.800h-.300V6.600a2.100 2.100 0 0 0-2.100-2.100H4.600V4a1.800 1.800 0 0 1 1.800-1.800z"/><path d="M3.400 5.900h5.700a1.800 1.800 0 0 1 1.800 1.800v2.800a1.800 1.800 0 0 1-1.800 1.800H6.600l-2.300 1.900a.450.450 0 0 1-.700-.350V12.300h-.200a1.800 1.800 0 0 1-1.800-1.800V7.700a1.800 1.800 0 0 1 1.800-1.800z"/>',
   clock: '<rect x="1.800" y="2.500" width="7.400" height="3" rx="1.500"/><rect class="b" x="5" y="6.500" width="9.200" height="3" rx="1.500"/><rect x="3.200" y="10.500" width="6.200" height="3" rx="1.500"/>',
   folder: '<path class="b" d="M2 4a1.600 1.600 0 0 1 1.600-1.600h2.600c.500 0 .900.200 1.200.500l1 1.100h4A1.600 1.600 0 0 1 14 5.600v.400H2z"/><rect x="1.600" y="7" width="12.800" height="6.800" rx="1.700"/>',
   paper: '<rect class="b" x="2.800" y="1.700" width="10.400" height="12.600" rx="1.900"/><path d="M5.900 4.700h4.200a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500zM5.900 7.500h4.200a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500zM5.900 10.300h1.800a.750.750 0 0 1 0 1.500H5.900a.750.750 0 0 1 0-1.500z"/>',
