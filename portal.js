@@ -1,6 +1,6 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
-import { glass } from './glass.js?v=c3f4a67e4c'
-import { ants, walkers } from './ants.js?v=e166b6f9e0'
+import { glass } from './glass.js?v=e3a807f2e9'
+import { ants, walkers } from './ants.js?v=6289b81d9c'
 import { bar as head } from './bar.js?v=1fc1f17d13'
 import { list, tile } from './news.js?v=1fc1f17d13'
 import { off } from './noants.js?v=1fc1f17d13'
@@ -18,7 +18,9 @@ let at = -1, auto = !calm, seen = false, timer = 0
 const W = 1280, H = 770, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }
 function open(i) {
   const b = tabs[i]; if (b.frame) return b.frame
-  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = 'tour.html?' + b.dataset.go + (off() ? '&ants=0' : ''); f.tabIndex = -1; win.append(f); fit(); return f
+  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = 'tour.html?' + b.dataset.go + (off() ? '&ants=0' : ''); f.tabIndex = -1
+  f.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'       // a process of its own: however much it has to do, this page goes on smoothly
+  win.append(f); fit(); return f
 }
 function thumb() { const b = tabs[at], l = b.offsetLeft, r = bar.clientWidth - l - b.offsetWidth; drop.style.setProperty('--l', l + 'px'); drop.style.setProperty('--r', r + 'px') }
 const tell = () => tabs.forEach((b, i) => b.frame?.contentWindow?.postMessage({ seen: seen && i === at }, '*'))
@@ -39,6 +41,14 @@ addEventListener('message', e => {
   if (typeof e.data?.wheel === 'number') scrollBy({ top: e.data.wheel, behavior: 'instant' })
 })
 addEventListener('blur', () => { if (win.contains(document.activeElement)) mine() })      // a click into the window
+// The wheel passes over the window without asking it. The first press opens it, and is passed on.
+win.addEventListener('click', e => {
+  const f = tabs[at]?.frame; if (e.target !== win || !f?.ready) return
+  mine(); win.classList.add('in'); const r = f.getBoundingClientRect(), k = W / r.width
+  f.contentWindow.postMessage({ press: [(e.clientX - r.left) * k, (e.clientY - r.top) * k] }, '*')
+})
+win.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') win.classList.remove('in') })
+addEventListener('pointerdown', e => { if (!win.contains(e.target)) win.classList.remove('in') }, { passive: true })
 new ResizeObserver(() => { fit(); if (at >= 0) thumb() }).observe(win)
 new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; tell(); clock() }, { threshold: .25 }).observe(win)
 show(0)

@@ -87,12 +87,12 @@ export function glass(canvas, amount) {
   gl.bindTexture(gl.TEXTURE_2D, tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
   const G = new Float32Array(NG * 4), R = new Float32Array(NG), Q = new Float32Array(NQ * 4), B = new Float32Array(NB * 3), L = new Float32Array(8)
-  let scale = Math.min(devicePixelRatio || 1, 1.75), w = 0, h = 0, nu = 0, nv = 0, slow = 0, last = 0, start = 0, lift = 0, amp = 0
+  let most = Math.min(devicePixelRatio || 1, 1.75), scale = most, drawn = 0, low = 0, w = 0, h = 0, nu = 0, nv = 0, slow = 0, last = 0, start = 0, lift = 0, amp = 0
   const mouse = { x: -999, y: -999, tx: -999, ty: -999, on: 0 }, wave = { x: 0, y: 0, t: 0 }
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (mouse.tx < -900) { mouse.x = e.pageX; mouse.y = e.pageY } mouse.tx = e.pageX; mouse.ty = e.pageY; mouse.cy = e.clientY; mouse.on = 1 }, { passive: true })
   document.addEventListener('pointerleave', () => { mouse.on = 0 })
   addEventListener('pointerdown', e => { wave.x = e.pageX; wave.y = e.pageY; wave.t = .001 }, { passive: true })
-  const size = () => { w = document.documentElement.clientWidth; h = innerHeight + OVER * 2; canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; nu = Math.ceil((w * C + h * N) / P) + 24; nv = Math.ceil((w * N + h * C) / P) + 24; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nu, nv, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0) }
+  const size = () => { w = document.documentElement.clientWidth; h = innerHeight + OVER * 2; scale = Math.min(most, Math.max(1, Math.sqrt(3.6e6 / (w * h)))); canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; nu = Math.ceil((w * C + h * N) / P) + 24; nv = Math.ceil((w * N + h * C) / P) + 24; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nu, nv, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0) }
   size(); addEventListener('resize', size)
   const boxes = (sel, out, n, pad) => {
     out.fill(0); let i = 0
@@ -114,14 +114,17 @@ export function glass(canvas, amount) {
   function draw(now) {
     requestAnimationFrame(draw)
     if (document.hidden) return
+    // It lies in the page and goes along by itself, so it is drawn anew only every other time, or when the page has run far ahead of it.
+    if (now - drawn < 30 && Math.abs(scrollY - low) < 70) return
+    drawn = now; low = scrollY
     start ||= now; const gap = Math.min(60, now - last); last = now
     const t = calm ? 8 : (now - start) / 1000 + 8, y = Math.min(scrollY - OVER, document.body.offsetHeight - h)
     // a computer that can't keep up gets fewer pixels, once or twice, never fewer ideas
-    if (now - start > 1500 && gap > 24) { if (++slow > 50 && scale > 1.25) { scale = Math.max(1.25, scale * .85); slow = 0; size() } } else slow = Math.max(0, slow - .5)
+    if (now - start > 1500 && gap > 46) { if (++slow > 25 && most > 1) { most = Math.max(1, scale * .8); slow = 0; size() } } else slow = Math.max(0, slow - .5)
     if (mouse.on) mouse.ty = mouse.cy + scrollY
-    mouse.x += (mouse.tx - mouse.x) * .09; mouse.y += (mouse.ty - mouse.y) * .09; lift += ((mouse.on && !calm ? 1 : 0) - lift) * .06
+    mouse.x += (mouse.tx - mouse.x) * .17; mouse.y += (mouse.ty - mouse.y) * .17; lift += ((mouse.on && !calm ? 1 : 0) - lift) * .12
     if (wave.t) { wave.t += gap / 1000; if (wave.t > 2.6) wave.t = 0 }
-    amp += (amount() - amp) * (calm ? 1 : .045)
+    amp += (amount() - amp) * (calm ? 1 : .09)
     boxes('[data-glass]', G, NG, 0); boxes('[data-quiet]', Q, NQ, 4); drops(t); L.fill(0); document.querySelectorAll('.land').forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.bottom > -OVER && r.top < innerHeight + OVER) L.set([r.top + scrollY, r.height, +e.dataset.land, 1], i * 4) })
     canvas.style.transform = `translate3d(0,${y}px,0)`
     // IN turns the page into the lattice: u = C x + N y, v = -N x + C y

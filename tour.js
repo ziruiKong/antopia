@@ -24,6 +24,15 @@ if (inside) {
   document.documentElement.addEventListener('pointerleave', () => { used = false })
   addEventListener('wheel', e => { if (used || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); parent.postMessage({ wheel: e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1) }, '*') }, { capture: true, passive: false })
 }
+// The first press comes from the page around it, which lets the wheel pass until then.
+if (inside) addEventListener('message', e => {
+  if (e.source !== parent || !Array.isArray(e.data?.press)) return
+  const [clientX, clientY] = e.data.press, t = document.elementFromPoint(clientX, clientY); if (!t) return
+  used = true; const o = { bubbles: true, cancelable: true, composed: true, view: window, clientX, clientY, detail: 1, pointerType: 'mouse', isPrimary: true }
+  t.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); t.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }))
+  const field = t.closest('input,textarea,[contenteditable]'); field && focus.call(field, { preventScroll: true })
+  t.dispatchEvent(new PointerEvent('pointerup', o)); t.dispatchEvent(new MouseEvent('mouseup', o)); t.click()
+})
 const focus = HTMLElement.prototype.focus
 HTMLElement.prototype.focus = function () { if (used) focus.call(this, { preventScroll: true }) }
 Element.prototype.scrollIntoView = function (o) {
