@@ -86,7 +86,7 @@ function ask(kind, body, ms = 30000) {
 }
 export async function call(method, path, body) {
   for (let i = 0; i < 40 && !ses?.ok; i++) await new Promise(r => setTimeout(r, 250))
-  const b = await ask(1, cat(enc.encode(JSON.stringify({ m: method, p: path }) + '\n'), body ? enc.encode(typeof body === 'string' ? body : JSON.stringify(body)) : new Uint8Array()))
+  const b = await ask(1, cat(enc.encode(JSON.stringify({ m: method, p: path }) + '\n'), body instanceof Uint8Array ? body : body ? enc.encode(typeof body === 'string' ? body : JSON.stringify(body)) : new Uint8Array()))
   const i = b.indexOf(10), h = JSON.parse(dec.decode(b.subarray(0, i))); let out = b.slice(i + 1)
   if (h.z) out = new Uint8Array(await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
   return { status: h.status, type: h.type, bytes: out }

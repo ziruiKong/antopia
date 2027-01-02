@@ -1,11 +1,11 @@
 const base = new URL(self.registration.scope)
 const prefix = 'antopia-phone:' + base.pathname + ':'
-const revision = 7
+const revision = 9
 const version = prefix + revision
 const own = new Set([
   'index.html', 'app.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'app.css', 'affect.css', 'show.css', 'phone.css', 'live.css',
-  'phone.js', 'live.js', 'touch.js', 'core.js', 'mdown.js', 'store.js', 'wire.js', 'tunnel.js',
+  'phone.js', 'extra.js', 'live.js', 'touch.js', 'core.js', 'mdown.js', 'store.js', 'wire.js', 'tunnel.js',
   'ant.js', 'antbot.js', 'genus.js', 'now.js', 'arts.js', 'hold.js', 'logo.js', 'calm.js',
   'logos/claude.svg', 'logos/codex.svg', 'logos/deepseek.svg', 'logos/local.svg', 'logos/antigravity.svg', 'logos/gemini.svg', 'logos/qwen.svg', 'logos/kimi.svg', 'logos/cursor.svg', 'logos/copilot.svg', 'logos/opencode.svg', 'logos/grok.svg', 'logos/codebuddy.svg', 'logos/qoder.svg', 'logos/goose.svg', 'logos/vibe.svg',
 ].map(path => new URL(path, base).href))

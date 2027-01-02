@@ -105,7 +105,7 @@ export function glass(canvas, amount) {
   }
   /** Drops float at the end of the first line, and beside the second one on a phone. */
   const drops = t => {
-    B.fill(0); const e = document.querySelector('.hero h1'), r = e?.getBoundingClientRect(); if (!r || r.bottom < -OVER - 300) return
+    B.fill(0); const e = document.querySelector('.hero h1'), r = e?.getBoundingClientRect(); if (!r || r.bottom < -OVER - 300 || innerWidth <= 1100) return
     const put = (i, x, y, r) => B.set([x, y, r], i * 3), s = Math.sin, c = Math.cos, top = r.top + scrollY, h = r.height
     if (w <= 760) { put(0, r.right - h * .28 + 4 * s(t * .3), top + h * .79 + 4 * c(t * .23), h * .22); return }
     const x = r.right - h * .56

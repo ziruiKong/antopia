@@ -8,6 +8,7 @@ import { at as busy, using } from './now.js'
 import { art, arts } from './arts.js'
 import { press, release } from './hold.js'
 import { wordmark } from './logo.js'
+import { looks, past, chat, more, sheet, pics, took, clear, ACT1, HOLD1, FORM1, spent, search, pinned, listen1 } from './extra.js'
 
 const app = document.getElementById('app')
 let wire, view, disconnect, installPrompt, wireFailed
@@ -16,7 +17,7 @@ const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platfor
 const theme = matchMedia('(prefers-color-scheme: dark)')
 function setTheme() {
   document.documentElement.dataset.theme = theme.matches ? 'dark' : 'light'
-  document.querySelector('meta[name=theme-color]').content = theme.matches ? '#161618' : '#ffffff'
+  document.querySelector('meta[name=theme-color]').content = theme.matches ? '#111113' : '#f4f4f1'
 }
 setTheme()
 theme.addEventListener('change', setTheme)
@@ -32,7 +33,8 @@ function dismissInstall() {
   installPrompt = null
   changed()
 }
-const U = { picks: {}, open: {}, sheet: null, busy: '' }
+const U = { picks: {}, open: {}, sheet: null, busy: '', menu: '' }
+listen1({ U, go: (...a) => go(...a), api: (...a) => api(...a), tile: t => tile(t), mark: i => mark(i), row: t => row(t), bar: (...a) => bar(...a), step: (...a) => step(...a), fit: (...a) => fit(...a) })
 const route = () => {
   const [page, encoded = ''] = location.hash.replace(/^#\/?/, '').split('/', 2)
   try { return [page, decodeURIComponent(encoded)] }
@@ -64,7 +66,7 @@ function ask(x, inside) {
       ${own(simple ? 'Or answer in your own words' : 'Anything to add')}${simple ? '' : step('answer', 'Answer', 'go wide', h`data-key="${k}"`)}`
   } else if (x.kind === 'show') body = h`${head(`${t.call} shows you a sample`, p.input?.text)}<div class="ph-two">${step('no', 'Not like this', '', h`data-key="${k}"`)}${step('allow', 'Good, go on', 'go', h`data-key="${k}"`)}</div>${own('Or say what to change')}`
   else if (x.kind === 'parts') body = h`${head(`${t.call} would like help`, p.input?.text)}<div class="ph-two">${step('no', 'Do it alone', '', h`data-key="${k}"`)}${step('allow', many((p.input.parts || []).length, 'part'), 'go', h`data-key="${k}" aria-label="Share it out"`)}</div>`
-  else if (x.kind === 'failed') body = h`${head(`${t.call} could not go on`, t.title)}${t.error && inside ? h`<pre class="ph-cmd">${t.error}</pre>` : ''}`
+  else if (x.kind === 'failed') body = h`${inside ? '' : head(t.title, `${t.call} could not go on`)}${t.error && inside ? h`<pre class="ph-cmd">${t.error}</pre>` : ''}<div class="ph-two">${inside ? step('handto', 'Hand over', '', h`data-id="${t.id}"`) : h`<a class="ph-button" href="#t/${encodeURIComponent(t.id)}">See why</a>`}${step('retry', 'Try again', 'go', h`data-id="${t.id}"`)}</div>`
   return h`<section class="ph-request" data-k="${k}">${body}</section>`
 }
 
@@ -75,10 +77,11 @@ function row(t) {
   return h`<a class="ph-r" data-k="${t.id}" href="#t/${encodeURIComponent(t.id)}">${tile(t)}<div><b>${t.title}</b><small class="${b ? 'on' : ''}">${b ? h`<i class="ph-pulse"></i>${b.say}${b.what ? h` <span>${b.what}</span>` : ''}` : `${t.call} · ${(t.undone ? 'Merge undone' : WORD[t.state]) || STATE[t.state] || t.state}`}</small></div><i>${b && b.t0 ? since(b.t0) : since(t.last || t.created, 'ago')}</i></a>`
 }
 function home() {
-  const wait1 = queue(), q = wait1.filter(x => x.kind !== 'review'), ready = wait1.filter(x => x.kind === 'review').map(x => x.t), on = real().filter(t => t.state === 'running' || t.state === 'queued'), rest = real().filter(t => !on.includes(t) && !wait1.some(x => x.t === t)).sort((a, b) => (b.last || 0) - (a.last || 0))
+  const wait1 = queue(), q = wait1.filter(x => x.kind !== 'review'), ready = wait1.filter(x => x.kind === 'review').map(x => x.t), on = real().filter(t => t.state === 'running' || t.state === 'queued'), kept = real().filter(t => pinned().includes(t.id) && !wait1.some(x => x.t === t && x.kind !== 'review')), rest = real().filter(t => !on.includes(t) && !kept.includes(t) && !wait1.some(x => x.t === t)).sort((a, b) => (b.last || 0) - (a.last || 0))
   const line = q.length ? `${q.length} for you` : on.length ? `${on.length} working` : ready.length ? `${ready.length} ready` : 'All done'
-  return h`<div class="ph-page" data-k="home"><header class="ph-top"><span class="ph-word">${wordmark}</span><h1>${line}</h1></header>
+  return h`<div class="ph-page" data-k="home"><header class="ph-top"><div><span class="ph-word">${wordmark}</span>${computer()}</div><h1>${line}</h1></header>
     ${q.map(x => ask(x))}
+    ${kept.length ? h`<h2>Pinned</h2><div class="ph-list">${kept.map(row)}</div>` : ''}
     ${on.length ? h`<h2>Working</h2><div class="ph-list">${on.map(row)}</div>` : ''}
     ${ready.length ? h`<h2>Ready</h2><div class="ph-list">${ready.slice(0, U.open.ready ? 200 : 6).map(row)}</div>${ready.length > 6 && !U.open.ready ? step('more', `${ready.length - 6} more`, 'wide', h`data-id="ready"`) : ''}` : ''}
     ${rest.length ? h`<h2>Earlier</h2><div class="ph-list">${rest.slice(0, U.open.rest ? 200 : 8).map(row)}</div>${rest.length > 8 && !U.open.rest ? step('more', `${rest.length - 8} more`, 'wide', h`data-id="rest"`) : ''}` : ''}
@@ -92,7 +95,7 @@ function files(t) {
   const l = t.changed.filter(f => f.status !== 'deleted'), pics = l.filter(f => PIC.test(f.path)), rest = l.filter(f => !PIC.test(f.path))
   if (!l.length) return ''
   return h`<div class="ph-files" data-k="files">${pics.length ? h`<div class="ph-pics ${pics.length > 3 ? 'n' : ''}">${pics.slice(0, 12).map(f => h`<button data-do="see" data-id="${t.id}" data-path="${f.path}" data-k="${f.path}" aria-label="${proj(f.path)}"><img src="${api('picture', t, f.path)}" alt="" loading="lazy"></button>`)}</div>` : ''}
-    ${rest.slice(0, U.open['f' + t.id] ? 200 : 6).map(f => { const w = h`<span>${proj(f.path)}</span><i class="num"><b>+${f.add}</b>${f.del ? h` <em>−${f.del}</em>` : ''}</i>`; return PAGE.test(f.path) ? h`<button class="ph-file" data-do="see" data-id="${t.id}" data-path="${f.path}">${w}${icon('right')}</button>` : h`<div class="ph-file">${w}</div>` })}
+    ${rest.slice(0, U.open['f' + t.id] ? 200 : 6).map(f => { const w = h`<span>${proj(f.path)}</span><i class="num"><b>+${f.add}</b>${f.del ? h` <em>−${f.del}</em>` : ''}</i>`; return h`<button class="ph-file" data-do="${PAGE.test(f.path) ? 'see' : 'diff'}" data-id="${t.id}" data-path="${f.path}">${w}${icon('right')}</button>` })}
     ${rest.length > 6 && !U.open['f' + t.id] ? h`<button class="ph-file" data-do="more" data-id="f${t.id}"><span>${rest.length - 6} more</span></button>` : ''}</div>`
 }
 function steps(l, last) {
@@ -111,7 +114,7 @@ function talk(t) {
     if ((s.lane || 'main') !== 'main') continue
     if (s.kind === 'tool') { l.push(s); continue }
     if (s.kind === 'user') { end(); out.push(mine(s.id, s.text)); continue }
-    if (s.kind === 'model' && s.text?.trim()) { end(); out.push(h`<div class="ph-say prose md" data-k="${s.id}">${md(s.text, { untrusted: true })}</div>`) }
+    if (s.kind === 'model' && s.text?.trim()) { end(); const [say, notes] = looks(s.text, t.id); if (say) out.push(h`<div class="ph-say prose md" data-k="${s.id}">${md(say, { untrusted: true })}</div>`); if (notes) out.push(notes) }
   }
   end()
   return h`${out.slice(-60)}`
@@ -119,26 +122,26 @@ function talk(t) {
 function one(id) {
   const t = Object.hasOwn(S.tasks, id) && S.tasks[id]
   if (!t) return h`<div class="ph-page" data-k="gone"><header class="ph-bar"><a href="#" aria-label="Back">${icon('back')}</a><div><b>That task is gone</b></div></header></div>`
-  const b = t.state === 'running' ? busy(t) : null, q = queue().filter(x => x.t === t && x.kind !== 'review'), ready = t.state === 'review', open = ['running', 'waiting', 'queued'].includes(t.state)
-  return h`<div class="ph-page ph-t" data-k="t${id}"><header class="ph-bar"><a href="#" aria-label="Back">${icon('back')}</a>${tile(t)}<div><b>${t.title}</b><small>${t.call} · ${agent(t.engine).name}</small></div>${open ? h`<button class="ph-ic hold" data-hold="stop" data-id="${id}" aria-label="Hold to stop" title="Hold to stop">${icon('stop')}</button>` : ''}</header>
+  const b = t.state === 'running' ? busy(t) : null, q = queue().filter(x => x.t === t && x.kind !== 'review'), ready = t.state === 'review'
+  return h`<div class="ph-page ph-t" data-k="t${id}"><header class="ph-bar"><a href="#" aria-label="Back">${icon('back')}</a>${tile(t)}<div><b>${t.title}</b><small>${t.call} · ${agent(t.engine).name}</small></div><button class="ph-ic" data-do="menu" data-id="${id}" aria-label="More">${icon('more')}</button></header>
     <div class="ph-talk">${talk(t)}${b ? h`<p class="ph-now"><i class="ph-pulse"></i>${b.say}${b.what ? h` <span>${b.what}</span>` : ''}${b.t0 ? since(b.t0) : ''}</p>` : ''}${t.unread?.length && t.state === 'running' ? step('cut', 'Read it now', 'wide', h`data-id="${id}"`) : ''}${files(t)}${q.map(x => ask(x, true))}
     ${ready && t.changed.length ? h`<button class="ph-button go wide hold" data-hold="merge" data-id="${id}">Hold to merge</button>` : t.state === 'merged' && t.changed.length ? h`<p class="ph-done">${t.undone ? 'Merge undone' : h`${icon('check')}Merged<button data-do="undo" data-id="${id}">Undo</button>`}</p>` : ''}</div>
     ${bar('say', id, `Message ${t.call}`)}</div>`
 }
-const bar = (what, id, hint) => h`<form class="ph-say1" data-form="${what}" data-id="${id}"><textarea id="tx${what}${id}" data-k="tx${what}${id}" rows="1" placeholder="${hint}" aria-label="${hint}"></textarea><button aria-label="Send" ${U.busy === what ? 'disabled' : ''}>${icon('up2')}</button></form>`
+const bar = (what, id, hint) => h`<form class="ph-say1" data-form="${what}" data-id="${id}">${pics(what + id)}<textarea id="tx${what}${id}" data-k="tx${what}${id}" rows="1" placeholder="${hint}" aria-label="${hint}"></textarea><button aria-label="Send" ${U.busy === what ? 'disabled' : ''}>${icon('up2')}</button></form>`
 
 // ---- a new task, and the room
 const repos = () => [...new Set([...all().filter(t => t.engine !== 'demo').sort((a, b) => b.created - a.created).map(t => t.repo), ...(S.settings.repos || [])])]
 function fresh() {
   const l = S.agents.filter(usable), who = l.some(a => a.id === U.who) ? U.who : l.some(a => a.id === localStorage.engine) ? localStorage.engine : l[0]?.id, rs = repos(); U.who = who; U.repo = rs.includes(U.repo) ? U.repo : rs[0]
-  return h`<div class="ph-page ph-new" data-k="new"><header class="ph-top"><span class="ph-word">${wordmark}</span><h1>New task</h1></header>
-    <form class="ph-box" data-form="new"><textarea id="ntext" data-k="ntext" rows="5" placeholder="What should ${agent(who).name} do?" aria-label="The task"></textarea>
+  return h`<div class="ph-page ph-new" data-k="new"><header class="ph-top"><h1>New task</h1></header>
+    <form class="ph-box" data-form="new">${pics('new', true)}<textarea id="ntext" data-k="ntext" rows="5" placeholder="What should ${agent(who).name} do?" aria-label="The task"></textarea>
       <div class="ph-who" role="radiogroup" aria-label="Who does it">${l.map(a => h`<button type="button" role="radio" data-do="who" data-id="${a.id}" aria-checked="${a.id === who}">${mark(a.id)}<span>${a.name}</span></button>`)}</div>
       <footer><label>${icon('folder')}<select data-pick="repo" aria-label="Project">${rs.map(r => h`<option value="${r}" ${r === U.repo ? 'selected' : ''}>${proj(r)}</option>`)}</select></label><button class="ph-send" aria-label="Start" ${U.busy || !rs.length || !l.length ? 'disabled' : ''}>${icon('up2')}</button></footer></form></div>`
 }
 const DID = { join: 'took on', done: 'finished', hand: 'took over' }
 function room() {
-  const rs = repos(), repo = U.room = rs.includes(U.room) ? U.room : S.room.at(-1)?.repo || rs[0], l = S.room.filter(e => e.repo === repo).slice(-80), type = S.typing?.[repo] || []
+  const rs = repos(), repo = U.room = rs.includes(U.room) ? U.room : S.room.at(-1)?.repo || rs[0], l = S.room.filter(e => e.repo === repo).filter((e, i, a) => !(DID[e.kind] && a[i - 1]?.kind === e.kind && a[i - 1].from === e.from && a[i - 1].title === e.title)).slice(-80), type = S.typing?.[repo] || []
   return h`<div class="ph-page ph-t" data-k="room"><header class="ph-bar flat"><label>${icon('chat')}<select data-pick="room" aria-label="Project">${rs.map(r => h`<option value="${r}" ${r === repo ? 'selected' : ''}>${proj(r)}</option>`)}</select>${icon('down')}</label></header>
     <div class="ph-talk">${l.length ? '' : h`<p class="ph-note">Nobody has said anything here yet.</p>`}${l.map(e => {
       if (e.kind === 'you' || !e.engine) return h`<div class="ph-me" data-k="${e.id}">${e.text}</div>`
@@ -153,8 +156,8 @@ function connection(state) {
     <p role="status">${state === 'none' ? T.why || (standalone.matches || navigator.standalone ? 'Point the camera at the code in Settings › Phone, hold the link, and copy it.' : 'Scan the code in Settings › Phone on your computer.') : state === 'away' ? T.why || 'Your computer is out of reach.' : T.name}</p>
     ${state === 'away' ? step('again', 'Reconnect') : state === 'none' && (standalone.matches || navigator.standalone) ? step('paste', 'Paste the link') : ''}${state === 'none' ? installHint() : ''}</section>`
 }
-const places = [['', 'Tasks', 'tasks'], ['new', 'New', 'plus'], ['room', 'Room', 'chat'], ['live', 'Live', 'screen1']]
-const nav = at => h`<nav class="ph-nav" aria-label="Pages">${places.map(([key, label, art]) => h`<a href="#${key}" ${at === key ? h`aria-current="page"` : ''}>${icon(art)}<span>${label}</span></a>`)}</nav>`
+const places = [['', 'Tasks', 'tasks'], ['past', 'Past', 'clock'], ['new', 'New', 'plus'], ['room', 'Room', 'chat'], ['live', 'Live', 'screen1']]
+const nav = at => h`<nav class="ph-nav" aria-label="Pages">${places.map(([key, label, art]) => h`<a href="#${key}" class="${key === 'new' ? 'mid' : ''}" aria-label="${label}" ${at === key ? h`aria-current="page"` : ''}>${icon(art)}${key === 'new' ? '' : h`<span>${label}</span>`}</a>`)}</nav>`
 function computer() {
   return h`<button type="button" class="ph-computer" data-do="computer" aria-label="Computer connection" aria-expanded="${!!U.computer}">${icon('screen1')}<span>${T.name}</span><small>${delay()}</small></button>`
 }
@@ -188,13 +191,13 @@ function draw() {
   if (at === 't' && !stale && S.ready && !Object.hasOwn(S.full, id) && Object.hasOwn(S.tasks, id) && U.asked !== id) {
     U.asked = id; openTask(id, false).finally(() => { U.asked = '' })
   }
-  patch(app, h`<main class="ph-main ${stale ? 'is-stale' : ''}" data-k="${key}" ${stale || U.computer ? 'inert' : ''}>${onLive ? h`<div class="live-root" data-own></div>`
+  patch(app, h`<main class="ph-main ${stale ? 'is-stale' : ''}" data-k="${key}" ${stale || U.computer || U.menu ? 'inert' : ''}>${onLive ? h`<div class="live-root" data-own></div>`
     : at === 'live' ? h`<section class="live-gate"><div class="live-title"><h1>Live control</h1></div></section>`
     : !S.ready ? h`<section class="ph-await" role="status">Connecting</section>`
-    : at === 't' ? one(id) : at === 'new' ? fresh() : at === 'room' ? room() : home()}</main>
-    ${U.sheet && !stale ? h`<div class="ph-sheet" data-k="sheet"><header><b>${proj(U.sheet.path)}</b><button class="ph-ic" data-do="shut" aria-label="Close">${icon('x')}</button></header>${PAGE.test(U.sheet.path) ? h`<iframe sandbox src="${U.sheet.url}" title="${proj(U.sheet.path)}"></iframe>` : h`<div><img src="${U.sheet.url}" alt="${proj(U.sheet.path)}"></div>`}</div>` : ''}
-    ${at === '' ? computer() : ''}${stale ? h`<p class="ph-lost" role="status">Reconnecting</p>` : ''}
-    ${at !== 't' ? nav(at) : ''}${U.computer ? computerSheet() : ''}`)
+    : at === 't' ? one(id) : at === 'past' ? past() : at === 'p' ? chat(id) : at === 'new' ? fresh() : at === 'room' ? room() : home()}</main>
+    ${U.sheet?.diff && !stale ? sheet() : U.sheet && !stale ? h`<div class="ph-sheet" data-k="sheet"><header><b>${proj(U.sheet.path)}</b><button class="ph-ic" data-do="shut" aria-label="Close">${icon('x')}</button></header>${PAGE.test(U.sheet.path) ? h`<iframe sandbox src="${U.sheet.url}" title="${proj(U.sheet.path)}"></iframe>` : h`<div><img src="${U.sheet.url}" alt="${proj(U.sheet.path)}"></div>`}</div>` : ''}
+    ${stale ? h`<p class="ph-lost" role="status">Reconnecting</p>` : ''}
+    ${at !== 't' && at !== 'p' ? nav(at) : ''}${U.computer ? computerSheet() : U.menu && at === 't' ? more(id) : ''}`)
   if (onLive) {
     if (view) view.refresh()
     else view = livePage(app.querySelector('.live-root'))
@@ -256,24 +259,25 @@ const HELD = { forget: () => {
 }, allow: d => say(d.key, true), merge: d => fit(go('merge', { task: d.id }), 'It clashes with newer work. Look at it on the computer'), stop: d => go('stop', { task: d.id }) }
 const FORM = {
   async own(d, el) { const w = el.value.trim(), x = find(d.key); if (!w || !x) return; el.value = ''; if (!await (x.kind === 'question' ? answer(d.key, w) : say(d.key, false, { message: w }))) el.value ||= w },
-  async say(d, el) { const w = el.value.trim(), t = S.tasks[d.id]; if (!w || !t) return; el.value = ''; size(el); if (!await go('send', { task: d.id, text: w, back: ['review', 'merged', 'failed', 'stopped'].includes(t.state) })) { el.value ||= w; size(el) } },
-  async room(d, el) { const w = el.value.trim(); if (!w) return; el.value = ''; size(el); if (!await go('chat', { repo: U.room, text: w })) { el.value ||= w; size(el) } },
-  async new(d, el) { const w = el.value.trim(); if (!w) return el.focus(); const r = await go('launch', { repo: U.repo, text: w, engine: U.who }); if (r) { el.value = ''; delete localStorage.draft; location.hash = 't/' + encodeURIComponent(r.ids[0]) } },
+  async say(d, el) { const w = el.value.trim(), t = S.tasks[d.id]; if (!w || !t) return; el.value = ''; size(el); if (await go('send', { task: d.id, files: took('say' + d.id), text: w, back: ['review', 'merged', 'failed', 'stopped'].includes(t.state) })) clear('say' + d.id); else { el.value ||= w; size(el) } },
+  async room(d, el) { const w = el.value.trim(); if (!w) return; el.value = ''; size(el); if (await go('chat', { repo: U.room, text: w, files: took('room') })) clear('room'); else { el.value ||= w; size(el) } },
+  async new(d, el) { const w = el.value.trim(); if (!w) return el.focus(); const r = await go('launch', { repo: U.repo, text: w, engine: U.who, files: took('new') }); if (r) { clear('new'); el.value = ''; delete localStorage.draft; location.hash = 't/' + encodeURIComponent(r.ids[0]) } },
 }
 const size = el => { if (el.id === 'ntext') return; el.style.height = 'auto'; el.style.height = Math.min(140, el.scrollHeight) + 'px' }
-document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b?.classList.contains('ph-scrim') && e.target !== b) return; if (b && !b.disabled) DO[b.dataset.do]?.(b.dataset) })
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; FORM[f.dataset.form]?.(f.dataset, f.querySelector('textarea,input')) })
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b?.classList.contains('ph-scrim') && e.target !== b) return; if (b && !b.disabled) (DO[b.dataset.do] || ACT1[b.dataset.do])?.(b.dataset) })
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; (FORM[f.dataset.form] || FORM1[f.dataset.form])?.(f.dataset, f.querySelector('textarea,input:not([type=file])')) })
 document.addEventListener('change', e => { const p = e.target.dataset.pick; if (p) { U[p] = e.target.value; changed() } })
-document.addEventListener('input', e => { if (e.target.nodeName === 'TEXTAREA' && !e.target.classList.contains('live-input')) size(e.target); if (e.target.id === 'ntext') localStorage.draft = e.target.value })
+document.addEventListener('input', e => { if (e.target.nodeName === 'TEXTAREA' && !e.target.classList.contains('live-input')) size(e.target); if (e.target.id === 'ntext') localStorage.draft = e.target.value; if (e.target.id === 'psearch') search(e.target.value) })
 document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold]'); if (b && e.button === 0) {
-  press(b, () => { if (!b.isConnected) return; navigator.vibrate?.(12); HELD[b.dataset.hold](b.dataset) })
+  press(b, () => { if (!b.isConnected) return; navigator.vibrate?.(12); { spent(); (HELD[b.dataset.hold] || HOLD1[b.dataset.hold])(b.dataset) } })
 } })
 for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, release)
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault() })
 addEventListener('popstate', () => { if (U.sheet) { U.sheet = null; changed() } })
-addEventListener('hashchange', () => { U.computer = false; draw() })
+addEventListener('hashchange', () => { U.computer = false; U.menu = ''; draw() })
 addEventListener('keydown', event => {
   if (event.key === 'Escape' && U.computer) DO.closeComputer()
+  else if (event.key === 'Escape' && U.menu) ACT1.menu({})
   if ((event.key === ' ' || event.key === 'Enter') && event.target.matches?.('[data-hold=forget]') && !event.repeat) {
     event.preventDefault()
     const button = event.target
