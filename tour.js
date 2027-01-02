@@ -277,7 +277,7 @@ if (inside) {
     if (mod ? !/^[acvxz]$|^Enter$/i.test(e.key) : !box && e.key.length === 1 && e.key !== ' ') { e.stopImmediatePropagation(); if (mod && /^[kjnpb]$/i.test(e.key)) e.preventDefault() }
   }, true)
 }
-await import('./main.js?v=f167f441ef')
+await import('./main.js?v=5ad01bf4df')
 if (Q.demo === 'vault') {
   const { Q: mind } = await import('./mind.js?v=a42062f769')
   const { changed } = await import('./store.js?v=4742d021c3')

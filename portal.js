@@ -1,7 +1,7 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
 import { glass } from './glass.js?v=fc46382995'
 import { ants, walkers } from './ants.js?v=cc1dfdd37d'
-import { bar as head } from './bar.js?v=b456610d2f'
+import { bar as head } from './bar.js?v=552cf48067'
 import { list, tile } from './news.js?v=ca44fcac33'
 import { off } from './noants.js?v=4e0e736f74'
 import { opening, dotted } from './open.js?v=16a19d26bc'
@@ -16,7 +16,7 @@ all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
 // One window, five views of the product.
 const tourPage = new URL('./tour.html?v=a9e5b16e45', location.href)
 const win = $('window'), tabs = all('[role=tab]'), drop = document.querySelector('.drop'), bar = drop.parentElement
-const pocket = matchMedia('(max-width:600px) and (min-height:501px),(max-height:500px) and (max-width:1100px)')      // on a phone the views are pictures of the phone's own page
+const pocket = matchMedia('(max-width:480px),(max-width:600px) and (min-height:501px),(max-height:500px) and (min-width:481px) and (max-width:1100px)')      // on a phone the views are pictures of the phone's own page
 const PICS = ['./small/1.webp?v=5ead20648a', './small/2.webp?v=d55465887f', './small/3.webp?v=f0a73655f6', './small/4.webp?v=39e8a73b9f', './small/5.webp?v=a8ff696be0']
 let at = -1, auto = !calm, seen = false
 const W = 1280, H = 835, fit = () => { const room = win.clientWidth; for (const f of win.querySelectorAll('iframe')) Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${room / W})` }) }

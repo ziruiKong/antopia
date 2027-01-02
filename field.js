@@ -51,7 +51,7 @@ const SHAPE = {
     const d = hypot(x, y), one = d < .004 ? st(.1, .7, t) * 2.7 * st(1.75, 1, t) : 0, q = max(0, t - .75), f = q * q * 1.5 + q * .55, w = .09 + f * .07
     V = max(one, q > 0 ? st(0, .25, f - d) * .15 + exp(-(((d - f) / w) ** 2)) * .78 * st(3.2, .6, f) + exp(-(((d - f + .42) / (w * .8)) ** 2)) * .26 * st(2.6, .4, f) : 0); C = one > .16 ? 1 : exp(-(((d - f) / (w * .32)) ** 2)) * st(1.2, .1, f)
   } },
-  word: { mid: true, make() { const w = min(W * (narrow ? .84 : .62), 1080) / P | 0, h = Math.ceil(w * 100 / 565.4) + 1; wordBox = { w, h, x: round((COLS - w) / 2), y: round((ROWS - h) / 2) }; this.map = cover(w, h, c => c.drawImage(word, 0, .5, w, w * 100 / 565.4)) },
+  word: { mid: true, make() { const w = min(W * (narrow ? .84 : .62), 1080) / P | 0, h = Math.ceil(w * 100 / 610) + 1; wordBox = { w, h, x: round((COLS - w) / 2), y: round((ROWS - h) / 2) }; this.map = cover(w, h, c => c.drawImage(word, 0, .5, w, w * 100 / 610)) },
     cell(i, j, t) { const a = i - wordBox.x, b = j - wordBox.y; V = C = 0; if (a < 0 || b < 0 || a >= wordBox.w || b >= wordBox.h) return; const m = this.map[b * wordBox.w + a]; if (m < .06) return; const s = exp(-((((a + b * .8) / wordBox.w - (t - .1) * 1.15) / .05) ** 2)); V = m ** .6 * (.94 - s * .34); C = s > .45 ? 1 : 0 } },
   /** Sign in: a print. While GitHub is asked, a line reads it. */
   print: { box: [.8, 1.02], at(x, y, t) {

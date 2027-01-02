@@ -3,7 +3,7 @@
 import { own } from './own.js?v=dc93a5fbdb'
 import { FLAT, get, post } from './core.js?v=06a6512a7f'
 import { LOGOS, ONE, S, all, changed } from './store.js?v=4742d021c3'
-import { WORD } from './logo.js?v=2c109510ad'
+import { WORD } from './logo.js?v=28122f3553'
 
 const host = own ? window.chrome.webview : null, draw = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
 /** A colour of the theme as six digits, laid over another one where it lets that through. */
@@ -39,7 +39,7 @@ export async function rows(on = starts) {
   const ts = all().filter(t => t.engine !== 'demo' && !t.lead && ['running', 'waiting', 'review', 'failed'].includes(t.state)).sort((a, b) => need(a) - need(b) || (b.created || 0) - (a.created || 0))
   const busy = ts.filter(t => need(t) === 2).length, wait = ts.reduce((n, t) => n + t.pending.length, 0), ww = Math.round(z * 5.1), u = S.update
   put('colour', bg, ink, mute, hex('var(--fill)', bg), hex('var(--line)', bg), hex('var(--act)', bg))
-  put('head', await pic('word', svg('0 0 565.4 100', ww, Math.round(ww / 5.654), WORD), ww, Math.round(ww / 5.654), ink), '', wait ? `${wait} to approve` : busy ? `${busy} at work` : 'All quiet')
+  put('head', await pic('word', svg('0 0 610 100', ww, Math.round(ww / 6.1), WORD), ww, Math.round(ww / 6.1), ink), '', wait ? `${wait} to approve` : busy ? `${busy} at work` : 'All quiet')
   for (const t of ts.slice(0, 4)) put('row', await logo(t.plays || t.engine), t.title, ['!', '!', 'o', '.'][need(t)], `go task/${t.id}/talk`)
   if (ts.length) put('line')
   put('row', await sign1('grid'), 'Open ANTOPIA', '', 'open')

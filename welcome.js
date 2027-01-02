@@ -6,8 +6,8 @@ import { NAME, get, h, icon, patch, post, raw } from './core.js?v=06a6512a7f'
 import { LOGOS, S, mark, usable } from './store.js?v=4742d021c3'
 import { linuxFolder } from './linux.js?v=8f4f718f3f'
 import { ATSTART, MAC } from './keys.js?v=918934352c'
-import { wordmark } from './logo.js?v=2c109510ad'
-import { film, hush, land, opened, picture as pic, start } from './opening.js?v=70a0c63bbb'
+import { wordmark } from './logo.js?v=28122f3553'
+import { film, hush, land, opened, picture as pic, start } from './opening.js?v=a804eee3e2'
 
 const W = { on: false, at: 'signin', link: null, acc: null, mail: '', state: '', err: '', left: 90, past: true, start: true, note: false, can: { fix: true, visit: true }, from: '', repo: '', mk: null, busy: '', found: [], done: null, kit: null }
 const NAMES = { connect: 'Connect', signin: 'Sign in', account: 'GitHub', allow: 'Permissions', agents: 'Agents', project: 'Project', autonomy: 'Autonomy', kit: 'Set up' }

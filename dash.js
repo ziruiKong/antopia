@@ -4,7 +4,7 @@ import { all } from './store.js?v=4742d021c3'
 import { N, hero } from './start.js?v=065ec1481f'
 import { P } from './plan.js?v=b4875bcfc7'
 import { pulse } from './pulse.js?v=afc8ee5877'
-import { wordmark } from './logo.js?v=2c109510ad'
+import { wordmark } from './logo.js?v=28122f3553'
 import { back, choice, pictured } from './backs.js?v=4f04574f55'
 
 export const dash = () => h`<div class="page dash ${pictured() ? 'pic' : ''}">${back()}${choice()}<div class="hb2">${wordmark}</div>${hero()}${N.split || N.swarm || N.many || P.answer ? '' : pulse()}

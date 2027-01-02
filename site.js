@@ -1,6 +1,6 @@
 // The front page: the landscape, the dots that tell one task, and a window of the product in every section.
 import { ant } from './ant.js?v=e730bf95da'
-import { wordmark } from './logo.js?v=2c109510ad'
+import { wordmark } from './logo.js?v=28122f3553'
 import { dune } from './dune.js?v=fe340e862b'
 import { flock, LAST } from './flock.js?v=ff569f0dee'
 import { frames } from './frames.js?v=a7f15209e7'
