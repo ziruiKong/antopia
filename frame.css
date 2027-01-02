@@ -1,0 +1,14 @@
+/* What every page shares: the colours of night (the front page) and day (the others), the bar, the scroll bar. */
+:root{color-scheme:dark;--bg:#000;--veil:0 0 0;--ink:#fff;--mute:#9a9a9f;--line:rgb(255 255 255/.16);--panel:#161617;--tint:255 255 255;--thumb:214 224 240}html{background:#000}
+html.day{color-scheme:light;--bg:#faf8f3;--veil:250 248 243;--ink:#1b1a18;--mute:#6a675f;--line:rgb(40 36 28/.15);--panel:#fff;--tint:40 36 28;--thumb:90 84 72;background:#faf8f3}html.day .menu{box-shadow:0 0 0 1px rgb(40 36 28/.1),0 14px 34px -18px rgb(40 36 28/.35)}
+/* The bar: the name small on the left, one plain icon on the right that holds the rest. */
+.nav{transition:opacity 1.1s var(--ease) 0s,translate 1.3s var(--ease);color:var(--ink)}.nav::before{inset:0 0 -.3rem;background:linear-gradient(rgb(var(--veil)/.7),rgb(var(--veil)/0))}
+.nav.away{translate:0 -110%;opacity:0;pointer-events:none;transition:opacity .3s,translate .45s var(--ease)}
+.bar{grid-template-columns:auto 1fr}.brand{min-width:0;justify-items:start}.brand .word1{height:.155rem}.stuck .word1{height:.145rem}
+.end{gap:.04rem;padding:0}.bar .end::before{content:none}.bar .chip,.bar .chip:hover,.bar .chip.square[aria-expanded=true]{color:var(--ink);background:none;box-shadow:none}.bar .chip.square{width:.44rem;height:.44rem;margin-right:-.11rem;transition:opacity .2s}.bar .chip.square:hover{opacity:.7}.bar .chip.square svg{width:.22rem;height:.1rem;overflow:visible}
+.menu{color:var(--ink);background:var(--panel);box-shadow:none;border-radius:.1rem;-webkit-backdrop-filter:none;backdrop-filter:none}.menu a{border-radius:.06rem}.menu a:is(:hover,:focus-visible){background:rgb(var(--tint)/.1)}
+
+@media(max-width:480px),(max-width:600px) and (min-height:501px){.brand .word1,.stuck .word1{height:17px}.bar .chip.square{width:44px;height:44px;margin-right:-11px}.bar .chip.square svg{width:22px;height:10px}.menu{border-radius:14px}.menu a{border-radius:9px}}
+/* The scroll bar: a light grey that lets the page through. */
+.rail i{border-radius:3px;background:rgb(var(--thumb)/.26)}.rail:hover i,.rail.held i{border-radius:5px;background:rgb(var(--thumb)/.46)}
+html.day .nav::before{inset:0 0 -.1rem;background:linear-gradient(var(--bg) 72%,rgb(var(--veil)/0))}

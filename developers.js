@@ -1,8 +1,8 @@
-import { glass } from './glass.js?v=fc46382995'
 import { bar } from './bar.js?v=567b066e8d'
-import { ants } from './ants.js?v=6e096aee8a'
+import { slip } from './inner.js?v=f90d194fb7'
+import './glide.js?v=dcf57a1b50'
 const $ = id => document.getElementById(id)
-bar(); glass($('glass'), () => .34); ants();
+bar(); slip()
 
 // ---- whose work the app and this site stand on, as their licences are kept with the app
 $('thanks').innerHTML = [

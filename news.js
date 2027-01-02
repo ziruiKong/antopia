@@ -41,6 +41,9 @@ const meta = n => `<div class="meta"><span class="tag">${n.kind}</span><time dat
 const film = (n, big) => `<canvas data-dots="${n.film}"${big ? ' data-big' : ''} aria-hidden="true"></canvas>`
 export const tile = (n, size) => `<a class="tile ${size}" href="news#${n.id}" data-perch>${film(n, size !== 'w2')}<div><h3>${n.title}</h3><p>${n.sum}</p>${meta(n)}</div></a>`
 export const list = () => NEWS
+// A release read from its notes gets the drawing that fits its words.
+const FILMS = [[/pinyin/i, 'pinyin'], [/phone/i, 'relay'], [/terminal|command/i, 'check'], [/hands off|control|draw|mouse/i, 'desk'], [/account|sign in/i, 'phone'], [/listen|speak|spoken|voice/i, 'speak'], [/install|plugin|skill/i, 'skills'], [/fork/i, 'fork'], [/conversation|model|agent/i, 'scout']]
+const drawing = t => FILMS.find(([r]) => r.test(t))?.[1] || 'window'
 const rank = v => v.split('.').reduce((a, b) => a * 1000 + +b, 0), plain = t => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`).trim()
 /** Releases that are not written up above. Tells how many came in. */
 export async function refresh() {
@@ -53,17 +56,47 @@ export async function refresh() {
     const add = l.all.filter(x => rank(x.v) > top).sort((a, b) => rank(b.v) - rank(a.v)).map(({ v, date, body }) => {
       let note = {}; try { note = JSON.parse(body.match(/<!--news (\{.*\})-->/)[1]) } catch {}
       const text = body.split('\n').filter(x => /^- /.test(x)).map(x => { const [, a, b] = x.match(/^- \*\*(.+?)\*\*[:,]?\s*(.*)$/) || [, '', x.slice(2)]; return [plain(a), plain(b)] })
-      return { id: 'v' + v, v, kind: 'Release', date: new Date(date).toLocaleDateString('en-CA'), film: 'window', title: 'ANTOPIA ' + v, sum: plain(note.title || text[0]?.[0] || 'A new version.').replace(/([^.!?])$/, '$1.'), links: [['What changed', TAG + v]], text: text.length ? text : [['', plain(note.text?.[0] || '')]] }
+      return { id: 'v' + v, v, kind: 'Release', date: new Date(date).toLocaleDateString('en-CA'), film: drawing(plain(note.title || text[0]?.[0] || '')), title: 'ANTOPIA ' + v, sum: plain(note.title || text[0]?.[0] || 'A new version.').replace(/([^.!?])$/, '$1.'), links: [['What changed', TAG + v]], text: text.length ? text : [['', plain(note.text?.[0] || '')]] }
     })
+    // neighbours never show the same drawing
+    add.forEach((n, i) => { const near = add.slice(Math.max(0, i - 5), i).map(x => x.film); if (near.includes(n.film)) n.film = ['desk', 'check', 'stream', 'skills', 'scout', 'speak', 'window'].find(f => !near.includes(f)) })
     NEWS.unshift(...add); return add.length
   } catch { return 0 }
 }
-/** The front page of the news: the newest large, the others below it. */
-export const front = () => `<h1 data-quiet><b>News</b></h1><div class="tiles">${list().map((n, i, l) => tile(n, i ? i <= [0, 4, 2][(l.length - 1) % 3] ? 'w3' : 'w2' : 'lead')).join('')}</div>`
+// ---- the news page: a front with one large story between four small ones, then everything in a table
+const text1 = t => t.replace(/\.$/, ''), kind = n => n.v ? `${n.kind} ${n.v}` : n.kind
+/** A release is called by what it brings. Its number stands beside the date. */
+export const head = n => n.v ? text1(n.sum) : n.title
+// Some notes begin a sentence in bold and go on after it: those two belong together.
+const runs = (a, b) => a && /^[a-z]/.test(b || '')
+const lede = n => { const [a, b] = n.text[0] || []; return !n.v ? n.sum : runs(a, b) ? `${a} ${b}` : b || a || n.sum }
+// Every picture has its own light. In a "deep" one the dots are windows onto it, in the others it is the ground.
+const LIGHT = { relay: 'sky', fork: 'leaf deep', speak: 'dawn deep', trail: 'clay', stream: 'sea deep', pinyin: 'leaf', check: 'sea', window: 'dawn deep', scout: 'clay deep', phone: 'sea', desk: 'sky deep', skills: 'leaf' }
+const plate = (n, big) => `<div class="plate ${LIGHT[n.film] || 'sea'}">${film(n, big)}</div>`
+const line = n => `<div class="meta"><span>${kind(n)}</span><time datetime="${n.date}">${day(n.date)}</time></div>`
+const item = (n, shown, h = 'h3', big) => `<a class="item" href="news#${n.id}">${line(n)}${shown ? plate(n, big) : ''}<${h}>${head(n)}</${h}><p>${lede(n)}</p></a>`
+const KINDS = [['All', () => true], ['Releases', n => n.kind === 'Release'], ['Product', n => n.kind === 'Product']]
+const rows = l => l.map(n => `<li><a href="news#${n.id}"><b>${head(n)}</b><span>${lede(n)}</span><i>${kind(n)}</i><time datetime="${n.date}">${day(n.date)}</time></a></li>`).join('')
+export const front = () => {
+  const [a, b, c, d, e] = list()
+  return `<h1 class="unseen">News</h1><div class="today"><b>Latest news</b><time>${day(new Date().toLocaleDateString('en-CA'))}</time></div>
+  <div class="front"><div>${item(b, true)}${item(c)}</div><div class="chief">${item(a, true, 'h2', true)}</div><div>${item(d)}${item(e, true)}</div></div>
+  <section class="all"><div class="top"><h2>All news</h2><div class="pick" role="group" aria-label="Show">${KINDS.map(([w], i) => `<button aria-pressed="${!i}" data-k="${i}">${w}</button>`).join('')}</div></div>
+  <p class="count" aria-live="polite"><b>${list().length}</b> articles</p><div class="cols" aria-hidden="true"><span>Title</span><span>Description</span><span>Category</span><span>Date</span></div><ul class="rows">${rows(list())}</ul></section>`
+}
+/** The three buttons over the table. */
+export function pick(main) {
+  main.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return
+    const l = list().filter(KINDS[b.dataset.k][1]); for (const x of main.querySelectorAll('[data-k]')) x.setAttribute('aria-pressed', x === b)
+    main.querySelector('.rows').innerHTML = rows(l); main.querySelector('.count b').textContent = l.length
+  })
+}
 /** One story, and what to read after it. */
 export function story(n) {
-  const l = list(), i = l.indexOf(n), next = [1, 2, 3].map(k => l[(i + k) % l.length])
-  return `<article class="story"><a class="chip" href="news">All news</a><h1 data-quiet><b>${n.title}</b></h1><p class="sum">${n.sum}</p>${meta(n)}<div class="stage" data-perch>${film(n, true)}</div>
-  <div class="text" data-quiet>${n.text.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}${n.links ? `<div class="acts">${n.links.map(([words, to], i) => `<a class="${i ? 'chip' : 'pill'}" href="${to}">${words}</a>`).join('')}</div>` : ''}</div></article>
-  <h2 class="next">Read next</h2><div class="tiles">${next.map(n => tile(n, 'w2')).join('')}</div>`
+  const l = list(), i = l.indexOf(n), next = [1, 2, 3].map(k => l[(i + k) % l.length]), fact = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`
+  return `<article class="story"><header><h1>${head(n)}</h1>${n.links ? `<div class="acts">${n.links.map(([words, to]) => `<a href="${to}">${words}</a>`).join('')}</div>` : ''}</header>${plate(n, true)}
+  <div class="body"><div class="text">${n.v ? '' : `<p>${n.sum}</p>`}${n.text.map(([a, b]) => runs(a, b) ? `<p><b>${a}</b> ${b}</p>` : `${a ? `<h2>${a}</h2>` : ''}${b ? `<p>${b}</p>` : ''}`).join('')}</div>
+  <dl>${fact('Published', `<time datetime="${n.date}">${day(n.date)}</time>`)}${fact('Category', n.kind)}${n.v ? fact('Version', n.v) : ''}</dl></div></article>
+  <section class="after"><div class="top"><h2>Read next</h2><a href="news">All news</a></div><div class="three">${next.map(x => item(x, true)).join('')}</div></section>`
 }

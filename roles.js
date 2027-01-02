@@ -19,6 +19,16 @@ export const ROLES = [
   ['Community', 'Bring early users together, and keep them talking.', ['Writing', 'Events', 'Chinese, English']],
 ]
 
+// One question for each role, next to the two that everyone answers.
+export const ASK = [
+  'Tell us about a program you wrote that had to deal with something unreliable. How did you handle it?',
+  'Pick an interface you use every day. What would you change first, and how would you test it?',
+  'Tell us about something you built that moves or senses. What went wrong on the way?',
+  'Describe a process you have seen up close. Where would an agent help, and where should it stay out?',
+  'Who would pay for a place where several agents work together, and why?',
+  'Tell us about a group you kept going. What made people come back?',
+]
+
 const { sin, cos, abs, hypot, max, min, PI, floor, atan2, exp } = Math, cl = x => x < 0 ? 0 : x > 1 ? 1 : x
 const K = 13, disc = (x, y, a, b, r) => cl((r - hypot(x - a, y - b)) * K + .5), ring = (x, y, a, b, r, w) => cl((w - abs(hypot(x - a, y - b) - r)) * K + .5)
 const seg = (x, y, a, b, c, d, w) => { const e = c - a, f = d - b, k = cl(((x - a) * e + (y - b) * f) / (e * e + f * f)); return cl((w - hypot(x - a - e * k, y - b - f * k)) * K + .5) }
@@ -42,7 +52,7 @@ const PICS = [
 ]
 
 /** Draws the picture of role `which()` in canvas `el`; when it changes, one turns into the other. */
-export function picture(el, which) {
+export function picture(el, which, inks = ['#d3d3d8', '#17171a', '#e0243f']) {
   const pc = el.getContext('2d')
 let cols = 0, rows = 0, now1 = new Float32Array(0), now2 = now1, px = -999, py = -999
 el.onpointermove = e => { px = e.offsetX; py = e.offsetY }; el.onpointerleave = () => { px = py = -999 }
@@ -57,6 +67,6 @@ play(el, time => {
     const g = exp(-((X - px) ** 2 + (Y - py) ** 2) / 3200) * .5
     if (now2[n] > .1) dots[2].push(X, Y, r0 * min(1, now2[n] + g * .4)); else if (now1[n] > .1) dots[1].push(X, Y, r0 * min(1, now1[n] + g * .4)); else dots[0].push(X, Y, .75 + g * 2.6)
   }
-  dots.forEach((l, i) => { pc.fillStyle = ['#d3d3d8', '#17171a', '#e0243f'][i]; pc.beginPath(); for (let n = 0; n < l.length; n += 3) { pc.moveTo(l[n] + l[n + 2], l[n + 1]); pc.arc(l[n], l[n + 1], l[n + 2], 0, 6.2832) } pc.fill() })
+  dots.forEach((l, i) => { pc.fillStyle = inks[i]; pc.beginPath(); for (let n = 0; n < l.length; n += 3) { pc.moveTo(l[n] + l[n + 2], l[n + 1]); pc.arc(l[n], l[n + 1], l[n + 2], 0, 6.2832) } pc.fill() })
 })
 }

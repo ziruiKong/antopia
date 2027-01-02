@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" class="day">
 <head>
 <meta charset="utf-8">
 <title>Careers at ANTOPIA</title>
@@ -8,23 +8,44 @@
 <meta name="token" content="">
 <meta name="product" content="ANTOPIA">
 <link rel="icon" href="icon.svg?v=78875de8ff">
-<link rel="stylesheet" href="site.css?v=03a25ef9dd">
-<script>if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash)</script>
-<style>:root{color-scheme:light;--bg:#f7f6f3;--card:#fff;--fill:#eeede9;--fill2:#e5e4df}.crs .nav .in{display:flex;align-items:center;justify-content:space-between}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}.rail{position:fixed;z-index:30;inset:0 0 0 auto;width:14px;touch-action:none}.rail[hidden]{display:none}.rail i{position:absolute;right:0;top:0;width:6px;background:#e0142d;transition:width .18s,background .18s}.rail:hover i{width:10px;background:#b90f24}.rail.held i{width:10px;background:#1a1a1a}</style>
+<link rel="stylesheet" href="portal.css?v=62bf7bdbe3">
+<link rel="stylesheet" href="frame.css?v=441709bcba">
+<link rel="stylesheet" href="plain.css?v=f0cc7eee64">
+<link rel="stylesheet" href="careers.css?v=f2bc027738">
 </head>
-<body class="crs">
-<a class="skip" href="#roles">Skip to the roles</a>
-<header class="nav"><div class="in">
-  <a class="brand" href="./" aria-label="ANTOPIA, home"><span id="logo"></span></a>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header class="nav"><div class="bar">
+  <a class="brand" data-quiet href="./#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
+  <div class="end">    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 1.5h20M1 8.5h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="developers">Developers</a><a href="careers" aria-current="page">Careers</a></span></span></div>
 </div></header>
-<main>
-<section class="thr"><canvas id="threads" aria-hidden="true"></canvas><canvas id="walkers" aria-hidden="true"></canvas><div class="in">
-  <div><div class="hd1"><h1>Only<br>connect!</h1><canvas id="letters" aria-hidden="true"></canvas></div><p>E. M. Forster, Howards End, 1910</p></div>
+<main class="jobs" id="top">
+<section class="in intro">
+  <h1>Help people and agents work together</h1>
+  <div><p>ANTOPIA puts several agents to work on one computer. They split a job, ask when a decision is yours, and check each other. We are looking for students and new graduates who want to build that with us.</p><a class="go" href="#roles">See the six roles</a></div>
+</section>
+<section class="in wide"><div class="scene"><canvas id="threads" aria-hidden="true"></canvas><canvas id="walkers" aria-hidden="true"></canvas>
+  <div class="say"><p class="words">Only<br>connect!</p><canvas id="letters" aria-hidden="true"></canvas></div><small>E. M. Forster, Howards End, 1910</small></div></section>
+<section class="in facts">
+  <ul><li><a href="news"><span>News</span><span>Visit</span></a></li><li><a href="developers"><span>Developers</span><span>Visit</span></a></li></ul>
+  <div><h2>What we are building</h2><p>An app for Windows, Mac and Linux in which agents from different makers work side by side, with you in charge of what counts.</p></div>
+  <div><h2>Where you come in</h2><p>From the first line of a protocol to the floor of a factory: software, design, hardware, industry, business and community.</p></div>
+</section>
+<section class="in job" id="roles"><div class="panel">
+  <div class="names"><h2>Six roles</h2><div id="tabs" role="tablist" aria-label="Roles" aria-orientation="vertical"></div></div>
+  <div class="pic" id="pic"><canvas id="shape" aria-hidden="true"></canvas></div>
+  <div class="about"><div id="role" role="tabpanel" tabindex="0" aria-live="polite"></div><div class="turn"><button id="back" aria-label="Previous role"><svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg></button><span id="num"></span><button id="on" aria-label="Next role"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div></div>
 </div></section>
-<section class="job" id="roles"><div class="in"><h2 class="sr">Roles</h2>
-  <div id="tabs" role="tablist" aria-label="Roles" aria-orientation="vertical"></div>
-  <div id="role" role="tabpanel" tabindex="0"><canvas id="shape" aria-hidden="true"></canvas><div id="words" aria-live="polite"></div><a id="open" hidden></a></div></div></section>
+<section class="in how">
+  <div><h2>How to apply</h2><p>Applications are not open yet. This is what we will ask you when they are.</p></div>
+  <div class="list">
+    <details name="q"><summary>What everyone answers</summary><p>Something you made, and which part of it was yours. And why ANTOPIA.</p></details>
+    <details name="q"><summary>What each role answers</summary><dl id="asks"></dl></details>
+    <details name="q"><summary>What to have ready</summary><p>Your CV as a PDF. A portfolio, GitHub or another link if you have one.</p></details>
+  </div>
+</section>
 </main>
-<script type="module" src="careers.js?v=017bf2f283"></script>
+<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="./#new">New</a><a href="./#faq">Questions</a><a href="careers">Careers</a></nav></footer>
+<script type="module" src="careers.js?v=878a74570e"></script>
 </body>
 </html>

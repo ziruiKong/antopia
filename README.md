@@ -1,6 +1,6 @@
 # ANTOPIA
 
-The front page of ANTOPIA, a place where one person and several AI agents work on a project together. The windows on the page are the real interface, running on practice data. No model runs and nothing is sent.
+The front page of ANTOPIA, a place where one person and several AI agents work on a project together. It is a trip over a calm sea at night, drawn by the browser itself. News, developers and careers have pages of their own.
 
 - Front page: https://antopia.site/
 - App: https://antopia.site/app.html

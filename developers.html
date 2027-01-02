@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="day">
 <head>
 <meta charset="utf-8">
 <title>Developers | ANTOPIA</title>
@@ -7,45 +7,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg?v=78875de8ff">
 <link rel="stylesheet" href="portal.css?v=62bf7bdbe3">
-<link rel="stylesheet" href="developers.css?v=153936c374">
+<link rel="stylesheet" href="frame.css?v=441709bcba">
+<link rel="stylesheet" href="plain.css?v=f0cc7eee64">
+<link rel="stylesheet" href="developers.css?v=a8b40953df">
 </head>
 <body>
-<canvas id="glass" aria-hidden="true"></canvas>
 <a class="skip" href="#top">Skip to content</a>
 <header class="nav"><div class="bar">
-  <nav aria-label="Pages">
-    <a class="chip" href="news">News</a></nav>
   <a class="brand" data-quiet href="./#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
-  <div class="end"><a class="chip" href="careers">Careers</a><a class="chip dark" href="./#get">Download</a>
-    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="developers" aria-current="page">Developers</a><a href="careers">Careers</a></span></span></div>
+  <div class="end">    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 1.5h20M1 8.5h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="developers" aria-current="page">Developers</a><a href="careers">Careers</a></span></span></div>
 </div></header>
 
 <main id="top" tabindex="-1">
 <section class="in repos" id="github">
-  <h1 data-quiet><b>On GitHub</b></h1>
-  <div class="cards">
-    <article data-perch class="w3"><a class="rname" href="https://github.com/ziruiKong/antopia"><svg viewBox="0 0 16 16"><use href="#gh"/></svg><h3>antopia</h3></a>
-      <ul><li><a href="https://github.com/ziruiKong/antopia/releases"><b>Releases</b><span>Installers and updates, with what changed</span></a></li><li><a href="https://github.com/ziruiKong/antopia"><b>Website</b><span>This page and the demo on the front page</span></a></li><li><a href="https://github.com/ziruiKong/antopia/tree/main/phone"><b>phone</b><span>The page that opens ANTOPIA on your phone</span></a></li><li><a href="https://github.com/ziruiKong/antopia/issues"><b>Issues</b><span>Problems and wishes</span></a></li></ul></article>
-    <article data-perch class="w3"><a class="rname" href="https://github.com/ziruiKong/antopia-plugins"><svg viewBox="0 0 16 16"><use href="#gh"/></svg><h3>antopia-plugins</h3></a>
+  <h1>On GitHub</h1>
+  <div class="two">
+    <article><a class="rname" href="https://github.com/ziruiKong/antopia"><svg viewBox="0 0 16 16"><use href="#gh"/></svg><h3>antopia</h3></a>
+      <ul><li><a href="https://github.com/ziruiKong/antopia/releases"><b>Releases</b><span>Installers and updates, with what changed</span></a></li><li><a href="https://github.com/ziruiKong/antopia"><b>Website</b><span>The pages you are reading</span></a></li><li><a href="https://github.com/ziruiKong/antopia/tree/main/phone"><b>phone</b><span>The page that opens ANTOPIA on your phone</span></a></li><li><a href="https://github.com/ziruiKong/antopia/issues"><b>Issues</b><span>Problems and wishes</span></a></li></ul></article>
+    <article><a class="rname" href="https://github.com/ziruiKong/antopia-plugins"><svg viewBox="0 0 16 16"><use href="#gh"/></svg><h3>antopia-plugins</h3></a>
       <ul><li><a href="https://github.com/ziruiKong/antopia-plugins/tree/main/plugins"><b>plugins</b><span>One file for each plugin</span></a></li><li><a href="https://github.com/ziruiKong/antopia-plugins/blob/main/check.py"><b>check.py</b><span>The check every plugin has to pass</span></a></li><li><a href="https://github.com/ziruiKong/antopia-plugins/blob/main/index.json"><b>index.json</b><span>The list the app reads, with a sum for each file</span></a></li><li><a href="https://github.com/ziruiKong/antopia-plugins/pulls"><b>Pull requests</b><span>Plugins on their way in</span></a></li></ul></article>
   </div>
 </section>
 
 <section class="in credits" id="credits">
-  <h2 data-quiet>Built on the work of others</h2>
-  <ul class="sheet" data-perch id="thanks"></ul>
+  <h2>Built on the work of others</h2>
+  <ul id="thanks"></ul>
 </section>
 
 <section class="faq in" id="faq">
-  <h2 data-quiet>Questions</h2>
-  <div class="list" data-perch>
+  <h2>Questions</h2>
+  <div class="list">
     <details name="q"><summary>Is ANTOPIA open source?</summary><p>The plugins, their check and this website are public on GitHub. The source of the app is not.</p></details>
     <details name="q"><summary>What should I write when something breaks?</summary><p>Your system, the version in Settings, what you did and what happened. Leave out keys and private files: an issue on GitHub can be read by everybody.</p></details>
   </div>
 </section>
 </main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27s-1.36.09-2 .27c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol></svg>
-<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="./#how">How it works</a><a href="./#faq">Questions</a><a href="careers">Careers</a></nav></footer>
-<script type="module" src="developers.js?v=8bc95ed622"></script>
+<footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="./#new">New</a><a href="./#faq">Questions</a><a href="careers">Careers</a></nav></footer>
+<script type="module" src="developers.js?v=9d550d5a8b"></script>
 </body>
 </html>

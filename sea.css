@@ -1,0 +1,42 @@
+/* The front page over the sea. What is shared with the other pages comes from portal.css. */
+/* Night: black while it loads, then deep blue. */
+:root{--bg:#050d1f;--veil:5 13 31;--mute:#a9b6ca;--panel:#0b1833}body{background:none}
+#sea{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;display:block}
+
+/* While it loads: the flat mark alone, its eight points fill one after the other. */
+.load{display:none}.opening .load{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 max(.32rem,(100vw - 12rem)/2);background:#000;color:#f7f7f7;font-size:.145rem;font-weight:580}
+.load svg{width:13vh;height:13vh;fill:#f7f7f7}.load output{justify-self:end;font-variant-numeric:tabular-nums}
+@media(max-aspect-ratio:1/1){.load svg{width:13vh;height:13vh}}
+.nav{transition:opacity 1.1s var(--ease),translate 1.3s var(--ease),background-color .3s}.opening .nav{opacity:0;translate:0 -.2rem}
+.arrived:not(.settled) .nav{transition-delay:1.9s,1.9s,0s}
+
+.hero3{height:100vh;height:100svh;min-height:5rem}
+
+/* Sheets of dark glass. The printed films and the small views in them are drawn for paper, so they are turned over. */
+:is(.cards article,.tile,.faq .list){background:rgb(7 17 38/.72);box-shadow:0 0 0 1px rgb(255 255 255/.12);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}.tile:hover{box-shadow:0 0 0 1px rgb(255 255 255/.26)}
+.tag{background:rgb(255 255 255/.13)}:is(.cards,.tile) canvas,.cards .ui{filter:invert(1) hue-rotate(180deg)}.cards .ui{--ink:#1a1a1a;--mute:#6b6862;--line:rgb(0 0 0/.1);color:#1a1a1a;color-scheme:light;background:#dfe7f5}.cards .ui img{filter:invert(1) hue-rotate(180deg)}.folk img{filter:brightness(0) invert(1)}
+.chip,.chip:hover{background:rgb(16 34 72/.78);box-shadow:none}.chip:hover{background:rgb(30 56 108/.9)}
+.get{padding:0;display:flex;flex-direction:column;justify-content:center;color:#fff}.get li{color:var(--mute)}.get li span a{color:#fff;text-decoration-color:rgb(255 255 255/.4)}.get .pill{color:#0b0b0b;background:#fff}.get .pill:hover{background:#e9e6e2}section.folk.in{padding-top:.5rem}.foot{position:relative}.foot nav{color:#dbe4f2}
+/* A phone held upright. */
+@media(max-width:480px),(max-width:600px) and (min-height:501px){.get{padding:0 18px}}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Not yet reached; reveal.js brings it up. */
+.wait{opacity:0}
+/* Where the picture cannot be drawn, its colours stand in for it. */
+.plain body{background:linear-gradient(#0a1430,#1d3f7c 58%,#14264f 58.2%,#0a1530) fixed}
+.tile{overflow:hidden}.tile canvas{translate:0 calc(var(--drift,0)*12px)}.cards .ui{overflow:hidden}.cards .ui>*{translate:0 calc(var(--drift,0)*12px)}
+/* Words that draw together as their line comes up (reveal.js). */
+.gw{display:inline-block;will-change:transform}
+/* Open places between the texts, where the trip itself is to be seen. */
+.fresh.in{padding-top:44vh}.get{margin-top:clamp(56px,1rem,120px)}.get .acts{margin-top:0}
+/* What is new: one low row, so that the boat and the sea stay in view. The small views lie straight on the glass, without a box of their own. */
+.fresh#new .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:.18rem;margin-top:.34rem}.fresh#new .cards article{grid-column:auto;padding:.2rem .2rem .22rem;border-radius:.24rem;background:rgb(7 17 38/.5)}
+.fresh#new .cards article>p{padding:0;font-size:.165rem;line-height:1.42;letter-spacing:-.008em;color:#c3cfe4}.fresh#new .cards article>p b{display:block;color:#fff}
+.fresh#new .cards article .ui{height:1.72rem;margin-bottom:.2rem;padding:0;border-radius:0;background:none;font-size:.145rem}.fresh#new .cards .ui :is(small,time,em,p){font-size:.13rem}.fresh#new .ui :is(.uf,.uv.on,.us:first-child){background:rgb(0 0 0/.09);box-shadow:none}.fresh#new .ui :is(.uf em,time,.ch){display:none}
+.fresh#new .uf{height:.36rem;padding:0 .12rem;border-radius:.18rem;font-size:.145rem}.fresh#new .ur{padding:0 .12rem;gap:0 .1rem}.fresh#new .ur p{white-space:nowrap}.fresh#new .ur mark{padding:0;background:none}
+.fresh#new .uv{height:.41rem;padding:0 .1rem;border-radius:.12rem}.fresh#new .uv img{width:.25rem;height:.25rem;border-radius:.07rem}.fresh#new .uv u{width:.29rem;height:.17rem;background:radial-gradient(circle at calc(100% - .085rem) 50%,#fff .058rem,#0000 .064rem),#c94f0a}
+.fresh#new .us{white-space:nowrap;height:.41rem;padding:0 .1rem;gap:.09rem}.fresh#new .us.in2{margin-left:.24rem}.fresh#new .us.in2::before{top:-.08rem;height:.28rem;left:-.1rem;width:.14rem}.fresh#new .us.in2+.in2::before{top:-.22rem;height:.42rem}
+.fresh#new .u-cal{grid-template-columns:minmax(0,1fr)}.fresh#new .cg{padding:0;background:none;box-shadow:none}.fresh#new .cg>*{width:.27rem;height:.27rem;font-size:.13rem}.fresh#new .cg em{font-size:.118rem}
+@media(max-width:900px) and (min-width:601px){.fresh#new .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* On a phone the four go past sideways, one at a time. */
+@media(max-width:480px),(max-width:600px) and (min-height:501px){.fresh#new .cards{display:flex;gap:.12rem;margin-inline:-.2rem;padding:1px .2rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:.2rem;scrollbar-width:none}.fresh#new .cards article{flex:0 0 2.9rem;scroll-snap-align:start}.fresh#new .cards article>p{font-size:.175rem}.fresh#new .cards article .ui{height:1.9rem;font-size:.155rem}.fresh#new .cards .ui :is(small,p){font-size:.14rem}}

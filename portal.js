@@ -2,7 +2,7 @@
 import { glass } from './glass.js?v=fc46382995'
 import { ants, walkers } from './ants.js?v=6e096aee8a'
 import { bar as head } from './bar.js?v=567b066e8d'
-import { list, refresh, tile } from './news.js?v=775c2f4738'
+import { list, refresh, tile } from './news.js?v=f06d23a4cb'
 import { opening, dotted } from './open.js?v=16a19d26bc'
 import { cards } from './portal-film.js?v=03470352cb'
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches

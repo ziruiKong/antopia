@@ -1,21 +1,12 @@
 // Applying for a role: six steps on a page of their own. What is typed stays in this browser until it is sent.
 import { h } from './core.js?v=06a6512a7f'
 import { wordmark } from './logo.js?v=28122f3553'
-import { calm, picture, ROLES } from './roles.js?v=1df6ebd593'
+import { ASK, calm, picture, ROLES } from './roles.js?v=cc78cb5ca3'
 
 const $ = id => document.getElementById(id), slug = s => s.toLowerCase().replaceAll(' ', '-'), KEEP = 'antopia.apply'
 const TO = document.querySelector('meta[name=apply]').content
 $('logo').innerHTML = String(wordmark)
 
-// One question for each role, next to the two that everyone answers.
-const ASK = [
-  'Tell us about a program you wrote that had to deal with something unreliable. How did you handle it?',
-  'Pick an interface you use every day. What would you change first, and how would you test it?',
-  'Tell us about something you built that moves or senses. What went wrong on the way?',
-  'Describe a process you have seen up close. Where would an agent help, and where should it stay out?',
-  'Who would pay for a place where several agents work together, and why?',
-  'Tell us about a group you kept going. What made people come back?',
-]
 let d = {}, file = null, step = 0, far = 0, sent = false
 try { d = JSON.parse(localStorage.getItem(KEEP)) || {} } catch { /* nothing kept */ }
 const asked = ROLES.findIndex(([w]) => slug(w) === new URLSearchParams(location.search).get('role'))
