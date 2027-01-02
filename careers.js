@@ -1,5 +1,6 @@
 // Careers: a bundle of threads whose thick and thin parts are the bits of real protocol messages, and six roles.
 // The threads are drawn by the graphics card: the page only tells it the time and where the pointer is.
+import './rail.js?v=b01bf065d7'
 import { h } from './core.js?v=06a6512a7f'
 import { wordmark } from './logo.js?v=28122f3553'
 import { calm, fit, picture, play, ROLES } from './roles.js?v=1df6ebd593'
@@ -88,7 +89,6 @@ play(hero, time => {
   pull += (near - pull) * .08; lines?.(time)
   const [w, H, d] = fit($('walkers'))
   wc.setTransform(d, 0, 0, d, 0, 0); wc.clearRect(0, 0, w, H)
-  if (document.documentElement.classList.contains('noants')) return
   const edge = (side, t) => { let e = side * -1e9; for (const [u, v] of ALL) { const x = spot(u, v, t, w, H, time); e = side < 0 ? Math.min(e, x) : Math.max(e, x) } return e }
   for (let n = 0; n < 9; n++) {
     const left = n < 6, q = ((left ? n * .052 : n * .06) + time / (left ? 64000 : 52000)) % 1, t = left ? .97 - q * .94 : .03 + q * .94, dt = left ? -.008 : .008, s = left ? -1 : 1, x = edge(s, t)

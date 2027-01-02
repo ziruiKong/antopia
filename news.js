@@ -1,8 +1,28 @@
 // The news, newest first. A new entry at the top appears on the front page (the first three) and on news.html by itself.
+// A release that is newer than all of these is taken from its own notes on GitHub, until somebody writes it up here.
 const HUB = 'https://github.com/ziruiKong/antopia/releases/latest'
+const TAG = HUB.replace('latest', 'tag/v')
 export const NEWS = [
-  { id: 'one-search', kind: 'Release', date: '2027-01-01', film: 'check', title: 'ANTOPIA 1.0.6', sum: 'One search for everything that was said, and a VPN in the browser.',
-    links: [['Download', './#get'], ['What changed', HUB]],
+  { id: 'phone-anywhere', v: '1.0.12', kind: 'Release', date: '2027-01-01', film: 'relay', title: 'ANTOPIA 1.0.12', sum: 'Your phone, from anywhere, sealed from end to end.',
+    links: [['What changed', TAG + '1.0.12']],
+    text: [['Scan one code, then leave the house.', 'Settings, Phone shows a code. Your phone then opens your own ANTOPIA: tasks, answers, new work and the room. There is nothing to install from a store, and it stays off until you switch it on.'], ['Take the computer in your hand.', 'See your screen and control it by touch or trackpad, with a keyboard and shortcut keys. It needs a six-digit PIN set on the computer, shows a sign with Stop, and ends after ten minutes without a touch. Windows only for now.'], ['Nobody reads along.', 'What goes between the two passes a relay that sees only sealed packets. The key is made by the code on your screen and stays on the two devices.'], ['Settings by pictures.', 'Every setting has a small drawing in fine dots, and you choose by what a thing looks like.'], ['Still to be tried.', 'So far it was used in Chrome set up as a phone, not yet on a real iPhone or Android phone.']] },
+  { id: 'fork', v: '1.0.11', kind: 'Release', date: '2027-01-01', film: 'fork', title: 'ANTOPIA 1.0.11', sum: 'Fork a conversation, and keep both ways.',
+    links: [['What changed', TAG + '1.0.11']],
+    text: [['Go a second way.', 'From any message, a conversation can start again with the same words and the files as they were then. Forks hang under their origin, and Review shows them side by side to choose from.'], ['Everything is one right-click away.', 'Pin, rename, fork, hand over to another agent, open beside, open the folder, copy, or save as Markdown.'], ['It keeps itself up to date.', 'Small updates come in by themselves. In Settings, About you turn that on or off and say how many days to wait. Windows, for now.'], ['One window for where to work.', 'Recent projects, a folder, a new project, GitHub or any Git address.']] },
+  { id: 'fast-chinese', v: '1.0.10', kind: 'Release', date: '2027-01-01', film: 'speak', title: 'ANTOPIA 1.0.10', sum: 'Answers in Chinese, spoken almost at once.',
+    links: [['Download', './#get'], ['What changed', TAG + '1.0.10']],
+    text: [['It speaks when you press.', 'On our computer the new small voice began 0.05 seconds after pressing Listen. The voice before it took 1.2. Turn it on in Settings, Voice.'], ['Numbers the way people say them.', 'Times, dates, fractions and version numbers are read aloud properly. Sentences with English in them still go to the other voice.'], ['Small, and not ours.', 'The voice is lvdou TTS by di404, for non-commercial use. Its 0.2 MB come from the author’s page when you turn it on, and what is read aloud stays on your computer.'], ['A tidier top.', 'The update button sits beside the microphone, and the top bar no longer overlaps in a narrow window.']] },
+  { id: 'antrail', v: '1.0.9', kind: 'Release', date: '2027-01-01', film: 'trail', title: 'ANTOPIA 1.0.9', sum: 'Ant trails on web pages, plugins, and sync.',
+    links: [['What changed', TAG + '1.0.9']],
+    text: [['Antrail.', 'Open a page again in the built-in browser, and small ants lead along the sentences that earlier answers used. Press one to return to the conversation. All of it is found on your computer, without a model.'], ['Look here first.', 'Agents name up to three places they are least sure of, and the review begins there.'], ['Plugins for the browser.', 'Sixteen to choose from: tables ready for Excel, references in BibTeX, the colours of a page. Read the code of each before you add it, or say what you need and an agent writes one.'], ['The same ANTOPIA on several computers.', 'Sync goes through a folder of your own cloud drive, encrypted with a password you choose. Keys, sign-ins and project files never go along. It is a first version, so keep a copy of what matters.'], ['Macs with an Intel chip stay at 1.0.8.', 'That version remains available for them, without further updates.']] },
+  { id: 'flow', v: '1.0.8', kind: 'Release', date: '2027-01-01', film: 'stream', title: 'ANTOPIA 1.0.8', sum: 'See where every step went, over eight moving cities.',
+    links: [['What changed', TAG + '1.0.8']],
+    text: [['Flow for past conversations.', 'Open an earlier conversation with Claude Code or Codex and choose Flow: who took each step, what kind it was, and whether it went through.'], ['Eight cities of China.', 'Shanghai, Beijing, Guangzhou, Suzhou, Nanjing, Chengdu, Taipei and Xi’an, drawn in points and moving behind your first page.'], ['The name takes its colour from the picture.', 'Each letter is the negative of what lies behind it, and follows as the picture moves. On Mac and Linux it stays black or white.'], ['Pinyin that reads back.', 'The words before the cursor decide which characters come first.']] },
+  { id: 'writing', v: '1.0.7', kind: 'Release', date: '2027-01-01', film: 'pinyin', title: 'ANTOPIA 1.0.7', sum: 'Pinyin that learns your words, and finishes the sentence.',
+    links: [['What changed', TAG + '1.0.7']],
+    text: [['Writing that knows you.', 'A pinyin keyboard of its own, in Settings, Writing. It learns from what you say to your agents, reads whole sentences and forgives swapped letters. What it learns stays on your computer.'], ['It finishes your sentence.', 'When you pause, a grey ending appears if you usually go on that way. Tab takes it.'], ['A second pair of eyes, if you want one.', 'A model of your plan can put wrong characters right a moment later. Only then do the letters of a sentence and the last few things you said go to it. It is off until you turn it on.'], ['Words heard wrong are put right.', 'Correct a word once after speaking, and the next time it is right by itself.']] },
+  { id: 'one-search', v: '1.0.6', kind: 'Release', date: '2027-01-01', film: 'check', title: 'ANTOPIA 1.0.6', sum: 'One search for everything that was said, and a VPN in the browser.',
+    links: [['Download', './#get'], ['What changed', TAG + '1.0.6']],
     text: [['Find any sentence again.', 'One field looks through all your conversations, whichever agent you had them with, and opens at the very place. The index is made on your computer and stays there.'], ['Browse from your own server.', 'Add a server of yours and change places with one press. You see the country, the speed and what it has used. When the server is lost, the pages stop instead of going on without it.'], ['Choose what you look at.', 'Eighteen moving pictures for the first page, six small stories and twelve landscapes, all drawn in points.'], ['Nothing is handed on behind your back.', 'When an agent gives a part of its work to another one, that part stands under the task. Watch it, say something, or stop it.']] },
   { id: 'windows', kind: 'Release', date: '2026-12-31', film: 'window', title: 'ANTOPIA 1.0 for Windows', sum: 'An installer, a window of its own, and updates with one press.',
     links: [['Download for Windows', HUB + '/download/ANTOPIA-Setup.exe'], ['What changed', HUB]],
@@ -21,6 +41,23 @@ const meta = n => `<div class="meta"><span class="tag">${n.kind}</span><time dat
 const film = (n, big) => `<canvas data-dots="${n.film}"${big ? ' data-big' : ''} aria-hidden="true"></canvas>`
 export const tile = (n, size) => `<a class="tile ${size}" href="news#${n.id}" data-perch>${film(n, size !== 'w2')}<div><h3>${n.title}</h3><p>${n.sum}</p>${meta(n)}</div></a>`
 export const list = () => NEWS
+const rank = v => v.split('.').reduce((a, b) => a * 1000 + +b, 0), plain = t => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`).trim()
+/** Releases that are not written up above. Tells how many came in. */
+export async function refresh() {
+  try {
+    const top = Math.max(...NEWS.map(n => n.v ? rank(n.v) : 0)), key = 'releases'; let l = JSON.parse(sessionStorage[key] || 'null')
+    if (!l || Date.now() - l.at > 6e5) {
+      const r = await fetch('https://api.github.com/repos/ziruiKong/antopia/releases?per_page=12'); if (!r.ok) return 0
+      l = { at: Date.now(), all: (await r.json()).filter(x => !x.draft && !x.prerelease && /^v\d+\.\d+\.\d+$/.test(x.tag_name)).map(x => ({ v: x.tag_name.slice(1), date: x.published_at, body: x.body || '' })) }; sessionStorage[key] = JSON.stringify(l)
+    }
+    const add = l.all.filter(x => rank(x.v) > top).sort((a, b) => rank(b.v) - rank(a.v)).map(({ v, date, body }) => {
+      let note = {}; try { note = JSON.parse(body.match(/<!--news (\{.*\})-->/)[1]) } catch {}
+      const text = body.split('\n').filter(x => /^- /.test(x)).map(x => { const [, a, b] = x.match(/^- \*\*(.+?)\*\*[:,]?\s*(.*)$/) || [, '', x.slice(2)]; return [plain(a), plain(b)] })
+      return { id: 'v' + v, v, kind: 'Release', date: new Date(date).toLocaleDateString('en-CA'), film: 'window', title: 'ANTOPIA ' + v, sum: plain(note.title || text[0]?.[0] || 'A new version.').replace(/([^.!?])$/, '$1.'), links: [['What changed', TAG + v]], text: text.length ? text : [['', plain(note.text?.[0] || '')]] }
+    })
+    NEWS.unshift(...add); return add.length
+  } catch { return 0 }
+}
 /** The front page of the news: the newest large, the others below it. */
 export const front = () => `<h1 data-quiet><b>News</b></h1><div class="tiles">${list().map((n, i, l) => tile(n, i ? i <= [0, 4, 2][(l.length - 1) % 3] ? 'w3' : 'w2' : 'lead')).join('')}</div>`
 /** One story, and what to read after it. */

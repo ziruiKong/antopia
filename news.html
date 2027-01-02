@@ -6,18 +6,17 @@
 <meta name="description" content="Releases and new features of ANTOPIA.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg?v=78875de8ff">
-<link rel="stylesheet" href="portal.css?v=948d730658">
-<script>try{localStorage.noants&&document.documentElement.classList.add('noants')}catch{}</script>
+<link rel="stylesheet" href="portal.css?v=62bf7bdbe3">
 </head>
 <body>
 <canvas id="glass" aria-hidden="true"></canvas>
 <a class="skip" href="#stories">Skip to content</a>
 <header class="nav"><div class="bar">
   <nav aria-label="Pages">
-    <a class="chip" href="news">News</a><button class="chip" data-ants>Hide ants</button></nav>
+    <a class="chip" href="news">News</a></nav>
   <a class="brand" data-quiet href="./#top" aria-label="ANTOPIA, top of the page"><span data-word></span></a>
   <div class="end"><a class="chip" href="careers">Careers</a><a class="chip dark" href="./#get">Download</a>
-    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="careers">Careers</a><button data-ants>Hide ants</button></span></span></div>
+    <span class="has more"><button class="chip square" aria-expanded="false" aria-controls="m3" aria-label="Menu"><svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 1h12M1 5h12M1 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="menu" id="m3"><a href="news">News</a><a href="developers">Developers</a><a href="careers">Careers</a></span></span></div>
 </div></header>
 
 <main class="in newsroom" id="stories" tabindex="-1">
@@ -25,9 +24,9 @@
 <footer class="foot in"><span data-word></span><nav aria-label="More"><a href="news">News</a><a href="./#how">How it works</a><a href="./#faq">Questions</a><a href="careers">Careers</a></nav></footer>
 <script type="module">
 import { glass } from './glass.js?v=fc46382995'
-import { cards } from './portal-film.js?v=48a4430826'
-import { bar } from './bar.js?v=552cf48067'
-import { front, list, story } from './news.js?v=ca44fcac33'
+import { cards } from './portal-film.js?v=03470352cb'
+import { bar } from './bar.js?v=567b066e8d'
+import { front, list, refresh, story } from './news.js?v=775c2f4738'
 const main = document.getElementById('stories')
 // news.html is the front page of the news, news.html#scout is that story
 function open(first) {
@@ -35,7 +34,7 @@ function open(first) {
   const n = list().find(n => '#' + n.id === location.hash); main.innerHTML = n ? story(n) : front(); document.title = n ? `${n.title} | ANTOPIA` : 'News from ANTOPIA'
   cards([...main.querySelectorAll('[data-dots]')]); if (!first) { scrollTo({ top: 0, behavior: 'instant' }); main.focus({ preventScroll: true }) }
 }
-history.scrollRestoration = 'manual'; open(true); addEventListener('hashchange', () => open()); addEventListener('ants', () => open(true))
+history.scrollRestoration = 'manual'; open(true); addEventListener('hashchange', () => open()); refresh().then(n => n && open(true))
 bar(); glass(document.getElementById('glass'), () => .34)
 </script>
 </body>

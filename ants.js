@@ -1,7 +1,6 @@
 // Now and then a very small ant comes up behind an edge, walks a little way, stops to feel about, and goes down again. One at a time.
 // Seen from the side, with a round head and short legs: friendly, and nothing like a spider.
 import { ROWS, wave } from './glass.js?v=fc46382995'
-import { off } from './noants.js?v=4e0e736f74'
 const W = 34, H = 22
 /** Facing right, feet at 0, 0; about 16 long. */
 function ant(c, t, walk, seed, look) {
@@ -33,7 +32,7 @@ export function ants() {
   addEventListener('pointermove', e => { mouse = [e.pageX, e.pageY] }, { passive: true })
   const later = s => setTimeout(come, s * 1000)
   function come() {
-    if (document.hidden || off()) return later(4)
+    if (document.hidden) return later(4)
     const l = [...document.querySelectorAll('[data-perch]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 150 && r.top > 110 && r.top < innerHeight - 40 }), pick = l.filter(e => e !== was)
     const at = (pick.length ? pick : l)[Math.floor(Math.random() * (pick.length || l.length))]
     if (!at) return later(3)

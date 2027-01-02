@@ -1,5 +1,5 @@
+import './rail.js?v=b01bf065d7'
 import { WORD } from './word.js?v=4d48f89b86'
-import './noants.js?v=4e0e736f74'
 const all = s => [...document.querySelectorAll(s)]
 /** The bar of every page. */
 export function bar() {

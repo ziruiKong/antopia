@@ -1,17 +1,18 @@
 // The front page. The windows run the real interface on a recorded practice run (app/tour.html).
 import { glass } from './glass.js?v=fc46382995'
-import { ants, walkers } from './ants.js?v=cc1dfdd37d'
-import { bar as head } from './bar.js?v=552cf48067'
-import { list, tile } from './news.js?v=ca44fcac33'
-import { off } from './noants.js?v=4e0e736f74'
+import { ants, walkers } from './ants.js?v=6e096aee8a'
+import { bar as head } from './bar.js?v=567b066e8d'
+import { list, refresh, tile } from './news.js?v=775c2f4738'
 import { opening, dotted } from './open.js?v=16a19d26bc'
-import { cards } from './portal-film.js?v=48a4430826'
+import { cards } from './portal-film.js?v=03470352cb'
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-$('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('')
+const newest = () => { $('newest').innerHTML = list().slice(0, 3).map(n => tile(n, 'w2')).join('') }
+newest()
 
 // The water is lively beside the first and the last words and nearly still between them, where there is something to read.
 glass($('glass'), () => { const top = 1 - Math.min(1, scrollY / innerHeight), end = $('get').getBoundingClientRect().top < innerHeight * .9; return Math.max(.30, top * .62, end ? .5 : 0) })
 all('.land').forEach(walkers); ants(); cards(all('[data-dots]'))
+refresh().then(n => { if (n) { newest(); cards(all('#newest [data-dots]')) } })
 
 // One window, five views of the product.
 const tourPage = new URL('./tour.html?v=a9e5b16e45', location.href)
@@ -28,7 +29,7 @@ function open(i) {
   }
   if (b.frame && !b.frame.ran) return b.frame
   if (b.frame) { b.frame.old = true; b.frame.contentWindow.postMessage({ seen: false }, '*') }      // it has been played: a new one comes, and takes its place once it is there
-  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = tourPage.href + '&' + b.dataset.go + (calm ? '' : '&act=' + b.dataset.play) + (off() ? '&ants=0' : ''); f.tabIndex = -1
+  const f = b.frame = document.createElement('iframe'); f.title = b.dataset.title; f.src = tourPage.href + '&' + b.dataset.go + (calm ? '' : '&act=' + b.dataset.play); f.tabIndex = -1
   f.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'       // a process of its own: however much it has to do, this page goes on smoothly
   win.append(f); fit(); return f
 }
@@ -79,7 +80,6 @@ new ResizeObserver(() => { fit(); if (at >= 0) { thumb(); bringTab('instant') } 
 new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; tell(); clock() }, { threshold: .25 }).observe(win)
 // The demo starts after the opening; until then the screen shows the picture it begins with.
 if (document.documentElement.classList.contains('opening')) { tabs[0].setAttribute('aria-selected', true); thumb(); opening(() => at < 0 && show(0)) } else show(0)
-addEventListener('ants', () => { for (const b of tabs) { b.frame?.remove(); b.frame = null } show(at) })
 document.fonts?.ready.then(() => { thumb(); cut(); dotted(); new ResizeObserver(() => dotted()).observe(document.querySelector('.hero h1')) })
 
 const turn = (i, now) => { mine(); show(i); scrollTo({ top: bar.getBoundingClientRect().top + scrollY - 84, behavior: now || calm ? 'instant' : 'smooth' }) }

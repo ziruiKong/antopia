@@ -1,4 +1,4 @@
-// Five small films printed in fine points. Each one is drawn as an ordinary picture, one pixel a point, then every pixel is printed as a dot of its strength.
+// Small films printed in fine points. Each one is drawn as an ordinary picture, one pixel a point, then every pixel is printed as a dot of its strength.
 // The films measure in units of 4 px (U); points stand P px apart. A picture with data-big is the same film, enlarged to its height.
 const INK = '#2f2b24', calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const k01 = x => Math.max(0, Math.min(1, x)), S = (a, b, x) => { x = k01((x - a) / (b - a)); return x * x * (3 - 2 * x) }, mix = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2
@@ -131,6 +131,48 @@ const FILM = {
     o.ink(); leaf(-bw); g.stroke(); leaf(bw); g.stroke(); const lines = (x, a = 1) => { for (let i = 0; i < 5; i++) { o.ink(a); o.bar(x > 0 ? cx + 4 : cx + x + 4, y0 + 5 + i * 4.7, (Math.abs(x) - 8) * [.9, .7, 1, .6, .8][i], 1.6) } }; lines(-bw, .85); lines(bw, .85)
     const p = S(.4, 1.5, t); if (p > 0 && p < 1) { const x = bw * Math.cos(p * Math.PI); g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; leaf(x); g.fill(); g.restore(); o.ink(); leaf(x); g.stroke(); if (Math.abs(x) > 12) lines(x, .7) }
     names.forEach((n, i) => { const y = h * (.18 + i * .32), a = 1.8 + i * .35, k = S(a, a + 1, t), x = mix(cx + bw / 2, w - 24, k), yy = mix(h / 2, y, k); o.mark(n, w - 9, y, 11 + 2 * Math.exp(-(((t - a - 1.05) / .15) ** 2)), mix(.35, 1, k * fade)); if (k > 0) { o.clear(x - 5, yy - 5, 11, 10, 1); (k < 1 ? o.red() : o.ink(fade)); o.box(x - 4, yy - 4.5, 9, 9, 1.2); o.bar(x - 2, yy - 2, 5, 1.2); o.bar(x - 2, yy + .8, 3.4, 1.2) } })
+  } },
+  // letters are typed and turn into characters; the rest of the sentence waits in grey, and one key takes it
+  pinyin: { long: 7.5, draw(g, t, w, h, o) {
+    const fade = 1 - S(6.9, 7.4, t), s = Math.min(w / 4.9, h * .42), x = (w - s * 4.15) / 2, y = h * .36, turn = S(1.75, 2, t), take = S(4.5, 4.8, t); g.textBaseline = 'middle'; g.font = `600 ${s * .78}px system-ui,sans-serif`
+    const typed = 'nihao'.slice(0, Math.floor(k01((t - .2) / 1.1) * 5.99)); if (turn < 1) { o.ink(1 - turn); g.fillText(typed, x, y); if (t % .6 < .4) o.bar(x + g.measureText(typed).width + 1, y - s * .4, 1.2, s * .8) }
+    g.font = `600 ${s}px system-ui,"Microsoft YaHei","PingFang SC",sans-serif`; if (turn > 0) { o.ink(turn * fade); g.fillText('你好', x, y) } const more = S(2.9, 3.3, t); if (more) { o.ink(mix(.34 * more, 1, take) * fade); g.fillText('世界', x + s * 2.1, y) }
+    const kw = 21, kh = 11, kx = Math.round(w / 2 - kw / 2) + .5, hit = t > 4.3 && t < 4.7, ky = Math.round(h - 14) + .5 + (hit ? 1 : 0); hit ? o.red() : o.ink(.85); o.box(kx, ky, kw, kh, 3, hit); g.font = '700 7px system-ui,sans-serif'; g.textAlign = 'center'; if (hit) g.globalCompositeOperation = 'destination-out'; g.fillText('Tab', kx + kw / 2, ky + kh / 2 + .6); g.globalCompositeOperation = 'source-over'; g.textAlign = 'left'
+  } },
+  // three agents, three kinds of work, two ends: everything that was done runs through in streams, and one of them is red
+  stream: { long: 8, draw(g, t, w, h, o) {
+    const fade = 1 - S(7.4, 7.9, t), names = ['claude', 'codex', 'gemini'], a = [.18, .5, .82].map(k => h * k), m = [.14, .38, .62, .86].map(k => h * k), e = [.3, .8].map(k => h * k), x0 = 14, x1 = w * .55, x2 = w - 13
+    const way = [[0, 0, 0, 5], [0, 1, 0, 3.4], [1, 1, 0, 4], [1, 2, 1, 2.2], [2, 2, 0, 3], [2, 3, 0, 4.6]], go = S(.3, 2.6, t)
+    way.forEach(([p, q, r, wide], i) => { const bad = r === 1; g.lineCap = 'butt'; g.lineWidth = wide; bad ? o.red(.34 * fade) : o.ink(.26 * fade); o.curve(x0, a[p], x1 - 2, m[q], 0, k01(go * 2)); if (go > .5) o.curve(x1 + 2, m[q], x2 - 4, e[r], 0, k01(go * 2 - 1)); g.lineWidth = 1; g.lineCap = 'round'
+      if (t > 1.5) for (let k = 0; k < 4; k++) { const u = ((t * .34 + k / 4 + i * .13) % 1) * 2, [x, y] = u < 1 ? o.on(x0, a[p], x1 - 2, m[q], u) : o.on(x1 + 2, m[q], x2 - 4, e[r], u - 1); bad ? o.red(fade) : o.ink(fade); o.dot(x, y, .6 + wide * .24) } })
+    names.forEach((n, i) => o.mark(n, 7, a[i], 11, fade)); m.forEach(y => { o.ink(k01(go * 2) * fade); o.box(x1 - 2, y - 4.5, 4, 9, 1.2, true) }); g.lineWidth = 1.8; o.ink(fade); if (go > .9) { o.tick(x2 + 3, e[0], 8, S(2.4, 2.9, t)); o.red(fade); const k = S(2.6, 3, t) * 3; g.beginPath(); g.moveTo(x2 + 3 - k, e[1] - k); g.lineTo(x2 + 3 + k, e[1] + k); g.moveTo(x2 + 3 + k, e[1] - k); g.lineTo(x2 + 3 - k, e[1] + k); g.stroke() } g.lineWidth = 1
+  } },
+  // a page of text; a file of small walkers follows the sentence that an answer once used
+  trail: { long: 8, draw(g, t, w, h, o) {
+    const fade = 1 - S(7.4, 7.9, t), W = w - 8, n = 8, y = i => 12.5 + i * (h - 17) / (n - 1), X = 8, L = W - 8, len = [.86, .94, .6, .9, .97, .42, .88, .7]; o.ink(.7); o.box(3.5, 1.5, W, h - 3, 3); o.bar(3.5, 7.6, W, .9); for (let i = 0; i < 3; i++) o.dot(7.5 + i * 3.4, 4.7, 1)
+    const from = [3, .34], path = [[3, .34, .9], [4, 0, .97], [5, 0, .42]], all = path.reduce((s, p) => s + p[2] - p[1], 0), q = S(.5, 3.4, t) * all; let run = 0
+    for (let i = 0; i < n; i++) { const p = path.find(p => p[0] === i); o.ink((p ? .8 : .42) * fade); o.bar(X, y(i), (p && p[1] ? p[1] - .03 : p ? 0 : len[i]) * L, 1.7); if (p) { const d = k01((q - run) / (p[2] - p[1])) * (p[2] - p[1]); o.ink(.8 * fade); o.bar(X + (p[1] + d) * L, y(i), (p[2] - p[1] - d) * L, 1.7); o.red(fade); o.bar(X + p[1] * L, y(i) - .5, d * L, 2.6); run += p[2] - p[1] } }
+    const at = s => { let r = s; for (const p of path) { const l = p[2] - p[1]; if (r <= l) return [X + (p[1] + r) * L, y(p[0]) - 3.4]; r -= l } return null }
+    for (let k = 0; k < 9; k++) { const s = (t - .5) * .5 - k * .17; if (s < 0) continue; const p = at(s % (all + .25)); if (!p) continue; const b = Math.sin(t * 16 + k) * .25; o.clear(p[0] - 4, p[1] - 1.6, 7.6, 3.4, 1); o.ink(fade); o.dot(p[0] - 2.3, p[1] + b, 1.25); o.dot(p[0], p[1], .9); o.dot(p[0] + 1.9, p[1] + b, 1.1) }
+  } },
+  // the button is pressed, and the voice is there already
+  speak: { long: 6.5, draw(g, t, w, h, o) {
+    const fade = 1 - S(5.9, 6.4, t), y = h / 2, r = Math.min(10, h * .2), cx = r + 5, hit = t > .9 && t < 1.25, on = t > .95; hit ? o.red() : o.ink(fade); o.dot(cx, y, r - (hit ? .8 : 0)); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.beginPath(); if (on) { g.rect(cx - 3.4, y - 4, 2.5, 8); g.rect(cx + .9, y - 4, 2.5, 8) } else { g.moveTo(cx - 2.6, y - 4.4); g.lineTo(cx + 4.6, y); g.lineTo(cx - 2.6, y + 4.4) } g.fill(); g.globalCompositeOperation = 'source-over'
+    const x0 = cx + r + 5, n = Math.floor((w - x0 - 3) / 3.6); for (let i = 0; i < n; i++) { const k = on ? S(0, .28, t - .97 - i * .012) : 0, e = .25 + .75 * Math.abs(Math.sin(i * .62 + 1) * Math.sin(i * .21 + .4)), a = mix(1.2, (h - 12) * e * (.5 + .5 * Math.abs(Math.sin(t * 5.2 + i * .9))), k * fade), past = i / n < (t - .97) / 4.9; past && on ? o.red(fade) : o.ink(on ? fade : .4); g.beginPath(); g.roundRect(x0 + i * 3.6, y - a / 2, 2, a, 1); g.fill() }
+  } },
+  // a conversation; from its third message a second one goes another way, and both come to an end of their own
+  fork: { long: 8, draw(g, t, w, h, o) {
+    const fade = 1 - S(7.4, 7.9, t), y = h / 2, ya = h * .24, yb = h * .76, x = [7, 21, 35].map(v => v * w / 82), fx = x[2], ex = w - 10, step = (ex - fx) / 4; o.ink(.4 * fade); o.bar(x[0], y - .6, (fx - x[0]) * k01(t / 1), 1.2)
+    x.forEach((v, i) => { const k = out(i * .4, i * .4 + .3, t); o.clear(v - 4, y - 4, 8, 8, 4); o.ink(fade); o.dot(v, y, 3.3 * k) }); const pick = S(1.5, 1.8, t) * (1 - S(2.2, 2.6, t)); if (pick) { o.red(pick); g.lineWidth = 1.4; o.ring(fx, y, 4 + 2.6 * pick); g.lineWidth = 1 }
+    ;[[ya, 1.9, 0], [yb, 2.3, 1]].forEach(([yy, a, red]) => { const k = S(a, a + .8, t); red ? o.red(.5 * fade) : o.ink(.4 * fade); if (k) o.curve(fx + 4, y, fx + step * 1.2, yy, 0, k); const go = S(a + .8, a + 3, t); if (go) o.bar(fx + step * 1.2, yy - .6, (ex - fx - step * 1.2) * go, 1.2); red ? o.red(fade) : o.ink(fade); for (let i = 0; i < 4; i++) { const p = out(a + .8 + i * .7, a + 1.1 + i * .7, t), X = fx + step * (1.2 + i * .93); if (!p) continue; o.clear(X - 4, yy - 4, 8, 8, 4); red ? o.red(fade) : o.ink(fade); i === 3 ? (g.lineWidth = 1.9, o.tick(X, yy, 8, p), g.lineWidth = 1) : o.dot(X, yy, 2.6 * p) } })
+  } },
+  // a finger on the phone moves the hand on the screen; between them goes only a closed box
+  relay: { long: 8, draw(g, t, w, h, o) {
+    const fade = 1 - S(7.4, 7.9, t), pw = 19, ph = Math.min(h - 5, 42), py = Math.round((h - ph) / 2) + .5, sw = Math.round(w * .44), sh = Math.round(sw * .66), sx = Math.round(w - sw - 2) + .5, sy = Math.round((h - sh) / 2) - 2.5, cx = (pw + 3 + sx) / 2, lag = .55
+    o.ink(fade); o.box(2.5, py, pw, ph, 4); o.bar(pw / 2, py + 2.4, 5, 1.1); o.box(sx, sy, sw, sh, 3); o.bar(sx + sw / 2 - 2, sy + sh, 4, 4); o.bar(sx + sw / 2 - 7, sy + sh + 4, 14, 1.6)
+    const way = s => [.5 + .33 * Math.sin(s * 1.25), .5 + .3 * Math.sin(s * 2.1 + .8)], [a, b] = way(t), [c, d] = way(Math.max(0, t - lag)); for (let i = 1; i < 7; i++) { const [p, q] = way(t - i * .07); o.red((.5 - i * .07) * fade); o.dot(5 + p * (pw - 5), py + 7 + q * (ph - 12), 1.5) } o.red(fade); o.dot(5 + a * (pw - 5), py + 7 + b * (ph - 12), 2.5)
+    o.ink(.5 * fade); for (let i = 0; i < 3; i++) o.bar(sx + 4, sy + 5 + i * 4.4, sw * [.5, .34, .42][i], 1.5); const hx = sx + 3 + c * (sw - 12), hy = sy + 3 + d * (sh - 12); g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; o.hand(hx - .9, hy - 1.4, .98); g.restore(); o.ink(fade); o.hand(hx, hy, .74)
+    const x0 = pw + 6, x1 = sx - 4, wide = x1 - x0; o.ink(.3 * fade); o.bar(x0, h / 2 - .5, wide, 1); for (let i = 0; i < 2; i++) { const k = (t * .8 + i / 2) % 1, X = x0 + 2 + k * (wide - 4); if (wide > 8) { o.clear(X - 4, h / 2 - 5, 8, 9.5, 1); o.ink(fade * Math.min(1, 5 * k, 5 - 5 * k)); o.box(X - 2.7, h / 2 - 1.4, 5.4, 4.6, .8, true); g.beginPath(); g.arc(X, h / 2 - 1.4, 1.8, Math.PI, 0); g.stroke() } }
   } },
   // three branches flow into one line, one after another; the project gets its pieces in that order
   join: { long: 9, draw(g, t, w, h, o) {
